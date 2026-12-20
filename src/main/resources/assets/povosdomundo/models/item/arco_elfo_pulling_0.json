@@ -1,0 +1,6 @@
+{
+  "parent": "povosdomundo:item/arco_elfo",
+  "textures": {
+    "layer0": "povosdomundo:item/arco_elfo_pulling_0"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MEM",
+    "D D"
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:emerald"
+    },
+    "E": {
+      "item": "povosdomundo:emblema_anao"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:capacete_elfo",
+    "count": 1
+  }
+}

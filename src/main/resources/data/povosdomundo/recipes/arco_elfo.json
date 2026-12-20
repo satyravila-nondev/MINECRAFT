@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " MS",
+    "E S",
+    " MS"
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:emerald"
+    },
+    "E": {
+      "item": "povosdomundo:emblema_anao"
+    },
+    "S": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:arco_elfo",
+    "count": 1
+  }
+}
