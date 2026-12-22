@@ -3,7 +3,6 @@ package com.povosdomundo.entity.monster;
 import com.povosdomundo.entity.PatrulhaOrc;
 import com.povosdomundo.entity.RaceWarrior;
 import com.povosdomundo.entity.montaria.Montaria;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -21,9 +20,6 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.HashSet;
-import java.util.Set;
-
 /**
  * Javali de Guerra: montaria dos orcs. Nao e um monstro: so ataca quem o fere, e por isso os guerreiros nao o cacam.
  * Montado, quem guia e o orc (o jogo passa os caminhos do montador para a montaria) e o alvo do orc vira o alvo da INVESTIDA.
@@ -36,11 +32,6 @@ public class JavaliGuerra extends Montaria {
 
     private final Investida investida = new Investida(this, 9.0F);
     private boolean patrulha = false;
-    /** Investida mandada pelo jogador: ticks que faltam e quem ja levou a trombada. */
-    private static final int CORRIDA = 14;
-    private static final float TROMBADA = 10.0F;
-    private int correndo = 0;
-    private final Set<Integer> atingidos = new HashSet<>();
 
     public JavaliGuerra(EntityType<? extends JavaliGuerra> type, Level level) {
         super(type, level);
@@ -85,24 +76,13 @@ public class JavaliGuerra extends Montaria {
 
     @Override
     protected void habilidade(ServerLevel mundo) {
-        correndo = CORRIDA;
-        atingidos.clear();
         mundo.broadcastEntityEvent(this, EVENTO_ESPECIAL);
         this.playSound(SoundEvents.RAVAGER_ROAR, 0.8F, 1.6F);
     }
 
-    private void atropelar(ServerLevel mundo) {
-        correndo--;
-        LivingEntity guia = this.getControllingPassenger();
-        Vec3 frente = Vec3.directionFromRotation(0.0F, this.getYRot());
-        for (LivingEntity e : mundo.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.5D, 0.2D, 0.5D).move(frente.scale(0.8D)))) {
-            if (e == this || e == guia || !this.canAttack(e) || e.isAlliedTo(this) || e instanceof Montaria m && m.isTamed()) continue;
-            if (guia instanceof Player p && e instanceof Player outro && !p.canHarmPlayer(outro) || !atingidos.add(e.getId())) continue;
-            e.hurt(guia == null ? this.damageSources().mobAttack(this) : this.damageSources().mobAttack(guia), TROMBADA);
-            e.push(frente.x * 1.4D, 0.45D, frente.z * 1.4D);
-            e.hurtMarked = true;
-        }
-        if (correndo % 2 == 0) mundo.sendParticles(ParticleTypes.CLOUD, this.getX(), this.getY() + 0.1D, this.getZ(), 3, 0.4D, 0.0D, 0.4D, 0.0D);
+    @Override
+    protected float trombada() {
+        return 10.0F;
     }
 
     @Override
@@ -115,7 +95,6 @@ public class JavaliGuerra extends Montaria {
         super.aiStep();
         if (this.level().isClientSide) return;
         if (this.getFirstPassenger() instanceof RaceWarrior orc) this.setTarget(orc.getTarget());
-        if (this.level() instanceof ServerLevel mundo && correndo > 0) atropelar(mundo);
         if (!(this.getControllingPassenger() instanceof Player)) investida.tick();
     }
 

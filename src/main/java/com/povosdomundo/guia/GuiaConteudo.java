@@ -98,7 +98,7 @@ public final class GuiaConteudo {
         livro.add(new Capitulo("fim", MOD + "orbe_wex", List.of(
                 texto("testemunho", MOD + "testemunho_lich"), texto("altar", MOD + "altar_povos"), criatura("invocador"), texto("magias", MOD + "orbe_exort"))));
         livro.add(new Capitulo("montarias", "minecraft:saddle", List.of(
-                texto("montarias", "minecraft:saddle"), criatura("lobo_gigante"), criatura("cervo_real"), criatura("corcel_ossudo"))));
+                texto("montarias", "minecraft:saddle"), criatura("lobo_gigante"), criatura("cervo_real"), criatura("corcel_ossudo"), criatura("crocodilo_gigante"), criatura("dragonete"))));
         return livro;
     }
 
@@ -107,6 +107,8 @@ public final class GuiaConteudo {
         return switch (id) {
             case "lobo_gigante" -> "goblin";
             case "cervo_real" -> "elfo";
+            case "crocodilo_gigante" -> "lizardfolk";
+            case "dragonete" -> "kobold";
             case "corcel_ossudo" -> "morto";
             default -> id;
         };

@@ -676,13 +676,13 @@ public class PovosGameTests {
             }
             igual(h, capitulo != null, true, "capitulo carregado pelo FTB Quests");
             var lista = (java.util.List<?>) capitulo.getClass().getMethod("getQuests").invoke(capitulo);
-            igual(h, lista.size(), 48, "missoes carregadas");
+            igual(h, lista.size(), 49, "missoes carregadas");
             int comDependencia = 0;
             for (Object q : lista) {
                 igual(h, ((java.util.Collection<?>) q.getClass().getMethod("getTasks").invoke(q)).isEmpty(), false, "tarefas da missao");
                 if ((boolean) q.getClass().getMethod("hasDependencies").invoke(q)) comDependencia++;
             }
-            igual(h, comDependencia, 47, "missoes ligadas a uma anterior");
+            igual(h, comDependencia, 48, "missoes ligadas a uma anterior");
             com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
         }
         h.succeed();
@@ -2182,7 +2182,7 @@ public class PovosGameTests {
         return m;
     }
 
-    /** Comida favorita doma, sem sela ninguem sobe, com sela o jogador guia. Vale para as quatro. */
+    /** Comida favorita doma, sem sela ninguem sobe, com sela o jogador guia. Vale para todas. */
     @GameTest(template = VAZIO, batch = "montaria_doma")
     public static void montariasDomamESelam(GameTestHelper h) {
         ServerLevel level = h.getLevel();
@@ -2191,7 +2191,8 @@ public class PovosGameTests {
         var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
         java.util.Map<net.minecraft.world.entity.EntityType<? extends com.povosdomundo.entity.montaria.Montaria>, net.minecraft.world.item.Item> comidas = java.util.Map.of(
                 ModEntities.LOBO_GIGANTE.get(), net.minecraft.world.item.Items.BEEF, ModEntities.JAVALI_GUERRA.get(), net.minecraft.world.item.Items.CARROT,
-                ModEntities.CERVO_REAL.get(), net.minecraft.world.item.Items.APPLE, ModEntities.CORCEL_OSSUDO.get(), net.minecraft.world.item.Items.BONE);
+                ModEntities.CERVO_REAL.get(), net.minecraft.world.item.Items.APPLE, ModEntities.CORCEL_OSSUDO.get(), net.minecraft.world.item.Items.BONE,
+                ModEntities.CROCODILO_GIGANTE.get(), net.minecraft.world.item.Items.SALMON, ModEntities.DRAGONETE.get(), net.minecraft.world.item.Items.COOKED_BEEF);
         comidas.forEach((tipo, comida) -> {
             var m = montaria(level, tipo, b);
             m.finalizeSpawn(level, level.getCurrentDifficultyAt(b), net.minecraft.world.entity.MobSpawnType.EVENT, null, null);
@@ -2309,6 +2310,84 @@ public class PovosGameTests {
             p.stopRiding();
             javali.discard();
             porco.discard();
+            h.succeed();
+        });
+    }
+
+    /** O ovo so choca no calor, o filhote nasce do dono, e um casal deixa um ovo com a heranca dentro. */
+    @GameTest(template = VAZIO, batch = "montaria_ovo")
+    public static void ovoDeDragonete(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos b = pista(h);
+        var p = aventureiro(level);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        var classe = com.povosdomundo.entity.montaria.Dragonete.class;
+        AABB perto = new AABB(b).inflate(6.0D);
+        p.setItemInHand(hand, new ItemStack(ModItems.OVO_DE_DRAGONETE.get()));
+        var mira = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(b.below()), net.minecraft.core.Direction.UP, b.below(), false);
+        p.getItemInHand(hand).useOn(new net.minecraft.world.item.context.UseOnContext(p, hand, mira));
+        igual(h, p.getItemInHand(hand).getCount() == 1 && level.getEntitiesOfClass(classe, perto).isEmpty(), true, "na pedra fria nao choca");
+        level.setBlock(b.below(), net.minecraft.world.level.block.Blocks.MAGMA_BLOCK.defaultBlockState(), 2);
+        p.getItemInHand(hand).useOn(new net.minecraft.world.item.context.UseOnContext(p, hand, mira));
+        var nascidos = level.getEntitiesOfClass(classe, perto);
+        igual(h, p.getItemInHand(hand).isEmpty() && nascidos.size() == 1, true, "chocou");
+        var filhote = nascidos.get(0);
+        igual(h, filhote.isBaby() && filhote.isTamed() && p.getUUID().equals(filhote.getOwnerUUID()), true, "nasce filhote e domado");
+        filhote.discard();
+        var pai = montaria(level, ModEntities.DRAGONETE.get(), b);
+        var mae = montaria(level, ModEntities.DRAGONETE.get(), b);
+        for (var m : java.util.List.of(pai, mae)) {
+            m.setTamed(true);
+            m.cor(2);
+            m.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(m.padrao(Attributes.MOVEMENT_SPEED) * 1.24D);
+        }
+        pai.spawnChildFromBreeding(level, mae);
+        var ovos = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, perto, i -> i.getItem().is(ModItems.OVO_DE_DRAGONETE.get()));
+        igual(h, ovos.size() == 1 && level.getEntitiesOfClass(classe, perto).size() == 2, true, "um ovo e nenhum filhote solto");
+        var herdeiro = com.povosdomundo.item.OvoDragoneteItem.chocar(level, b, ovos.get(0).getItem(), null);
+        double v = herdeiro.getAttributeBaseValue(Attributes.MOVEMENT_SPEED) / herdeiro.padrao(Attributes.MOVEMENT_SPEED);
+        igual(h, v > 1.05D && v <= 1.251D, true, "o ovo guarda a heranca: " + v);
+        for (var e : java.util.List.of(pai, mae, herdeiro, ovos.get(0))) e.discard();
+        h.succeed();
+    }
+
+    /** Decola com a tecla de pulo, gasta folego no ar, nao decola cansado e recupera no chao. */
+    @GameTest(template = VAZIO, batch = "montaria_voo", timeoutTicks = 400)
+    public static void dragoneteVoaEDescansa(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos b = pista(h);
+        var p = aventureiro(level);
+        var d = ModEntities.DRAGONETE.get().create(level);
+        d.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+        d.setTamed(true);
+        d.equipSaddle(null);
+        level.addFreshEntity(d);
+        p.startRiding(d, true);
+        h.runAfterDelay(5, () -> {
+            igual(h, d.voando(), false, "comeca no chao");
+            d.handleStartJump(100);
+            igual(h, d.voando() && d.isNoGravity(), true, "decolou");
+        });
+        h.runAfterDelay(12, () -> igual(h, d.folego() < com.povosdomundo.entity.montaria.Dragonete.FOLEGO_PADRAO, true, "gasta folego: " + d.folego()));
+        h.runAfterDelay(60, () -> {
+            igual(h, d.voando() || d.isNoGravity(), false, "encostou no chao, pousou");
+            var nbt = new net.minecraft.nbt.CompoundTag();
+            d.addAdditionalSaveData(nbt);
+            nbt.putInt("Folego", 20);
+            d.readAdditionalSaveData(nbt);
+            d.handleStartJump(100);
+            igual(h, d.voando(), false, "cansado nao decola");
+        });
+        h.runAfterDelay(220, () -> {
+            igual(h, d.folego() > 150, true, "descansou: " + d.folego());
+            d.handleStartJump(100);
+            igual(h, d.voando(), true, "voa de novo");
+            p.stopRiding();
+        });
+        h.runAfterDelay(225, () -> {
+            igual(h, d.voando(), false, "sem montador ele pousa");
+            igual(h, d.causeFallDamage(80.0F, 1.0F, level.damageSources().fall()), false, "nao se machuca ao cair");
+            d.discard();
             h.succeed();
         });
     }

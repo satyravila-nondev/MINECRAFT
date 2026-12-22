@@ -192,9 +192,27 @@ def bloco():
         {'type': 'minecraft:item', 'name': ID}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
 
 
+def ovo_de_dragonete():
+    """Ovo escamado, com veios em brasa."""
+    t = np.zeros((16, 16, 4)); casca = [rgb(c) for c in ('2E120C', '4A1F14', '68301E', '86452A', 'A35E3A', 'C89068')]; brasa = [rgb(c) for c in ('DE7230', 'FFB43A', 'FFE9A0')]
+    for y in range(1, 15):
+        for x in range(16):
+            meia = 5.6 * np.sqrt(max(0.0, 1 - ((y - 8.6) / 6.9) ** 2)) * (0.86 + 0.018 * y)
+            d = (x - 7.5) / max(meia, .1)
+            if abs(d) > 1:
+                continue
+            borda = abs(d) > 1 - 1.0 / max(meia, 1) or y in (1, 14)
+            escama = ((x + (y // 3 % 2) * 2) % 4 == 0) or y % 3 == 0
+            k = 3.4 - 2.0 * d - .16 * (y - 5) - (1.0 if escama else 0)
+            t[y, x, :3] = casca[0] if borda else casca[int(np.clip(k, 1, 5))]; t[y, x, 3] = 255
+    for x, y, c in ((6, 4, 0), (7, 5, 1), (6, 6, 1), (7, 7, 2), (8, 8, 2), (7, 9, 1), (9, 9, 1), (10, 10, 0), (6, 10, 0), (9, 6, 0), (10, 5, 0), (8, 11, 0)):
+        t[y, x, :3] = brasa[c]
+    return t
+
+
 def gerar():
     bloco()
-    for nome, t in {**orbes(), 'testemunho_lich': testemunho()}.items():
+    for nome, t in {**orbes(), 'testemunho_lich': testemunho(), 'ovo_de_dragonete': ovo_de_dragonete()}.items():
         salvar(t, 'item', nome + '.png')
         gravar(os.path.join(ASSETS, f'models/item/{nome}.json'), {'parent': 'item/generated', 'textures': {'layer0': f'povosdomundo:item/{nome}'}})
     for lang, t in TEXTOS.items():

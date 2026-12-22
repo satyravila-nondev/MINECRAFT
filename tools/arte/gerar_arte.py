@@ -272,6 +272,10 @@ MONSTROS = {
                    [('minecraft:leather', 1, 3), ('minecraft:bone', 0, 1)]),
     'corcel_ossudo': ('Corcel Ossudo', 'Bony Steed', 'Montaria dos mortos-vivos. Dome com ossos.', None, 0, 0, 0,
                       [('minecraft:bone', 2, 4), ('minecraft:soul_sand', 0, 1)]),
+    'crocodilo_gigante': ('Crocodilo Gigante', 'Giant Crocodile', 'Montaria dos lizardfolk. Dome com peixe cru.',
+                          ['minecraft:swamp', 'minecraft:mangrove_swamp'], 8, 1, 2, [('minecraft:leather', 1, 3), ('minecraft:bone', 1, 2)]),
+    'dragonete': ('Dragonete', 'Dragonling', 'Montaria dos kobolds. Nasce de um ovo raro.', None, 0, 0, 0,
+                  [('minecraft:leather', 1, 2), ('minecraft:amethyst_shard', 0, 2)]),
 }
 
 
@@ -287,6 +291,14 @@ CAMPEOES = {
 }
 
 
+OVO_RARO = {'campeao_kobold': 0.35, 'aranha_cristal': 0.015}      # quem pode deixar o Ovo de Dragonete
+
+
+def ovo_raro(quem):
+    return [{"rolls": 1, "conditions": [{"condition": "minecraft:killed_by_player"}, {"condition": "minecraft:random_chance", "chance": OVO_RARO[quem]}],
+             "entries": [{"type": "minecraft:item", "name": "povosdomundo:ovo_de_dragonete"}]}] if quem in OVO_RARO else []
+
+
 def write_monstros(data_root):
     for race, (pt, en, bonus) in CAMPEOES.items():
         cid = 'campeao_' + race
@@ -294,7 +306,7 @@ def write_monstros(data_root):
             {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"povosdomundo:emblema_{race}"}]},
             {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"povosdomundo:pedra_runica_{race}"}]},
             {"rolls": 1, "entries": [{"type": "minecraft:item", "name": bonus, "functions": [
-                {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 5}}]}]}]})
+                {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 5}}]}]}] + ovo_raro(cid)})
         TX.ENTIDADES[cid] = (pt, en, f'Chefe {dict(anao='da cidade anã', elfo='da cidade élfica', orc='do acampamento orc', morto='das catacumbas', exilado='da nave caída').get(race, 'da cidade ' + race)}. Derrote-o para obter o Emblema.')
     for bid, (pt, en, desc, drops) in BO.FICHAS.items():
         write_json(os.path.join(data_root, 'povosdomundo/loot_tables/entities', bid + '.json'), {"type": "minecraft:entity", "pools": [
@@ -306,7 +318,7 @@ def write_monstros(data_root):
         "key": {"L": {"item": "minecraft:leather"}, "F": {"item": "minecraft:string"}, "C": {"item": "minecraft:copper_ingot"}},
         "result": {"item": "minecraft:saddle"}})
     # conquista escondida, usada pela missao do FTB Quests: domar qualquer montaria
-    montarias = ('lobo_gigante', 'javali_guerra', 'cervo_real', 'corcel_ossudo')
+    montarias = ('lobo_gigante', 'javali_guerra', 'cervo_real', 'corcel_ossudo', 'crocodilo_gigante', 'dragonete')
     write_json(os.path.join(data_root, 'povosdomundo/advancements/montaria.json'), {
         "criteria": {m: {"trigger": "minecraft:tame_animal", "conditions": {"entity": {"type": "povosdomundo:" + m}}} for m in montarias},
         "requirements": [list(montarias)]})
@@ -315,7 +327,7 @@ def write_monstros(data_root):
         pools = [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": item, "functions": [
             {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": a, "max": b}},
             {"function": "minecraft:looting_enchant", "count": {"type": "minecraft:uniform", "min": 0, "max": 1}}]}]}
-            for item, a, b in drops]
+            for item, a, b in drops] + ovo_raro(mid)
         write_json(os.path.join(data_root, 'povosdomundo/loot_tables/entities', mid + '.json'),
                    {"type": "minecraft:entity", "pools": pools})
         if biomes:

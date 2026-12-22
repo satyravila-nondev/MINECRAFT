@@ -251,6 +251,16 @@ public final class ModItems {
     public static final RegistryObject<Item> OVO_CORCEL_OSSUDO = ITEMS.register("ovo_corcel_ossudo",
             () -> new ForgeSpawnEggItem(ModEntities.CORCEL_OSSUDO, 0xCBC29E, 0x1F9684, new Item.Properties()));
 
+    public static final RegistryObject<Item> OVO_CROCODILO_GIGANTE = ITEMS.register("ovo_crocodilo_gigante",
+            () -> new ForgeSpawnEggItem(ModEntities.CROCODILO_GIGANTE, 0x275A49, 0xDE7230, new Item.Properties()));
+
+    public static final RegistryObject<Item> OVO_DRAGONETE = ITEMS.register("ovo_dragonete",
+            () -> new ForgeSpawnEggItem(ModEntities.DRAGONETE, 0x68301E, 0xF29A50, new Item.Properties()));
+
+    /** O ovo de verdade, que se acha e se choca; o de cima e o gerador do modo criativo. */
+    public static final RegistryObject<Item> OVO_DE_DRAGONETE = ITEMS.register("ovo_de_dragonete",
+            () -> new com.povosdomundo.item.OvoDragoneteItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
+
     private static RegistryObject<Item> sword(String name, ModTiers tier, int damage, float speed) {
         return ITEMS.register(name, () -> new SwordItem(tier, damage, speed, new Item.Properties()));
     }

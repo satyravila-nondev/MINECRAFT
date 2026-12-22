@@ -4,6 +4,7 @@ import com.povosdomundo.PovosDoMundo;
 import com.povosdomundo.entity.anim.Golpeador;
 import com.povosdomundo.entity.anim.Movimento;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -47,6 +48,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.ForgeEventFactory;
 
 import javax.annotation.Nullable;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * O que toda montaria dos povos tem em comum: doma pela comida favorita, usa a sela do jogo, varia de cor,
@@ -63,7 +66,11 @@ public abstract class Montaria extends AbstractHorse implements Golpeador {
     private static final double SELVAGEM = 0.10D, PIOR = 0.85D, MELHOR = 1.25D;
     private static final Attribute[] HERANCA = {Attributes.MAX_HEALTH, Attributes.MOVEMENT_SPEED, Attributes.JUMP_STRENGTH};
 
-    private int recarga = 0;
+    /** Quantos ticks a investida machuca quem estiver na frente. */
+    private static final int CORRIDA = 14;
+
+    private int recarga = 0, correndo = 0;
+    private final Set<Integer> atingidos = new HashSet<>();
 
     protected Montaria(EntityType<? extends Montaria> tipo, Level mundo) {
         super(tipo, mundo);
@@ -96,6 +103,16 @@ public abstract class Montaria extends AbstractHorse implements Golpeador {
 
     /** Inteligencia propria da especie, alem de pastar, seguir a comida, namorar e seguir os pais. */
     protected abstract void instintos();
+
+    /** Dano da investida em quem estiver na frente; 0 para quem nao atropela. */
+    protected float trombada() {
+        return 0.0F;
+    }
+
+    /** Verdadeiro para quem usa a habilidade tambem dentro da agua. */
+    protected boolean arrancaNaAgua() {
+        return false;
+    }
 
     /** Efeito da habilidade no servidor: som, dano, animacao. */
     protected void habilidade(ServerLevel mundo) {
@@ -135,6 +152,11 @@ public abstract class Montaria extends AbstractHorse implements Golpeador {
         this.setHealth(this.getMaxHealth());
     }
 
+    /** Atributos e cor ao acaso, para quem nasce sem passar pela natureza. */
+    public final void sortear(RandomSource sorte) {
+        randomizeAttributes(sorte);
+    }
+
     /** Valor da especie, o mesmo que o livro mostra. */
     @SuppressWarnings("unchecked")
     public final double padrao(Attribute a) {
@@ -165,6 +187,23 @@ public abstract class Montaria extends AbstractHorse implements Golpeador {
             filhote.setOwnerUUID(this.getOwnerUUID());
         }
         return filhote;
+    }
+
+    /** O que passa de pai para filho, para o ovo guardar. */
+    public final CompoundTag genes() {
+        CompoundTag g = new CompoundTag();
+        for (int i = 0; i < HERANCA.length; i++) g.putDouble("Gene" + i, this.getAttributeBaseValue(HERANCA[i]));
+        g.putInt("Cor", cor());
+        return g;
+    }
+
+    public final void genes(CompoundTag g) {
+        for (int i = 0; i < HERANCA.length; i++) {
+            double base = padrao(HERANCA[i]);
+            if (g.contains("Gene" + i)) this.getAttribute(HERANCA[i]).setBaseValue(Mth.clamp(g.getDouble("Gene" + i), base * PIOR, base * MELHOR));
+        }
+        this.setHealth(this.getMaxHealth());
+        cor(g.getInt("Cor"));
     }
 
     /** Media dos pais com um pouco de sorte, que puxa de leve para melhor, dentro do limite da especie. */
@@ -290,7 +329,12 @@ public abstract class Montaria extends AbstractHorse implements Golpeador {
         if (recarga > 0) return;
         super.handleStartJump(forca);
         recarga = Math.max(0, descanso() - 5);      // folga para o atraso da rede
-        if (this.level() instanceof ServerLevel mundo) habilidade(mundo);
+        if (!(this.level() instanceof ServerLevel mundo)) return;
+        if (trombada() > 0.0F) {
+            correndo = CORRIDA;
+            atingidos.clear();
+        }
+        habilidade(mundo);
     }
 
     /** Roda em quem controla o movimento, que e o cliente do jogador. */
@@ -298,6 +342,20 @@ public abstract class Montaria extends AbstractHorse implements Golpeador {
     protected void executeRidersJump(float forca, Vec3 rumo) {
         super.executeRidersJump(forca, rumo);
         recarga = descanso();
+    }
+
+    private void atropelar(ServerLevel mundo) {
+        correndo--;
+        LivingEntity guia = this.getControllingPassenger();
+        Vec3 frente = Vec3.directionFromRotation(0.0F, this.getYRot());
+        for (LivingEntity e : mundo.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.5D, 0.2D, 0.5D).move(frente.scale(0.8D)))) {
+            if (e == this || e == guia || !this.canAttack(e) || e.isAlliedTo(this) || e instanceof Montaria m && m.isTamed()) continue;
+            if (guia instanceof Player p && e instanceof Player outro && !p.canHarmPlayer(outro) || !atingidos.add(e.getId())) continue;
+            e.hurt(guia == null ? this.damageSources().mobAttack(this) : this.damageSources().mobAttack(guia), trombada());
+            e.push(frente.x * 1.4D, 0.45D, frente.z * 1.4D);
+            e.hurtMarked = true;
+        }
+        if (correndo % 2 == 0) mundo.sendParticles(this.isInWater() ? ParticleTypes.BUBBLE : ParticleTypes.CLOUD, this.getX(), this.getY() + 0.1D, this.getZ(), 3, 0.4D, 0.0D, 0.4D, 0.0D);
     }
 
     /** Arrancada para onde o montador olha, rente ao chao. */
@@ -312,6 +370,10 @@ public abstract class Montaria extends AbstractHorse implements Golpeador {
     /** Atravessa rios nadando na superficie em vez de afundar com o montador. */
     @Override
     protected void tickRidden(Player p, Vec3 rumo) {
+        if (arrancaNaAgua() && this.isInWater() && this.playerJumpPendingScale > 0.0F && this.isControlledByLocalInstance()) {
+            executeRidersJump(this.playerJumpPendingScale, rumo);      // o jogo so pula com os pes no chao
+            this.playerJumpPendingScale = 0.0F;
+        }
         super.tickRidden(p, rumo);
         if (nada() && this.isControlledByLocalInstance() && this.isInWater() && this.getFluidHeight(net.minecraft.tags.FluidTags.WATER) > this.getFluidJumpThreshold()) {
             this.setDeltaMovement(this.getDeltaMovement().add(0.0D, 0.04D, 0.0D));
@@ -331,6 +393,7 @@ public abstract class Montaria extends AbstractHorse implements Golpeador {
     @Override
     public void aiStep() {
         super.aiStep();
+        if (correndo > 0 && this.level() instanceof ServerLevel mundo) atropelar(mundo);
         if (!this.level().isClientSide && this.getControllingPassenger() instanceof Player) this.setTarget(null);      // quem manda e o montador
     }
 

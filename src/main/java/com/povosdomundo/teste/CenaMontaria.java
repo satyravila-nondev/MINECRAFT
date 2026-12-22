@@ -23,7 +23,8 @@ final class CenaMontaria {
     private static final List<Montaria> BICHOS = new ArrayList<>();
 
     private static List<EntityType<? extends Montaria>> tipos() {
-        return List.of(ModEntities.LOBO_GIGANTE.get(), ModEntities.JAVALI_GUERRA.get(), ModEntities.CERVO_REAL.get(), ModEntities.CORCEL_OSSUDO.get());
+        return List.of(ModEntities.LOBO_GIGANTE.get(), ModEntities.JAVALI_GUERRA.get(), ModEntities.CERVO_REAL.get(), ModEntities.CORCEL_OSSUDO.get(),
+                ModEntities.CROCODILO_GIGANTE.get(), ModEntities.DRAGONETE.get());
     }
 
     private static int limpar(ServerPlayer p) {
@@ -54,21 +55,21 @@ final class CenaMontaria {
     /** As quatro especies lado a lado, sem sela, com um filhote de cada que tem. */
     static void familia(ServerPlayer p) {
         int y = limpar(p);
-        for (int i = 0; i < 4; i++) {
-            Montaria b = criar(p.serverLevel(), tipos().get(i), X + 6.0D - i * 4.0D, y, Z + 1.0D, 0, false, false);
-            if (b.procria()) criar(p.serverLevel(), tipos().get(i), X + 4.2D - i * 4.0D, y, Z - 1.0D, 1, false, true);
+        for (int i = 0; i < 6; i++) {
+            Montaria b = criar(p.serverLevel(), tipos().get(i), X + 10.0D - i * 4.0D, y, Z + 1.0D, 0, false, false);
+            if (b.procria()) criar(p.serverLevel(), tipos().get(i), X + 8.2D - i * 4.0D, y, Z - 1.0D, 1, false, true);
         }
         p.setGameMode(GameType.SPECTATOR);
-        p.teleportTo(p.serverLevel(), X + 0.5D, y + 1.6D, Z - 9.5D, 0.0F, 9.0F);
+        p.teleportTo(p.serverLevel(), X + 0.5D, y + 2.4D, Z - 13.0D, 0.0F, 10.0F);
     }
 
     static void cores(ServerPlayer p) {
         int y = limpar(p);
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 6; i++) {
             int n = tipos().get(i).create(p.serverLevel()).cores();
-            for (int c = 0; c < n; c++) criar(p.serverLevel(), tipos().get(i), X + 6.0D - i * 4.0D, y, Z + c * 3.5D, c, true, false);
+            for (int c = 0; c < n; c++) criar(p.serverLevel(), tipos().get(i), X + 10.0D - i * 4.0D, y, Z + c * 3.5D, c, true, false);
         }
-        p.teleportTo(p.serverLevel(), X + 0.5D, y + 5.0D, Z - 9.0D, 0.0F, 24.0F);
+        p.teleportTo(p.serverLevel(), X + 0.5D, y + 6.5D, Z - 12.0D, 0.0F, 24.0F);
     }
 
     static void montar(ServerPlayer p, int qual) {
@@ -80,6 +81,22 @@ final class CenaMontaria {
         b.setNoAi(false);
         b.setYRot(0.0F);
         p.startRiding(b, true);
+    }
+
+    /** Em cima do dragonete, no ar, com o olhar um pouco para o alto. */
+    static void voar(ServerPlayer p) {
+        montar(p, 5);
+        var d = (com.povosdomundo.entity.montaria.Dragonete) BICHOS.get(0);
+        d.moveTo(X + 0.5D, d.getY() + 9.0D, Z + 0.5D, 0.0F, 0.0F);
+        d.decolar();
+    }
+
+    /** Um lago raso e o crocodilo na superficie. */
+    static void nadar(ServerPlayer p) {
+        int y = limpar(p);
+        for (var q : net.minecraft.core.BlockPos.betweenClosed(X - 9, y - 3, Z - 9, X + 9, y - 1, Z + 9)) p.serverLevel().setBlock(q, net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2);
+        montar(p, 4);
+        BICHOS.get(0).moveTo(X + 0.5D, y - 1.0D, Z + 0.5D, 0.0F, 0.0F);
     }
 
     static void camera(CameraType tipo) {

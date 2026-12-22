@@ -1950,6 +1950,49 @@
 			]
 			optional: true
 		}
+		{
+			id: "50564D00000000FA"
+			title: "Ainda está quente"
+			x: -6.0d
+			y: 0.0d
+			icon: "povosdomundo:ovo_de_dragonete"
+			shape: "diamond"
+			size: 1.5d
+			description: [
+				"O Campeão kobold dorme em cima de alguma coisa. As aranhas de cristal também gostam de roubar uma dessas."
+				""
+				"Se achar o ovo, não ponha na panela. Ponha em cima de um bloco de magma."
+			]
+			dependencies: [
+				"50564D00000000EC"
+			]
+			tasks: [
+				{
+					id: "50564D00000000F6"
+					type: "item"
+					item: "povosdomundo:ovo_de_dragonete"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D00000000F7"
+					type: "item"
+					item: "minecraft:magma_block"
+				}
+				{
+					id: "50564D00000000F8"
+					type: "item"
+					item: "minecraft:cooked_beef"
+					count: 16
+				}
+				{
+					id: "50564D00000000F9"
+					type: "xp"
+					xp: 500
+				}
+			]
+			optional: true
+		}
 	]
 	quest_links: []
 }

@@ -31,6 +31,22 @@
           "type": "povosdomundo:corcel_ossudo"
         }
       }
+    },
+    "crocodilo_gigante": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": {
+          "type": "povosdomundo:crocodilo_gigante"
+        }
+      }
+    },
+    "dragonete": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": {
+          "type": "povosdomundo:dragonete"
+        }
+      }
     }
   },
   "requirements": [
@@ -38,7 +54,9 @@
       "lobo_gigante",
       "javali_guerra",
       "cervo_real",
-      "corcel_ossudo"
+      "corcel_ossudo",
+      "crocodilo_gigante",
+      "dragonete"
     ]
   ]
 }

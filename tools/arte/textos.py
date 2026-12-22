@@ -46,6 +46,7 @@ ITENS = {
     'lanca_luar': ('Lança do Luar', 'Moonlight Spear', 'Botão direito: salta para onde você olha, sem se machucar na queda.'),
     'machadinha_provocador': ('Machadinha do Provocador', "Taunter's Hatchet", 'Botão direito: chama os monstros para você e deixa sua pele mais dura.'),
     'testemunho_lich': ('Testemunho do Lich', "Lich's Testimony", 'Botão direito: ler. Leve ao Altar dos Povos com os 8 Emblemas.'),
+    'ovo_de_dragonete': ('Ovo de Dragonete', 'Dragonling Egg', 'Ainda está quente. Ponha em cima de um bloco de magma para chocar.'),
     'orbe_quas': ('Orbe Quas', 'Quas Orb', 'O gelo do Invoker. Fria até através da luva.'),
     'orbe_wex': ('Orbe Wex', 'Wex Orb', 'A tempestade do Invoker. Zumbe sem parar.'),
     'orbe_exort': ('Orbe Exort', 'Exort Orb', 'O fogo do Invoker. Não queima quem a venceu.'),

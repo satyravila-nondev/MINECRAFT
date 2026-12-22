@@ -3,6 +3,7 @@ package com.povosdomundo.client;
 import com.povosdomundo.entity.anim.Golpe;
 import com.povosdomundo.entity.anim.Golpeador;
 import com.povosdomundo.entity.anim.Movimento;
+import com.povosdomundo.entity.montaria.Dragonete;
 import com.povosdomundo.entity.montaria.Montaria;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -99,7 +100,7 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
                 cabeca = bote * 0.30F - golpe * 0.40F + corrida * 0.25F;
                 inclinar(bote * 0.08F - golpe * 0.10F, 0.0F, 0.0F);
             }
-            case "cervo_real", "corcel_ossudo" -> {
+            case "cervo_real", "corcel_ossudo", "dragonete" -> {
                 cabeca = bote * 0.35F - golpe * 0.45F;
                 inclinar(-bote * 0.12F + golpe * 0.08F, 0.0F, 0.0F);
             }
@@ -112,6 +113,13 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
             }
         }
         walk = Math.max(walk, corrida * 0.9F);
+        float asas = 0.0F, bate = 0.0F;
+        if (entity instanceof Dragonete d) {      // recolhidas no chao; no ar batem, e mais devagar quando ele so plana
+            asas = d.asas(ageInTicks - entity.tickCount);
+            bate = Mth.sin(ageInTicks * (d.folego() > 0 ? 0.55F : 0.20F));
+            walk *= 1.0F - asas;
+            root.y -= asas * bate * 1.5F;
+        }
         ModelPart cranio = null, cauda = null;
         for (Anim a : anims) {
             ModelPart p = a.part;
@@ -124,7 +132,13 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
                 case "leg" -> {
                     p.xRot += Mth.cos(step + a.phase) * (felino ? 0.8F : 1.1F + corrida * 0.4F) * walk;
                     p.xRot += (a.dianteira ? -1.15F : 1.05F) * estica + (a.dianteira ? -0.45F : 0.45F) * abaixa;
+                    p.xRot += asas * (a.dianteira ? 0.7F : 1.0F);
                     if (urso) p.xRot += a.dianteira ? -ergue * 0.55F - (a.phase == 0.0F ? patada * 0.9F : 0.0F) : ergue * 0.62F;
+                }
+                case "asa" -> {
+                    float lado = p.x < 0.0F ? 1.0F : -1.0F;
+                    p.zRot += lado * Mth.lerp(asas, 1.15F, 0.15F + bate * 0.55F);
+                    p.yRot += lado * Mth.lerp(asas, 1.25F, 0.15F);
                 }
                 case "sela" -> p.visible = !(entity instanceof Montaria m) || m.mostraSela();
                 case "spider" -> {

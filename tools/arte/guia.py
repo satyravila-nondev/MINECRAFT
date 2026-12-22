@@ -28,7 +28,10 @@ INTERFACE = {
               'montaria.povosdomundo.selvagem.lobo_gigante': 'Ele fareja a sua mão. Ofereça carne crua.',
               'montaria.povosdomundo.selvagem.javali_guerra': 'Ele bufa. Ofereça cenoura, batata ou beterraba.',
               'montaria.povosdomundo.selvagem.cervo_real': 'Ele observa você. Ofereça maçã ou frutinhas.',
-              'montaria.povosdomundo.selvagem.corcel_ossudo': 'Os olhos dele acendem. Ofereça um osso.'},
+              'montaria.povosdomundo.selvagem.corcel_ossudo': 'Os olhos dele acendem. Ofereça um osso.',
+              'montaria.povosdomundo.selvagem.crocodilo_gigante': 'Ele abre um olho. Ofereça peixe cru.',
+              'montaria.povosdomundo.selvagem.dragonete': 'Ele solta fumaça. Ofereça carne assada.',
+              'montaria.povosdomundo.folego': 'Fôlego', 'montaria.povosdomundo.ovo_frio': 'O ovo precisa de calor. Use em cima de um bloco de magma.'},
     'en_us': {'item.povosdomundo.livro_dos_povos': 'Book of the Peoples',
               'tooltip.povosdomundo.livro_dos_povos': 'All about the peoples, the creatures and the cards.',
               T + 'indice': 'Contents', T + 'vida': 'Health %s', T + 'ataque': 'Attack %s', T + 'defesa': 'Defense %s',
@@ -41,7 +44,10 @@ INTERFACE = {
               'montaria.povosdomundo.selvagem.lobo_gigante': 'It sniffs your hand. Offer raw meat.',
               'montaria.povosdomundo.selvagem.javali_guerra': 'It snorts. Offer a carrot, potato or beetroot.',
               'montaria.povosdomundo.selvagem.cervo_real': 'It watches you. Offer an apple or berries.',
-              'montaria.povosdomundo.selvagem.corcel_ossudo': 'Its eyes light up. Offer a bone.'},
+              'montaria.povosdomundo.selvagem.corcel_ossudo': 'Its eyes light up. Offer a bone.',
+              'montaria.povosdomundo.selvagem.crocodilo_gigante': 'It opens one eye. Offer raw fish.',
+              'montaria.povosdomundo.selvagem.dragonete': 'It puffs smoke. Offer cooked meat.',
+              'montaria.povosdomundo.folego': 'Breath', 'montaria.povosdomundo.ovo_frio': 'The egg needs heat. Use it on top of a magma block.'},
 }
 
 ABERTURA = ('Oito povos dividem este mundo e nenhum confia no outro. Todos contam a mesma história: um portal se abriu, um portal se fechou, e a culpa foi do vizinho.\n\n'
@@ -244,6 +250,12 @@ PAGINAS = {
                    'Vive em florestas claras e prados. Doma com maçã ou frutinhas. Pula muros altos e cai do próprio salto sem se machucar. Foge de briga.'),
     'corcel_ossudo': (None, 'Puxou a carruagem do Rei da Cripta e nunca recebeu ordem de parar.\n\n'
                       'Está nas catacumbas, no ossário e no poço das almas. Doma com osso. Não cansa, anda no fundo da água e não tem filhotes. Poções de cura o machucam.'),
+    'crocodilo_gigante': (None, 'Primo enorme do crocodilo do pântano, e bem mais calmo. Os lizardfolk atravessam o mangue em cima dele.\n\n'
+                          'Vive em pântanos e mangues. Doma com peixe cru. Lento na terra, é o mais rápido na água. Fica na superfície; olhe para baixo para mergulhar. A tecla de pulo dá um bote que morde quem estiver na frente.'),
+    'dragonete': (None, 'Os kobolds juram que descendem de dragões. O dragonete nunca confirmou.\n\n'
+                  '§lO ovo§r\nÉ raro. Às vezes está com o Campeão kobold e, muito de vez em quando, com uma Aranha de Cristal. Use o ovo em cima de um bloco de magma: o filhote já nasce seu. Carne assada o faz crescer mais depressa.\n\n'
+                  '§lVoar§r\nA tecla de pulo levanta voo. Ele vai para onde você olha. O fôlego dura uns 25 segundos e volta no chão, no mesmo tempo. Sem fôlego, ele desce planando, e ninguém se machuca na queda.\n\n'
+                  '§lFamília§r\nUm casal alimentado deixa um ovo, que já guarda o que o filhote herdou.'),
 
     'cartas': ('Como conseguir',
                'Toda criatura dos povos pode deixar a sua carta ao ser derrotada. É raro, e quanto maior o nível, mais raro.\n\n'
@@ -567,6 +579,10 @@ def missoes():
     quest('O deus exilado', 40, -2, ['Dizem que um dos deuses não atravessou com os outros. Caiu no End, e as duas cabeças dele discutem até hoje.', '',
           'Vença o Jakiro e escute o que ele tem a dizer. Dá para abrir o portal sem ele, mas você vai saber menos.'],
           [{'id': novo(), 'type': 'advancement', 'advancement': 'minecraft:end/kill_dragon', 'criterion': ''}], [item('minecraft:diamond', 8), item('minecraft:golden_apple', 4), xp(2000)], [cinco], 'minecraft:dragon_egg', 'diamond', 1.5)
+    quests[-1]['optional'] = True
+    quest('Ainda está quente', -6, 0, ['O Campeão kobold dorme em cima de alguma coisa. As aranhas de cristal também gostam de roubar uma dessas.', '',
+          'Se achar o ovo, não ponha na panela. Ponha em cima de um bloco de magma.'], [item_tarefa(MOD + 'ovo_de_dragonete')],
+          [item('minecraft:magma_block'), item('minecraft:cooked_beef', 16), xp(500)], [sela], MOD + 'ovo_de_dragonete', 'diamond', 1.5)
     quests[-1]['optional'] = True
     capitulo = {'id': capitulo_id, 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Povos do Mundo', 'icon': MOD + 'emblema_elfo',
                 'subtitle': ['O Pacto Quebrado'], 'default_quest_shape': '', 'default_hide_dependency_lines': False, 'quests': quests, 'quest_links': []}

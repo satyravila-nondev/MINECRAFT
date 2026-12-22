@@ -1,6 +1,11 @@
-# Povos do Mundo – v0.24.0 (Forge 1.20.1)
+# Povos do Mundo – v0.25.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.25.0:
+- Crocodilo gigante, montaria dos lizardfolk: pântanos e mangues, doma com peixe cru. Lento na terra e o mais rápido na água; mergulha para onde você olha e morde com a tecla de pulo.
+- Dragonete, montaria dos kobolds: voa por uns 25 segundos e descansa no chão. Nasce do Ovo de Dragonete, raro, que choca em cima de um bloco de magma.
+- O ovo pode vir do Campeão kobold (35%) ou de uma Aranha de Cristal (1,5%). Um casal de dragonetes também deixa um ovo, já com a herança dos pais.
+
 Novidades da v0.24.0:
 - Montarias de terra: lobo gigante (taiga e floresta escura), cervo real (florestas claras e prados), corcel ossudo (catacumbas) e o javali de guerra, que agora também pode ser domado.
 - Doma com a comida favorita, usa a sela do jogo e abre a bagagem com o jogador agachado. A sela ganhou receita: 5 couros, 1 linha e 2 cobres.

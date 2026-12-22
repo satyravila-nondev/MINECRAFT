@@ -16,6 +16,8 @@ import com.povosdomundo.entity.boss.UrsoEspiritual;
 import com.povosdomundo.entity.boss.Pudge;
 import com.povosdomundo.entity.montaria.CervoReal;
 import com.povosdomundo.entity.montaria.CorcelOssudo;
+import com.povosdomundo.entity.montaria.CrocodiloGigante;
+import com.povosdomundo.entity.montaria.Dragonete;
 import com.povosdomundo.entity.montaria.LoboGigante;
 import com.povosdomundo.entity.montaria.Montaria;
 import com.povosdomundo.entity.monster.AranhaCristal;
@@ -100,6 +102,10 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<CervoReal>> CERVO_REAL = montaria("cervo_real", CervoReal::new, 1.3F, 1.7F);
     public static final RegistryObject<EntityType<CorcelOssudo>> CORCEL_OSSUDO = montaria("corcel_ossudo", CorcelOssudo::new, 1.4F, 1.6F);
 
+    public static final RegistryObject<EntityType<CrocodiloGigante>> CROCODILO_GIGANTE = montaria("crocodilo_gigante", CrocodiloGigante::new, 1.9F, 1.1F);
+    public static final RegistryObject<EntityType<Dragonete>> DRAGONETE = ENTITIES.register("dragonete",
+            () -> EntityType.Builder.of(Dragonete::new, MobCategory.CREATURE).sized(1.5F, 1.7F).fireImmune().clientTrackingRange(10).build("dragonete"));
+
     // bosses da arena, chamados pelos selos (portal/Chamado)
     public static final RegistryObject<EntityType<Pudge>> PUDGE = ENTITIES.register("pudge",
             () -> EntityType.Builder.of(Pudge::new, MobCategory.MONSTER).sized(1.9F, 3.1F).fireImmune().clientTrackingRange(12).build("pudge"));
@@ -183,6 +189,8 @@ public final class ModEntities {
         event.put(LOBO_GIGANTE.get(), LoboGigante.createAttributes().build());
         event.put(CERVO_REAL.get(), CervoReal.createAttributes().build());
         event.put(CORCEL_OSSUDO.get(), CorcelOssudo.createAttributes().build());
+        event.put(CROCODILO_GIGANTE.get(), CrocodiloGigante.createAttributes().build());
+        event.put(DRAGONETE.get(), Dragonete.createAttributes().build());
     }
 
     @SubscribeEvent
@@ -195,6 +203,9 @@ public final class ModEntities {
             event.register(montaria, SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     Animal::checkAnimalSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
         }
+        event.register(CROCODILO_GIGANTE.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,      // vive na lama, nao so na grama
+                (type, level, reason, pos, random) -> level.getBlockState(pos.below()).isSolid() && level.getRawBrightness(pos, 0) > 8,
+                SpawnPlacementRegisterEvent.Operation.REPLACE);
         // guerreiros de povos hostis surgem no escuro, como os zumbis
         for (WarriorType w : WarriorType.values()) {
             if (!w.race.hostil()) continue;
