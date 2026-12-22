@@ -745,6 +745,153 @@ def axe():
     return t.im
 
 
+def lich():
+    """Trono de gelo numa caverna: picos azuis, runas acesas, neve caindo e uma fenda com luz atras."""
+    t = Tela(ceu('060A22', '142A5C', '3C78B0'), 21)
+    t.brilho(128, 70, 84, '6CD8FF', .75)
+
+    def lanca(d, x, base, alt, l, c0, c1, c2):
+        d.polygon([(x - l, base), (x - l * .5, base - alt * .7), (x, base - alt), (x, base)], fill=c0)
+        d.polygon([(x, base), (x, base - alt), (x + l * .6, base - alt * .62), (x + l, base)], fill=c1)
+        d.line([(x - l * .5, base - alt * .7), (x, base - alt)], fill=c2); d.line([(x, base - alt), (x, base)], fill=c2)
+
+    def fundo(d):
+        for x, a, l in ((6, 128, 24), (40, 92, 18), (66, 112, 15), (252, 134, 26), (214, 98, 18), (190, 116, 15)):
+            lanca(d, x, 146, a, l, (40, 78, 132, 255), (24, 48, 94, 255), (120, 190, 226, 255))
+        for x, a, l in ((22, 60, 9), (84, 34, 7), (150, 28, 7), (176, 46, 8), (234, 54, 10), (52, 26, 6)):      # estalactites
+            d.polygon([(x - l, 0), (x + l, 0), (x, a)], fill=(28, 56, 104, 255)); d.line((x - l, 0, x, a), fill=(110, 178, 218, 255))
+    t.camada(fundo); t.nevoa(128, 18, '6AB4E0', .5)
+
+    def trono(d):
+        for q in (-1, 1):
+            for k, (dx, a) in enumerate(((20, 92), (30, 74), (40, 54))):
+                lanca(d, 128 + q * dx, 146, a, 9 - k, (112, 184, 220, 255), (62, 116, 170, 255), (226, 248, 255, 255))
+        d.polygon([(104, 146), (108, 52), (128, 34), (148, 52), (152, 146)], fill=(52, 100, 156, 255)); d.line([(104, 146), (108, 52), (128, 34), (148, 52), (152, 146)], fill=(190, 234, 250, 255), width=2)
+        d.polygon([(112, 140), (115, 58), (128, 46), (141, 58), (144, 140)], fill=(26, 48, 98, 255))
+        for y in (62, 80, 98):
+            d.polygon([(128, y), (133, y + 6), (128, y + 12), (123, y + 6)], outline=(130, 236, 255, 255)); d.point((128, y + 6), fill=(255, 255, 255, 255))
+    t.camada(trono); t.brilho(128, 80, 40, '7CE8FF', .5)
+    t.chao(142, 'A8D8EE', '2C5890')
+
+    def frente(d):
+        for x, y, a, l in ((14, 172, 46, 12), (36, 172, 26, 8), (242, 172, 52, 13), (218, 172, 28, 8), (62, 170, 14, 5), (196, 170, 16, 5)):
+            lanca(d, x, y, a, l, (176, 226, 244, 255), (88, 150, 200, 255), (250, 255, 255, 255))
+        for x0, y0 in ((90, 156), (150, 162), (128, 151)):                    # rachaduras acesas no gelo
+            x, y = x0, y0
+            for _ in range(7):
+                nx, ny = x + int(t.rnd.integers(-9, 12)), y + int(t.rnd.integers(-3, 4)); d.line((x, y, nx, ny), fill=(214, 250, 255, 255)); x, y = nx, ny
+        for _ in range(130):
+            x, y = int(t.rnd.integers(0, CW)), int(t.rnd.integers(0, CH)); d.rectangle((x, y, x + x % 2, y + x % 2), fill=(236, 250, 255, 210))
+    t.camada(frente); t.brilho(128, 156, 34, '7CE8FF', .4)
+    return t.im
+
+
+def mirana():
+    """Templo da lua: lua enorme, estrelas cadentes, colunas de marmore e bosque prateado."""
+    t = Tela(ceu('0A0C2C', '20285E', '6A6CB0'), 22)
+
+    def estrelas(d):
+        for _ in range(130):
+            x, y, v = int(t.rnd.integers(0, CW)), int(t.rnd.integers(0, 120)), int(t.rnd.integers(130, 256)); d.point((x, y), fill=(v, v, 255, 255))
+        for x, y in ((24, 26), (228, 20), (204, 60), (46, 66)):
+            d.line((x - 3, y, x + 3, y), fill=(236, 240, 255, 255)); d.line((x, y - 3, x, y + 3), fill=(236, 240, 255, 255))
+    t.camada(estrelas); t.brilho(128, 66, 92, 'AFC4FF', .8)
+
+    def lua(d):
+        d.ellipse((74, 10, 182, 118), fill=(226, 232, 250, 255)); d.ellipse((80, 14, 180, 114), fill=(240, 244, 255, 255))
+        for x, y, r in ((104, 44, 11), (140, 32, 7), (152, 70, 13), (116, 84, 9), (94, 70, 5), (134, 58, 5)):
+            d.ellipse((x - r, y - r, x + r, y + r), fill=(204, 212, 238, 255)); d.arc((x - r, y - r, x + r, y + r), 20, 200, fill=(250, 252, 255, 255))
+    t.camada(lua)
+
+    def cadentes(d):
+        for x, y, c in ((38, 18, 34), (212, 8, 42), (232, 74, 26), (20, 78, 24)):
+            for k in range(c):
+                d.point((x + k, y + k * .55), fill=(210, 230, 255, int(230 * k / c)))
+            d.ellipse((x + c - 1, y + c * .55 - 1, x + c + 2, y + c * .55 + 2), fill=(255, 255, 255, 255))
+    t.camada(cadentes)
+
+    def bosque(d):
+        for x in range(-6, CW + 10, 11):
+            a = int(t.rnd.integers(26, 54)); c = int(t.rnd.integers(-8, 9))
+            for k in range(4):
+                y = 140 - a + k * a * .22; l = 4 + k * 3; d.polygon([(x - l, y + a * .34), (x, y), (x + l, y + a * .34)], fill=(52 + c, 64 + c, 118 + c, 255)); d.line((x - l, y + a * .34, x, y), fill=(120 + c, 138 + c, 194 + c, 255))
+    t.camada(bosque); t.nevoa(130, 14, 'A8B4EE', .5)
+
+    def coluna(d, x, topo, l, quebrada=False):
+        d.rectangle((x - l, topo, x + l, 150), fill=(206, 212, 232, 255)); d.rectangle((x + l * .4, topo, x + l, 150), fill=(140, 148, 188, 255))
+        for k in range(-l + 3, l, 4):
+            d.line((x + k, topo, x + k, 150), fill=(162, 170, 206, 255))
+        d.line((x - l, topo, x - l, 150), fill=(250, 252, 255, 255)); d.rectangle((x - l - 3, 144, x + l + 3, 151), fill=(184, 192, 220, 255)); d.line((x - l - 3, 144, x + l + 3, 144), fill=(250, 252, 255, 255))
+        if quebrada:
+            d.polygon([(x - l, topo), (x - l, topo - 7), (x - 2, topo - 2), (x + 3, topo - 9), (x + l, topo)], fill=(206, 212, 232, 255))
+        else:
+            d.rectangle((x - l - 3, topo - 6, x + l + 3, topo), fill=(222, 228, 244, 255)); d.rectangle((x - l - 3, topo - 1, x + l + 3, topo), fill=(214, 172, 84, 255))
+    t.camada(lambda d: [coluna(d, 58, 60, 8), coluna(d, 198, 60, 8), coluna(d, 22, 40, 11), coluna(d, 234, 84, 11, True)])
+    t.chao(144, '8E9CD0', '2E3870')
+
+    def frente(d):
+        d.ellipse((66, 146, 190, 170), outline=(236, 214, 150, 255), width=2); d.ellipse((78, 149, 178, 167), outline=(190, 202, 240, 255))
+        d.arc((108, 152, 148, 164), 60, 300, fill=(255, 240, 190, 255), width=2)
+        for _ in range(90):
+            x, y = int(t.rnd.integers(0, CW)), int(t.rnd.integers(146, CH)); d.line((x, y, x + int(t.rnd.integers(-2, 3)), y - 4), fill=((168, 184, 232, 255), (86, 100, 164, 255))[x % 2])
+        for _ in range(40):
+            x, y = int(t.rnd.integers(0, CW)), int(t.rnd.integers(80, CH)); d.point((x, y), fill=(226, 240, 255, 255))
+    t.camada(frente); t.brilho(128, 156, 48, 'AFC4FF', .4)
+    return t.im
+
+
+def lone_druid():
+    """Clareira antiga: troncos gigantes, raios de sol, pedras com runas verdes e vaga-lumes."""
+    t = Tela(ceu('0C2010', '2E5A24', '9AB848'), 23)
+    t.brilho(140, 50, 90, 'F4F0A0', .8)
+
+    def longe(d):
+        for x in range(-4, CW, 15):
+            l = int(t.rnd.integers(3, 7)); d.rectangle((x, 0, x + l, 146), fill=(66, 104, 52, 255)); d.line((x, 0, x, 146), fill=(112, 150, 74, 255))
+    t.camada(longe); t.nevoa(104, 34, 'C8DC78', .5)
+
+    def raios(d):
+        for x, l in ((150, 18), (186, 12), (112, 14), (222, 16)):
+            d.polygon([(x, 0), (x + l, 0), (x + l - 58, 150), (x - 76, 150)], fill=(250, 246, 170, 46))
+    t.camada(raios)
+
+    def tronco(d, x, l):
+        d.polygon([(x - l, 0), (x + l, 0), (x + l * .9, 110), (x + l * 1.7, 150), (x - l * 1.7, 150), (x - l * .9, 110)], fill=(64, 42, 26, 255))
+        d.polygon([(x + l * .3, 0), (x + l, 0), (x + l * .9, 110), (x + l * 1.7, 150), (x + l * .4, 150)], fill=(40, 26, 18, 255))
+        for k in range(9):
+            a, y = x - l + int(t.rnd.integers(1, 2 * l)), int(t.rnd.integers(0, 110)); d.line((a, y, a + int(t.rnd.integers(-2, 3)), y + int(t.rnd.integers(10, 34))), fill=((102, 70, 42, 255), (30, 18, 12, 255))[k % 2])
+        for k in range(14):
+            a, y = x - l + int(t.rnd.integers(0, 2 * l)), int(t.rnd.integers(20, 146)); d.ellipse((a - 4, y - 2, a + 4, y + 2), fill=((78, 128, 44, 255), (54, 96, 34, 255))[k % 2])
+        d.line((x - l, 0, x - l * .9, 110), fill=(142, 106, 62, 255))
+    t.camada(lambda d: [tronco(d, 20, 17), tronco(d, 240, 19), tronco(d, 76, 8), tronco(d, 192, 9)])
+
+    def copa(d):
+        for _ in range(150):
+            x, y = int(t.rnd.integers(-6, CW + 6)), int(t.rnd.integers(-6, 26)); r = int(t.rnd.integers(4, 10)); d.ellipse((x - r, y - r * .7, x + r, y + r * .7), fill=((36, 74, 28, 255), (58, 108, 38, 255), (92, 146, 50, 255))[(x + y) % 3])
+    t.camada(copa)
+    t.chao(142, '5C8A34', '22381A')
+
+    def menir(d, x, y, l, a):
+        d.polygon([(x - l, y), (x - l * .9, y - a * .8), (x - l * .2, y - a), (x + l * .7, y - a * .86), (x + l, y)], fill=(122, 130, 116, 255))
+        d.polygon([(x + l * .3, y), (x + l * .3, y - a * .92), (x + l * .7, y - a * .86), (x + l, y)], fill=(80, 88, 80, 255)); d.line([(x - l, y), (x - l * .9, y - a * .8), (x - l * .2, y - a)], fill=(188, 196, 170, 255))
+        d.polygon([(x - l, y - a * .8), (x - l * .2, y - a - 2), (x + l * .7, y - a * .88), (x + l * .2, y - a * .76), (x - l * .4, y - a * .72)], fill=(84, 138, 46, 255))
+        for k, s in enumerate(((-3, 0), (3, 0), (0, -4))):
+            q = y - a * (.24 + .2 * k); d.line([(x - 4, q + s[0]), (x, q - 4), (x + 3, q + s[1])], fill=(130, 255, 160, 255), width=2)
+        d.ellipse((x - l - 4, y - 3, x + l + 4, y + 4), fill=(56, 92, 32, 255))
+    t.brilho(52, 130, 26, '4CF088', .55); t.brilho(210, 128, 26, '4CF088', .55)
+    t.camada(lambda d: [menir(d, 104, 148, 7, 34), menir(d, 156, 148, 7, 30), menir(d, 48, 158, 12, 58), menir(d, 212, 158, 12, 62)])
+
+    def frente(d):
+        for _ in range(150):
+            x, y = int(t.rnd.integers(0, CW)), int(t.rnd.integers(148, CH)); d.line((x, y, x + int(t.rnd.integers(-3, 4)), y - int(t.rnd.integers(4, 9))), fill=((124, 176, 62, 255), (62, 104, 36, 255), (38, 70, 26, 255))[x % 3])
+        for x, y in ((86, 166), (92, 162), (178, 165), (24, 168)):                # cogumelos
+            d.line((x, y, x, y - 5), fill=(232, 222, 196, 255), width=2); d.pieslice((x - 5, y - 10, x + 5, y), 180, 360, fill=(188, 52, 38, 255)); d.point((x - 2, y - 7), fill=(255, 244, 226, 255)); d.point((x + 2, y - 6), fill=(255, 244, 226, 255))
+    t.camada(frente)
+    for x, y in ((90, 96), (166, 84), (124, 120), (62, 74), (196, 104), (142, 60), (232, 134), (16, 122)):
+        t.brilho(x, y, 7, 'E8FF80', .8); t.camada(lambda d, x=x, y=y: d.rectangle((x, y, x + 1, y + 1), fill=(255, 255, 200, 255)))
+    return t.im
+
+
 BOSSES = {'pudge': pudge, 'axe': axe}
 CENARIOS = {'goblin': goblin, 'kobold': kobold, 'lizardfolk': lizardfolk, 'anao': anao, 'elfo': elfo, 'orc': orc, 'morto': morto, 'exilado': exilado}
 COR_POVO = {'goblin': '4E8A2E', 'kobold': 'C66B2C', 'lizardfolk': '2B8B79', 'anao': 'A23032', 'elfo': '5A3C9C', 'orc': '6E3A1E', 'morto': '2A6A6E', 'exilado': '3A4C9A'}
