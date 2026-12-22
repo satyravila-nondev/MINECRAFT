@@ -6,12 +6,14 @@ import com.povosdomundo.cartas.RaridadeArma;
 import com.povosdomundo.entity.ai.PatrulharGoal;
 import com.povosdomundo.entity.anim.Golpeador;
 import com.povosdomundo.entity.anim.Movimento;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -21,6 +23,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -60,6 +63,7 @@ import java.util.UUID;
  *   Com "guerreiros_atacam_jogador" na config, ataca jogadores tambem.
  * - Nasce com a arma da classe. Arqueiros atiram flechas, xamas e magos lancam pocoes,
  *   os demais lutam corpo a corpo.
+ * - Povos hostis (mortos-vivos) atacam jogadores e os outros povos, queimam ao sol e somem de longe como monstros.
  */
 public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttackMob {
 
@@ -75,6 +79,7 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
                 case MAGIC -> this.goalSelector.addGoal(2, new RangedAttackGoal(this, 1.0D, 50, 10.0F));
                 default -> this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.1D, true));
             }
+            escolherAlvos();
         }
     }
 
@@ -99,12 +104,57 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
         this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.8D));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
+        this.targetSelector.addGoal(1, new Revide(this).setAlertOthers());
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Monster.class, 10, true, false,
                 e -> !(e instanceof Creeper)));
         if (hostileToPlayers()) {
             this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, true));
         }
+    }
+
+    /** Fica fora de registerGoals porque la a classe do guerreiro ainda nao foi definida. */
+    private void escolherAlvos() {
+        if (!hostil()) {
+            this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, RaceWarrior.class, 10, true, false, this::inimigoDoPovo));
+            return;
+        }
+        this.targetSelector.removeAllGoals(g -> true);
+        this.targetSelector.addGoal(1, new Revide(this).setAlertOthers());
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, RaceVillager.class, 10, true, false, this::inimigoDoPovo));
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, RaceWarrior.class, 10, true, false, this::inimigoDoPovo));
+    }
+
+    /** Revida e chama so os do proprio povo. */
+    private static class Revide extends HurtByTargetGoal {
+        Revide(RaceWarrior quem) {
+            super(quem);
+        }
+
+        @Override
+        protected void alertOther(Mob outro, LivingEntity alvo) {
+            if (outro instanceof RaceWarrior w && w.warrior != null && w.warrior.race == ((RaceWarrior) this.mob).warrior.race) {
+                super.alertOther(outro, alvo);
+            }
+        }
+    }
+
+    public boolean hostil() {
+        return warrior != null && warrior.race.hostil();
+    }
+
+    /** Um dos dois e de um povo hostil, e eles nao sao do mesmo povo. */
+    protected boolean inimigoDoPovo(LivingEntity e) {
+        Race outra = e instanceof RaceWarrior w && w.warrior != null ? w.warrior.race : e instanceof RaceVillager v ? v.race() : null;
+        return warrior != null && outra != null && outra != warrior.race && (outra.hostil() || hostil())
+                && !(e instanceof RaceVillager && outra.hostil());       // mercador morto-vivo e pacifico
+    }
+
+    /** Mortos-vivos nao brigam entre si, nem quando uma flecha erra o alvo. */
+    @Override
+    public boolean canAttack(LivingEntity alvo) {
+        boolean mesmoPovo = alvo instanceof RaceWarrior w && w.warrior != null && warrior != null && w.warrior.race == warrior.race;
+        return !(hostil() && mesmoPovo) && super.canAttack(alvo);
     }
 
     private static boolean hostileToPlayers() {
@@ -154,11 +204,78 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
         if (!this.level().isClientSide && this.tickCount == 5) {
             equipWeapon();            // guerreiros colocados por estrutura ou comando tambem recebem a arma
         }
+        if (!this.level().isClientSide && hostil() && !isChampion() && this.isAlive()) {
+            if (this.isSunBurnTick()) this.setSecondsOnFire(8);
+            if (warrior == WarriorType.MORTO_NECROMANTE) erguerMortos();
+        }
+    }
+
+    // ------------------------------------------------------------------ necromante
+    /** Marca o Carnical erguido por um Necromante: nao deixa itens, cartas nem experiencia. */
+    public static final String NBT_ERGUIDO = "povos_erguido";
+    private static final int MAX_ERGUIDOS = 2;
+    private int esperaRitual = 60;
+    private int ritual = 0;
+
+    /** A cada ~20 s de luta, ergue o cajado e puxa um Carnical do chao, com no maximo dois por perto. */
+    private void erguerMortos() {
+        LivingEntity alvo = this.getTarget();
+        if (ritual > 0) {
+            this.getNavigation().stop();
+            if (--ritual == 0) erguer(alvo);
+            return;
+        }
+        if (esperaRitual > 0) esperaRitual--;
+        if (esperaRitual > 0 || alvo == null || !alvo.isAlive()) return;
+        long perto = this.level().getEntitiesOfClass(RaceWarrior.class, this.getBoundingBox().inflate(16.0D),
+                w -> w.isAlive() && w.getPersistentData().getBoolean(NBT_ERGUIDO)).size();
+        esperaRitual = perto >= MAX_ERGUIDOS ? 100 : 400;
+        if (perto >= MAX_ERGUIDOS) return;
+        ritual = PREPARO;
+        this.level().broadcastEntityEvent(this, EVENTO_ESPECIAL);
+        this.playSound(SoundEvents.EVOKER_PREPARE_SUMMON, 0.8F, 0.8F);
+    }
+
+    private void erguer(@Nullable LivingEntity alvo) {
+        if (!(this.level() instanceof ServerLevel nivel)) return;
+        EntityType<RaceWarrior> tipo = ModEntities.WARRIORS.get(WarriorType.MORTO_CARNICAL).get();
+        for (int i = 0; i < 16; i++) {
+            double giro = this.random.nextDouble() * Math.PI * 2.0D, longe = 1.5D + this.random.nextDouble() * 2.0D;
+            BlockPos pos = BlockPos.containing(this.getX() + Math.cos(giro) * longe, this.getY() + 0.5D, this.getZ() + Math.sin(giro) * longe);
+            if (!nivel.getBlockState(pos.below()).isSolid() || !nivel.noCollision(tipo.getAABB(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D))) continue;
+            RaceWarrior morto = tipo.create(nivel);
+            if (morto == null) return;
+            morto.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, this.getYRot(), 0.0F);
+            morto.finalizeSpawn(nivel, nivel.getCurrentDifficultyAt(pos), MobSpawnType.MOB_SUMMONED, null, null);
+            morto.getPersistentData().putBoolean(NBT_ERGUIDO, true);
+            morto.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+            morto.setTarget(alvo);
+            nivel.addFreshEntity(morto);
+            nivel.sendParticles(ParticleTypes.SOUL, morto.getX(), morto.getY(0.4D), morto.getZ(), 24, 0.4D, 0.7D, 0.4D, 0.03D);
+            nivel.playSound(null, pos, SoundEvents.SOUL_ESCAPE, SoundSource.HOSTILE, 2.0F, 0.8F);
+            return;
+        }
+    }
+
+    @Override
+    public boolean shouldDropExperience() {
+        return super.shouldDropExperience() && !this.getPersistentData().getBoolean(NBT_ERGUIDO);
+    }
+
+    @Override
+    public MobType getMobType() {
+        return hostil() ? MobType.UNDEAD : super.getMobType();
+    }
+
+    @Override
+    protected boolean shouldDespawnInPeaceful() {
+        return hostil();
     }
 
     // ------------------------------------------------------------------ ataque a distancia
     @Override
     public void performRangedAttack(LivingEntity target, float power) {
+        if (ritual > 0) return;
         double dx = target.getX() - this.getX();
         double dz = target.getZ() - this.getZ();
         double horizontal = Math.sqrt(dx * dx + dz * dz);
@@ -233,22 +350,27 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
     // ------------------------------------------------------------------ outros
     @Override
     public boolean removeWhenFarAway(double distanciaAoQuadrado) {
+        if (hostil()) return true;
         return patrulha && distanciaAoQuadrado > PatrulhaOrc.LONGE * PatrulhaOrc.LONGE;
     }
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.VILLAGER_AMBIENT;
+        return hostil() ? ossudo() ? SoundEvents.SKELETON_AMBIENT : SoundEvents.ZOMBIE_AMBIENT : SoundEvents.VILLAGER_AMBIENT;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.VILLAGER_HURT;
+        return hostil() ? ossudo() ? SoundEvents.SKELETON_HURT : SoundEvents.ZOMBIE_HURT : SoundEvents.VILLAGER_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.VILLAGER_DEATH;
+        return hostil() ? ossudo() ? SoundEvents.SKELETON_DEATH : SoundEvents.ZOMBIE_DEATH : SoundEvents.VILLAGER_DEATH;
+    }
+
+    private boolean ossudo() {
+        return warrior == WarriorType.MORTO_ARQUEIRO;
     }
 
     @Override

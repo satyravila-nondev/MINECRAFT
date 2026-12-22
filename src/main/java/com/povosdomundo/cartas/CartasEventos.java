@@ -17,6 +17,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -36,7 +37,9 @@ import net.minecraftforge.event.ItemAttributeModifierEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
+import net.minecraftforge.event.entity.living.LivingExperienceDropEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.LootingLevelEvent;
 import net.minecraftforge.event.entity.player.CriticalHitEvent;
@@ -166,9 +169,10 @@ public final class CartasEventos {
         DamageSource fonte = event.getSource();
         if (alvo.level().isClientSide) return;
         if (fonte.is(DamageTypeTags.IS_FIRE) || fonte.is(DamageTypeTags.WITCH_RESISTANT_TO)) {
-            double protege = Encaixes.somaVestida(alvo, Atributo.PROTECAO_MAGIA);
-            if (protege > 0.0D) event.setAmount((float) (event.getAmount() * (1.0D - protege / 100.0D)));
+            reduzir(event, Atributo.PROTECAO_MAGIA);
         }
+        if (fonte.is(DamageTypeTags.IS_PROJECTILE)) reduzir(event, Atributo.PROTECAO_FLECHAS);
+        if (fonte.is(DamageTypeTags.IS_FALL)) reduzir(event, Atributo.QUEDA_LEVE);
         if (!(fonte.getEntity() instanceof LivingEntity atacante)) return;
         List<CartaItem> cartas = cartasDoGolpe(fonte);
         if (!cartas.isEmpty()) {
@@ -201,6 +205,7 @@ public final class CartasEventos {
                     if (atacante instanceof Player p) p.crit(alvo);
                 }
             }
+            if (alvo.getMobType() == MobType.UNDEAD) dano *= 1.0F + (float) (soma(cartas, Atributo.CACADOR) / 100.0D);
             double perfura = soma(cartas, Atributo.PERFURACAO) / 100.0D;
             if (perfura > 0.0D && !fonte.is(DamageTypeTags.BYPASSES_ARMOR)) dano = perfurar(dano, alvo, perfura);
             event.setAmount(dano);
@@ -210,6 +215,12 @@ public final class CartasEventos {
             double espinhos = Encaixes.somaVestida(alvo, Atributo.ESPINHOS);
             if (espinhos > 0.0D) atacante.hurt(alvo.damageSources().thorns(alvo), (float) (event.getAmount() * espinhos / 100.0D));
         }
+    }
+
+    /** Tira do dano a porcentagem somada das cartas vestidas. */
+    private static void reduzir(LivingHurtEvent event, Atributo atributo) {
+        double protege = Encaixes.somaVestida(event.getEntity(), atributo);
+        if (protege > 0.0D) event.setAmount((float) (event.getAmount() * Math.max(0.0D, 1.0D - protege / 100.0D)));
     }
 
     /**
@@ -239,6 +250,27 @@ public final class CartasEventos {
         if (roubo > 0.0D) atacante.heal((float) (Math.min(event.getAmount(), alvo.getHealth()) * roubo / 100.0D));
     }
 
+    /** Carta do Campeao dos mortos-vivos: cada vitoria devolve um coracao. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void aoMorrer(LivingDeathEvent event) {
+        LivingEntity morto = event.getEntity();
+        if (morto.level().isClientSide || !(event.getSource().getEntity() instanceof LivingEntity atacante) || atacante == morto) return;
+        if (cartasDoGolpe(event.getSource()).stream().anyMatch(c -> c.tipo() == TipoCarta.CAMPEAO_MORTO)) atacante.heal(2.0F);
+    }
+
+    /** Sabedoria: soma a arma na mao e as armaduras. A fracao de ponto vira chance de um ponto inteiro. */
+    @SubscribeEvent
+    public static void aoCairExperiencia(LivingExperienceDropEvent event) {
+        Player p = event.getAttackingPlayer();
+        if (p == null || p.level().isClientSide || event.getDroppedExperience() <= 0) return;
+        ItemStack arma = p.getMainHandItem();
+        double extra = Encaixes.somaVestida(p, Atributo.SABEDORIA) + (Encaixes.ehPeca(arma) ? 0.0D : soma(Encaixes.cartas(arma), Atributo.SABEDORIA));
+        if (extra <= 0.0D) return;
+        double total = event.getDroppedExperience() * (1.0D + extra / 100.0D);
+        int inteiro = (int) total;
+        event.setDroppedExperience(inteiro + (p.getRandom().nextDouble() < total - inteiro ? 1 : 0));
+    }
+
     private static boolean pelasCostas(LivingEntity atacante, LivingEntity alvo) {
         Vec3 ate = atacante.position().subtract(alvo.position()).normalize();
         return alvo.getViewVector(1.0F).normalize().dot(ate) < -0.3D;
@@ -257,6 +289,10 @@ public final class CartasEventos {
     @SubscribeEvent
     public static void aoCairItens(LivingDropsEvent event) {
         LivingEntity morto = event.getEntity();
+        if (morto.getPersistentData().getBoolean(RaceWarrior.NBT_ERGUIDO)) {
+            event.setCanceled(true);          // erguido por um Necromante
+            return;
+        }
         if (morto.level().isClientSide || !event.isRecentlyHit()
                 || !morto.level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) return;
         RandomSource random = morto.getRandom();
@@ -300,7 +336,7 @@ public final class CartasEventos {
             case LIZARDFOLK -> new ItemStack(ModItems.CALCAS_LIZARDFOLK.get());
             case ANAO -> new ItemStack(ModItems.PEITORAL_ANAO.get());
             case ELFO -> new ItemStack(ModItems.CAPACETE_ELFO.get());
-            case ORC -> ItemStack.EMPTY;      // o set e dos 5 povos do pacto
+            case ORC, MORTO -> ItemStack.EMPTY;      // o set e dos 5 povos do pacto
         };
     }
 

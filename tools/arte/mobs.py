@@ -175,10 +175,10 @@ def camel(s):
 #  Pintura
 # ==================================================================================
 SKINS = ('goblinskin', 'koboldskin', 'koboldred', 'koboldblue', 'lizardskin', 'lizardbrown', 'lizardsand',
-         'dwarfskin', 'elfskin', 'orcskin', 'orcbrown', 'orcgrey')
-CLOTH = ('redcloth', 'bluecloth', 'cloth', 'whitecloth', 'purplecloth', 'hoodgreen', 'goblinpaint')
+         'dwarfskin', 'elfskin', 'orcskin', 'orcbrown', 'orcgrey', 'mortoskin', 'mortopalido', 'mortoroxo')
+CLOTH = ('mortalha', 'redcloth', 'bluecloth', 'cloth', 'whitecloth', 'purplecloth', 'hoodgreen', 'goblinpaint')
 HAIR = ('beard', 'beardbrown', 'beardgrey', 'elfhair', 'elfhairdark', 'elfhairsilver', 'straw')
-METAL = ('steel', 'dsteel', 'ferrugem', 'silver', 'goblinsteel', 'gold', 'copper')
+METAL = ('steel', 'dsteel', 'ferrugem', 'verdete', 'silver', 'goblinsteel', 'gold', 'copper')
 FACE_TONE = {'up': 0.16, 'down': -0.26, 'south': 0.04, 'north': -0.06, 'west': -0.02, 'east': -0.02}
 
 
@@ -541,4 +541,69 @@ def orc():
     return Mob('orc', 'orc', piv, cubes, pal, scale=(1.02, 1.02, 1.02), hitbox=(0.8, 2.0))
 
 
-ALL = [goblin, kobold, lizardfolk, anao, elfo, orc]
+# ==================================================================================
+#  MORTO-VIVO: magro, costelas a mostra, bracos e canelas so de osso, olhos acesos
+# ==================================================================================
+def morto():
+    olhos = (["........",
+              ".DDD.DD.",
+              ".DGD.DGD",
+              ".DDD.DDD",
+              "...NN...",
+              "........"], {'D': ('black', 0), 'G': ('alma', -2), 'N': ('black', 0)})
+    dentes = (["BMBMBM", "MBMBMB"], {'B': ('bone', -1), 'M': ('black', 0)})
+    costelas = (["BBBSSBBB",
+                 "DDDSSDDD",
+                 "BBBSSBBB",
+                 "DDDSSDDD",
+                 ".BBSSBB.",
+                 ".DDSSDD.",
+                 "..BSSB.."], {'B': ('bone', 3), 'S': ('bone', 4), 'D': ('black', 0)})
+    costas = (["...BB...", "BBBBBBB.", "...BB...", ".BBBBBBB", "...BB...", "..BBBB..", "...BB..."], {'B': ('bone', 2)})
+    cubes = [
+        C('body', 'costelas', (-4, 0, -2), (8, 7, 4), 'skin', face={'south': costelas, 'north': costas}),
+        C('body', 'clavicula', (-4.5, -0.5, -1.5), (9, 1, 3), 'bone'),
+        C('body', 'espinha', (-1, 7, -0.75), (2, 4, 2), 'bone'),
+        C('body', 'quadril', (-3.5, 9.5, -2.25), (7, 3, 4), 'pants'),
+        C('head', 'cranio', (-4, -8, -4), (8, 6, 8), 'skin', face={'south': olhos}),
+        C('head', 'mandibula', (-3, -2.25, -3.75), (6, 2, 6), 'bone', face={'south': dentes}),
+        C('right_arm', 'umero', (-1.5, -2, -1.5), (3, 5, 3), 'skin'),
+        C('right_arm', 'radio', (-1, 3, -1), (2, 6, 2), 'bone'),
+        C('right_arm', 'mao', (-1.5, 8, -1.5), (3, 2, 3), 'skin'),
+        C('right_leg', 'femur', (-1.75, 0, -1.75), (3, 6, 3), 'pants'),
+        C('right_leg', 'tibia', (-1, 6, -1), (2, 5, 2), 'bone'),
+        C('right_leg', 'pe', (-1.5, 10, -3), (3, 2, 5), 'skin'),
+    ]
+    cubes += [mirrored(c, 'left_arm') for c in cubes if c.part == 'right_arm']
+    cubes += [mirrored(c, 'left_leg') for c in cubes if c.part == 'right_leg']
+    # variacao 0: coveiro, de chapeu velho, sobretudo e lampiao no cinto
+    cubes += [C('head', 'aba', (-6, -8, -6), (12, 1, 12), 'chapeu', variant=0),
+              C('head', 'copa', (-3.5, -12, -3.5), (7, 4, 7), 'chapeu', variant=0),
+              C('head', 'fita', (-3.75, -9.25, -3.75), (8, 1, 8), 'cloth', variant=0),
+              C('body', 'casaco', (-4.5, 0, -2.5), (9, 10, 5), 'cloth', variant=0, holes={'south': (2, 0, 5, 9)}),
+              C('body', 'capa_casaco', (-4.5, 9.5, 1.75), (9, 8, 1), 'cloth', variant=0),
+              C('body', 'lampiao', (-6, 10, -3), (2, 3, 2), 'alma', variant=0),
+              C('body', 'lampiao_topo', (-6.25, 9, -3.25), (3, 1, 3), 'dsteel', variant=0)]
+    # variacao 1: nobre comido de tracas, com gola de babados e corrente
+    cubes += [C('head', 'cabelo', (-4.25, -8.5, -3), (8, 2, 7), 'beardgrey', variant=1),
+              C('head', 'cabelo_tras', (-4, -7, 3.5), (8, 8, 1), 'beardgrey', variant=1),
+              C('head', 'monoculo', (0.75, -6.25, -4.5), (3, 3, 1), 'gold', variant=1, face={'south': (["GGG", "GAG", "GGG"], {'G': ('gold', 3), 'A': ('alma', -1)})}),
+              C('body', 'gola', (-5, -1.25, -3), (10, 2, 6), 'whitecloth', variant=1),
+              C('body', 'colete', (-4.5, 1, -2.5), (9, 9, 5), 'cloth', variant=1, holes={'south': (3, 0, 3, 5)}),
+              C('body', 'corrente', (-3, 7.5, -3), (6, 1, 1), 'gold', variant=1)]
+    # variacao 2: viuva de veu e vestido rasgado
+    cubes += [C('head', 'veu', (-4.5, -9, -4.5), (9, 3, 9), 'cloth', variant=2),
+              C('head', 'cabelo_tras_veu', (-4.5, -6, 3.5), (9, 12, 1), 'cloth', variant=2),
+              C('head', 'flor', (3, -10, -4), (2, 2, 2), 'redcloth', variant=2),
+              C('body', 'corpete', (-4.5, 2, -2.5), (9, 8, 5), 'cloth', variant=2),
+              C('body', 'saia', (-5, 10, -3.5), (10, 9, 7), 'cloth', variant=2),
+              C('body', 'broche', (-1, 1.5, -3), (2, 2, 1), 'alma', variant=2)]
+    pal = [dict(skin='mortoskin', pants='brownleather', cloth='leather', chapeu='darkwood'),
+           dict(skin='mortopalido', pants='mortalha', cloth='purplecloth'),
+           dict(skin='mortoroxo', pants='mortalha', cloth='mortalha')]
+    piv = {'head': (0, 0, -0.5), 'body': (0, 0, 0), 'right_arm': (-5.5, 2, 0), 'left_arm': (5.5, 2, 0),
+           'right_leg': (-2, 12, 0), 'left_leg': (2, 12, 0)}
+    return Mob('morto', 'morto', piv, cubes, pal, scale=(1.0, 1.0, 1.0), hitbox=(0.6, 1.95))
+
+
+ALL = [goblin, kobold, lizardfolk, anao, elfo, orc, morto]

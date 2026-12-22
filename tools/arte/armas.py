@@ -52,6 +52,17 @@ def cajado(name, haste, topo, gema, estilo='cristal', gui=0.6):
             m.box(f'presa_{lado}_3', [fora + (0.75 if lado == 'e' else -0.75), 19.5, 7.6], [fora + (1.75 if lado == 'e' else 0.25), 21, 8.4], 'bone')
         m.box('pena_1', [6.2, 9, 7.7], [7.2, 13.5, 8.3], 'feather')
         m.box('pena_2', [8.8, 10, 7.7], [9.8, 13.5, 8.3], 'redcloth')
+    elif estilo == 'almas':
+        m.box('garra_base', [6.5, 14.5, 6.5], [9.5, 15.5, 9.5], topo)
+        for k, (x, z) in enumerate(((5.75, 5.75), (9.25, 5.75), (5.75, 9.25), (9.25, 9.25))):
+            m.box(f'garra_{k}', [x, 15, z], [x + 1, 19.5, z + 1], topo)
+            dx, dz = (0.75 if x < 8 else -0.75), (0.75 if z < 8 else -0.75)
+            m.box(f'garra_ponta_{k}', [x + dx, 19.5, z + dz], [x + dx + 1, 21, z + dz + 1], topo)
+        m.box('alma', [6.75, 16, 6.75], [9.25, 18.75, 9.25], gema)
+        m.box('alma_topo', [7.4, 18.75, 7.4], [8.6, 20.25, 8.6], gema)
+        m.box('vertebra_1', [6.8, 11, 6.8], [9.2, 12, 9.2], topo)
+        m.box('vertebra_2', [6.8, 8, 6.8], [9.2, 9, 9.2], topo)
+        m.box('trapo', [8.7, 6, 7.7], [9.9, 11, 8.3], 'mortalha')
     elif estilo == 'totem':
         m.box('totem', [6.75, 14.5, 6.75], [9.25, 19, 9.25], topo)
         m.box('olhos', [7, 17, 9.25], [9, 17.75, 9.4], gema, hide=('north',))
@@ -142,6 +153,43 @@ def machado(name, cabo, lamina, fio, enfeite, duplo=False, gui=0.68):
     return m, tool_display(gui)
 
 
+def cutelo(name, cabo, metal, fio, gui=0.8):
+    """Cutelo largo e lascado, com furo de pendurar."""
+    m = Model3D(name, rotation=DIAG)
+    m.box('pomo', [6.9, -1, 6.9], [9.1, 0.5, 9.1], 'bone')
+    m.box('cabo', [7.3, 0.5, 7.3], [8.7, 6, 8.7], cabo)
+    m.box('guarda', [6.5, 6, 7], [9.5, 7, 9], 'bone')
+    m.box('costas', [7.5, 7, 7.5], [9, 17, 8.5], metal)
+    m.box('folha', [5, 8, 7.6], [7.5, 17, 8.4], metal)
+    m.box('fio_1', [4, 8.5, 7.75], [5, 11.5, 8.25], fio)
+    m.box('fio_2', [4, 12.25, 7.75], [5, 14, 8.25], fio)
+    m.box('fio_3', [4, 14.5, 7.75], [5, 17, 8.25], fio)
+    m.box('gancho', [6.5, 17, 7.6], [9, 18.25, 8.4], metal)
+    m.box('mancha', [5.5, 9, 8.4], [7, 12, 8.5], 'redcloth', hide=('north',))
+    return m, tool_display(gui)
+
+
+def espada_tumba(name, gui=0.66):
+    """Montante de sepultura: guarda de costelas, caveira na cruz e runas acesas na lamina gasta."""
+    m = Model3D(name, rotation=DIAG)
+    m.box('pomo', [6.75, -5, 6.75], [9.25, -3, 9.25], 'bone')
+    m.box('cabo', [7.3, -3, 7.3], [8.7, 3.5, 8.7], 'mortalha')
+    m.box('cruz', [3.5, 3.5, 7.2], [12.5, 5, 8.8], 'verdete')
+    m.box('cruz_ponta_1', [2.75, 4, 7], [4, 7, 9], 'bone')
+    m.box('cruz_ponta_2', [12, 4, 7], [13.25, 7, 9], 'bone')
+    m.box('caveira', [6.5, 3.25, 6.5], [9.5, 6.25, 9.5], 'bone')
+    m.box('olho_1', [6.9, 4.6, 9.5], [7.7, 5.4, 9.6], 'alma', hide=('north',))
+    m.box('olho_2', [8.3, 4.6, 9.5], [9.1, 5.4, 9.6], 'alma', hide=('north',))
+    m.box('lamina_1', [6.25, 6.25, 7.5], [9.75, 15, 8.5], 'verdete')
+    m.box('lamina_2', [6.5, 15, 7.5], [9.5, 20, 8.5], 'verdete')
+    m.box('ponta', [7.25, 20, 7.6], [8.75, 22.5, 8.4], 'verdete')
+    m.box('fio_1', [5.75, 7, 7.75], [6.25, 13, 8.25], 'steel')
+    m.box('fio_2', [9.75, 9, 7.75], [10.25, 15, 8.25], 'steel')
+    for k, y in enumerate((8, 11, 14, 17)):
+        m.box(f'runa_{k}', [7.5, y, 7.4], [8.5, y + 1.5, 8.6], 'alma')
+    return m, tool_display(gui)
+
+
 ARMAS_3D = [
     ('adaga_serrilhada', lambda: lamina('adaga_serrilhada', 'leather', 'copper', 'goblinsteel', 6, serrilhada=True, pomo='bone')),
     ('clava_sucata', lambda: clava('clava_sucata', 'darkwood', 'wood', 'goblinsteel')),
@@ -158,6 +206,9 @@ ARMAS_3D = [
     ('machado_orc', lambda: machado('machado_orc', 'darkwood', 'ferrugem', 'steel', 'bone')),
     ('machado_duplo', lambda: machado('machado_duplo', 'darkwood', 'dsteel', 'silver', 'bone', duplo=True, gui=0.62)),
     ('cajado_presas', lambda: cajado('cajado_presas', 'darkwood', 'bone', 'rune', 'presas')),
+    ('espada_tumba', lambda: espada_tumba('espada_tumba')),
+    ('cutelo_cripta', lambda: cutelo('cutelo_cripta', 'darkwood', 'ferrugem', 'steel')),
+    ('cajado_almas', lambda: cajado('cajado_almas', 'darkwood', 'bone', 'alma', 'almas')),
     ('cajado_mago', lambda: cajado('cajado_mago', 'wood', 'gold', 'emerald', 'folha')),
 ]
 
@@ -221,6 +272,7 @@ def zarabatana(pull=0):
 
 ARCOS_2D = {
     'arco_goblin': lambda p: arco('darkwood', 'bone', 'leather', p),
+    'arco_ossos': lambda p: arco('bone', 'alma', 'mortalha', p),
     'arco_orc': lambda p: arco('dsteel', 'bone', 'redcloth', p),
     'besta_ana': lambda p: besta(p),
     'zarabatana': lambda p: zarabatana(p),

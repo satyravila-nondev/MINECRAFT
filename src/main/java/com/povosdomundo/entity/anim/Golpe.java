@@ -22,7 +22,7 @@ public enum Golpe {
     public static Golpe de(WarriorType w) {
         String arma = w.weapon.substring(w.weapon.indexOf(':') + 1);
         if (w.style == WarriorType.Style.MAGIC) return arma.startsWith("cajado") ? CAJADO : ARREMESSO;
-        if (arma.startsWith("adaga")) return ADAGA;
+        if (arma.startsWith("adaga") || arma.startsWith("cutelo")) return ADAGA;
         if (arma.startsWith("espada")) return ESPADA;
         if (arma.startsWith("lanca")) return LANCA;
         if (arma.startsWith("besta")) return BESTA;

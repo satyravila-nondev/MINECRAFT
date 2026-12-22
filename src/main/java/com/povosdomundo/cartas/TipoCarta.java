@@ -36,13 +36,18 @@ public enum TipoCarta {
     ORC_BERSERKER(Atributo.VELOCIDADE_ATAQUE),
     ORC_CACADOR(Atributo.ARQUEIRO),
     ORC_XAMA(Atributo.PROTECAO_MAGIA),
+    MORTO_CAVALEIRO(Atributo.PROTECAO_FLECHAS),
+    MORTO_CARNICAL(Atributo.QUEDA_LEVE),
+    MORTO_ARQUEIRO(Atributo.CACADOR),
+    MORTO_NECROMANTE(Atributo.SABEDORIA),
     // campeoes (atributo nulo = efeito unico)
     CAMPEAO_GOBLIN(null),
     CAMPEAO_KOBOLD(null),
     CAMPEAO_LIZARDFOLK(null),
     CAMPEAO_ANAO(null),
     CAMPEAO_ELFO(null),
-    CAMPEAO_ORC(null);
+    CAMPEAO_ORC(null),
+    CAMPEAO_MORTO(null);
 
     public final String id;
     @Nullable

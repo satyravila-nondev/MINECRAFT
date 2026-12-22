@@ -18,7 +18,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 
 /**
- * Campeao da cidade: neutro como os guerreiros (so luta se for atacado ou para defender o povo).
+ * Campeao da cidade: neutro como os guerreiros (so luta se for atacado ou para defender o povo), menos o dos mortos-vivos.
  * - Barra de chefe enquanto luta.
  * - GOLPE SISMICO a cada ~7 s quando o alvo esta perto: ergue a arma, avisa e bate no chao.
  * - FURIA abaixo de 50% de vida: forca e velocidade.
@@ -78,7 +78,7 @@ public class RaceChampion extends RaceWarrior {
         } else if (preparo > 0) {
             this.getNavigation().stop();
             if (--preparo == 0) RaceEnemy.slam(this, 4.5D, 4.0F + champion.tier * 1.5F, 1.1D,
-                    e -> !(e instanceof RaceVillager) && !(e instanceof RaceWarrior) && !(e instanceof JavaliGuerra));
+                    this::atingidoPeloSismico);
         }
         if (!enraged && this.getHealth() < this.getMaxHealth() / 2) {
             enraged = true;
@@ -86,6 +86,17 @@ public class RaceChampion extends RaceWarrior {
             this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 60 * 10, 0));
             this.playSound(SoundEvents.RAVAGER_ROAR, 1.5F, 1.2F);
         }
+    }
+
+    /** Entre os povos do pacto e os orcs ninguem se fere; os mortos-vivos ferem e sao feridos por todos. */
+    private boolean atingidoPeloSismico(LivingEntity e) {
+        boolean dosPovos = e instanceof RaceVillager || e instanceof RaceWarrior || e instanceof JavaliGuerra;
+        return !dosPovos || inimigoDoPovo(e) || champion.base.race.hostil() && e instanceof JavaliGuerra;
+    }
+
+    @Override
+    protected boolean shouldDespawnInPeaceful() {
+        return false;
     }
 
     /** Durante o aviso do golpe especial ele nao da golpes comuns: da tempo de sair de perto. */

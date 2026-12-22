@@ -36,6 +36,7 @@ public final class ModItems {
     public static final RegistryObject<Item> EMBLEMA_ANAO = emblem("emblema_anao");
     public static final RegistryObject<Item> EMBLEMA_ELFO = emblem("emblema_elfo");
     public static final RegistryObject<Item> EMBLEMA_ORC = emblem("emblema_orc");
+    public static final RegistryObject<Item> EMBLEMA_MORTO = emblem("emblema_morto");
 
     // ---------- Tier 1: Goblins ----------
     public static final RegistryObject<Item> ESCUDO_GOBLIN = ITEMS.register("escudo_goblin",
@@ -97,8 +98,14 @@ public final class ModItems {
     public static final RegistryObject<Item> ARCO_ORC = bow("arco_orc", 600);
     public static final RegistryObject<Item> CAJADO_PRESAS = sword("cajado_presas", ModTiers.ORC, 3, -2.4F);
 
+    // Tier 7: Mortos-vivos. Espada da Tumba: dano 11 | velocidade 1.1. Cutelo da Cripta: dano 7 | velocidade 2.0
+    public static final RegistryObject<Item> ESPADA_TUMBA = sword("espada_tumba", ModTiers.MORTO, 10, -2.9F);
+    public static final RegistryObject<Item> CUTELO_CRIPTA = sword("cutelo_cripta", ModTiers.MORTO, 6, -2.0F);
+    public static final RegistryObject<Item> ARCO_OSSOS = bow("arco_ossos", 650);
+    public static final RegistryObject<Item> CAJADO_ALMAS = sword("cajado_almas", ModTiers.MORTO, 3, -2.4F);
+
     /** Arcos com animacao de puxar (registrados em ClientSetup). */
-    public static final java.util.List<RegistryObject<Item>> BOWS = java.util.List.of(ARCO_GOBLIN, ZARABATANA, BESTA_ANA, ARCO_ORC);
+    public static final java.util.List<RegistryObject<Item>> BOWS = java.util.List.of(ARCO_GOBLIN, ZARABATANA, BESTA_ANA, ARCO_ORC, ARCO_OSSOS);
 
     // ---------- Ovos geradores dos moradores ----------
     public static final RegistryObject<Item> OVO_GOBLIN = ITEMS.register("ovo_goblin",
@@ -113,6 +120,9 @@ public final class ModItems {
             () -> new ForgeSpawnEggItem(ModEntities.ELFO, 0x50925E, 0xDCD2A8, new Item.Properties()));
     public static final RegistryObject<Item> OVO_ORC = ITEMS.register("ovo_orc",
             () -> new ForgeSpawnEggItem(ModEntities.ORC, 0x566B49, 0x7E2224, new Item.Properties()));
+
+    public static final RegistryObject<Item> OVO_MORTO = ITEMS.register("ovo_morto",
+            () -> new ForgeSpawnEggItem(ModEntities.MORTO, 0x7E8C7A, 0x3A2E4A, new Item.Properties()));
 
     // Ovos dos guerreiros (um por classe)
     static {

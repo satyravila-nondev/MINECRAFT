@@ -10,6 +10,7 @@ import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
@@ -61,6 +62,8 @@ public class RaceVillager extends AbstractVillager {
         this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Zombie.class, 8.0F, 0.5D, 0.5D));
         this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, net.minecraft.world.entity.monster.Monster.class, 10.0F, 0.5D, 0.6D,
                 e -> e.getClass().getPackageName().endsWith(".monster") && e.getClass().getName().startsWith("com.povosdomundo")));
+        this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, RaceWarrior.class, 10.0F, 0.5D, 0.6D,
+                e -> e instanceof RaceWarrior w && w.hostil() && !race.hostil()));
         this.goalSelector.addGoal(1, new PanicGoal(this, 0.5D));
         this.goalSelector.addGoal(1, new LookAtTradingPlayerGoal(this));
         this.goalSelector.addGoal(4, new MoveTowardsRestrictionGoal(this, 0.35D));
@@ -102,6 +105,17 @@ public class RaceVillager extends AbstractVillager {
     }
 
     @Override
+    public MobType getMobType() {
+        return race.hostil() ? MobType.UNDEAD : super.getMobType();
+    }
+
+    /** Zumbis e afins cacam moradores, mas nao os que ja morreram. */
+    @Override
+    public boolean canBeSeenAsEnemy() {
+        return !race.hostil() && super.canBeSeenAsEnemy();
+    }
+
+    @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
         return false;
     }
@@ -118,16 +132,17 @@ public class RaceVillager extends AbstractVillager {
 
     @Override
     protected SoundEvent getAmbientSound() {
+        if (race.hostil()) return SoundEvents.ZOMBIE_VILLAGER_AMBIENT;
         return this.isTrading() ? SoundEvents.VILLAGER_TRADE : SoundEvents.VILLAGER_AMBIENT;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.VILLAGER_HURT;
+        return race.hostil() ? SoundEvents.ZOMBIE_VILLAGER_HURT : SoundEvents.VILLAGER_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.VILLAGER_DEATH;
+        return race.hostil() ? SoundEvents.ZOMBIE_VILLAGER_DEATH : SoundEvents.VILLAGER_DEATH;
     }
 }

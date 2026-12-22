@@ -20,9 +20,15 @@ ITENS = {
     'arco_orc': ('Arco Orc', 'Orc Bow', 'De ferro e osso. Só braço forte dobra.'),
     'cajado_presas': ('Cajado de Presas', 'Tusk Staff', 'O crânio guarda a voz do trovão.'),
     'emblema_orc': ('Emblema Orc', 'Orc Emblem', 'Prova de vitória sobre os Orcs.'),
+    'espada_tumba': ('Montante da Tumba', 'Tomb Greatsword', 'Enterrada com o dono. As runas ainda brilham.'),
+    'cutelo_cripta': ('Cutelo da Cripta', 'Crypt Cleaver', 'Leve, torto e nunca lavado.'),
+    'arco_ossos': ('Arco de Ossos', 'Bone Bow', 'A corda range como uma porta velha.'),
+    'cajado_almas': ('Cajado das Almas', 'Soul Staff', 'Alguém ainda sussurra lá dentro.'),
+    'emblema_morto': ('Emblema dos Mortos', 'Emblem of the Dead', 'Prova de vitória sobre os Mortos-vivos.'),
     'cajado_mago': ('Cajado do Mago', 'Mage Staff', 'Canaliza a magia da floresta.'),
 }
 ENTIDADES = {   # id -> (pt, en, descricao do ovo)
     'orc': ('Orc', 'Orc', 'Morador que faz trocas.'),
+    'morto': ('Morto-vivo', 'Undead', 'Lembra quem foi. Não ataca e faz trocas.'),
     'javali_guerra': ('Javali de Guerra', 'War Boar', 'Montaria dos orcs. Só ataca quem o fere.'),
 }

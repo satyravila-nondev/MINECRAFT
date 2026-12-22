@@ -21,7 +21,7 @@ INTERFACE = {
               T + 'carta_unica': 'Efeito único',
               T + 'capitulo.comeco': 'O começo', T + 'capitulo.goblin': 'Goblins', T + 'capitulo.kobold': 'Kobolds',
               T + 'capitulo.lizardfolk': 'Lizardfolk', T + 'capitulo.anao': 'Anões', T + 'capitulo.elfo': 'Elfos',
-              T + 'capitulo.orc': 'Orcs',
+              T + 'capitulo.orc': 'Orcs', T + 'capitulo.morto': 'Mortos-vivos',
               T + 'capitulo.cartas': 'Cartas'},
     'en_us': {'item.povosdomundo.livro_dos_povos': 'Book of the Peoples',
               'tooltip.povosdomundo.livro_dos_povos': 'All about the peoples, the creatures and the cards.',
@@ -29,7 +29,7 @@ INTERFACE = {
               T + 'carta_unica': 'Unique effect',
               T + 'capitulo.comeco': 'The beginning', T + 'capitulo.goblin': 'Goblins', T + 'capitulo.kobold': 'Kobolds',
               T + 'capitulo.lizardfolk': 'Lizardfolk', T + 'capitulo.anao': 'Dwarves', T + 'capitulo.elfo': 'Elves',
-              T + 'capitulo.orc': 'Orcs',
+              T + 'capitulo.orc': 'Orcs', T + 'capitulo.morto': 'Undead',
               T + 'capitulo.cartas': 'Cards'},
 }
 
@@ -45,14 +45,14 @@ PAGINAS = {
               'Hoje cada Campeão guarda um Emblema, a parte do pacto que coube ao seu povo. Quem reunir os cinco poderá mexer no que foi enterrado.\n\n'
               'Mas a moldura tinha lugar para mais três marcas. Há povos que ficaram de fora do pacto, e eles não esqueceram.'),
     'jornada': ('A jornada',
-                'Os povos ficam mais fortes nesta ordem:\n\n1. Goblins\n2. Kobolds\n3. Lizardfolk\n4. Anões\n5. Elfos\n6. Orcs\n\n'
+                'Os povos ficam mais fortes nesta ordem:\n\n1. Goblins\n2. Kobolds\n3. Lizardfolk\n4. Anões\n5. Elfos\n6. Orcs\n7. Mortos-vivos\n\n'
                 'O Emblema de um povo libera as receitas do seguinte. Vença o Campeão goblin para forjar as peças kobold, e assim por diante.\n\n'
-                'Guerreiros não atacam quem os respeita, mas revidam em grupo. Leve comida, escudo e um plano de fuga.'),
+                'Guerreiros não atacam quem os respeita, mas revidam em grupo. Só os mortos-vivos atacam primeiro.'),
     'cidades': ('Cidades',
-                'Cada povo do pacto tem uma cidade murada no seu ambiente. Os orcs montam acampamento em campo aberto. Neles há guardas, casas, um mercador visitante de outro povo e o Campeão.\n\n'
+                'Cada povo do pacto tem uma cidade murada no seu ambiente. Os orcs acampam em campo aberto e os mortos-vivos moram embaixo da terra. Neles há guardas, casas, um mercador visitante de outro povo e o Campeão.\n\n'
                 'Procure também a prisão: moradores de povos rivais ficam presos nela. Nas de pedra, a alavanca ao lado da porta solta o preso.\n\n'
                 'Onde procurar:\n- Goblins: florestas escuras e taigas\n- Kobolds: colinas de vento\n- Lizardfolk: pântanos e manguezais\n'
-                '- Anões: prados e bosques de altitude\n- Elfos: florestas claras\n- Orcs: savanas e badlands'),
+                '- Anões: prados e bosques de altitude\n- Elfos: florestas claras\n- Orcs: savanas e badlands\n- Mortos-vivos: cemitérios em planícies e pântanos'),
     'set': ('O set dos Povos',
             'Cada povo do pacto faz uma peça: escudo goblin, botas kobold, calças lizardfolk, peitoral anão e capacete élfico. Usar peças de povos diferentes dá bônus:\n\n'
             '2 povos: a vida volta aos poucos fora de combate\n3 povos: +2 corações\n4 povos: armadura mais resistente\n'
@@ -124,6 +124,15 @@ PAGINAS = {
     'campeao_orc': (None, 'O Quebra-Crânios nunca perdeu um duelo e espera o próximo no meio da arena. É o Campeão que bate mais forte. Usa golpe sísmico e entra em fúria com metade da vida.\n\n'
                     'Lute dentro da roda e olho nos machados. Deixa o Emblema Orc, a primeira marca de fora do pacto.'),
 
+    'morto': (None, 'Um rei que não aceitou morrer levou a corte inteira com ele. Quase todos atacam sem conversa. Os coveiros são a exceção: ainda fazem negócio, lá embaixo.\n\n'
+              'Compram carne podre e vendem farinha de osso, areia das almas e frascos de experiência.'),
+    'morto_cavaleiro': (None, 'Foi enterrado de armadura e se levantou com ela. Ainda guarda o rei que o enterrou vivo.\n\nÉ o mais lento da cripta: bata e saia do alcance da espada.'),
+    'morto_carnical': (None, 'Corre curvado e fareja quem ainda respira. Costuma vir em bando.\n\nTem pouca vida e nenhuma armadura. Fique de costas para uma parede.'),
+    'morto_arqueiro': (None, 'Perdeu os olhos e a mira melhorou. O arco é feito das costelas de alguém.\n\nUse as curvas dos túneis: sem ver você, ele não atira.'),
+    'morto_necromante': (None, 'A cada poucos segundos ergue o cajado e puxa um Carniçal do chão. O erguido não deixa nada ao cair.\n\nDerrube primeiro. Poções de dano curam mortos-vivos.'),
+    'campeao_morto': (None, 'O Rei da Cripta espera sentado no segundo andar das catacumbas. Ele não precisa ser provocado: ataca quem entrar na sala. Usa golpe sísmico e entra em fúria com metade da vida.\n\n'
+                      'As colunas do salão protegem das flechas da guarda. Deixa o Emblema dos Mortos, a segunda marca de fora do pacto.'),
+
     'cartas': ('Como conseguir',
                'Toda criatura dos povos pode deixar a sua carta ao ser derrotada. É raro, e quanto maior o nível, mais raro.\n\n'
                'Níveis: Comum, Média, Rara e Lendária.\n\nSegure a carta e clique com o botão direito para vê-la de perto.'),
@@ -142,7 +151,7 @@ PAGINAS = {
     'cartas_campeao': ('Cartas de Campeão',
                        'Só os Campeões deixam estas cartas, e elas não podem ser fundidas. Encaixam em armas.\n\n'
                        'Goblin: +25% de dano pelas costas\nKobold: 10% de chance de atordoar\nLizardfolk: 20% de chance de envenenar\n'
-                       'Anão: fura parte da armadura\nElfo: 15% de chance de curar meio coração\nOrc: até +30% de dano ao perder vida'),
+                       'Anão: fura parte da armadura\nElfo: 15% de chance de curar meio coração\nOrc: até +30% de dano ao perder vida\nMorto-vivo: cura 1 coração por inimigo derrotado'),
 }
 DESCRICAO = {
     'DANO': 'mais dano por golpe ou flecha', 'PERFURACAO': 'ignora parte da armadura', 'VELOCIDADE_ATAQUE': 'golpes mais rápidos, só corpo a corpo',
@@ -152,11 +161,13 @@ DESCRICAO = {
     'ESPINHOS': 'devolve parte do dano', 'RESPIRACAO': 'segundos a mais de fôlego',
     'DANO_CRITICO': 'o crítico fere mais', 'ARQUEIRO': 'flechas mais rápidas e fortes, só arcos e bestas',
     'FIRMEZA': 'menos empurrão', 'PROTECAO_MAGIA': 'menos dano de magia e fogo',
+    'CACADOR': 'mais dano em mortos-vivos', 'SABEDORIA': 'mais experiência', 'PROTECAO_FLECHAS': 'menos dano de flechas', 'QUEDA_LEVE': 'menos dano de queda',
 }
 NOMES = {'DANO': 'Dano', 'PERFURACAO': 'Perfuração', 'VELOCIDADE_ATAQUE': 'Velocidade de ataque', 'CRITICO': 'Crítico', 'ROUBO_VIDA': 'Roubo de vida',
          'PILHAGEM': 'Pilhagem', 'RAPTO': 'Rapto', 'ARMADURA': 'Armadura', 'VELOCIDADE': 'Velocidade', 'VIDA': 'Vida',
          'REGENERACAO': 'Regeneração', 'ESPINHOS': 'Espinhos', 'RESPIRACAO': 'Respiração aquática', 'DANO_CRITICO': 'Dano crítico',
-         'ARQUEIRO': 'Arqueiro', 'FIRMEZA': 'Firmeza', 'PROTECAO_MAGIA': 'Magia e fogo'}
+         'ARQUEIRO': 'Arqueiro', 'FIRMEZA': 'Firmeza', 'PROTECAO_MAGIA': 'Magia e fogo',
+         'CACADOR': 'Caçador', 'SABEDORIA': 'Sabedoria', 'PROTECAO_FLECHAS': 'Flechas', 'QUEDA_LEVE': 'Queda leve'}
 
 
 def atributos():
@@ -280,7 +291,13 @@ DE_FORA = [
      'Os cinco Emblemas apontam para o descampado. Os orcs nunca assinaram o pacto, mas guardam uma marca igual às outras. Procure nas savanas e badlands.',
      'Patrulhas montadas percorrem a região. Elas não começam a briga. Se você começar, prepare-se para a investida.',
      'O Quebra-Crânios não entrega a marca: ele a aposta. Entre na arena e vença o duelo.'),
+    ('morto', 'morto', 'Mortos-vivos', 'morto_carnical', 'Carniçais',
+     'A marca orc está fria. Os velhos contam de um rei que gravou a dele e levou para o túmulo. Procure um cemitério nas planícies e nos pântanos, e desça.',
+     'À noite eles saem da cripta para caçar. O sol os queima, mas lá embaixo nunca amanhece.',
+     'O Rei da Cripta não quer duelo nem conversa. Desça até o segundo andar, passe pela guarda e tome a marca.'),
 ]
+
+LUGARES = {'orc': ('O acampamento', 'A patrulha'), 'morto': ('As catacumbas', 'Caça noturna')}
 
 
 def snbt(v, n=0):
@@ -365,9 +382,10 @@ def missoes():
     # ---- povos de fora do pacto: sempre no fim, para os numeros das missoes antigas (e o progresso delas) nao mudarem
     for i, (povo, cidade, nome, ini, nome_ini, chegada, sobre_ini, sobre_chefe) in enumerate(DE_FORA):
         x = 28 + i * 4
-        visita = quest(f'O acampamento dos {nome}', x, 0, [chegada], [{'id': novo(), 'type': 'structure', 'structure': f'{MOD}cidade_{cidade}'}],
+        lugar, caca = LUGARES[povo]
+        visita = quest(f'{lugar} dos {nome}', x, 0, [chegada], [{'id': novo(), 'type': 'structure', 'structure': f'{MOD}cidade_{cidade}'}],
                        [item('minecraft:emerald', 16), xp(500)], [cinco], 'minecraft:filled_map')
-        quest(f'A patrulha: {nome_ini}', x, 2, [sobre_ini], [matar(ini, 3)],
+        quest(f'{caca}: {nome_ini}', x, 2, [sobre_ini], [matar(ini, 3 if povo == 'orc' else 8)],
               [item(f'{MOD}carta_{ini}_comum', 2), item('minecraft:emerald', 16), xp(500)], [visita], f'{MOD}ovo_{ini}')
         cinco = quest(f'O Campeão dos {nome}', x + 2, 0, [sobre_chefe], [matar('campeao_' + povo, 1), item_tarefa(f'{MOD}emblema_{povo}')],
                       [item('minecraft:diamond', 8), xp(1200)], [visita], f'{MOD}emblema_{povo}', 'diamond', 1.5)

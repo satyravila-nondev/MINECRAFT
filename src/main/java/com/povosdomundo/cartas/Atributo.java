@@ -33,7 +33,13 @@ public enum Atributo {
     ARQUEIRO(Local.A_DISTANCIA, "%", 4.0D, 6.0D, 9.0D, 14.0D),
     /** Resistencia a empurrao. */
     FIRMEZA(Local.PECA, "%", 5.0D, 8.0D, 12.0D, 20.0D),
-    PROTECAO_MAGIA(Local.PECA, "%", 2.0D, 3.0D, 5.0D, 8.0D);
+    PROTECAO_MAGIA(Local.PECA, "%", 2.0D, 3.0D, 5.0D, 8.0D),
+    /** Dano extra contra mortos-vivos, do mod e do jogo. */
+    CACADOR(Local.ARMA, "%", 5.0D, 8.0D, 12.0D, 18.0D),
+    /** Experiencia a mais por criatura derrotada. */
+    SABEDORIA(Local.AMBOS, "%", 5.0D, 8.0D, 12.0D, 20.0D),
+    PROTECAO_FLECHAS(Local.PECA, "%", 2.0D, 3.0D, 5.0D, 8.0D),
+    QUEDA_LEVE(Local.PECA, "%", 8.0D, 12.0D, 20.0D, 35.0D);
 
     /** Onde a carta entra. PECA = armadura ou escudo. */
     public enum Local { ARMA, CORPO_A_CORPO, A_DISTANCIA, PECA, AMBOS }

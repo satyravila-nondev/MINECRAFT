@@ -32,7 +32,7 @@ MOLDURA = {
     'campeao': ('3C1258', 'A040D0', 'F0A8FF', 'D8B0E4', '6E3A8C'),
 }
 CHEFE = {'goblin': 'goblin_bruto', 'kobold': 'kobold_lanceiro', 'lizardfolk': 'lizardfolk_escudeiro',
-         'anao': 'anao_guerreiro', 'elfo': 'elfo_guardiao', 'orc': 'orc_berserker'}
+         'anao': 'anao_guerreiro', 'elfo': 'elfo_guardiao', 'orc': 'orc_berserker', 'morto': 'morto_cavaleiro'}
 ICONE = {
     'DANO': ('D83A32', ['....#', '...#.', '#.#..', '.#...', '#.#..']),
     'ARMADURA': ('4C8CE0', ['#####', '#####', '#####', '.###.', '..#..']),
@@ -51,6 +51,10 @@ ICONE = {
     'ARQUEIRO': ('C8E890', ['..###', '...##', '..#.#', '.#...', '#....']),
     'FIRMEZA': ('C8A070', ['..#..', '..#..', '.###.', '#####', '#####']),
     'PROTECAO_MAGIA': ('B88CFF', ['..#..', '.#.#.', '#.#.#', '.#.#.', '..#..']),
+    'CACADOR': ('E8F0F0', ['.###.', '#.#.#', '#####', '.###.', '.#.#.']),
+    'SABEDORIA': ('9CFF5A', ['..#..', '.###.', '#####', '.###.', '..#..']),
+    'PROTECAO_FLECHAS': ('7FD0D8', ['#...#', '##.##', '.###.', '..#..', '#####']),
+    'QUEDA_LEVE': ('F4F4FF', ['...##', '..###', '.###.', '.##..', '#....']),
     'CAMPEAO': ('FFD850', ['#.#.#', '#####', '#####', '.....', '#####']),
 }
 TEXTOS = {
@@ -76,12 +80,17 @@ TEXTOS = {
         'carta.povosdomundo.atributo.arqueiro': 'Flechas %s%% mais rápidas',
         'carta.povosdomundo.atributo.firmeza': '%s%% menos empurrão',
         'carta.povosdomundo.atributo.protecao_magia': '-%s%% de dano de magia e fogo',
+        'carta.povosdomundo.atributo.cacador': '+%s%% de dano em mortos-vivos',
+        'carta.povosdomundo.atributo.sabedoria': '+%s%% de experiência',
+        'carta.povosdomundo.atributo.protecao_flechas': '-%s%% de dano de flechas',
+        'carta.povosdomundo.atributo.queda_leve': '-%s%% de dano de queda',
         **{f'carta.povosdomundo.nome_atributo.{k}': v for k, v in {
             'dano': 'Dano', 'armadura': 'Armadura', 'velocidade': 'Velocidade', 'perfuracao': 'Perfuração',
             'velocidade_ataque': 'Velocidade de ataque', 'critico': 'Crítico', 'roubo_vida': 'Roubo de vida',
             'pilhagem': 'Pilhagem', 'rapto': 'Rapto', 'vida': 'Vida', 'regeneracao': 'Regeneração',
             'espinhos': 'Espinhos', 'respiracao': 'Respiração aquática', 'dano_critico': 'Dano crítico', 'arqueiro': 'Arqueiro',
-            'firmeza': 'Firmeza', 'protecao_magia': 'Proteção contra magia e fogo'}.items()},
+            'firmeza': 'Firmeza', 'protecao_magia': 'Proteção contra magia e fogo',
+            'cacador': 'Caçador', 'sabedoria': 'Sabedoria', 'protecao_flechas': 'Proteção contra flechas', 'queda_leve': 'Queda leve'}.items()},
         'carta.povosdomundo.local.arma': 'Encaixa em: armas', 'carta.povosdomundo.local.corpo_a_corpo': 'Encaixa em: armas corpo a corpo',
         'carta.povosdomundo.local.a_distancia': 'Encaixa em: arcos e bestas', 'carta.povosdomundo.tela.a_distancia': 'Arco ou besta:',
         'carta.povosdomundo.local.peca': 'Encaixa em: armaduras e escudo', 'carta.povosdomundo.local.ambos': 'Encaixa em: armas, armaduras e escudo',
@@ -91,6 +100,7 @@ TEXTOS = {
         'carta.povosdomundo.efeito.campeao_anao': 'Fura parte da armadura do alvo',
         'carta.povosdomundo.efeito.campeao_elfo': '15% de chance de curar meio coração ao acertar',
         'carta.povosdomundo.efeito.campeao_orc': 'Até +30% de dano ao perder vida',
+        'carta.povosdomundo.efeito.campeao_morto': 'Cura 1 coração a cada inimigo derrotado',
         'carta.povosdomundo.como_encaixar': 'Segure a carta e clique com o botão direito na arma ou armadura',
         'carta.povosdomundo.como_fundir': 'Junte 5 iguais na Bancada de Cartas para subir de nível',
         'carta.povosdomundo.como_ver': 'Botão direito com a carta na mão: ver a carta',
@@ -128,12 +138,17 @@ TEXTOS = {
         'carta.povosdomundo.atributo.arqueiro': '%s%% faster arrows',
         'carta.povosdomundo.atributo.firmeza': '%s%% less knockback',
         'carta.povosdomundo.atributo.protecao_magia': '-%s%% magic and fire damage',
+        'carta.povosdomundo.atributo.cacador': '+%s%% damage to undead',
+        'carta.povosdomundo.atributo.sabedoria': '+%s%% experience',
+        'carta.povosdomundo.atributo.protecao_flechas': '-%s%% arrow damage',
+        'carta.povosdomundo.atributo.queda_leve': '-%s%% fall damage',
         **{f'carta.povosdomundo.nome_atributo.{k}': v for k, v in {
             'dano': 'Damage', 'armadura': 'Armor', 'velocidade': 'Speed', 'perfuracao': 'Piercing',
             'velocidade_ataque': 'Attack speed', 'critico': 'Critical', 'roubo_vida': 'Life steal',
             'pilhagem': 'Looting', 'rapto': 'Abduction', 'vida': 'Health', 'regeneracao': 'Regeneration',
             'espinhos': 'Thorns', 'respiracao': 'Water breathing', 'dano_critico': 'Critical damage', 'arqueiro': 'Archer',
-            'firmeza': 'Steadiness', 'protecao_magia': 'Magic and fire protection'}.items()},
+            'firmeza': 'Steadiness', 'protecao_magia': 'Magic and fire protection',
+            'cacador': 'Hunter', 'sabedoria': 'Wisdom', 'protecao_flechas': 'Arrow protection', 'queda_leve': 'Soft landing'}.items()},
         'carta.povosdomundo.local.arma': 'Fits: weapons', 'carta.povosdomundo.local.corpo_a_corpo': 'Fits: melee weapons',
         'carta.povosdomundo.local.a_distancia': 'Fits: bows and crossbows', 'carta.povosdomundo.tela.a_distancia': 'Bow or crossbow:',
         'carta.povosdomundo.local.peca': 'Fits: armor and shield', 'carta.povosdomundo.local.ambos': 'Fits: weapons, armor and shield',
@@ -143,6 +158,7 @@ TEXTOS = {
         'carta.povosdomundo.efeito.campeao_anao': "Pierces part of the target's armor",
         'carta.povosdomundo.efeito.campeao_elfo': '15% chance to heal half a heart on hit',
         'carta.povosdomundo.efeito.campeao_orc': 'Up to +30% damage as you lose health',
+        'carta.povosdomundo.efeito.campeao_morto': 'Heals 1 heart for each enemy defeated',
         'carta.povosdomundo.como_encaixar': 'Hold the card and right-click the weapon or armor',
         'carta.povosdomundo.como_fundir': 'Combine 5 of the same at the Card Bench to level up',
         'carta.povosdomundo.como_ver': 'Right-click with the card in hand to view it',

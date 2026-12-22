@@ -88,7 +88,7 @@ public final class CapturasCliente {
             new Tela("livro_cidades", () -> GuiaScreen.abrir(0, 2)),
             new Tela("livro_kobold", () -> GuiaScreen.abrir(2, 5)),
             new Tela("livro_campeao", () -> GuiaScreen.abrir(4, 6)),
-            new Tela("livro_atributos", () -> GuiaScreen.abrir(7, 3)),
+            new Tela("livro_atributos", () -> GuiaScreen.abrir(8, 3)),
             new Tela("livro_jornada", () -> GuiaScreen.abrir(0, 1)),
             new Tela("livro_orc", () -> GuiaScreen.abrir(6, 0)),
             new Tela("livro_javali_guerra", () -> GuiaScreen.abrir(6, 5)),
@@ -106,7 +106,35 @@ public final class CapturasCliente {
             new Tela("acampamento_1", () -> { }),
             new Tela("acampamento_alto", () -> servidor(p -> camera(p, 0, 46, -52, 0, 42))),
             new Tela("acampamento_arena", () -> servidor(p -> camera(p, 9, 5, -12, 37, 18))),
-            new Tela("acampamento_chao", () -> servidor(p -> camera(p, 0, 4, 16, 200, 8))));
+            new Tela("acampamento_chao", () -> servidor(p -> camera(p, 0, 4, 16, 200, 8))),
+            new Tela("livro_atributos_peca", () -> GuiaScreen.abrir(8, 4)),
+            new Tela("livro_cartas_campeao", () -> GuiaScreen.abrir(8, 5)),
+            new Tela("livro_morto", () -> GuiaScreen.abrir(7, 0)),
+            new Tela("livro_necromante", () -> GuiaScreen.abrir(7, 4)),
+            new Tela("livro_campeao_morto", () -> GuiaScreen.abrir(7, 5)),
+            new Tela("carta_carnical", () -> CartaScreen.abrir(Cartas.item(TipoCarta.MORTO_CARNICAL, NivelCarta.RARA))),
+            new Tela("carta_arqueiro_ossudo", () -> CartaScreen.abrir(Cartas.item(TipoCarta.MORTO_ARQUEIRO, NivelCarta.LENDARIA))),
+            new Tela("carta_necromante", () -> CartaScreen.abrir(Cartas.item(TipoCarta.MORTO_NECROMANTE, NivelCarta.LENDARIA))),
+            new Tela("carta_campeao_morto", () -> CartaScreen.abrir(Cartas.item(TipoCarta.CAMPEAO_MORTO, NivelCarta.CAMPEAO))),
+            new Tela("mao_espada_tumba", () -> naMao(ModItems.ESPADA_TUMBA.get())),
+            new Tela("mao_cutelo", () -> naMao(ModItems.CUTELO_CRIPTA.get())),
+            new Tela("mao_cajado_almas", () -> naMao(ModItems.CAJADO_ALMAS.get())),
+            new Tela("cripta_0", () -> servidor(CapturasCliente::cripta)),
+            new Tela("cripta_1", () -> { }),
+            new Tela("cripta_2", () -> { }),
+            new Tela("cripta_fora", () -> servidor(p -> naCripta(p, 36, 9, 8, -10, 22, false))),
+            new Tela("cripta_alto", () -> servidor(p -> naCripta(p, 62, 24, 16, 50, 42, false))),
+            new Tela("cripta_nave", () -> servidor(p -> naCripta(p, 39, 3, 32, 0, 14, false))),
+            new Tela("cripta_capela", () -> servidor(p -> naCripta(p, 60, -9, 47, 270, 14, true))),
+            new Tela("cripta_sarcofagos", () -> servidor(p -> naCripta(p, 27, -9, 41, 0, 16, true))),
+            new Tela("cripta_ossario", () -> servidor(p -> naCripta(p, 60, -9, 17, 180, 14, true))),
+            new Tela("cripta_oficina", () -> servidor(p -> naCripta(p, 54, -9, 36, 135, 14, true))),
+            new Tela("cripta_cadeia", () -> servidor(p -> naCripta(p, 44, -9, 11, 90, 12, true))),
+            new Tela("cripta_biblioteca", () -> servidor(p -> naCripta(p, 40, -21, 61, 135, 14, true))),
+            new Tela("cripta_almas", () -> servidor(p -> naCripta(p, 62, -20, 33, 135, 18, true))),
+            new Tela("cripta_trono", () -> servidor(p -> naCripta(p, 15, -19, 53, 180, 10, true))),
+            new Tela("cripta_trono_real", () -> servidor(p -> naCripta(p, 15, -20, 53, 180, 8, false))),
+            new Tela("cripta_rei", () -> servidor(p -> naCripta(p, 15, -21, 40, 180, -4, true))));
 
     private static void naMao(net.minecraft.world.item.Item item) {
         Minecraft.getInstance().setScreen(null);
@@ -159,6 +187,29 @@ public final class CapturasCliente {
     /** Camera em relacao ao centro da arena do acampamento. */
     private static void camera(ServerPlayer p, int x, int y, int z, float giro, float inclinacao) {
         p.teleportTo(p.serverLevel(), arena.getX() + x + 0.5D, arena.getY() + y, arena.getZ() + z + 0.5D, giro, inclinacao);
+    }
+
+    /** Morro com as catacumbas dentro, sem giro, para a camera saber onde fica cada sala. */
+    private static void cripta(ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        p.getInventory().clearContent();
+        p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+        level.setDayTime(12600);
+        int x = p.blockPosition().getX(), z = p.blockPosition().getZ() + 260, fundo = -60;
+        p.teleportTo(level, x, fundo + 45, z - 40, 0.0F, 30.0F);
+        PovosGameTests.morro(level, x, z, 50, fundo, fundo + 30);
+        origem = new BlockPos(x - 39, fundo + 30, z - 39);
+        level.getServer().getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),
+                "place template povosdomundo:morto/cidade " + (origem.getX() + 5) + " " + (origem.getY() - 25) + " " + (origem.getZ() + 5));
+    }
+
+    private static BlockPos origem = BlockPos.ZERO;
+
+    /** Camera nas coordenadas da planta das catacumbas (tools/arte/catacumbas_mortos.py). */
+    private static void naCripta(ServerPlayer p, int x, int y, int z, float giro, float inclinacao, boolean visao) {
+        p.removeAllEffects();
+        if (visao) p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2000));
+        p.teleportTo(p.serverLevel(), origem.getX() + x + 0.5D, origem.getY() + y, origem.getZ() + z + 0.5D, giro, inclinacao);
     }
 
     /** Todas as armas e pecas no inventario, para conferir os icones. */

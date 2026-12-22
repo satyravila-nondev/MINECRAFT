@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " DG",
+    "DGD",
+    "ED "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:iron_block"
+    },
+    "D": {
+      "item": "minecraft:bone_block"
+    },
+    "E": {
+      "item": "povosdomundo:emblema_orc"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:espada_tumba",
+    "count": 1
+  }
+}

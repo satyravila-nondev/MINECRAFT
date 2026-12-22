@@ -8,6 +8,7 @@ import com.povosdomundo.entity.monster.Ent;
 import com.povosdomundo.entity.monster.Javali;
 import com.povosdomundo.entity.monster.JavaliGuerra;
 import com.povosdomundo.entity.monster.Troll;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacements;
@@ -37,6 +38,7 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<RaceVillager>> ANAO = register("anao", Race.ANAO, 0.7F, 1.45F);
     public static final RegistryObject<EntityType<RaceVillager>> ELFO = register("elfo", Race.ELFO, 0.55F, 1.95F);
     public static final RegistryObject<EntityType<RaceVillager>> ORC = register("orc", Race.ORC, 0.8F, 2.0F);
+    public static final RegistryObject<EntityType<RaceVillager>> MORTO = register("morto", Race.MORTO, 0.6F, 1.95F);
 
     // guerreiros: um tipo de entidade por classe (WarriorType, gerado por tools/arte)
     public static final Map<WarriorType, RegistryObject<EntityType<RaceWarrior>>> WARRIORS = new EnumMap<>(WarriorType.class);
@@ -44,7 +46,7 @@ public final class ModEntities {
     static {
         for (WarriorType w : WarriorType.values()) {
             WARRIORS.put(w, ENTITIES.register(w.id, () -> EntityType.Builder.<RaceWarrior>of(
-                            (type, level) -> new RaceWarrior(type, level, w), MobCategory.CREATURE)
+                            (type, level) -> new RaceWarrior(type, level, w), categoria(w.race))
                     .sized(w.width, w.height)
                     .clientTrackingRange(10)
                     .build(w.id)));
@@ -57,7 +59,7 @@ public final class ModEntities {
     static {
         for (ChampionType c : ChampionType.values()) {
             CHAMPIONS.put(c, ENTITIES.register(c.id, () -> EntityType.Builder.<RaceChampion>of(
-                            (type, level) -> new RaceChampion(type, level, c), MobCategory.CREATURE)
+                            (type, level) -> new RaceChampion(type, level, c), categoria(c.base.race))
                     .sized(c.base.width * ChampionType.SCALE, c.base.height * ChampionType.SCALE)
                     .clientTrackingRange(12)
                     .build(c.id)));
@@ -74,6 +76,10 @@ public final class ModEntities {
     // montaria dos orcs: nao e um monstro
     public static final RegistryObject<EntityType<JavaliGuerra>> JAVALI_GUERRA = ENTITIES.register("javali_guerra",
             () -> EntityType.Builder.of(JavaliGuerra::new, MobCategory.CREATURE).sized(1.4F, 1.4F).clientTrackingRange(10).build("javali_guerra"));
+
+    private static MobCategory categoria(Race raca) {
+        return raca.hostil() ? MobCategory.MONSTER : MobCategory.CREATURE;
+    }
 
     private static <T extends Mob> RegistryObject<EntityType<T>> monster(String name, EntityType.EntityFactory<T> factory,
                                                                           float width, float height) {
@@ -97,6 +103,7 @@ public final class ModEntities {
         event.put(ANAO.get(), RaceVillager.createAttributes().build());
         event.put(ELFO.get(), RaceVillager.createAttributes().build());
         event.put(ORC.get(), RaceVillager.createAttributes().build());
+        event.put(MORTO.get(), RaceVillager.createAttributes().build());
         for (WarriorType w : WarriorType.values()) {
             event.put(WARRIORS.get(w).get(), RaceWarrior.createAttributes(w).build());
         }
@@ -117,6 +124,14 @@ public final class ModEntities {
         monsterRules(event, ARANHA_CRISTAL.get());
         monsterRules(event, TROLL.get());
         monsterRules(event, ENT.get());
+        // guerreiros de povos hostis surgem no escuro, como os zumbis
+        for (WarriorType w : WarriorType.values()) {
+            if (!w.race.hostil()) continue;
+            event.register(WARRIORS.get(w).get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    (type, level, reason, pos, random) -> level.getDifficulty() != Difficulty.PEACEFUL
+                            && Monster.isDarkEnoughToSpawn(level, pos, random) && Mob.checkMobSpawnRules(type, level, reason, pos, random),
+                    SpawnPlacementRegisterEvent.Operation.REPLACE);
+        }
         // o crocodilo aparece de dia tambem (vive no pantano), mas so na terra firme
         event.register(CROCODILO.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 (type, level, reason, pos, random) -> level.getBlockState(pos.below()).isSolid(),

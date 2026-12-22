@@ -850,6 +850,120 @@
 				}
 			]
 		}
+		{
+			id: "50564D000000006D"
+			title: "As catacumbas dos Mortos-vivos"
+			x: 32.0d
+			y: 0.0d
+			icon: "minecraft:filled_map"
+			description: [
+				"A marca orc está fria. Os velhos contam de um rei que gravou a dele e levou para o túmulo. Procure um cemitério nas planícies e nos pântanos, e desça."
+			]
+			dependencies: [
+				"50564D0000000069"
+			]
+			tasks: [
+				{
+					id: "50564D000000006A"
+					type: "structure"
+					structure: "povosdomundo:cidade_morto"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D000000006B"
+					type: "item"
+					item: "minecraft:emerald"
+					count: 16
+				}
+				{
+					id: "50564D000000006C"
+					type: "xp"
+					xp: 500
+				}
+			]
+		}
+		{
+			id: "50564D0000000072"
+			title: "Caça noturna: Carniçais"
+			x: 32.0d
+			y: 2.0d
+			icon: "povosdomundo:ovo_morto_carnical"
+			description: [
+				"À noite eles saem da cripta para caçar. O sol os queima, mas lá embaixo nunca amanhece."
+			]
+			dependencies: [
+				"50564D000000006D"
+			]
+			tasks: [
+				{
+					id: "50564D000000006E"
+					type: "kill"
+					entity: "povosdomundo:morto_carnical"
+					value: 8L
+				}
+			]
+			rewards: [
+				{
+					id: "50564D000000006F"
+					type: "item"
+					item: "povosdomundo:carta_morto_carnical_comum"
+					count: 2
+				}
+				{
+					id: "50564D0000000070"
+					type: "item"
+					item: "minecraft:emerald"
+					count: 16
+				}
+				{
+					id: "50564D0000000071"
+					type: "xp"
+					xp: 500
+				}
+			]
+		}
+		{
+			id: "50564D0000000077"
+			title: "O Campeão dos Mortos-vivos"
+			x: 34.0d
+			y: 0.0d
+			icon: "povosdomundo:emblema_morto"
+			shape: "diamond"
+			size: 1.5d
+			description: [
+				"O Rei da Cripta não quer duelo nem conversa. Desça até o segundo andar, passe pela guarda e tome a marca."
+			]
+			dependencies: [
+				"50564D000000006D"
+			]
+			tasks: [
+				{
+					id: "50564D0000000073"
+					type: "kill"
+					entity: "povosdomundo:campeao_morto"
+					value: 1L
+				}
+				{
+					id: "50564D0000000074"
+					type: "item"
+					item: "povosdomundo:emblema_morto"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000075"
+					type: "item"
+					item: "minecraft:diamond"
+					count: 8
+				}
+				{
+					id: "50564D0000000076"
+					type: "xp"
+					xp: 1200
+				}
+			]
+		}
 	]
 	quest_links: []
 }

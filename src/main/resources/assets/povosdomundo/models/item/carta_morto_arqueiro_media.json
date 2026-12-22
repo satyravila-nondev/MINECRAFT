@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "povosdomundo:item/carta/moldura_media",
+    "layer1": "povosdomundo:item/carta/retrato_morto_arqueiro"
+  }
+}

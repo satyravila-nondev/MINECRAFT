@@ -465,7 +465,7 @@ public class PovosGameTests {
         java.nio.file.Files.writeString(arquivo, "{\n\tquests: [\n\t\t{\n\t\t\tid: \"50564D0000000052\"\n\t\t\ttitle: \"Editada\"\n\t\t}\n\t]\n}\n");
         igual(h, com.povosdomundo.integracao.MissoesFtb.instalar(pasta), true, "recebe as missoes novas");
         String junto = java.nio.file.Files.readString(arquivo);
-        igual(h, junto.contains("Editada") && junto.contains("cidade_orc") && !junto.contains("cidade_goblin"), true, "so as novas, sem mexer no resto");
+        igual(h, junto.contains("Editada") && junto.contains("cidade_orc") && junto.contains("cidade_morto") && !junto.contains("cidade_goblin"), true, "so as novas, sem mexer no resto");
         java.nio.file.Files.writeString(arquivo, "{\n\tquests: [ ]\n}\n");
         igual(h, com.povosdomundo.integracao.MissoesFtb.instalar(pasta), false, "nao recria missao que o jogador apagou");
         java.nio.file.Files.delete(arquivo);
@@ -503,13 +503,13 @@ public class PovosGameTests {
             }
             igual(h, capitulo != null, true, "capitulo carregado pelo FTB Quests");
             var lista = (java.util.List<?>) capitulo.getClass().getMethod("getQuests").invoke(capitulo);
-            igual(h, lista.size(), 22, "missoes carregadas");
+            igual(h, lista.size(), 25, "missoes carregadas");
             int comDependencia = 0;
             for (Object q : lista) {
                 igual(h, ((java.util.Collection<?>) q.getClass().getMethod("getTasks").invoke(q)).isEmpty(), false, "tarefas da missao");
                 if ((boolean) q.getClass().getMethod("hasDependencies").invoke(q)) comDependencia++;
             }
-            igual(h, comDependencia, 21, "missoes ligadas a uma anterior");
+            igual(h, comDependencia, 24, "missoes ligadas a uma anterior");
             com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
         }
         h.succeed();
@@ -582,6 +582,150 @@ public class PovosGameTests {
 
     @GameTest(template = VAZIO, batch = "cidade_orc", timeoutTicks = 400)
     public static void cidadeOrc(GameTestHelper h) { cidade(h, "orc", Race.ORC, 6); }
+
+    /**
+     * As catacumbas descem 25 blocos e o mundo de teste tem 4 de chao: antes, ergue um morro de pedra no lugar.
+     * O Campeao nasce no segundo andar e, sem jogador por perto, todos continuam vivos (os presos fora da vista dos mortos).
+     */
+    @GameTest(template = VAZIO, batch = "cidade_morto", timeoutTicks = 500)
+    public static void catacumbasDosMortos(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        int cx = 8000, cz = 3000;
+        chunks(level, cx, cz, 8, true);
+        int fundo = level.getHeight(Heightmap.Types.WORLD_SURFACE, cx, cz), solo = fundo + 30;
+        morro(level, cx, cz, 84, fundo, solo);
+        h.runAfterDelay(20, () -> {
+            var fonte = level.getServer().createCommandSourceStack().withLevel(level).withPosition(new Vec3(cx, solo + 1, cz));
+            int ok = level.getServer().getCommands().performPrefixedCommand(fonte, "place structure povosdomundo:cidade_morto " + cx + " " + (solo + 1) + " " + cz);
+            igual(h, ok > 0, true, "comando /place das catacumbas");
+        });
+        AABB area = new AABB(cx - 128, fundo - 4, cz - 128, cx + 128, solo + 40, cz + 128);
+        h.runAfterDelay(26, () -> {
+            var c = level.getEntitiesOfClass(RaceChampion.class, area);
+            igual(h, c.size(), 1, "campeoes nas catacumbas");
+            igual(h, c.get(0).blockPosition().getY(), solo - 23, "altura da sala do trono");
+        });
+        h.runAfterDelay(200, () -> {
+            igual(h, level.getEntitiesOfClass(RaceChampion.class, area).size(), 1, "campeao continua la");
+            igual(h, level.getEntitiesOfClass(RaceVillager.class, area, v -> v.race() != Race.MORTO).size(), 2, "presos vivos");
+            igual(h, level.getEntitiesOfClass(RaceVillager.class, area, v -> v.race() == Race.MORTO).size(), 2, "coveiros vivos");
+            int mortos = level.getEntitiesOfClass(RaceWarrior.class, area, w -> w.hostil() && w.isPersistenceRequired()).size();
+            igual(h, mortos >= 20, true, "guarda das catacumbas: " + mortos);
+            for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, area)) e.discard();
+            chunks(level, cx, cz, 8, false);
+            h.succeed();
+        });
+    }
+
+    static void morro(ServerLevel level, int cx, int cz, int raio, int de, int ate) {
+        var pedra = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        var grama = net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState();
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int x = cx - raio; x <= cx + raio; x++) {
+            for (int z = cz - raio; z <= cz + raio; z++) {
+                for (int y = de; y <= ate; y++) level.setBlock(p.set(x, y, z), y == ate ? grama : pedra, 2 | 16);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ mortos-vivos
+    /** Hostis com quem encontram, em paz entre si, e o coveiro nao e alvo de ninguem. */
+    @GameTest(template = VAZIO, batch = "mortos_hostis", timeoutTicks = 300)
+    public static void mortosAtacamPovos(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        level.setDayTime(18000);
+        var goblin = h.spawn(ModEntities.GOBLIN.get(), 1, 2, 1);
+        var coveiro = h.spawn(ModEntities.MORTO.get(), 3, 2, 1);
+        var bruto = h.spawn(ModEntities.WARRIORS.get(WarriorType.GOBLIN_BRUTO).get(), 1, 2, 3);
+        var carnical = h.spawn(ModEntities.WARRIORS.get(WarriorType.MORTO_CARNICAL).get(), 3, 2, 3);
+        var arqueiro = h.spawn(ModEntities.WARRIORS.get(WarriorType.MORTO_ARQUEIRO).get(), 2, 2, 2);
+        for (Mob m : new Mob[]{goblin, coveiro, bruto, carnical, arqueiro}) m.setInvulnerable(true);
+        igual(h, carnical.canAttack(arqueiro), false, "mortos nao brigam entre si");
+        igual(h, coveiro.canBeSeenAsEnemy(), false, "coveiro fora da mira dos zumbis");
+        igual(h, carnical.getMobType() == net.minecraft.world.entity.MobType.UNDEAD && coveiro.getMobType() == net.minecraft.world.entity.MobType.UNDEAD, true, "tipo morto-vivo");
+        h.succeedWhen(() -> {
+            var a = carnical.getTarget();
+            igual(h, a == goblin || a == bruto, true, "alvo do carnical: " + a);
+            igual(h, bruto.getTarget() == carnical || bruto.getTarget() == arqueiro, true, "alvo do bruto: " + bruto.getTarget());
+            igual(h, carnical.getTarget() == coveiro || arqueiro.getTarget() == coveiro || bruto.getTarget() == coveiro, false, "coveiro em paz");
+        });
+    }
+
+    /** De dia queimam, menos o Campeao e o coveiro. */
+    @GameTest(template = VAZIO, batch = "mortos_sol", timeoutTicks = 400)
+    public static void mortosQueimamNoSol(GameTestHelper h) {
+        h.getLevel().setDayTime(6000);
+        var cavaleiro = h.spawnWithNoFreeWill(ModEntities.WARRIORS.get(WarriorType.MORTO_CAVALEIRO).get(), new BlockPos(1, 2, 1));
+        var campeao = h.spawnWithNoFreeWill(ModEntities.CHAMPIONS.get(com.povosdomundo.entity.ChampionType.CAMPEAO_MORTO).get(), new BlockPos(3, 2, 1));
+        var coveiro = h.spawnWithNoFreeWill(ModEntities.MORTO.get(), new BlockPos(1, 2, 3));
+        h.succeedWhen(() -> {
+            igual(h, cavaleiro.isOnFire(), true, "cavaleiro queimando");
+            igual(h, campeao.isOnFire() || coveiro.isOnFire(), false, "campeao e coveiro nao queimam");
+        });
+    }
+
+    /** O Necromante ergue um Carnical, que ao cair nao deixa nada. */
+    @GameTest(template = VAZIO, batch = "mortos_ritual", timeoutTicks = 400)
+    public static void necromanteErgueMortos(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        level.setDayTime(18000);
+        var golem = h.spawn(net.minecraft.world.entity.EntityType.IRON_GOLEM, 1, 2, 1);
+        golem.setNoAi(true);
+        golem.setInvulnerable(true);
+        var necromante = h.spawn(ModEntities.WARRIORS.get(WarriorType.MORTO_NECROMANTE).get(), 3, 2, 3);
+        h.onEachTick(() -> {
+            if (necromante.getTarget() == null) necromante.setTarget(golem);
+            var erguidos = level.getEntitiesOfClass(RaceWarrior.class, necromante.getBoundingBox().inflate(16.0D),
+                    w -> w.isAlive() && w.getPersistentData().getBoolean(RaceWarrior.NBT_ERGUIDO));
+            if (erguidos.isEmpty()) return;
+            igual(h, erguidos.size(), 1, "um por vez");
+            var m = erguidos.get(0);
+            igual(h, m.warrior(), WarriorType.MORTO_CARNICAL, "quem foi erguido");
+            igual(h, m.shouldDropExperience(), false, "erguido sem experiencia");
+            var caidos = new java.util.ArrayList<ItemEntity>();
+            boolean cancelado = net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.living.LivingDropsEvent(
+                    m, level.damageSources().generic(), caidos, 0, true));
+            igual(h, cancelado, true, "erguido sem itens");
+            m.discard();
+            necromante.discard();
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = VAZIO, batch = "mortos_cartas")
+    public static void cartasDosMortos(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        Player p = h.makeMockPlayer();
+        p.setItemSlot(EquipmentSlot.MAINHAND, lendaria(ModItems.ESPADA_TUMBA.get(), TipoCarta.MORTO_ARQUEIRO, TipoCarta.MORTO_NECROMANTE, TipoCarta.CAMPEAO_MORTO));
+        var golpe = level.damageSources().playerAttack(p);
+        var zumbi = h.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.ZOMBIE, new BlockPos(1, 2, 1));
+        zumbi.getAttribute(Attributes.ARMOR).setBaseValue(0.0D);
+        float vida = zumbi.getHealth();
+        zumbi.hurt(golpe, 10.0F);
+        igual(h, perto(vida - zumbi.getHealth(), 11.8D), true, "18% a mais em morto-vivo: " + (vida - zumbi.getHealth()));
+        Javali j = alvo(h, 0.0D);
+        vida = j.getHealth();
+        j.hurt(golpe, 10.0F);
+        igual(h, perto(vida - j.getHealth(), 10.0D), true, "dano normal no javali: " + (vida - j.getHealth()));
+        igual(h, net.minecraftforge.event.ForgeEventFactory.getExperienceDrop(j, p, 100), 120, "20% a mais de experiencia");
+
+        p.setHealth(10.0F);
+        zumbi.invulnerableTime = 0;
+        zumbi.hurt(golpe, 100.0F);
+        igual(h, zumbi.isDeadOrDying() && perto(p.getHealth(), 12.0D), true, "um coracao por vitoria: " + p.getHealth());
+
+        Javali k = alvo(h, 0.0D);
+        k.setItemSlot(EquipmentSlot.CHEST, lendaria(ModItems.PEITORAL_ANAO.get(), TipoCarta.MORTO_CAVALEIRO, TipoCarta.MORTO_CARNICAL));
+        vida = k.getHealth();
+        k.hurt(level.damageSources().arrow(new Arrow(level, p), p), 10.0F);
+        igual(h, perto(vida - k.getHealth(), 9.2D), true, "flecha com 8% de protecao: " + (vida - k.getHealth()));
+        k.setHealth(k.getMaxHealth());
+        k.invulnerableTime = 0;
+        vida = k.getHealth();
+        k.hurt(level.damageSources().fall(), 10.0F);
+        igual(h, perto(vida - k.getHealth(), 6.5D), true, "queda com 35% de protecao: " + (vida - k.getHealth()));
+        h.succeed();
+    }
 
     private static void cidade(GameTestHelper h, String nome, Race raca, int k) {
         ServerLevel level = h.getLevel();

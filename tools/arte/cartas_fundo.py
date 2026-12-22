@@ -513,8 +513,72 @@ def orc():
     return t.im
 
 
-CENARIOS = {'goblin': goblin, 'kobold': kobold, 'lizardfolk': lizardfolk, 'anao': anao, 'elfo': elfo, 'orc': orc}
-COR_POVO = {'goblin': '4E8A2E', 'kobold': 'C66B2C', 'lizardfolk': '2B8B79', 'anao': 'A23032', 'elfo': '5A3C9C', 'orc': '6E3A1E'}
+def morto():
+    """Cemiterio ao luar, com a cripta aberta e almas saindo dela."""
+    t = Tela(ceu('0E1A2A', '1E4048', '5A8A86'), 7)
+    t.brilho(66, 40, 60, 'A8E0D8', .55); t.camada(lambda d: d.ellipse((44, 18, 88, 62), fill=(226, 240, 224, 255)))
+    t.camada(lambda d: [d.ellipse(q, fill=(196, 214, 202, 255)) for q in ((54, 28, 64, 37), (70, 40, 80, 49), (60, 47, 66, 52))])
+    t.camada(lambda d: [d.rectangle((x, y, x + l, y + 1), fill=(120, 160, 160, 130)) for x, y, l in ((20, 46, 70), (60, 58, 60), (150, 28, 76), (180, 44, 60))])
+
+    def colina(d, base, cor, fase, alt):
+        d.polygon([(0, CH)] + [(x, base - alt * (.5 + .5 * np.sin(x / 46 + fase)) - 3 * np.sin(x / 11 + fase)) for x in range(0, CW + 4, 4)] + [(CW, CH)], fill=cor)
+    t.camada(lambda d: colina(d, 126, (28, 52, 58, 255), 1.0, 22)); t.nevoa(118, 14, '78B0A8', .45)
+
+    def seca(d, x, y, ang, comp, l):
+        """Arvore sem folhas."""
+        if comp < 6:
+            return
+        x2, y2 = x + np.cos(ang) * comp, y - np.sin(ang) * comp
+        d.line((x, y, x2, y2), fill=(16, 24, 28, 255), width=max(1, int(l)))
+        for g in (.32 + .3 * t.rnd.random(), -.32 - .3 * t.rnd.random()):
+            seca(d, x2, y2, ang + g, comp * (.62 + .14 * t.rnd.random()), l * .62)
+    t.camada(lambda d: (seca(d, 18, 146, 1.45, 34, 7), seca(d, 236, 148, 1.72, 38, 8), seca(d, 100, 134, 1.6, 18, 3)))
+
+    def cripta(d):
+        x, b = 172, 146
+        for y in range(b - 52, b):                                           # paredes de pedra
+            for k, xx in enumerate(range(x - 40, x + 40, 10)):
+                o = 5 if (y - b) // 6 % 2 else 0
+                v = 74 + 9 * ((xx * 7 + (y - b) // 6 * 13) % 5) - (24 if xx > x + 8 else 0)
+                d.line((xx + o, y, min(x + 39, xx + o + 8), y), fill=(v - 8, v + 4, v + 6, 255) if (y - b) % 6 else (30, 40, 44, 255))
+        d.polygon([(x - 48, b - 52), (x, b - 88), (x + 48, b - 52)], fill=(44, 58, 64, 255)); d.polygon([(x, b - 88), (x + 48, b - 52), (x + 12, b - 52)], fill=(30, 42, 48, 255))
+        d.line([(x - 48, b - 52), (x, b - 88), (x + 48, b - 52)], fill=(120, 142, 142, 255), width=2)
+        for xx in (x - 38, x - 20, x + 14, x + 32):                          # colunas
+            d.rectangle((xx, b - 50, xx + 6, b), fill=(112, 128, 126, 255)); d.rectangle((xx + 4, b - 50, xx + 6, b), fill=(66, 80, 82, 255)); d.rectangle((xx - 2, b - 52, xx + 8, b - 48), fill=(136, 152, 148, 255))
+        d.rectangle((x - 11, b - 34, x + 11, b), fill=(8, 26, 30, 255)); d.pieslice((x - 11, b - 45, x + 11, b - 23), 180, 360, fill=(8, 26, 30, 255))
+        for k, c in enumerate(((20, 92, 100), (40, 150, 156), (120, 226, 222))):
+            d.polygon([(x - 9 + 3 * k, b), (x - 4 + k, b - 26 + 7 * k), (x + 2, b - 14 + 3 * k), (x + 6 - k, b - 30 + 8 * k), (x + 9 - 3 * k, b)], fill=c + (255,))
+        d.ellipse((x - 7, b - 74, x + 7, b - 61), fill=(206, 212, 196, 255)); d.rectangle((x - 4, b - 63, x + 4, b - 58), fill=(206, 212, 196, 255))   # caveira no frontao
+        d.rectangle((x - 4, b - 69, x - 2, b - 66), fill=(20, 40, 44, 255)); d.rectangle((x + 2, b - 69, x + 4, b - 66), fill=(20, 40, 44, 255)); d.line((x, b - 63, x, b - 59), fill=(90, 100, 96, 255))
+    t.camada(cripta); t.brilho(172, 128, 34, '38C8C8', .7)
+    t.chao(142, '4A5E48', '16221E')
+
+    def lapide(d, x, y, s, tipo):
+        c, l, e = (104, 118, 116, 255), (150, 164, 158, 255), (58, 70, 72, 255)
+        if tipo == 0:
+            d.rectangle((x - 8 * s, y - 16 * s, x + 8 * s, y), fill=c); d.pieslice((x - 8 * s, y - 24 * s, x + 8 * s, y - 8 * s), 180, 360, fill=c)
+            d.arc((x - 8 * s, y - 24 * s, x + 8 * s, y - 8 * s), 180, 300, fill=l); d.rectangle((x + 5 * s, y - 16 * s, x + 8 * s, y), fill=e)
+            for k in (12, 8, 5):
+                d.line((x - 5 * s, y - k * s, x + 3 * s, y - k * s), fill=e)
+        else:
+            d.rectangle((x - 2.5 * s, y - 26 * s, x + 2.5 * s, y), fill=c); d.rectangle((x - 9 * s, y - 20 * s, x + 9 * s, y - 15 * s), fill=c)
+            d.line((x - 2.5 * s, y - 26 * s, x - 2.5 * s, y), fill=l); d.line((x - 9 * s, y - 20 * s, x + 9 * s, y - 20 * s), fill=l)
+        d.polygon([(x - 12 * s, y + 2), (x - 6 * s, y - 3 * s), (x + 7 * s, y - 2 * s), (x + 13 * s, y + 2)], fill=(44, 40, 34, 255))
+
+    def frente(d):
+        for x, y, s, k in ((46, 150, .8, 0), (78, 148, .7, 1), (112, 152, .75, 0), (222, 152, .8, 1), (22, 164, 1.15, 1), (238, 168, 1.15, 0), (66, 170, 1.1, 0)):
+            lapide(d, x, y, s, k)
+        for _ in range(70):
+            x, y = int(t.rnd.integers(0, CW)), int(t.rnd.integers(148, CH)); d.line((x, y, x + int(t.rnd.integers(-2, 3)), y - 5), fill=((76, 104, 80, 255), (40, 60, 50, 255))[x % 2])
+    t.camada(frente); t.nevoa(150, 12, '88C8BC', .40)
+    for x, y, r in ((136, 92, 9), (208, 74, 7), (104, 70, 6), (190, 34, 6)):    # almas soltas
+        t.brilho(x, y, r * 2, '58D8D8', .7)
+        t.camada(lambda d, x=x, y=y, r=r: (d.ellipse((x - r * .5, y - r * .5, x + r * .5, y + r * .5), fill=(214, 255, 250, 255)), d.polygon([(x - r * .45, y), (x + r * .45, y), (x + r * .3, y + r * 1.1), (x - r * .2, y + r * 2)], fill=(140, 232, 228, 255))), 190)
+    return t.im
+
+
+CENARIOS = {'goblin': goblin, 'kobold': kobold, 'lizardfolk': lizardfolk, 'anao': anao, 'elfo': elfo, 'orc': orc, 'morto': morto}
+COR_POVO = {'goblin': '4E8A2E', 'kobold': 'C66B2C', 'lizardfolk': '2B8B79', 'anao': 'A23032', 'elfo': '5A3C9C', 'orc': '6E3A1E', 'morto': '2A6A6E'}
 
 
 def acabamento(im, rnd):

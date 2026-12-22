@@ -56,7 +56,8 @@ public final class GuiaConteudo {
     public static final String TXT = "guia." + PovosDoMundo.MOD_ID + ".";
     private static final String MOD = PovosDoMundo.MOD_ID + ":";
 
-    /** Monstro que e inimigo natural de cada povo; nos orcs, a montaria deles. */
+    /** Monstro que e inimigo natural de cada povo; nos orcs, a montaria deles. Os mortos-vivos nao tem: eles sao inimigos de todos. */
+    @Nullable
     private static String inimigo(Race r) {
         return switch (r) {
             case GOBLIN -> "javali";
@@ -65,6 +66,7 @@ public final class GuiaConteudo {
             case ANAO -> "troll";
             case ELFO -> "ent";
             case ORC -> "javali_guerra";
+            case MORTO -> null;
         };
     }
 
@@ -80,7 +82,7 @@ public final class GuiaConteudo {
             for (WarriorType w : WarriorType.values()) {
                 if (w.race == r) paginas.add(criatura(w.id));
             }
-            paginas.add(criatura(inimigo(r)));
+            if (inimigo(r) != null) paginas.add(criatura(inimigo(r)));
             paginas.add(criatura("campeao_" + raca));
             livro.add(new Capitulo(raca, MOD + "emblema_" + raca, paginas));
         }

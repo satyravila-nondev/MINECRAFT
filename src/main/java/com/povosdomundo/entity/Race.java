@@ -15,12 +15,18 @@ public enum Race {
     LIZARDFOLK(0.75F),
     ANAO(0.8F),
     ELFO(1.15F),
-    ORC(0.6F);
+    ORC(0.6F),
+    MORTO(0.55F);
 
     public final float voicePitch;
 
     Race(float voicePitch) {
         this.voicePitch = voicePitch;
+    }
+
+    /** Ataca jogadores e os outros povos sem ser provocado. */
+    public boolean hostil() {
+        return this == MORTO;
     }
 
     public void addTrades(MerchantOffers offers) {
@@ -55,6 +61,12 @@ public enum Race {
                 offers.add(sell(2, new ItemStack(Items.LEATHER, 6)));
                 offers.add(sell(1, new ItemStack(Items.BONE, 8)));
                 offers.add(sell(3, new ItemStack(Items.QUARTZ, 8)));
+            }
+            case MORTO -> {
+                offers.add(buy(new ItemStack(Items.ROTTEN_FLESH, 16), 1));
+                offers.add(sell(1, new ItemStack(Items.BONE_MEAL, 12)));
+                offers.add(sell(2, new ItemStack(Items.SOUL_SAND, 6)));
+                offers.add(sell(6, new ItemStack(Items.EXPERIENCE_BOTTLE, 3)));
             }
         }
     }

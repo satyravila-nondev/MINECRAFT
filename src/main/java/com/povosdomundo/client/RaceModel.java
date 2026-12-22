@@ -216,6 +216,7 @@ public class RaceModel<T extends Mob> extends HumanoidModel<T> {
         ANAO(0.85F, 0.16F, 0.05F, 0.12F, 0.13F, 0.3F, 0.07F),
         ELFO(0.60F, 0.03F, 0.03F, 0.05F, 0.02F, 0.0F, 0.06F),
         ORC(0.85F, 0.14F, 0.12F, 0.18F, 0.10F, 0.2F, 0.05F),
+        MORTO(0.35F, 0.07F, 0.20F, 0.08F, 0.16F, 0.1F, 0.025F),
         TROLL(0.75F, 0.18F, 0.16F, 0.16F, 0.12F, 0.4F, 0.05F),
         ENT(0.45F, 0.14F, 0.04F, 0.05F, 0.09F, 0.0F, 0.035F);
 

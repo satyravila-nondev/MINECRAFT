@@ -2,7 +2,7 @@
 Classes de guerreiros: 4 por raca. Corpo da raca (mobs.py) + acessorios da classe + 2 paletas.
 Os itens (arcos, espadas...) entram depois; aqui so o visual e os atributos.
 """
-from mobs import C, Mob, mirrored, goblin, kobold, lizardfolk, anao, elfo, orc
+from mobs import C, Mob, mirrored, goblin, kobold, lizardfolk, anao, elfo, orc, morto
 
 
 class WarriorSpec:
@@ -290,6 +290,76 @@ WARRIORS = [
       + pair(C('head', 'galhada_dir_ponta', (-6, -4, -0.5), (1, 3, 1), 'bone', pose=(-4, -9, -1, 0, 0, 0.6)), 'head'),
         [dict(cloth='redcloth', pena='bone'), dict(cloth='bluecloth', pena='gold', skin='orcgrey', torso='orcgrey')],
         health=32, damage=6, speed=0.28, armor=2, egg=(0x566B49, 0x35BDD2)),
+
+    # ---------------------------------------------------------------- MORTOS-VIVOS
+    WarriorSpec('morto_cavaleiro', 'morto', 'Cavaleiro Sepultado', 'Buried Knight', 'Guarda a cripta com a armadura em que foi enterrado.', morto, [
+        C('head', 'elmo', (-4.5, -9, -4.5), (9, 8, 9), 'metal', face={'south': ([".........", "....M....", "....M....", "DDDDMDDDD", "DGDDMDDGD", "....M....", "..D.M.D..", "..D.M.D.."],
+                                                                             {'D': ('black', 0), 'G': ('alma', -2), 'M': ('metal', -1)})}),
+        C('head', 'coroa', (-4.75, -9.75, -4.75), (10, 1, 10), 'ferrugem'),
+        C('head', 'coroa_ponta', (-0.5, -12.5, -5), (1, 3, 1), 'ferrugem'),
+        C('body', 'couraca', (-5, -0.5, -3), (10, 8, 6), 'metal', face={'south': (["..........", "...PPPP...", "..PAPPAP..", "..PPPPPP..", "...PPPP...", "...P.PP...", "..........", ".........."],
+                                                                                 {'P': ('bone', 4), 'A': ('black', 0)})}),
+        C('body', 'tabardo', (-3, 8, -3.25), (6, 9, 1), 'cloth'),
+        C('body', 'tabardo_tras', (-4, 8, 2.25), (8, 7, 1), 'cloth'),
+        C('body', 'capa', (-5, 0, 3.25), (10, 18, 1), 'cloth'),
+    ] + pair(C('head', 'coroa_ponta_dir', (-4.75, -12, -5), (1, 3, 1), 'ferrugem'), 'head')
+      + pair(C('head', 'chifre_dir', (-7, -8.5, -1), (3, 2, 2), 'ferrugem', pose=(0, 0, 0, 0, 0, 0)), 'head')
+      + pair(C('right_arm', 'ombreira', (-3, -3, -2.5), (5, 4, 5), 'metal'), 'left_arm')
+      + pair(C('right_arm', 'ombreira_ponta', (-3.75, -4.25, -1), (2, 2, 2), 'ferrugem'), 'left_arm')
+      + pair(C('right_arm', 'manopla', (-2, 5.5, -2), (4, 4, 4), 'metal'), 'left_arm')
+      + pair(C('right_leg', 'greva', (-2, 5, -2), (4, 6, 4), 'metal'), 'left_leg'),
+        [dict(metal='verdete', cloth='mortalha', pants='mortalha'), dict(metal='dsteel', cloth='redcloth', pants='brownleather', skin='mortopalido')],
+        scale=(1.05, 1.05, 1.05), hitbox=(0.65, 2.05),
+        health=40, damage=7, speed=0.24, armor=11, egg=(0x355148, 0x45CDB0)),
+    WarriorSpec('morto_carnical', 'morto', 'Carniçal', 'Ghoul', 'Corre na frente dos outros, sempre com fome.', morto, [
+        C('head', 'testa', (-4.25, -7.75, -4.75), (8, 1, 1), 'skin'),
+        C('head', 'bocarra', (-3.5, -2.75, -5), (7, 4, 5), 'skin', face={'south': (["BRBRBRB", "RRRRRRR", "RRRRRRR", "BRBRBRB"], {'B': ('bone', -1), 'R': ('redcloth', 0)})}),
+        C('head', 'lingua', (-0.5, 0, -5.75), (1, 4, 1), 'redcloth'),
+        C('body', 'corcova', (-4.5, -2, -0.5), (9, 6, 5), 'skin'),
+        C('body', 'espinho_1', (-0.5, -3.5, 1), (1, 3, 2), 'bone'),
+        C('body', 'espinho_2', (-0.5, 0, 4), (1, 2, 3), 'bone'),
+        C('body', 'espinho_3', (-0.5, 4, 3), (1, 2, 2), 'bone'),
+        C('body', 'tanga', (-3, 11, -2.75), (6, 5, 1), 'cloth'),
+        C('body', 'atadura', (-4.25, 7, -2.5), (8, 2, 5), 'whitecloth'),
+    ] + pair(C('head', 'orelha_dir', (-4, -1, 0), (4, 2, 1), 'skin', pose=(-3.75, -5.5, 0, 0, 0, 0.45)), 'head')
+      + pair(C('right_arm', 'musculo', (-2.5, -2.5, -2), (4, 6, 4), 'skin'), 'left_arm')
+      + pair(C('right_arm', 'faixa', (-1.75, 4, -1.75), (3, 3, 3), 'whitecloth'), 'left_arm')
+      + pair(C('right_arm', 'garra', (-1.5, 9.5, -2.5), (3, 3, 1), 'bone', face={'south': (["B.B", "B.B", "B.B"], {'B': ('bone', -1)})}, pattern='plain'), 'left_arm'),
+        [dict(cloth='brownleather'), dict(skin='mortoroxo', cloth='mortalha')],
+        scale=(0.95, 0.95, 0.95), hitbox=(0.6, 1.8),
+        health=24, damage=5, speed=0.36, armor=0, egg=(0x5C6B62, 0x7E2224)),
+    WarriorSpec('morto_arqueiro', 'morto', 'Arqueiro Ossudo', 'Bone Archer', 'Atira do fundo do corredor e nunca cansa.', morto, [
+        C('head', 'capuz', (-4.5, -8.75, -4.25), (9, 9, 9), 'cloth', holes={'south': (1, 2, 7, 7)}),
+        C('head', 'capuz_ponta', (-2, -8, 4), (4, 4, 3), 'cloth'),
+        C('body', 'manto', (-5, -1, -3), (10, 4, 6), 'cloth'),
+        C('body', 'cinto', (-4, 8.5, -2.5), (8, 2, 5), 'brownleather'),
+        C('body', 'fivela', (-1, 8.25, -3), (2, 2, 1), 'bone'),
+        C('body', 'capa', (-4, 2.5, 2.5), (8, 12, 1), 'cloth'),
+        C('body', 'aljava', (0.5, -2, 3.5), (4, 11, 3), 'bone', pose=(0, 0, 0, 0, 0, -0.4)),
+        C('body', 'flechas', (1, -5, 4), (3, 3, 2), 'alma', pose=(0, 0, 0, 0, 0, -0.4)),
+        C('body', 'bandoleira', (-1, 0, -3.25), (2, 10, 1), 'brownleather', pose=(0, 0, 0, 0, 0, 0.6)),
+    ] + pair(C('right_arm', 'bracadeira', (-1.75, 4, -1.75), (3, 4, 3), 'brownleather'), 'left_arm')
+      + pair(C('right_leg', 'trapo', (-2, 4, -2), (4, 3, 4), 'cloth'), 'left_leg'),
+        [dict(cloth='mortalha', pants='mortalha', skin='bone'), dict(cloth='hoodgreen', pants='brownleather', skin='bone')],
+        health=24, damage=5, speed=0.29, armor=2, egg=(0xC9C2A6, 0x352E44)),
+    WarriorSpec('morto_necromante', 'morto', 'Necromante', 'Necromancer', 'Chama os caídos de volta para lutar por ele.', morto, [
+        C('head', 'coroa_osso', (-4.5, -9, -4.5), (9, 2, 9), 'bone'),
+        C('head', 'coroa_gema', (-1, -10, -5), (2, 3, 1), 'alma'),
+        C('head', 'coroa_alta', (-1, -14, -4.25), (2, 5, 1), 'bone'),
+        C('head', 'cabelo_tras', (-4, -7, 3.75), (8, 9, 1), 'beardgrey'),
+        C('body', 'gola_alta', (-6, -5, 2), (12, 8, 1), 'cloth'),
+        C('body', 'manto', (-5.5, -1, -3), (11, 4, 6), 'cloth'),
+        C('body', 'tunica', (-4.5, 3, -2.5), (9, 7, 5), 'cloth'),
+        C('body', 'saia', (-5, 10, -3), (10, 11, 6), 'cloth'),
+        C('body', 'faixa', (-1.5, 3, -3.25), (3, 17, 1), 'faixa', face={'south': (["GGG", "...", ".A.", "AAA", ".A.", "...", "GGG", "...", ".A.", "AAA", ".A.", "...", "GGG", "...", ".A.", "...", "GGG"], {'G': ('gold', 3), 'A': ('alma', 4)})}),
+        C('body', 'caveira_peito', (-1.5, 0, -4), (3, 3, 1), 'bone', face={'south': (["BBB", "ABA", "B.B"], {'B': ('bone', 4), 'A': ('alma', -2)})}),
+        C('body', 'manto_costas', (-5, 2.5, 3), (10, 18, 1), 'cloth'),
+    ] + pair(C('head', 'coroa_ponta_dir', (-4.5, -12.5, -4.25), (1, 4, 1), 'bone'), 'head')
+      + pair(C('right_arm', 'manga', (-2.25, -2.25, -2.25), (4, 8, 4), 'cloth'), 'left_arm')
+      + pair(C('right_arm', 'punho', (-2.5, 5, -2.5), (5, 1, 5), 'gold'), 'left_arm')
+      + pair(C('right_arm', 'ombro_cranio', (-3, -4, -1.5), (3, 3, 3), 'bone', face={'south': (["BBB", "ABA", "BBB"], {'B': ('bone', 4), 'A': ('alma', -2)})}), 'left_arm'),
+        [dict(cloth='mortalha', faixa='purplecloth', pants='mortalha'), dict(cloth='purplecloth', faixa='mortalha', pants='mortalha', skin='mortopalido')],
+        health=34, damage=6, speed=0.27, armor=3, egg=(0x352E44, 0x8DF2D3)),
 ]
 
 
@@ -319,6 +389,10 @@ ARMAS = {
     'orc_berserker': ('povosdomundo:machado_duplo', 'MELEE', ''),
     'orc_cacador': ('povosdomundo:arco_orc', 'BOW', ''),
     'orc_xama': ('povosdomundo:cajado_presas', 'MAGIC', 'harming'),
+    'morto_cavaleiro': ('povosdomundo:espada_tumba', 'MELEE', ''),
+    'morto_carnical': ('povosdomundo:cutelo_cripta', 'MELEE', ''),
+    'morto_arqueiro': ('povosdomundo:arco_ossos', 'BOW', ''),
+    'morto_necromante': ('povosdomundo:cajado_almas', 'MAGIC', 'harming'),
 }
 for _w in WARRIORS:
     _w.weapon, _w.style, _w.potion = ARMAS[_w.id]

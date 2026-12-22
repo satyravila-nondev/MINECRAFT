@@ -16,7 +16,8 @@ public enum ModTiers implements Tier {
     LIZARDFOLK(2, 750, 6.5F, 0.0F, 14, () -> Ingredient.of(Items.SLIME_BALL)),
     ANAO(3, 1100, 8.0F, 0.0F, 10, () -> Ingredient.of(Items.GOLD_INGOT)),
     ELFO(3, 1300, 8.0F, 0.0F, 18, () -> Ingredient.of(Items.EMERALD)),
-    ORC(3, 1450, 8.5F, 0.0F, 12, () -> Ingredient.of(Items.IRON_BLOCK));
+    ORC(3, 1450, 8.5F, 0.0F, 12, () -> Ingredient.of(Items.IRON_BLOCK)),
+    MORTO(3, 1550, 8.5F, 0.0F, 15, () -> Ingredient.of(Items.BONE_BLOCK));
 
     private final int level;
     private final int uses;

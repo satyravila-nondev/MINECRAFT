@@ -1,6 +1,16 @@
-# Povos do Mundo – v0.11.0 (Forge 1.20.1)
+# Povos do Mundo – v0.12.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.12.0:
+- Mortos-vivos, o segundo povo de fora do pacto e o primeiro hostil: Cavaleiro Sepultado, Carniçal, Arqueiro Ossudo, Necromante
+  e o Campeão Rei da Cripta. Atacam jogadores e os outros povos, aparecem à noite em planícies e pântanos e queimam no sol.
+- O Necromante ergue Carniçais durante a luta (no máximo 2 por perto; os erguidos não deixam itens nem experiência).
+- Catacumbas: cemitério e cripta na superfície, dois andares embaixo da terra com 9 salas, dois presos e dois coveiros pacíficos
+  que negociam. Testar: `/place structure povosdomundo:cidade_morto`.
+- Armas: Espada da Tumba, Cutelo da Cripta, Arco de Ossos e Cajado das Almas. Emblema dos Mortos.
+- 5 cartas novas e 4 atributos: caçador (dano em mortos-vivos), sabedoria (experiência), proteção contra flechas, queda leve.
+- Capítulo no Livro dos Povos e 3 missões novas (25 no total).
+
 Novidades da v0.11.0:
 - Orcs, o primeiro povo de fora do pacto: morador, 4 guerreiros (guerreiro, berserker, caçador, xamã) e o Campeão Quebra-Crânios.
 - Acampamento aberto na savana e nas badlands: tendas, forja, totem, cercado de javalis, prisão e arena de duelo.
@@ -93,6 +103,7 @@ Arte: `python tools/arte/gerar_arte.py --previa previa.png` regenera modelos, te
 | 4 | Anões | Peitoral | Machado Rúnico | Emblema Lizardfolk |
 | 5 | Elfos | Capacete | Arco Élfico | Emblema Anão |
 | 6 | Orcs | (sem peça de set) | Machado Orc | Emblema Élfico |
+| 7 | Mortos-vivos | (sem peça de set) | Espada da Tumba | Emblema Orc |
 
 Os Emblemas têm **receita provisória** (esmeralda + 2 itens), só para teste. Ela sai quando os bosses existirem.
 
@@ -103,5 +114,5 @@ Os valores de bônus e habilidades são ajustáveis em `config/povosdomundo-comm
 1. Instalar o JDK 17 (Temurin 17, em adoptium.net).
 2. Abrir esta pasta no IntelliJ IDEA e esperar o Gradle sincronizar.
 3. Testar: `gradlew runClient`
-4. Gerar o mod: `gradlew build`. O arquivo sai em `build/libs/povosdomundo-0.11.0.jar`.
+4. Gerar o mod: `gradlew build`. O arquivo sai em `build/libs/povosdomundo-0.12.0.jar`.
 5. Copiar o `.jar` para a pasta `mods` do modpack (Forge 1.20.1).

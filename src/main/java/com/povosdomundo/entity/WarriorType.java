@@ -27,7 +27,11 @@ public enum WarriorType {
     ORC_GUERREIRO("orc_guerreiro", Race.ORC, 44.0D, 8.0D, 0.27D, 8.0D, 0.8F, 2.0F, 1.02F, 0x566B49, 0x604A40, "povosdomundo:machado_orc", Style.MELEE, ""),
     ORC_BERSERKER("orc_berserker", Race.ORC, 40.0D, 9.0D, 0.33D, 2.0D, 0.85F, 2.1F, 1.06F, 0x566B49, 0xA23032, "povosdomundo:machado_duplo", Style.MELEE, ""),
     ORC_CACADOR("orc_cacador", Race.ORC, 30.0D, 5.0D, 0.32D, 3.0D, 0.8F, 2.0F, 1.02F, 0x566B49, 0x62421F, "povosdomundo:arco_orc", Style.BOW, ""),
-    ORC_XAMA("orc_xama", Race.ORC, 32.0D, 6.0D, 0.28D, 2.0D, 0.8F, 2.0F, 1.02F, 0x566B49, 0x35BDD2, "povosdomundo:cajado_presas", Style.MAGIC, "harming");
+    ORC_XAMA("orc_xama", Race.ORC, 32.0D, 6.0D, 0.28D, 2.0D, 0.8F, 2.0F, 1.02F, 0x566B49, 0x35BDD2, "povosdomundo:cajado_presas", Style.MAGIC, "harming"),
+    MORTO_CAVALEIRO("morto_cavaleiro", Race.MORTO, 40.0D, 7.0D, 0.24D, 11.0D, 0.65F, 2.05F, 1.05F, 0x355148, 0x45CDB0, "povosdomundo:espada_tumba", Style.MELEE, ""),
+    MORTO_CARNICAL("morto_carnical", Race.MORTO, 24.0D, 5.0D, 0.36D, 0.0D, 0.6F, 1.8F, 0.95F, 0x5C6B62, 0x7E2224, "povosdomundo:cutelo_cripta", Style.MELEE, ""),
+    MORTO_ARQUEIRO("morto_arqueiro", Race.MORTO, 24.0D, 5.0D, 0.29D, 2.0D, 0.6F, 1.95F, 1.0F, 0xC9C2A6, 0x352E44, "povosdomundo:arco_ossos", Style.BOW, ""),
+    MORTO_NECROMANTE("morto_necromante", Race.MORTO, 34.0D, 6.0D, 0.27D, 3.0D, 0.6F, 1.95F, 1.0F, 0x352E44, 0x8DF2D3, "povosdomundo:cajado_almas", Style.MAGIC, "harming");
 
     public final String id;
     public final Race race;
