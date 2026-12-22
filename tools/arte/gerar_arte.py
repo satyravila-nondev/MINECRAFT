@@ -61,7 +61,7 @@ def _deitada(giro, x, y, z, primeira=35, inclina=-90):
 
 DISPLAY_DE_TIRO = {
     'besta_ana': _deitada(30, 2, 0.1, -3),
-    'zarabatana': _deitada(19, -2, 1.5, -5, inclina=-104),
+    'zarabatana': _deitada(19, -2, -2.5, -5, inclina=-104),
 }
 
 

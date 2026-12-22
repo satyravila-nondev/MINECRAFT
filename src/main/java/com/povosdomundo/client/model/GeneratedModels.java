@@ -1395,7 +1395,7 @@ public final class GeneratedModels {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 19.0F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 19.0F, -9.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition mandibula = root.addOrReplaceChild("mandibula", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 20.0F, -9.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition mandibula = root.addOrReplaceChild("mandibula", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 19.0F, -9.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition cauda = root.addOrReplaceChild("cauda", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 18.0F, 9.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition pernaFe = root.addOrReplaceChild("perna_fe", CubeListBuilder.create(), PartPose.offsetAndRotation(-4.5F, 21.0F, -6.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition pernaFd = root.addOrReplaceChild("perna_fd", CubeListBuilder.create(), PartPose.offsetAndRotation(4.5F, 21.0F, -6.0F, 0.0F, 0.0F, 0.0F));

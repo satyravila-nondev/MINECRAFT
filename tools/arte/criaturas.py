@@ -140,7 +140,7 @@ def aranha_cristal():
 # ==================================================================================
 def crocodilo():
     teeth = (["W.W.W.W."], {'W': ('bone', -1)})
-    parts = [Part('body', (0, 19, 0)), Part('head', (0, 19, -9), kind='head'), Part('mandibula', (0, 20, -9), kind='jaw'),
+    parts = [Part('body', (0, 19, 0)), Part('head', (0, 19, -9), kind='head'), Part('mandibula', (0, 19, -9), kind='jaw'),
              Part('cauda', (0, 18, 9), kind='tail'),
              Part('perna_fe', (-4.5, 21, -6), kind='leg', phase=0.0), Part('perna_fd', (4.5, 21, -6), kind='leg', phase=math.pi),
              Part('perna_te', (-4.5, 21, 6), kind='leg', phase=math.pi), Part('perna_td', (4.5, 21, 6), kind='leg', phase=0.0)]
