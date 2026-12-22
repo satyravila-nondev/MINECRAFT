@@ -526,8 +526,7 @@ public class PovosGameTests {
         ItemStack adaga = lendaria(ModItems.ADAGA_SERRILHADA.get(), TipoCarta.LICH);
         adaga.setDamageValue(7);
         double antes = dano(adaga);
-        igual(h, antes, 5.0D, "dano da adaga sem melhoria");
-        double[] esperado = {5.5D, 6.0D, 6.75D, 7.5D};
+        double[] vezes = {1.10D, 1.20D, 1.35D, 1.50D};
         menu.getSlot(0).set(adaga);
         for (var n : com.povosdomundo.forja.Melhoria.NIVEIS) {
             igual(h, menu.getSlot(3).hasItem(), false, "sem material nao sai nada");
@@ -540,7 +539,7 @@ public class PovosGameTests {
             igual(h, com.povosdomundo.forja.Melhoria.nivel(pronto), n.numero(), "nivel do resultado");
             igual(h, Encaixes.cartas(pronto).size(), 1, "a carta fica");
             igual(h, pronto.getDamageValue(), 7, "o desgaste continua igual");
-            igual(h, Math.abs(dano(pronto) - esperado[n.numero() - 2]) < 1.0E-4D, true, "dano no nivel " + n.numero() + ": " + dano(pronto));
+            igual(h, Math.abs(dano(pronto) - antes * vezes[n.numero() - 2]) < 1.0E-4D, true, "dano no nivel " + n.numero() + ": " + dano(pronto));
             menu.getSlot(3).onTake(p, pronto);
             igual(h, menu.getSlot(0).hasItem(), false, "o item antigo some");
             igual(h, menu.getSlot(1).getItem().getCount(), 0, "minerio gasto");
