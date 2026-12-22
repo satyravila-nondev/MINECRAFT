@@ -18,6 +18,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
@@ -39,6 +40,8 @@ public abstract class BossDaArena extends Monster implements Golpeador {
 
     public static final int DESPERTAR = 50;
     private static final double RAIO_DA_ARENA = 48.0D;
+    /** Id que o jogo da ao dano de qualquer arma (Item.BASE_ATTACK_DAMAGE_UUID, que e protegido). */
+    private static final UUID DANO_DA_ARMA = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
 
     protected final ServerBossEvent barra;
     private final Set<UUID> lutadores = new HashSet<>();
@@ -106,6 +109,7 @@ public abstract class BossDaArena extends Monster implements Golpeador {
     public void aiStep() {
         super.aiStep();
         if (!(this.level() instanceof ServerLevel mundo) || !this.isAlive()) return;
+        this.getAttribute(Attributes.ATTACK_DAMAGE).removeModifier(DANO_DA_ARMA);      // o ataque dele e o que a carta e o livro mostram, sem somar a arma
         barra.setProgress(this.getHealth() / this.getMaxHealth());
         if (despertando > 0) {
             mundo.sendParticles(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 0.3D, this.getZ(), 6, this.getBbWidth() * 0.5D, 0.2D, this.getBbWidth() * 0.5D, 0.02D);

@@ -10,6 +10,7 @@ Novidades da v0.18.0:
 - Armas: Cajado do Urso (o botão direito chama um urso que luta com você por 30 segundos) e Garras do Urso (dano 10, rápidas; o
   botão direito dá força e velocidade por 8 segundos).
 - Página no Livro dos Povos e 2 missões novas (38 no total).
+- Correção: o golpe comum do Pudge e do Axe somava o dano da arma ao ataque mostrado na carta. Agora vale só o da carta (18 e 20).
 
 Novidades da v0.17.0:
 - Mirana, a boss do terceiro portão (650 de vida), montada em um felino. O selo 3 responde a quem já venceu o Axe.

@@ -978,6 +978,7 @@ public class PovosGameTests {
             BossDaArena boss = Chamado.acordado(arena);
             igual(h, boss != null && boss.acordado(), true, "acordou de vez");
             igual(h, boss.getY() >= Arena.CENTRO.getY(), true, "de pe na praca: " + boss.position());
+            igual(h, boss.getAttributeValue(Attributes.ATTACK_DAMAGE), 18.0D, "ataque igual ao da carta");
             boss.teleportTo(0.5D, Arena.CENTRO.getY() - 20.0D, 60.5D);
         });
         h.runAfterDelay(110, () -> {
@@ -1462,6 +1463,7 @@ public class PovosGameTests {
                     float perdeu = vida[0] - d.getHealth();
                     igual(h, perdeu > 70.0F && perdeu < 80.0F, true, "a queda do urso doi nele: " + perdeu);
                     igual(h, d.virouUrso(), false, "ainda e homem");
+                    igual(h, d.getAttributeValue(Attributes.ATTACK_DAMAGE), 14.0D, "homem bate mais fraco");
                     d.setHealth(370.0F);
                     etapa[0] = 2;
                 }
