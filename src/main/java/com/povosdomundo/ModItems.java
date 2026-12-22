@@ -98,7 +98,7 @@ public final class ModItems {
     public static final RegistryObject<Item> ARCO_ORC = bow("arco_orc", 600);
     public static final RegistryObject<Item> CAJADO_PRESAS = sword("cajado_presas", ModTiers.ORC, 3, -2.4F);
 
-    // Tier 7: Mortos-vivos. Espada da Tumba: dano 11 | velocidade 1.1. Cutelo da Cripta: dano 7 | velocidade 2.0
+    // Tier 7: Mortos-vivos. Montante da Tumba: dano 11 | velocidade 1.1. Cutelo da Cripta: dano 7 | velocidade 2.0
     public static final RegistryObject<Item> ESPADA_TUMBA = sword("espada_tumba", ModTiers.MORTO, 10, -2.9F);
     public static final RegistryObject<Item> CUTELO_CRIPTA = sword("cutelo_cripta", ModTiers.MORTO, 6, -2.0F);
     public static final RegistryObject<Item> ARCO_OSSOS = bow("arco_ossos", 650);

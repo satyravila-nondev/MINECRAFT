@@ -7,7 +7,7 @@ Novidades da v0.12.0:
 - O Necromante ergue Carniçais durante a luta (no máximo 2 por perto; os erguidos não deixam itens nem experiência).
 - Catacumbas: cemitério e cripta na superfície, dois andares embaixo da terra com 9 salas, dois presos e dois coveiros pacíficos
   que negociam. Testar: `/place structure povosdomundo:cidade_morto`.
-- Armas: Espada da Tumba, Cutelo da Cripta, Arco de Ossos e Cajado das Almas. Emblema dos Mortos.
+- Armas: Montante da Tumba, Cutelo da Cripta, Arco de Ossos e Cajado das Almas. Emblema dos Mortos.
 - 5 cartas novas e 4 atributos: caçador (dano em mortos-vivos), sabedoria (experiência), proteção contra flechas, queda leve.
 - Capítulo no Livro dos Povos e 3 missões novas (25 no total).
 
@@ -103,7 +103,7 @@ Arte: `python tools/arte/gerar_arte.py --previa previa.png` regenera modelos, te
 | 4 | Anões | Peitoral | Machado Rúnico | Emblema Lizardfolk |
 | 5 | Elfos | Capacete | Arco Élfico | Emblema Anão |
 | 6 | Orcs | (sem peça de set) | Machado Orc | Emblema Élfico |
-| 7 | Mortos-vivos | (sem peça de set) | Espada da Tumba | Emblema Orc |
+| 7 | Mortos-vivos | (sem peça de set) | Montante da Tumba | Emblema Orc |
 
 Os Emblemas têm **receita provisória** (esmeralda + 2 itens), só para teste. Ela sai quando os bosses existirem.
 
