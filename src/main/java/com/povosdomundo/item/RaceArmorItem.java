@@ -34,6 +34,6 @@ public class RaceArmorItem extends ArmorItem {
 
     @Override
     public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-        consumer.accept(new com.povosdomundo.client.ArmorClientExtensions(piece));
+        consumer.accept(new com.povosdomundo.client.ArmorClientExtensions());
     }
 }
