@@ -24,7 +24,11 @@ jobs:
 
       - name: Testes no servidor do Minecraft
         timeout-minutes: 15
-        run: ./gradlew runGameTestServer --no-daemon --stacktrace
+        # mundo plano: terreno conhecido, para conferir a altura do chao das cidades
+        run: |
+          mkdir -p run
+          printf 'level-type=minecraft\\:flat\nlevel-seed=1\nspawn-monsters=false\n' > run/server.properties
+          ./gradlew runGameTestServer --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
