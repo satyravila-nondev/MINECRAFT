@@ -44,6 +44,7 @@ public final class CapturasCliente {
     public static void aoTick(TickEvent.ClientTickEvent event) {
         if (!LIGADO || event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) passarAviso(mc);
         if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) return;
         t++;
         if (MISSOES) {
@@ -68,6 +69,17 @@ public final class CapturasCliente {
         } else if (resto == 20) {
             foto(TELAS.get(passo).nome());
         }
+    }
+
+    /** Mundo com dimensao nova pede confirmacao ao abrir ("configuracoes experimentais"); aqui nao ha ninguem para clicar. */
+    private static void passarAviso(Minecraft mc) {
+        int botao = mc.screen instanceof net.minecraft.client.gui.screens.BackupConfirmScreen ? 1
+                : mc.screen instanceof net.minecraft.client.gui.screens.ConfirmScreen ? 0 : -1;
+        if (botao < 0) return;
+        var botoes = mc.screen.children().stream().filter(b -> b instanceof net.minecraft.client.gui.components.Button)
+                .map(b -> (net.minecraft.client.gui.components.Button) b).toList();
+        com.mojang.logging.LogUtils.getLogger().info("Aviso ao abrir o mundo: {} / {}", mc.screen.getTitle().getString(), botoes.get(botao).getMessage().getString());
+        botoes.get(botao).onPress();
     }
 
     private record Tela(String nome, Runnable abrir) {}
