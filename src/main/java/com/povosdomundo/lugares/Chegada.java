@@ -1,6 +1,7 @@
 package com.povosdomundo.lugares;
 
 import com.povosdomundo.PovosDoMundo;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -59,10 +60,11 @@ public final class Chegada {
     /** O lugar a que o jogador acabou de chegar, ou nulo se nada mudou. */
     public static Lugar conferir(ServerPlayer p) {
         ServerLevel mundo = p.serverLevel();
+        BlockPos aqui = BlockPos.containing(p.getX(), p.getY(), p.getZ());      // o jogador falso dos testes responde sempre zero em blockPosition()
         Lugar antes = ONDE.get(p.getUUID());
-        Lugar agora = Lugar.em(mundo, p.blockPosition());
+        Lugar agora = Lugar.em(mundo, aqui);
         if (agora == null) {
-            if (antes != null && !antes.aindaEm(mundo, p.blockPosition())) ONDE.remove(p.getUUID());
+            if (antes != null && !antes.aindaEm(mundo, aqui)) ONDE.remove(p.getUUID());
             return null;
         }
         ONDE.put(p.getUUID(), agora);
