@@ -155,7 +155,7 @@ def tabela(locais):
     for n, (loc, un, vs) in atributos().items():
         if loc in locais:
             f = lambda v: f'{v:g}'.replace('.', ',')
-            linhas.append(f'{NOMES[n]}: {DESCRICAO[n]} ({f(vs[0])} a {f(vs[-1])}{' s' if un == 's' else un})')
+            linhas.append(f'§9{NOMES[n]}:§r {DESCRICAO[n]} ({f(vs[0])} a {f(vs[-1])}{' s' if un == 's' else un})')
     return 'Do nível Comum ao Lendário:\n\n' + '\n'.join(linhas)
 
 

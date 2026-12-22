@@ -209,10 +209,10 @@ public final class CartasEventos {
         if (armadura <= 0.0F || dano <= 0.0F) return dano;
         float meta = CombatRules.getDamageAfterAbsorb(dano, (float) (armadura * (1.0D - parte)), dureza);
         float novo = dano;
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 8; i++) {
             float passa = CombatRules.getDamageAfterAbsorb(novo, armadura, dureza);
             if (passa <= 0.0F) return dano;
-            novo *= meta / passa;
+            novo *= (float) Math.sqrt(meta / passa);       // a raiz evita passar do ponto e voltar
         }
         return Math.max(dano, novo);
     }
