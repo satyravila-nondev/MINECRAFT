@@ -29,5 +29,20 @@
   "item.povosdomundo.capacete_elfo": "Capacete Élfico",
   "tooltip.povosdomundo.capacete_elfo": "Visão no escuro. Peça do set dos Povos.",
   "item.povosdomundo.arco_elfo": "Arco Élfico",
-  "tooltip.povosdomundo.arco_elfo": "Flechas atravessam vários inimigos."
+  "tooltip.povosdomundo.arco_elfo": "Flechas atravessam vários inimigos.",
+  "entity.povosdomundo.goblin": "Goblin",
+  "item.povosdomundo.ovo_goblin": "Ovo Gerador de Goblin",
+  "tooltip.povosdomundo.ovo_goblin": "Morador que faz trocas.",
+  "entity.povosdomundo.kobold": "Kobold",
+  "item.povosdomundo.ovo_kobold": "Ovo Gerador de Kobold",
+  "tooltip.povosdomundo.ovo_kobold": "Morador que faz trocas.",
+  "entity.povosdomundo.lizardfolk": "Lizardfolk",
+  "item.povosdomundo.ovo_lizardfolk": "Ovo Gerador de Lizardfolk",
+  "tooltip.povosdomundo.ovo_lizardfolk": "Morador que faz trocas.",
+  "entity.povosdomundo.anao": "Anão",
+  "item.povosdomundo.ovo_anao": "Ovo Gerador de Anão",
+  "tooltip.povosdomundo.ovo_anao": "Morador que faz trocas.",
+  "entity.povosdomundo.elfo": "Elfo",
+  "item.povosdomundo.ovo_elfo": "Ovo Gerador de Elfo",
+  "tooltip.povosdomundo.ovo_elfo": "Morador que faz trocas."
 }

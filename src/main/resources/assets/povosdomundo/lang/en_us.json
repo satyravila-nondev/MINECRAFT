@@ -29,5 +29,20 @@
   "item.povosdomundo.capacete_elfo": "Elven Helmet",
   "tooltip.povosdomundo.capacete_elfo": "Night vision. Peoples set piece.",
   "item.povosdomundo.arco_elfo": "Elven Bow",
-  "tooltip.povosdomundo.arco_elfo": "Arrows pierce through several enemies."
+  "tooltip.povosdomundo.arco_elfo": "Arrows pierce through several enemies.",
+  "entity.povosdomundo.goblin": "Goblin",
+  "item.povosdomundo.ovo_goblin": "Goblin Spawn Egg",
+  "tooltip.povosdomundo.ovo_goblin": "Villager-like trader.",
+  "entity.povosdomundo.kobold": "Kobold",
+  "item.povosdomundo.ovo_kobold": "Kobold Spawn Egg",
+  "tooltip.povosdomundo.ovo_kobold": "Villager-like trader.",
+  "entity.povosdomundo.lizardfolk": "Lizardfolk",
+  "item.povosdomundo.ovo_lizardfolk": "Lizardfolk Spawn Egg",
+  "tooltip.povosdomundo.ovo_lizardfolk": "Villager-like trader.",
+  "entity.povosdomundo.anao": "Dwarf",
+  "item.povosdomundo.ovo_anao": "Dwarf Spawn Egg",
+  "tooltip.povosdomundo.ovo_anao": "Villager-like trader.",
+  "entity.povosdomundo.elfo": "Elf",
+  "item.povosdomundo.ovo_elfo": "Elf Spawn Egg",
+  "tooltip.povosdomundo.ovo_elfo": "Villager-like trader."
 }
