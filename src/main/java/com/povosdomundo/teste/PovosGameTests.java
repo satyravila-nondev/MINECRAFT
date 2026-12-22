@@ -2175,7 +2175,7 @@ public class PovosGameTests {
     }
 
     /** Comida favorita doma, sem sela ninguem sobe, com sela o jogador guia. Vale para as quatro. */
-    @GameTest(template = VAZIO)
+    @GameTest(template = VAZIO, batch = "montaria_doma")
     public static void montariasDomamESelam(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos b = pista(h);
@@ -2276,7 +2276,7 @@ public class PovosGameTests {
     }
 
     /** A tecla de pulo no javali atropela quem esta na frente, uma vez so, e precisa de descanso. */
-    @GameTest(template = VAZIO, timeoutTicks = 200)
+    @GameTest(template = VAZIO, batch = "montaria_investe", timeoutTicks = 200)
     public static void javaliAtropela(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos b = pista(h);
@@ -2295,7 +2295,7 @@ public class PovosGameTests {
             javali.handleStartJump(100);
         });
         h.runAfterDelay(40, () -> {
-            igual(h, porco.getHealth(), 990.0F, "uma trombada");
+            igual(h, porco.getHealth() <= 990.0F && porco.getHealth() > 985.0F, true, "uma trombada: " + porco.getHealth());      // mais a queda
             igual(h, porco.getZ() > b.getZ() + 3.0D, true, "jogado para a frente: " + (porco.getZ() - b.getZ()));
             igual(h, javali.getJumpCooldown() > 0, true, "descansando");
             p.stopRiding();
