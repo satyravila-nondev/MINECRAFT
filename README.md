@@ -1,7 +1,21 @@
-# Povos do Mundo – v0.1.0 (Forge 1.20.1)
+# Povos do Mundo – v0.3.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
-Criaturas, vilas e bosses ainda não estão incluídos.
+Novidades da v0.3.0:
+- Moradores refeitos com esqueleto próprio por raça e 3 variações de roupa/acessório cada
+- 3 casas élficas detalhadas: Casa do Artesão, Casa da Grande Árvore e Torre de Vigia
+
+Novidades da v0.2.0:
+- Itens 3D (martelo, machado, lança, escudo) e sprites 2D refeitos
+- Armadura com modelo 3D próprio (asas, ombreiras, saiote, biqueiras)
+- Moradores das 5 raças (Goblin, Kobold, Lizardfolk, Anão, Elfo) com trocas, e ovos geradores
+- 3 casas élficas que aparecem sozinhas em florestas, com elfos morando dentro
+
+Bosses e vilas completas ainda não estão incluídos.
+
+Testar as casas: `/locate structure povosdomundo:casa_elfica` ou `/place template povosdomundo:elfos/casa_1` (casa_2, casa_3).
+
+Arte: `python tools/arte/gerar_arte.py --previa previa.png` regenera modelos, texturas, casas e o arquivo GeneratedModels.java.
 
 ## Conteúdo
 
@@ -22,5 +36,5 @@ Os valores de bônus e habilidades são ajustáveis em `config/povosdomundo-comm
 1. Instalar o JDK 17 (Temurin 17, em adoptium.net).
 2. Abrir esta pasta no IntelliJ IDEA e esperar o Gradle sincronizar.
 3. Testar: `gradlew runClient`
-4. Gerar o mod: `gradlew build`. O arquivo sai em `build/libs/povosdomundo-0.1.0.jar`.
+4. Gerar o mod: `gradlew build`. O arquivo sai em `build/libs/povosdomundo-0.3.0.jar`.
 5. Copiar o `.jar` para a pasta `mods` do modpack (Forge 1.20.1).
