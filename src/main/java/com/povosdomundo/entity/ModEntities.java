@@ -49,6 +49,19 @@ public final class ModEntities {
         }
     }
 
+    // campeoes (chefes das cidades)
+    public static final Map<ChampionType, RegistryObject<EntityType<RaceChampion>>> CHAMPIONS = new EnumMap<>(ChampionType.class);
+
+    static {
+        for (ChampionType c : ChampionType.values()) {
+            CHAMPIONS.put(c, ENTITIES.register(c.id, () -> EntityType.Builder.<RaceChampion>of(
+                            (type, level) -> new RaceChampion(type, level, c), MobCategory.CREATURE)
+                    .sized(c.base.width * ChampionType.SCALE, c.base.height * ChampionType.SCALE)
+                    .clientTrackingRange(12)
+                    .build(c.id)));
+        }
+    }
+
     // monstros selvagens: inimigos naturais de cada raca
     public static final RegistryObject<EntityType<Javali>> JAVALI = monster("javali", Javali::new, 1.1F, 1.0F);
     public static final RegistryObject<EntityType<AranhaCristal>> ARANHA_CRISTAL = monster("aranha_cristal", AranhaCristal::new, 1.4F, 0.9F);
@@ -79,6 +92,9 @@ public final class ModEntities {
         event.put(ELFO.get(), RaceVillager.createAttributes().build());
         for (WarriorType w : WarriorType.values()) {
             event.put(WARRIORS.get(w).get(), RaceWarrior.createAttributes(w).build());
+        }
+        for (ChampionType c : ChampionType.values()) {
+            event.put(CHAMPIONS.get(c).get(), RaceChampion.createAttributes(c).build());
         }
         event.put(JAVALI.get(), Javali.createAttributes().build());
         event.put(ARANHA_CRISTAL.get(), AranhaCristal.createAttributes().build());

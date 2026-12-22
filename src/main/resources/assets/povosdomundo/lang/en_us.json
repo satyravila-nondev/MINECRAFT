@@ -151,5 +151,20 @@
   "tooltip.povosdomundo.ovo_troll": "Mountain Troll",
   "entity.povosdomundo.ent": "Corrupted Ent",
   "item.povosdomundo.ovo_ent": "Corrupted Ent Spawn Egg",
-  "tooltip.povosdomundo.ovo_ent": "Corrupted Ent"
+  "tooltip.povosdomundo.ovo_ent": "Corrupted Ent",
+  "entity.povosdomundo.campeao_goblin": "Goblin Scrap King",
+  "item.povosdomundo.ovo_campeao_goblin": "Goblin Scrap King Spawn Egg",
+  "tooltip.povosdomundo.ovo_campeao_goblin": "Goblin Scrap King",
+  "entity.povosdomundo.campeao_kobold": "Kobold Minemaster",
+  "item.povosdomundo.ovo_campeao_kobold": "Kobold Minemaster Spawn Egg",
+  "tooltip.povosdomundo.ovo_campeao_kobold": "Kobold Minemaster",
+  "entity.povosdomundo.campeao_lizardfolk": "Lizardfolk Swamp Elder",
+  "item.povosdomundo.ovo_campeao_lizardfolk": "Lizardfolk Swamp Elder Spawn Egg",
+  "tooltip.povosdomundo.ovo_campeao_lizardfolk": "Lizardfolk Swamp Elder",
+  "entity.povosdomundo.campeao_anao": "Dwarf Forgelord",
+  "item.povosdomundo.ovo_campeao_anao": "Dwarf Forgelord Spawn Egg",
+  "tooltip.povosdomundo.ovo_campeao_anao": "Dwarf Forgelord",
+  "entity.povosdomundo.campeao_elfo": "Elf Canopy Warden",
+  "item.povosdomundo.ovo_campeao_elfo": "Elf Canopy Warden Spawn Egg",
+  "tooltip.povosdomundo.ovo_campeao_elfo": "Elf Canopy Warden"
 }

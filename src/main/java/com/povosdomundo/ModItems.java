@@ -109,6 +109,14 @@ public final class ModItems {
         }
     }
 
+    // Ovos dos campeoes
+    static {
+        for (com.povosdomundo.entity.ChampionType c : com.povosdomundo.entity.ChampionType.values()) {
+            ITEMS.register("ovo_" + c.id, () -> new ForgeSpawnEggItem(ModEntities.CHAMPIONS.get(c), c.eggBase, c.eggSpots,
+                    new Item.Properties()));
+        }
+    }
+
     // Ovos dos monstros selvagens
     public static final RegistryObject<Item> OVO_JAVALI = ITEMS.register("ovo_javali",
             () -> new ForgeSpawnEggItem(ModEntities.JAVALI, 0x5A3A22, 0xD8D0B8, new Item.Properties()));

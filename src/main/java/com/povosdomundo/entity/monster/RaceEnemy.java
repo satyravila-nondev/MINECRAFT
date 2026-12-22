@@ -29,10 +29,14 @@ public final class RaceEnemy {
 
     /** Golpe em area: dano e empurrao em quem esta perto (menos o proprio). */
     public static void slam(Mob mob, double radius, float damage, double knock) {
+        slam(mob, radius, damage, knock, e -> true);
+    }
+
+    public static void slam(Mob mob, double radius, float damage, double knock, java.util.function.Predicate<LivingEntity> hits) {
         if (!(mob.level() instanceof ServerLevel level)) return;
         AABB box = mob.getBoundingBox().inflate(radius, 1.0D, radius);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> e != mob && e.isAlive())) {
-            if (e.getClass() == mob.getClass()) continue;
+            if (e.getClass() == mob.getClass() || !hits.test(e)) continue;
             e.hurt(mob.damageSources().mobAttack(mob), damage);
             double dx = e.getX() - mob.getX();
             double dz = e.getZ() - mob.getZ();

@@ -151,5 +151,20 @@
   "tooltip.povosdomundo.ovo_troll": "Inimigo dos anoes. Regenera no escuro, enfraquece ao sol.",
   "entity.povosdomundo.ent": "Ent Corrompido",
   "item.povosdomundo.ovo_ent": "Ovo Gerador de Ent Corrompido",
-  "tooltip.povosdomundo.ovo_ent": "Inimigo dos elfos. Prende com raizes, teme o fogo."
+  "tooltip.povosdomundo.ovo_ent": "Inimigo dos elfos. Prende com raizes, teme o fogo.",
+  "entity.povosdomundo.campeao_goblin": "Chefe Goblin Rei-Sucata",
+  "item.povosdomundo.ovo_campeao_goblin": "Ovo Gerador de Chefe Goblin Rei-Sucata",
+  "tooltip.povosdomundo.ovo_campeao_goblin": "Chefe da cidade goblin. Derrote-o para obter o Emblema.",
+  "entity.povosdomundo.campeao_kobold": "Chefe Kobold Mestre-Mina",
+  "item.povosdomundo.ovo_campeao_kobold": "Ovo Gerador de Chefe Kobold Mestre-Mina",
+  "tooltip.povosdomundo.ovo_campeao_kobold": "Chefe da cidade kobold. Derrote-o para obter o Emblema.",
+  "entity.povosdomundo.campeao_lizardfolk": "Chefe Lizardfolk Ancião-Pântano",
+  "item.povosdomundo.ovo_campeao_lizardfolk": "Ovo Gerador de Chefe Lizardfolk Ancião-Pântano",
+  "tooltip.povosdomundo.ovo_campeao_lizardfolk": "Chefe da cidade lizardfolk. Derrote-o para obter o Emblema.",
+  "entity.povosdomundo.campeao_anao": "Chefe Anão Senhor-da-Forja",
+  "item.povosdomundo.ovo_campeao_anao": "Ovo Gerador de Chefe Anão Senhor-da-Forja",
+  "tooltip.povosdomundo.ovo_campeao_anao": "Chefe da cidade anao. Derrote-o para obter o Emblema.",
+  "entity.povosdomundo.campeao_elfo": "Chefe Elfo Guardião-da-Copa",
+  "item.povosdomundo.ovo_campeao_elfo": "Ovo Gerador de Chefe Elfo Guardião-da-Copa",
+  "tooltip.povosdomundo.ovo_campeao_elfo": "Chefe da cidade elfo. Derrote-o para obter o Emblema."
 }

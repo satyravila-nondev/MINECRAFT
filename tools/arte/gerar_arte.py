@@ -223,7 +223,23 @@ MONSTROS = {
 }
 
 
+CAMPEOES = {
+    'goblin': ('Chefe Goblin Rei-Sucata', 'Goblin Scrap King', 'minecraft:gold_ingot'),
+    'kobold': ('Chefe Kobold Mestre-Mina', 'Kobold Minemaster', 'minecraft:raw_copper'),
+    'lizardfolk': ('Chefe Lizardfolk Ancião-Pântano', 'Lizardfolk Swamp Elder', 'minecraft:scute'),
+    'anao': ('Chefe Anão Senhor-da-Forja', 'Dwarf Forgelord', 'minecraft:iron_block'),
+    'elfo': ('Chefe Elfo Guardião-da-Copa', 'Elf Canopy Warden', 'minecraft:emerald'),
+}
+
+
 def write_monstros(data_root):
+    for race, (pt, en, bonus) in CAMPEOES.items():
+        cid = 'campeao_' + race
+        write_json(os.path.join(data_root, 'povosdomundo/loot_tables/entities', cid + '.json'), {"type": "minecraft:entity", "pools": [
+            {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"povosdomundo:emblema_{race}"}]},
+            {"rolls": 1, "entries": [{"type": "minecraft:item", "name": bonus, "functions": [
+                {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 5}}]}]}]})
+        TX.ENTIDADES[cid] = (pt, en, f'Chefe da cidade {race}. Derrote-o para obter o Emblema.')
     """Loot tables, biome modifiers (spawn) e textos dos monstros selvagens."""
     for mid, (pt, en, desc, biomes, weight, mn, mx, drops) in MONSTROS.items():
         pools = [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": item, "functions": [
