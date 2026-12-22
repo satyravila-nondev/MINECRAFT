@@ -1,6 +1,12 @@
-# Povos do Mundo – v0.5.0 (Forge 1.20.1)
+# Povos do Mundo – v0.6.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.6.0:
+- Cidades refeitas sem grade: contorno irregular, lotes de tamanhos diferentes, caminhos curvos com calçamento claro e meio-fio,
+  praça fora do centro, riacho com pontes (elfos e lizardfolk), hortas, currais, poços, bancos e árvores.
+- Prisão em cada cidade com moradores de duas raças rivais e um animal. Nas de pedra, a alavanca ao lado da porta solta o preso.
+- Barraca com um mercador visitante de outra raça em cada cidade.
+
 Novidades da v0.5.0:
 - 16 armas das classes (3D e 2D); guerreiros nascem armados, arqueiros atiram flechas, xamãs/magos lançam poções.
 - 5 monstros selvagens, inimigos naturais de cada povo (atacam moradores, guerreiros e jogadores; moradores fogem deles):
@@ -55,5 +61,5 @@ Os valores de bônus e habilidades são ajustáveis em `config/povosdomundo-comm
 1. Instalar o JDK 17 (Temurin 17, em adoptium.net).
 2. Abrir esta pasta no IntelliJ IDEA e esperar o Gradle sincronizar.
 3. Testar: `gradlew runClient`
-4. Gerar o mod: `gradlew build`. O arquivo sai em `build/libs/povosdomundo-0.5.0.jar`.
+4. Gerar o mod: `gradlew build`. O arquivo sai em `build/libs/povosdomundo-0.6.0.jar`.
 5. Copiar o `.jar` para a pasta `mods` do modpack (Forge 1.20.1).

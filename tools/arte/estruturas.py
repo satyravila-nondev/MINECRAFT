@@ -45,11 +45,18 @@ class Build:
             if name.endswith('_fence') or name.endswith('_pane') or name.endswith('iron_bars'):
                 for d, (dx, dz) in {'north': (0, -1), 'south': (0, 1), 'east': (1, 0), 'west': (-1, 0)}.items():
                     n = self.get(x + dx, y, z + dz) or ''
-                    ok = n.endswith('_fence') or n.endswith('_pane') or n.endswith('_fence_gate') or \
+                    ok = n.endswith('iron_bars') or n.endswith('_fence') or n.endswith('_pane') or n.endswith('_fence_gate') or \
                         (any(h in n for h in SOLID_HINT) and 'slab' not in n and 'stairs' not in n)
                     props[d] = 'true' if ok else 'false'
                 if name.endswith('_pane') or name.endswith('_fence'):
                     props.setdefault('waterlogged', 'false')
+            elif name.endswith('_wall'):
+                for d, (dx, dz) in {'north': (0, -1), 'south': (0, 1), 'east': (1, 0), 'west': (-1, 0)}.items():
+                    n = self.get(x + dx, y, z + dz) or ''
+                    ok = n.endswith('_wall') or (any(h in n for h in SOLID_HINT) and 'slab' not in n and 'stairs' not in n)
+                    props[d] = 'low' if ok else 'none'
+                props.setdefault('up', 'true')
+                props.setdefault('waterlogged', 'false')
 
     # ---------- exportacao ----------
     def write(self, path):
@@ -156,7 +163,13 @@ COLORS = {
     'stone_brick_slab': (122, 121, 122), 'oak_planks': (162, 130, 78), 'oak_fence': (162, 130, 78), 'tinted_glass': (44, 38, 46),
     'lectern': (180, 140, 90), 'composter': (110, 80, 40), 'smooth_stone': (158, 158, 158), 'smooth_stone_slab': (158, 158, 158),
     'polished_blackstone_bricks': (48, 42, 49), 'dirt': (134, 96, 67), 'rooted_dirt': (144, 104, 77),
-    'orange_bed': (240, 118, 19), 'red_bed': (160, 39, 34), 'emerald_block': (42, 203, 87), 'mud_bricks_wall': (137, 104, 79), 'candle': (230, 220, 190), 'red_candle': (160, 39, 34), 'purple_candle': (122, 42, 172),
+    'tuff': (108, 109, 102), 'terracotta': (152, 94, 67), 'waxed_cut_copper': (191, 106, 80), 'waxed_cut_copper_slab': (191, 106, 80),
+    'diorite': (188, 188, 188), 'polished_diorite': (192, 193, 194), 'smooth_sandstone': (223, 214, 170), 'clay': (160, 166, 179),
+    'cracked_stone_bricks': (118, 117, 118), 'cracked_deepslate_bricks': (64, 64, 65), 'stripped_mangrove_log': (119, 54, 47),
+    'mangrove_fence_gate': (117, 54, 48), 'mangrove_leaves': (90, 130, 45), 'spruce_leaves': (62, 98, 62), 'birch_leaves': (110, 145, 70), 'farmland': (84, 54, 34),
+    'wheat': (190, 165, 80), 'carrots': (90, 150, 50), 'potatoes': (90, 145, 60), 'iron_door': (195, 195, 195), 'cobweb': (225, 225, 225),
+    'dandelion': (240, 210, 50), 'orange_wool': (240, 118, 19), 'crafting_table': (125, 85, 50), 'lever': (120, 100, 70), 'torch': (250, 210, 90),
+    'grass_block': (110, 158, 60), 'orange_bed': (240, 118, 19), 'red_bed': (160, 39, 34), 'emerald_block': (42, 203, 87), 'mud_bricks_wall': (137, 104, 79), 'candle': (230, 220, 190), 'red_candle': (160, 39, 34), 'purple_candle': (122, 42, 172),
 }
 
 
@@ -384,7 +397,7 @@ def worldgen_files(data_dir):
             json.dump(data, fp, indent=2)
 
 
-def worldgen_race(data_dir, race, names, biomes, salt, structure=None, pool=None, spacing=22, separation=7, adaptation='beard_thin'):
+def worldgen_race(data_dir, race, names, biomes, salt, structure=None, pool=None, spacing=22, separation=7, adaptation='beard_thin', altura=0):
     """Estrutura jigsaw de 1 peca que sorteia uma construcao da raca, nos biomas indicados."""
     import json
     structure = structure or f'{race}_construcao'
@@ -398,7 +411,7 @@ def worldgen_race(data_dir, race, names, biomes, salt, structure=None, pool=None
         f'worldgen/structure/{structure}.json': {
             "type": "minecraft:jigsaw", "biomes": f"#povosdomundo:has_structure/{structure}",
             "step": "surface_structures", "spawn_overrides": {}, "terrain_adaptation": adaptation,
-            "start_pool": f"povosdomundo:{pool}", "size": 1, "start_height": {"absolute": 0},
+            "start_pool": f"povosdomundo:{pool}", "size": 1, "start_height": {"absolute": altura},
             "project_start_to_heightmap": "WORLD_SURFACE_WG", "max_distance_from_center": 80,
             "use_expansion_hack": False},
         f'worldgen/structure_set/{structure}.json': {

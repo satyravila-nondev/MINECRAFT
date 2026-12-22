@@ -122,7 +122,10 @@ def tex_for(name):
         return TEX[name]
     n = name
     top = side = None
-    if n in ('birch_log',):
+    if n in ('spruce_leaves', 'mangrove_leaves', 'birch_leaves'):
+        from estruturas import block_color
+        side = top = leaves(np.array(block_color('minecraft:' + n)))
+    elif n in ('birch_log',):
         side, top = birch_side(), log_top(hx('DAD6CA'), hx('C8B276'))
     elif n == 'stripped_birch_log':
         side, top = log_side(hx('C8AE72'), hx('B39A60')), log_top(hx('C8AE72'), hx('D6C088'))
@@ -200,7 +203,7 @@ def tex_for(name):
 
 # ------------------------------------------------------------------ formatos
 CROSS = ('fern', 'grass', 'tall_grass', 'allium', 'azure_bluet', 'oxeye_daisy', 'lily_of_the_valley', 'cornflower',
-         'poppy', 'dandelion', 'sweet_berry_bush', 'azalea', 'flowering_azalea', 'large_fern')
+         'poppy', 'dandelion', 'sweet_berry_bush', 'dandelion', 'blue_orchid', 'dead_bush', 'wheat', 'carrots', 'potatoes', 'cobweb', 'azalea', 'flowering_azalea', 'large_fern')
 
 
 def shapes(name, props):
@@ -216,7 +219,7 @@ def shapes(name, props):
         return [(0, 0.5, 0, 1, 1, 1)] if p.get('type') == 'top' else [(0, 0, 0, 1, 0.5, 1)]
     if name.endswith('carpet'):
         return [(0, 0, 0, 1, 0.07, 1)]
-    if name.endswith('_pane') or name.endswith('_fence'):
+    if name.endswith('_pane') or name.endswith('_fence') or name == 'iron_bars':
         t = 0.06 if name.endswith('_pane') else 0.12
         boxes = [(0.5 - t, 0, 0.5 - t, 0.5 + t, 1 if name.endswith('_pane') else 1.0, 0.5 + t)]
         if p.get('east') == 'true': boxes.append((0.5, 0.3, 0.5 - t * 0.7, 1, 0.9, 0.5 + t * 0.7))
