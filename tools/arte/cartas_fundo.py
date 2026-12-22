@@ -460,8 +460,61 @@ def elfo():
     return t.im
 
 
-CENARIOS = {'goblin': goblin, 'kobold': kobold, 'lizardfolk': lizardfolk, 'anao': anao, 'elfo': elfo}
-COR_POVO = {'goblin': '4E8A2E', 'kobold': 'C66B2C', 'lizardfolk': '2B8B79', 'anao': 'A23032', 'elfo': '5A3C9C'}
+def orc():
+    t = Tela(ceu('5A2A4A', 'D86A34', 'F8C868'), 6)
+    t.brilho(150, 92, 52, 'F8D070', .75); t.camada(lambda d: d.ellipse((126, 66, 174, 114), fill=(255, 226, 140, 255)))
+    t.camada(lambda d: [d.rectangle((x, y, x + l, y + 1), fill=(236, 130, 84, 170)) for x, y, l in ((8, 30, 70), (40, 36, 60), (170, 24, 66), (190, 44, 58), (90, 52, 50))])
+
+    def mesa(d, x, base, alt, larg, cor):
+        """Planalto das badlands, com camadas de barro."""
+        c = rgb(cor)
+        for y in range(base - alt, base):
+            u = (y - base + alt) / alt
+            meia = larg * (0.62 + 0.38 * u ** 1.6) + 1.5 * np.sin(y * .7)
+            faixa = (1.0, 1.18, .86, 1.0, .74)[(y - base + alt) // 5 % 5]
+            d.line((x - meia, y, x + meia, y), fill=tuple(int(min(255, v)) for v in c * faixa) + (255,))
+            d.line((x + meia * .35, y, x + meia, y), fill=tuple(int(min(255, v)) for v in c * faixa * .72) + (255,))
+    t.camada(lambda d: [mesa(d, *q, 'B0583A') for q in ((36, 126, 48, 40), (214, 126, 58, 34), (110, 126, 24, 30))]); t.nevoa(116, 16, 'F0A860', .5)
+    t.camada(lambda d: [mesa(d, *q, '7A3428') for q in ((-4, 138, 70, 34), (258, 138, 52, 30))])
+
+    def acacia(d, x, base, alt, s):
+        cor = (44, 26, 24, 255)
+        d.line([(x, base), (x + 3 * s, base - alt * .5), (x - 5 * s, base - alt)], fill=cor, width=max(2, int(3 * s)))
+        d.line([(x + 3 * s, base - alt * .5), (x + 13 * s, base - alt * .85)], fill=cor, width=2)
+        d.ellipse((x - 26 * s, base - alt - 6 * s, x + 14 * s, base - alt + 4 * s), fill=cor); d.ellipse((x + 2 * s, base - alt * .85 - 5 * s, x + 28 * s, base - alt * .85 + 3 * s), fill=cor)
+    t.camada(lambda d: (acacia(d, 92, 138, 50, .8), acacia(d, 204, 140, 62, 1)))
+
+    def tenda(d, x, base, s, pano):
+        p = rgb(pano); f = lambda v: tuple(int(min(255, q)) for q in v) + (255,)
+        d.polygon([(x - 30 * s, base), (x - 26 * s, base - 14 * s), (x, base - 46 * s), (x + 26 * s, base - 14 * s), (x + 30 * s, base)], fill=f(p))
+        d.polygon([(x + 6 * s, base), (x, base - 46 * s), (x + 26 * s, base - 14 * s), (x + 30 * s, base)], fill=f(p * .66))
+        for k in (-20, -8, 8, 20):
+            d.line((x + k * s * 1.2, base, x, base - 46 * s), fill=f(p * .5))
+        d.line([(x - 27 * s, base - 13 * s), (x, base - 11 * s), (x + 27 * s, base - 13 * s)], fill=(160, 44, 34, 255), width=max(1, int(3 * s)))
+        d.polygon([(x - 8 * s, base), (x, base - 22 * s), (x + 8 * s, base)], fill=(255, 176, 70, 255)); d.polygon([(x - 4 * s, base), (x, base - 14 * s), (x + 4 * s, base)], fill=(255, 226, 132, 255))
+        for dx in (-7, 7):
+            d.line((x + dx * .3 * s, base - 40 * s, x - dx * s, base - 56 * s), fill=(58, 38, 28, 255), width=max(1, int(2 * s)))
+        for dx in (-1, 1):
+            d.line([(x + dx * 9 * s, base), (x + dx * 13 * s, base - 12 * s), (x + dx * 9 * s, base - 22 * s)], fill=(232, 222, 190, 255), width=max(1, int(3 * s)))
+    t.camada(lambda d: (tenda(d, 38, 144, 1.05, '8A5A36'), tenda(d, 222, 146, .95, '7A4A30')))
+    t.brilho(38, 134, 28, 'C86A20', .5); t.brilho(222, 136, 26, 'C86A20', .45)
+    t.chao(142, 'A8683A', '3E2218')
+
+    def frente(d):
+        for x, y in ((74, 156), (184, 158)):                                 # fogueiras
+            d.line((x - 7, y + 2, x + 7, y - 2), fill=(52, 32, 22, 255), width=3); d.line((x - 7, y - 2, x + 7, y + 2), fill=(70, 44, 28, 255), width=3)
+            d.polygon([(x - 6, y - 2), (x - 2, y - 14), (x, y - 8), (x + 3, y - 18), (x + 6, y - 2)], fill=(255, 140, 40, 255)); d.polygon([(x - 3, y - 2), (x + 1, y - 11), (x + 3, y - 2)], fill=(255, 226, 120, 255))
+        for x, y in ((12, 162), (110, 166), (150, 168), (244, 164)):         # ossos
+            d.arc((x - 8, y - 10, x + 8, y + 8), 180, 330, fill=(232, 224, 196, 255), width=2); d.arc((x - 3, y - 8, x + 11, y + 8), 190, 320, fill=(204, 194, 160, 255), width=2)
+        for _ in range(60):
+            x, y = int(t.rnd.integers(0, CW)), int(t.rnd.integers(147, CH)); d.line((x, y, x + int(t.rnd.integers(-2, 3)), y - 4), fill=((206, 160, 76, 255), (150, 104, 48, 255))[x % 2])
+    t.camada(frente)
+    t.brilho(74, 148, 26, 'D86A1C', .5); t.brilho(184, 150, 26, 'D86A1C', .5)
+    return t.im
+
+
+CENARIOS = {'goblin': goblin, 'kobold': kobold, 'lizardfolk': lizardfolk, 'anao': anao, 'elfo': elfo, 'orc': orc}
+COR_POVO = {'goblin': '4E8A2E', 'kobold': 'C66B2C', 'lizardfolk': '2B8B79', 'anao': 'A23032', 'elfo': '5A3C9C', 'orc': '6E3A1E'}
 
 
 def acabamento(im, rnd):

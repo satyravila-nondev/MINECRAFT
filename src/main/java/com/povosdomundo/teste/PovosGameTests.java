@@ -225,10 +225,12 @@ public class PovosGameTests {
         igual(h, Encaixes.serve(arco, carta(TipoCarta.ELFO_DUELISTA, NivelCarta.COMUM)), false, "velocidade de ataque em arco");
         igual(h, Encaixes.serve(espada, carta(TipoCarta.ANAO_GUARDA, NivelCarta.COMUM))
                 && Encaixes.serve(peitoral, carta(TipoCarta.ANAO_GUARDA, NivelCarta.COMUM)), true, "armadura nos dois");
+        igual(h, Encaixes.serve(arco, carta(TipoCarta.ORC_CACADOR, NivelCarta.COMUM)), true, "flecha rapida em arco");
+        igual(h, Encaixes.serve(espada, carta(TipoCarta.ORC_CACADOR, NivelCarta.COMUM)), false, "flecha rapida em espada");
         igual(h, Encaixes.encaixar(new ItemStack(ModItems.PEITORAL_ANAO.get()), carta(TipoCarta.GOBLIN_BRUTO, NivelCarta.COMUM)).aceita(), false, "peca comum nao tem encaixe");
         for (TipoCarta t : TipoCarta.values()) {
             CartaItem c = carta(t, t.campeao() ? NivelCarta.CAMPEAO : NivelCarta.COMUM);
-            igual(h, Encaixes.serve(espada, c) || Encaixes.serve(peitoral, c), true, "algum lugar para " + t);
+            igual(h, Encaixes.serve(espada, c) || Encaixes.serve(peitoral, c) || Encaixes.serve(arco, c), true, "algum lugar para " + t);
         }
         h.succeed();
     }
@@ -312,6 +314,98 @@ public class PovosGameTests {
         h.succeed();
     }
 
+    @GameTest(template = VAZIO, batch = "orcs_cartas")
+    public static void cartasDosOrcs(GameTestHelper h) {
+        Player p = h.makeMockPlayer();
+        p.setItemSlot(EquipmentSlot.MAINHAND, lendaria(ModItems.ESPADA_ELFICA.get(), TipoCarta.ORC_GUERREIRO));
+        Javali j = alvo(h, 0.0D);
+        var pulo = net.minecraftforge.common.ForgeHooks.getCriticalHit(p, j, true, 1.5F);
+        igual(h, pulo != null && perto(pulo.getDamageModifier(), 1.68D), true, "critico de pulo com +18%");
+        igual(h, net.minecraftforge.common.ForgeHooks.getCriticalHit(p, j, false, 1.0F), null, "golpe comum continua comum");
+
+        p.setItemSlot(EquipmentSlot.MAINHAND, lendaria(ModItems.ARCO_ORC.get(), TipoCarta.ORC_CACADOR));
+        Arrow f = new Arrow(h.getLevel(), p);
+        Vec3 pos = h.absoluteVec(new Vec3(2.5D, 4.0D, 2.5D));
+        f.setPos(pos.x, pos.y, pos.z);
+        f.setDeltaMovement(0.0D, 1.0D, 0.0D);
+        h.getLevel().addFreshEntity(f);
+        igual(h, perto(f.getDeltaMovement().y, 1.14D), true, "velocidade da flecha: " + f.getDeltaMovement().y);
+        f.discard();
+
+        ItemStack peitoral = lendaria(ModItems.PEITORAL_ANAO.get(), TipoCarta.JAVALI_GUERRA, TipoCarta.ORC_XAMA);
+        double firme = p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
+        p.getAttributes().addTransientAttributeModifiers(peitoral.getAttributeModifiers(EquipmentSlot.CHEST));
+        double semCarta = new ItemStack(ModItems.PEITORAL_ANAO.get()).getAttributeModifiers(EquipmentSlot.CHEST)
+                .get(Attributes.KNOCKBACK_RESISTANCE).stream().mapToDouble(AttributeModifier::getAmount).sum();
+        igual(h, perto(p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) - firme - semCarta, 0.2D), true, "resistencia a empurrao");
+
+        j.setItemSlot(EquipmentSlot.CHEST, peitoral);
+        float vida = j.getHealth();
+        j.hurt(h.getLevel().damageSources().magic(), 10.0F);
+        igual(h, perto(vida - j.getHealth(), 9.2D), true, "magia com 8% de protecao: " + (vida - j.getHealth()));
+        h.succeed();
+    }
+
+    // ------------------------------------------------------------------ patrulha
+    /** Os orcs nascem montados, andam juntos, nao atacam ninguem a toa e lutam de cima do javali. */
+    @GameTest(template = VAZIO, batch = "patrulha", timeoutTicks = 900)
+    public static void patrulhaMontada(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        int cx = 7000, cz = 3000;
+        chunks(level, cx, cz, 4, true);
+        java.util.List<com.povosdomundo.entity.RaceWarrior> grupo = new java.util.ArrayList<>();
+        Vec3[] inicio = new Vec3[1];
+        net.minecraft.world.entity.animal.IronGolem[] golem = new net.minecraft.world.entity.animal.IronGolem[1];
+        h.runAfterDelay(20, () -> {
+            grupo.addAll(com.povosdomundo.entity.PatrulhaOrc.montar(level, new BlockPos(cx, 0, cz), 4));
+            igual(h, grupo.size(), 4, "orcs na patrulha");
+            inicio[0] = grupo.get(0).position();
+            for (var orc : grupo) {
+                igual(h, orc.getVehicle() instanceof com.povosdomundo.entity.monster.JavaliGuerra, true, "orc montado");
+                igual(h, orc.getMainHandItem().isEmpty(), false, "orc armado");
+            }
+        });
+        double[] longe = {0.0D};
+        h.onEachTick(() -> {
+            if (!grupo.isEmpty() && golem[0] == null) longe[0] = Math.max(longe[0], grupo.get(0).position().distanceTo(inicio[0]));
+        });
+        h.runAfterDelay(500, () -> {
+            igual(h, longe[0] > 6.0D, true, "o lider guiou a patrulha: " + longe[0] + " blocos");
+            for (var orc : grupo) {
+                igual(h, orc.isPassenger() && orc.isAlive(), true, "orc continua montado");
+                igual(h, orc.distanceTo(grupo.get(0)) < 24.0F, true, "orc perto do lider: " + orc.distanceTo(grupo.get(0)));
+                igual(h, orc.getTarget(), null, "patrulha sem inimigos");
+            }
+            var lider = grupo.get(0);
+            golem[0] = net.minecraft.world.entity.EntityType.IRON_GOLEM.create(level);
+            golem[0].setNoAi(true);
+            golem[0].moveTo(lider.getX() + 9.0D, lider.getVehicle().getY(), lider.getZ(), 0.0F, 0.0F);
+            level.addFreshEntity(golem[0]);
+            lider.getVehicle().hurt(level.damageSources().mobAttack(golem[0]), 1.0F);
+            igual(h, lider.getTarget(), golem[0], "ferir o javali chama o montador");
+        });
+        h.runAfterDelay(800, () -> {
+            igual(h, golem[0].getHealth() < golem[0].getMaxHealth() - 9.0F, true, "dano na luta montada: " + (golem[0].getMaxHealth() - golem[0].getHealth()));
+            com.mojang.logging.LogUtils.getLogger().info("Patrulha andou {} blocos e tirou {} de vida do golem", longe[0], golem[0].getMaxHealth() - golem[0].getHealth());
+            golem[0].discard();
+            for (var orc : grupo) {
+                orc.getRootVehicle().discard();
+                orc.discard();
+            }
+            chunks(level, cx, cz, 4, false);
+            h.succeed();
+        });
+    }
+
+    private static void chunks(ServerLevel level, int cx, int cz, int raio, boolean ligar) {
+        for (int x = (cx >> 4) - raio; x <= (cx >> 4) + raio; x++) {
+            for (int z = (cz >> 4) - raio; z <= (cz >> 4) + raio; z++) {
+                level.setChunkForced(x, z, ligar);
+                if (ligar) level.getChunk(x, z);
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ guia e missoes
     @GameTest(template = VAZIO)
     public static void livroCompleto(GameTestHelper h) throws Exception {
@@ -364,6 +458,15 @@ public class PovosGameTests {
         java.nio.file.Path arquivo = pasta.resolve("ftbquests/quests/chapters/povosdomundo.snbt");
         igual(h, com.povosdomundo.integracao.MissoesFtb.instalar(pasta), true, "primeira copia");
         igual(h, java.nio.file.Files.size(arquivo) > 1000, true, "arquivo de missoes");
+        igual(h, com.povosdomundo.integracao.MissoesFtb.instalar(pasta), false, "nao copia de novo a mesma versao");
+        // original antigo sem edicao: atualiza; editado pelo jogador: fica como esta
+        java.nio.file.Path marca = pasta.resolve("povosdomundo-missoes-instaladas.txt");
+        java.nio.file.Files.writeString(arquivo, "capitulo antigo");
+        igual(h, com.povosdomundo.integracao.MissoesFtb.instalar(pasta), false, "nao sobrescreve o que o jogador editou");
+        java.nio.file.Files.writeString(marca, "original: " + java.util.HexFormat.of().formatHex(
+                java.security.MessageDigest.getInstance("SHA-256").digest("capitulo antigo".getBytes(java.nio.charset.StandardCharsets.UTF_8))));
+        igual(h, com.povosdomundo.integracao.MissoesFtb.instalar(pasta), true, "atualiza o original antigo");
+        igual(h, java.nio.file.Files.size(arquivo) > 1000, true, "arquivo atualizado");
         java.nio.file.Files.delete(arquivo);
         igual(h, com.povosdomundo.integracao.MissoesFtb.instalar(pasta), false, "nao recria o que o jogador apagou");
         // todo item e criatura citados nas missoes precisam existir
@@ -399,13 +502,13 @@ public class PovosGameTests {
             }
             igual(h, capitulo != null, true, "capitulo carregado pelo FTB Quests");
             var lista = (java.util.List<?>) capitulo.getClass().getMethod("getQuests").invoke(capitulo);
-            igual(h, lista.size(), 19, "missoes carregadas");
+            igual(h, lista.size(), 22, "missoes carregadas");
             int comDependencia = 0;
             for (Object q : lista) {
                 igual(h, ((java.util.Collection<?>) q.getClass().getMethod("getTasks").invoke(q)).isEmpty(), false, "tarefas da missao");
                 if ((boolean) q.getClass().getMethod("hasDependencies").invoke(q)) comDependencia++;
             }
-            igual(h, comDependencia, 18, "missoes ligadas a uma anterior");
+            igual(h, comDependencia, 21, "missoes ligadas a uma anterior");
             com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
         }
         h.succeed();
@@ -476,15 +579,13 @@ public class PovosGameTests {
     @GameTest(template = VAZIO, batch = "cidade_elfos", timeoutTicks = 400)
     public static void cidadeElfos(GameTestHelper h) { cidade(h, "elfos", Race.ELFO, 5); }
 
+    @GameTest(template = VAZIO, batch = "cidade_orc", timeoutTicks = 400)
+    public static void cidadeOrc(GameTestHelper h) { cidade(h, "orc", Race.ORC, 6); }
+
     private static void cidade(GameTestHelper h, String nome, Race raca, int k) {
         ServerLevel level = h.getLevel();
         int cx = 1000 * k, cz = 3000;
-        for (int x = (cx >> 4) - 8; x <= (cx >> 4) + 8; x++) {
-            for (int z = (cz >> 4) - 8; z <= (cz >> 4) + 8; z++) {
-                level.setChunkForced(x, z, true);
-                level.getChunk(x, z);
-            }
-        }
+        chunks(level, cx, cz, 8, true);
         int solo = level.getHeight(Heightmap.Types.WORLD_SURFACE, cx, cz) - 1;
         h.runAfterDelay(20, () -> {
             var fonte = level.getServer().createCommandSourceStack().withLevel(level).withPosition(new Vec3(cx, solo + 1, cz));
@@ -504,9 +605,7 @@ public class PovosGameTests {
             igual(h, campeoes.size(), 1, "campeoes na cidade " + nome);
             long estrangeiros = level.getEntitiesOfClass(RaceVillager.class, area, v -> v.race() != raca).size();
             igual(h, estrangeiros, 3L, "2 presos e 1 mercador de fora em " + nome);
-            for (int x = (cx >> 4) - 8; x <= (cx >> 4) + 8; x++) {
-                for (int z = (cz >> 4) - 8; z <= (cz >> 4) + 8; z++) level.setChunkForced(x, z, false);
-            }
+            chunks(level, cx, cz, 8, false);
             h.succeed();
         });
     }

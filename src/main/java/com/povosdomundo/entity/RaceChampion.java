@@ -1,5 +1,6 @@
 package com.povosdomundo.entity;
 
+import com.povosdomundo.entity.monster.JavaliGuerra;
 import com.povosdomundo.entity.monster.RaceEnemy;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -77,7 +78,7 @@ public class RaceChampion extends RaceWarrior {
         } else if (preparo > 0) {
             this.getNavigation().stop();
             if (--preparo == 0) RaceEnemy.slam(this, 4.5D, 4.0F + champion.tier * 1.5F, 1.1D,
-                    e -> !(e instanceof RaceVillager) && !(e instanceof RaceWarrior));
+                    e -> !(e instanceof RaceVillager) && !(e instanceof RaceWarrior) && !(e instanceof JavaliGuerra));
         }
         if (!enraged && this.getHealth() < this.getMaxHealth() / 2) {
             enraged = true;

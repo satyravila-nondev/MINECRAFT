@@ -61,6 +61,7 @@ public class RaceRenderer<T extends Mob> extends MobRenderer<T, RaceModel<T>> {
         event.registerEntityRenderer(ModEntities.LIZARDFOLK.get(), ctx -> new RaceRenderer<>(ctx, "lizardfolk", 3, 0.95F));
         event.registerEntityRenderer(ModEntities.ANAO.get(), ctx -> new RaceRenderer<>(ctx, "anao", 3, 0.88F));
         event.registerEntityRenderer(ModEntities.ELFO.get(), ctx -> new RaceRenderer<>(ctx, "elfo", 3, 0.95F));
+        event.registerEntityRenderer(ModEntities.ORC.get(), ctx -> new RaceRenderer<>(ctx, "orc", 3, 1.02F));
         // guerreiros (2 variacoes de cor)
         for (WarriorType w : WarriorType.values()) {
             event.registerEntityRenderer(ModEntities.WARRIORS.get(w).get(),
@@ -75,6 +76,7 @@ public class RaceRenderer<T extends Mob> extends MobRenderer<T, RaceModel<T>> {
         event.registerEntityRenderer(ModEntities.JAVALI.get(), ctx -> new CreatureRenderer<>(ctx, "javali", 2, 1.0F, 0.7F));
         event.registerEntityRenderer(ModEntities.ARANHA_CRISTAL.get(), ctx -> new CreatureRenderer<>(ctx, "aranha_cristal", 2, 1.0F, 0.8F));
         event.registerEntityRenderer(ModEntities.CROCODILO.get(), ctx -> new CreatureRenderer<>(ctx, "crocodilo", 2, 1.1F, 0.8F));
+        event.registerEntityRenderer(ModEntities.JAVALI_GUERRA.get(), ctx -> new CreatureRenderer<>(ctx, "javali_guerra", 2, 1.25F, 0.9F));
         event.registerEntityRenderer(ModEntities.TROLL.get(), ctx -> new RaceRenderer<>(ctx, "troll", 2, 1.55F));
         event.registerEntityRenderer(ModEntities.ENT.get(), ctx -> new RaceRenderer<>(ctx, "ent", 2, 1.45F));
     }

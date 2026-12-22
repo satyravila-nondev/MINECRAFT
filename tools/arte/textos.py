@@ -15,6 +15,14 @@ ITENS = {
     'martelo_guerra': ('Martelo de Guerra', 'War Hammer', 'Esmaga armaduras.'),
     'adaga_elfica': ('Adaga Élfica', 'Elven Dagger', 'Usada em pares pelos duelistas.'),
     'espada_elfica': ('Espada Élfica', 'Elven Sword', 'Lâmina dos guardiões da floresta.'),
+    'machado_orc': ('Machado Orc', 'Orc Axe', 'Ferro batido e pesado. Também corta madeira.'),
+    'machado_duplo': ('Machado Duplo', 'Double Axe', 'A arma mais pesada dos orcs, para as duas mãos.'),
+    'arco_orc': ('Arco Orc', 'Orc Bow', 'De ferro e osso. Só braço forte dobra.'),
+    'cajado_presas': ('Cajado de Presas', 'Tusk Staff', 'O crânio guarda a voz do trovão.'),
+    'emblema_orc': ('Emblema Orc', 'Orc Emblem', 'Prova de vitória sobre os Orcs.'),
     'cajado_mago': ('Cajado do Mago', 'Mage Staff', 'Canaliza a magia da floresta.'),
 }
-ENTIDADES = {}   # id -> (pt, en, descricao do ovo)
+ENTIDADES = {   # id -> (pt, en, descricao do ovo)
+    'orc': ('Orc', 'Orc', 'Morador que faz trocas.'),
+    'javali_guerra': ('Javali de Guerra', 'War Boar', 'Montaria dos orcs. Só ataca quem o fere.'),
+}

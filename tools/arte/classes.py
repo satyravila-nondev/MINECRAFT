@@ -2,7 +2,7 @@
 Classes de guerreiros: 4 por raca. Corpo da raca (mobs.py) + acessorios da classe + 2 paletas.
 Os itens (arcos, espadas...) entram depois; aqui so o visual e os atributos.
 """
-from mobs import C, Mob, mirrored, goblin, kobold, lizardfolk, anao, elfo
+from mobs import C, Mob, mirrored, goblin, kobold, lizardfolk, anao, elfo, orc
 
 
 class WarriorSpec:
@@ -230,6 +230,66 @@ WARRIORS = [
     ], [dict(robe='purplecloth', tunic='purplecloth', trim='gold', hair='elfhairsilver'),
         dict(robe='whitecloth', tunic='whitecloth', trim='silver', hair='elfhair')],
         health=22, damage=6, speed=0.28, armor=1, egg=(0x583484, 0xEEC54C)),
+
+    # ---------------------------------------------------------------- ORCS
+    WarriorSpec('orc_guerreiro', 'orc', 'Orc Guerreiro', 'Orc Warrior', 'Linha de frente, coberto de ferro batido.', orc, [
+        C('head', 'elmo', (-4.5, -9, -4.5), (9, 4, 9), 'metal'),
+        C('head', 'elmo_nuca', (-4.5, -5, 0.5), (9, 4, 4), 'metal', holes={'north': (0, 0, 9, 4)}),
+        C('head', 'nasal', (-0.5, -5, -5.25), (1, 2, 1), 'metal'),
+        C('body', 'couraca', (-5, 0.5, -4.25), (10, 6, 1), 'metal'),
+        C('body', 'couraca_costas', (-5, 0.5, 3.25), (10, 8, 1), 'metal'),
+        C('body', 'marca', (-1.5, 2, -4.5), (3, 3, 1), 'pintura', face={'south': (["R.R", "RRR", ".R."], {'R': ('feather', 2)})}),
+    ] + pair(C('head', 'chifre_dir', (-4, -1, -1), (4, 2, 2), 'bone', pose=(-4.5, -7.5, 0, 0, 0, 0.35)), 'head')
+      + pair(C('head', 'chifre_dir_ponta', (-5, -4, -0.5), (2, 4, 1), 'bone', pose=(-4.5, -7.5, 0, 0, 0, 0.35)), 'head')
+      + pair(C('right_arm', 'ombreira', (-3.5, -3, -3), (6, 4, 6), 'metal'), 'left_arm')
+      + pair(C('right_arm', 'espinho_1', (-3, -5.5, -0.5), (1, 3, 1), 'bone'), 'left_arm')
+      + pair(C('right_arm', 'espinho_2', (-0.5, -4.5, -0.5), (1, 2, 1), 'bone'), 'left_arm')
+      + pair(C('right_leg', 'joelheira', (-2, 4, -3.25), (4, 3, 1), 'metal'), 'left_leg'),
+        [dict(metal='ferrugem', pintura='ferrugem'), dict(metal='dsteel', pintura='dsteel', skin='orcbrown', torso='orcbrown')],
+        health=44, damage=8, speed=0.27, armor=8, egg=(0x566B49, 0x604A40)),
+    WarriorSpec('orc_berserker', 'orc', 'Orc Berserker', 'Orc Berserker', 'Sem armadura e sem medo, luta com o machado duplo.', orc, [
+        C('head', 'moicano', (-1, -12, -4), (2, 4, 9), 'hair'),
+        C('head', 'moicano_nuca', (-1, -8, 4), (2, 6, 1), 'hair'),
+        C('head', 'pintura_rosto', (-4.25, -5, -4.25), (8, 2, 1), 'skin',
+          face={'south': (["RRYRRYRR", "R..RR..R"], {'R': ('redcloth', 3), 'Y': ('lizardcrest', -1)})}),
+        C('body', 'pintura_peito', (-5, 1, -3.75), (10, 5, 1), 'skin',
+          face={'south': (["RR......RR", ".RRR..RRR.", "...RRRR...", ".RRR..RRR.", "RR......RR"], {'R': ('redcloth', 3)})}),
+        C('body', 'tira', (-1, -1, -4), (2, 12, 1), 'brownleather', pose=(0, 0, 0, 0, 0, 0.6)),
+        C('body', 'trofeu_1', (-5.5, 11, -2), (2, 3, 2), 'bone'),
+        C('body', 'trofeu_2', (3.5, 11, -2), (2, 3, 2), 'bone'),
+        C('body', 'pele_costas', (-5.5, -2, 2.5), (11, 8, 2), 'fur'),
+    ] + pair(C('right_arm', 'manopla', (-3, 4.5, -3), (6, 4, 6), 'metal'), 'left_arm')
+      + pair(C('right_arm', 'manopla_espinho', (-4, 5.5, -0.5), (1, 1, 1), 'bone'), 'left_arm'),
+        [dict(hair='redcloth', fur='beardbrown', metal='ferrugem'), dict(hair='black', fur='beardgrey', metal='dsteel', skin='orcgrey', torso='orcgrey')],
+        scale=(1.06, 1.06, 1.06), hitbox=(0.85, 2.1),
+        health=40, damage=9, speed=0.33, armor=2, egg=(0x566B49, 0xA23032)),
+    WarriorSpec('orc_cacador', 'orc', 'Orc Caçador', 'Orc Hunter', 'Persegue a caça na savana, de arco na mão.', orc, [
+        C('head', 'pele_javali', (-4.5, -9.5, -4.5), (9, 5, 9), 'fur'),
+        C('head', 'pele_focinho', (-2.5, -8.5, -8), (5, 3, 4), 'fur', face={'south': (["N.N"], {'N': ('black', 0)})}),
+        C('head', 'pele_nuca', (-4.5, -4.5, 3), (9, 6, 2), 'fur'),
+        C('body', 'manto_pele', (-6.5, -2, -4), (13, 4, 8), 'fur'),
+        C('body', 'aljava', (0.5, -2, 3.5), (4, 11, 3), 'brownleather', pose=(0, 0, 0, 0, 0, -0.4)),
+        C('body', 'flechas', (1, -5, 4), (3, 3, 2), 'feather', pose=(0, 0, 0, 0, 0, -0.4)),
+        C('body', 'bandoleira', (-6.25, 3, -3.75), (13, 1, 1), 'brownleather'),
+    ] + pair(C('head', 'pele_orelha_dir', (-4.5, -11.5, -1), (2, 2, 1), 'fur'), 'head')
+      + pair(C('head', 'pele_presa_dir', (-3, -8, -8.5), (1, 3, 1), 'bone'), 'head'),
+        [dict(fur='beardbrown', torso='leather'), dict(fur='brownleather', torso='brownleather', skin='orcbrown')],
+        health=30, damage=5, speed=0.32, armor=3, egg=(0x566B49, 0x62421F)),
+    WarriorSpec('orc_xama', 'orc', 'Orc Xamã', 'Orc Shaman', 'Fala com os trovões e joga a fúria deles no inimigo.', orc, [
+        C('head', 'cranio_fera', (-4.5, -10, -5), (9, 4, 8), 'bone', face={'south': ([".EE...EE.", ".EE...EE.", "...N.N..."], {'E': ('black', 0), 'N': ('black', 0)})}),
+        C('head', 'cranio_focinho', (-2.5, -8.5, -8.5), (5, 3, 4), 'bone', face={'south': (["N...N", ".....", "B.B.B"], {'N': ('black', 0), 'B': ('black', 0)})}),
+        C('head', 'pena_1', (-3.5, -15, 1), (1, 6, 1), 'feather'),
+        C('head', 'pena_2', (-0.5, -16, 1), (1, 7, 1), 'pena'),
+        C('head', 'pena_3', (2.5, -15, 1), (1, 6, 1), 'feather'),
+        C('body', 'manto', (-6.5, -1.5, -4), (13, 5, 8), 'cloth'),
+        C('body', 'manto_costas', (-5.5, 1, 3.5), (11, 14, 1), 'cloth'),
+        C('body', 'saia', (-5, 11, -3.25), (10, 7, 6), 'cloth'),
+        C('body', 'colar', (-4, 0, -4.5), (8, 1, 1), 'bone'),
+        C('body', 'talisma', (-1, 1, -4.75), (2, 3, 1), 'rune'),
+    ] + pair(C('head', 'galhada_dir', (-6, -1, -0.5), (6, 1, 1), 'bone', pose=(-4, -9, -1, 0, 0, 0.6)), 'head')
+      + pair(C('head', 'galhada_dir_ponta', (-6, -4, -0.5), (1, 3, 1), 'bone', pose=(-4, -9, -1, 0, 0, 0.6)), 'head'),
+        [dict(cloth='redcloth', pena='bone'), dict(cloth='bluecloth', pena='gold', skin='orcgrey', torso='orcgrey')],
+        health=32, damage=6, speed=0.28, armor=2, egg=(0x566B49, 0x35BDD2)),
 ]
 
 
@@ -255,6 +315,10 @@ ARMAS = {
     'elfo_duelista': ('povosdomundo:adaga_elfica', 'MELEE', ''),
     'elfo_guardiao': ('povosdomundo:espada_elfica', 'MELEE', ''),
     'elfo_mago': ('povosdomundo:cajado_mago', 'MAGIC', 'slowness'),
+    'orc_guerreiro': ('povosdomundo:machado_orc', 'MELEE', ''),
+    'orc_berserker': ('povosdomundo:machado_duplo', 'MELEE', ''),
+    'orc_cacador': ('povosdomundo:arco_orc', 'BOW', ''),
+    'orc_xama': ('povosdomundo:cajado_presas', 'MAGIC', 'harming'),
 }
 for _w in WARRIORS:
     _w.weapon, _w.style, _w.potion = ARMAS[_w.id]

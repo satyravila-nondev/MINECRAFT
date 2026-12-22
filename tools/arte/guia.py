@@ -21,6 +21,7 @@ INTERFACE = {
               T + 'carta_unica': 'Efeito único',
               T + 'capitulo.comeco': 'O começo', T + 'capitulo.goblin': 'Goblins', T + 'capitulo.kobold': 'Kobolds',
               T + 'capitulo.lizardfolk': 'Lizardfolk', T + 'capitulo.anao': 'Anões', T + 'capitulo.elfo': 'Elfos',
+              T + 'capitulo.orc': 'Orcs',
               T + 'capitulo.cartas': 'Cartas'},
     'en_us': {'item.povosdomundo.livro_dos_povos': 'Book of the Peoples',
               'tooltip.povosdomundo.livro_dos_povos': 'All about the peoples, the creatures and the cards.',
@@ -28,10 +29,11 @@ INTERFACE = {
               T + 'carta_unica': 'Unique effect',
               T + 'capitulo.comeco': 'The beginning', T + 'capitulo.goblin': 'Goblins', T + 'capitulo.kobold': 'Kobolds',
               T + 'capitulo.lizardfolk': 'Lizardfolk', T + 'capitulo.anao': 'Dwarves', T + 'capitulo.elfo': 'Elves',
+              T + 'capitulo.orc': 'Orcs',
               T + 'capitulo.cartas': 'Cards'},
 }
 
-ABERTURA = ('Cinco povos dividem este mundo. Já foram aliados. Hoje, cada um vive atrás da própria muralha.\n\n'
+ABERTURA = ('Cinco povos já foram aliados. Hoje, cada um vive atrás da própria muralha. Fora delas andam os que nunca assinaram nada.\n\n'
             'Este livro reúne o que os viajantes aprenderam sobre eles: onde moram, o que temem e como vencer seus Campeões.\n\n'
             'Escolha um capítulo ao lado.')
 
@@ -40,18 +42,19 @@ PAGINAS = {
     'pacto': ('O Pacto Quebrado',
               'Há muito tempo, os cinco povos assinaram um pacto e construíram juntos um portal. Cada um gravou nele a sua marca.\n\n'
               'Do outro lado havia algo que ninguém esperava. O portal foi desfeito, as marcas foram divididas e os povos passaram a culpar uns aos outros.\n\n'
-              'Hoje cada Campeão guarda um Emblema, a parte do pacto que coube ao seu povo. Quem reunir os cinco poderá mexer no que foi enterrado.'),
+              'Hoje cada Campeão guarda um Emblema, a parte do pacto que coube ao seu povo. Quem reunir os cinco poderá mexer no que foi enterrado.\n\n'
+              'Mas a moldura tinha lugar para mais três marcas. Há povos que ficaram de fora do pacto, e eles não esqueceram.'),
     'jornada': ('A jornada',
-                'Os povos ficam mais fortes nesta ordem:\n\n1. Goblins\n2. Kobolds\n3. Lizardfolk\n4. Anões\n5. Elfos\n\n'
+                'Os povos ficam mais fortes nesta ordem:\n\n1. Goblins\n2. Kobolds\n3. Lizardfolk\n4. Anões\n5. Elfos\n6. Orcs\n\n'
                 'O Emblema de um povo libera as receitas do seguinte. Vença o Campeão goblin para forjar as peças kobold, e assim por diante.\n\n'
                 'Guerreiros não atacam quem os respeita, mas revidam em grupo. Leve comida, escudo e um plano de fuga.'),
     'cidades': ('Cidades',
-                'Cada povo tem uma cidade murada no seu ambiente. Lá dentro há guardas, casas, um mercador visitante de outro povo e o Campeão.\n\n'
+                'Cada povo do pacto tem uma cidade murada no seu ambiente. Os orcs montam acampamento em campo aberto. Neles há guardas, casas, um mercador visitante de outro povo e o Campeão.\n\n'
                 'Procure também a prisão: moradores de povos rivais ficam presos nela. Nas de pedra, a alavanca ao lado da porta solta o preso.\n\n'
                 'Onde procurar:\n- Goblins: florestas escuras e taigas\n- Kobolds: colinas de vento\n- Lizardfolk: pântanos e manguezais\n'
-                '- Anões: prados e bosques de altitude\n- Elfos: florestas claras'),
+                '- Anões: prados e bosques de altitude\n- Elfos: florestas claras\n- Orcs: savanas e badlands'),
     'set': ('O set dos Povos',
-            'Cada povo faz uma peça: escudo goblin, botas kobold, calças lizardfolk, peitoral anão e capacete élfico. Usar peças de povos diferentes dá bônus:\n\n'
+            'Cada povo do pacto faz uma peça: escudo goblin, botas kobold, calças lizardfolk, peitoral anão e capacete élfico. Usar peças de povos diferentes dá bônus:\n\n'
             '2 povos: a vida volta aos poucos fora de combate\n3 povos: +2 corações\n4 povos: armadura mais resistente\n'
             '5 povos: Bênção dos Povos, com chance de aplicar um efeito a cada golpe\n\n'
             'As peças podem ser fabricadas ou caem dos guerreiros e Campeões. As que caem podem ter encaixes para cartas.'),
@@ -110,6 +113,17 @@ PAGINAS = {
     'campeao_elfo': (None, 'O mais antigo dos Campeões estava presente quando o pacto foi quebrado. Usa golpe sísmico e entra em fúria com metade da vida.\n\n'
                      'É o Campeão com mais vida. Deixa o Emblema Élfico, o último dos cinco.'),
 
+    'orc': (None, 'Não assinaram o pacto porque ninguém os chamou. Vivem em tendas, mudam com as manadas e resolvem brigas na arena, na frente de todos.\n\n'
+            'Compram carne de porco e vendem couro, osso e quartzo.'),
+    'orc_guerreiro': (None, 'Forja a própria couraça e se orgulha de cada amassado. É a linha de frente do acampamento.\n\nBata depois do golpe dele: o machado é lento para voltar.'),
+    'orc_berserker': (None, 'Tirou a armadura porque ela atrapalhava. Pinta o corpo de vermelho para ninguém ver se está ferido.\n\nTem a arma mais pesada de todos, mas quase nenhuma defesa.'),
+    'orc_cacador': (None, 'Veste a pele do primeiro javali que venceu. Segue rastros por dias e acerta em movimento, montado ou a pé.\n\nUse o relevo como cobertura.'),
+    'orc_xama': (None, 'Diz que o trovão fala com ele, e ninguém discute. Arremessa frascos que ferem na hora.\n\nA magia ignora a armadura. A carta dele protege contra ela.'),
+    'javali_guerra': (None, 'Criado desde filhote no acampamento. Leva um orc nas costas e investe contra quem o montador atacar.\n\n'
+                      'Patrulhas de 3 ou 4 percorrem a savana e as badlands. Elas caçam monstros e só enfrentam quem as ataca. Sozinho, o javali é manso até ser ferido.'),
+    'campeao_orc': (None, 'O Quebra-Crânios nunca perdeu um duelo e espera o próximo no meio da arena. É o Campeão que bate mais forte. Usa golpe sísmico e entra em fúria com metade da vida.\n\n'
+                    'Lute dentro da roda e olho nos machados. Deixa o Emblema Orc, a primeira marca de fora do pacto.'),
+
     'cartas': ('Como conseguir',
                'Toda criatura dos povos pode deixar a sua carta ao ser derrotada. É raro, e quanto maior o nível, mais raro.\n\n'
                'Níveis: Comum, Média, Rara e Lendária.\n\nSegure a carta e clique com o botão direito para vê-la de perto.'),
@@ -128,7 +142,7 @@ PAGINAS = {
     'cartas_campeao': ('Cartas de Campeão',
                        'Só os Campeões deixam estas cartas, e elas não podem ser fundidas. Encaixam em armas.\n\n'
                        'Goblin: +25% de dano pelas costas\nKobold: 10% de chance de atordoar\nLizardfolk: 20% de chance de envenenar\n'
-                       'Anão: fura parte da armadura\nElfo: 15% de chance de curar meio coração'),
+                       'Anão: fura parte da armadura\nElfo: 15% de chance de curar meio coração\nOrc: até +30% de dano conforme sua vida cai'),
 }
 DESCRICAO = {
     'DANO': 'mais dano por golpe ou flecha', 'PERFURACAO': 'ignora parte da armadura', 'VELOCIDADE_ATAQUE': 'golpes mais rápidos, só corpo a corpo',
@@ -136,10 +150,13 @@ DESCRICAO = {
     'RAPTO': 'chance de cair o ovo da criatura', 'ARMADURA': 'mais armadura', 'VELOCIDADE': 'anda mais rápido',
     'VIDA': 'mais vida (2 = 1 coração)', 'REGENERACAO': 'vida por minuto fora de combate',
     'ESPINHOS': 'devolve parte do dano', 'RESPIRACAO': 'segundos a mais de fôlego',
+    'DANO_CRITICO': 'o crítico fere mais', 'ARQUEIRO': 'flechas mais rápidas e fortes, só arcos e bestas',
+    'FIRMEZA': 'menos empurrão', 'PROTECAO_MAGIA': 'menos dano de magia e fogo',
 }
 NOMES = {'DANO': 'Dano', 'PERFURACAO': 'Perfuração', 'VELOCIDADE_ATAQUE': 'Velocidade de ataque', 'CRITICO': 'Crítico', 'ROUBO_VIDA': 'Roubo de vida',
          'PILHAGEM': 'Pilhagem', 'RAPTO': 'Rapto', 'ARMADURA': 'Armadura', 'VELOCIDADE': 'Velocidade', 'VIDA': 'Vida',
-         'REGENERACAO': 'Regeneração', 'ESPINHOS': 'Espinhos', 'RESPIRACAO': 'Respiração aquática'}
+         'REGENERACAO': 'Regeneração', 'ESPINHOS': 'Espinhos', 'RESPIRACAO': 'Respiração aquática', 'DANO_CRITICO': 'Dano crítico',
+         'ARQUEIRO': 'Arqueiro', 'FIRMEZA': 'Firmeza', 'PROTECAO_MAGIA': 'Magia e fogo'}
 
 
 def atributos():
@@ -165,7 +182,7 @@ def textos():
         if titulo:
             d[f'{T}{k}.titulo'] = titulo
         if k == 'atributos_arma':
-            texto = tabela(('ARMA', 'CORPO_A_CORPO', 'AMBOS'))
+            texto = tabela(('ARMA', 'CORPO_A_CORPO', 'A_DISTANCIA', 'AMBOS'))
         elif k == 'atributos_peca':
             texto = tabela(('PECA', 'AMBOS'))
         d[f'{T}{k}.texto'] = texto.replace('%', '%%')          # % e especial nos textos do jogo
@@ -258,6 +275,14 @@ POVOS = [   # id, cidade, nome no plural, inimigo, nome do inimigo, chegada, sob
 ]
 
 
+DE_FORA = [
+    ('orc', 'orc', 'Orcs', 'javali_guerra', 'Javalis de Guerra',
+     'Os cinco Emblemas apontam para o descampado. Os orcs nunca assinaram o pacto, mas guardam uma marca igual às outras. Procure nas savanas e badlands.',
+     'Patrulhas montadas percorrem a região. Elas não começam a briga. Se você começar, prepare-se para a investida.',
+     'O Quebra-Crânios não entrega a marca: ele a aposta. Entre na arena e vença o duelo.'),
+]
+
+
 def snbt(v, n=0):
     t = '\t' * n
     if isinstance(v, dict):
@@ -328,15 +353,25 @@ def missoes():
               [item(f'{MOD}carta_{ini}_comum', 2), item('minecraft:emerald', 6 + 2 * i), xp(100 + 50 * i)], [visita], f'{MOD}ovo_{ini}')
         antes = quest(f'O Campeão dos {nome}', x + 2, 0, [sobre_chefe], [matar('campeao_' + povo, 1), item_tarefa(f'{MOD}emblema_{povo}')],
                       [item('minecraft:diamond', 2 + i), xp(300 + 150 * i)], [visita], f'{MOD}emblema_{povo}', 'diamond', 1.5)
-    quest('Os cinco Emblemas', 24, 0, ['Lado a lado, os Emblemas vibram. As bordas se encaixam como peças de uma moldura.', '',
-          'O que foi fechado pode ser aberto. Falta descobrir como.'], [item_tarefa(f'{MOD}emblema_{p[0]}') for p in POVOS],
+    cinco = quest('Os cinco Emblemas', 24, 0, ['Lado a lado, os Emblemas vibram. As bordas se encaixam como peças de uma moldura.', '',
+          'O que foi fechado pode ser aberto. Mas a moldura tem mais três lugares, e eles estão vazios.'], [item_tarefa(f'{MOD}emblema_{p[0]}') for p in POVOS],
           [item(MOD + 'carta_campeao_elfo'), xp(1500)], [antes], 'minecraft:crying_obsidian', 'gear', 2)
     banca = quest('Bancada de Cartas', 0, -2, ['Criaturas dos povos podem deixar cartas. Na bancada, 5 cartas iguais viram 1 mais forte.'],
                   [item_tarefa(MOD + 'bancada_cartas')], [item(MOD + 'carta_troll_comum', 5), xp(50)], [inicio])
     quest('Primeira fusão', 2, -2, ['Use as 5 cartas de Troll que você ganhou e faça uma de nível Médio.', '',
           'Ela encaixa em armaduras e escudos de raridade Rara ou melhor.'], [item_tarefa(MOD + 'carta_troll_media')],
           [item('minecraft:amethyst_shard', 8), xp(100)], [banca])
-    capitulo = {'id': novo(), 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Povos do Mundo', 'icon': MOD + 'emblema_elfo',
+    capitulo_id = novo()
+    # ---- povos de fora do pacto: sempre no fim, para os numeros das missoes antigas (e o progresso delas) nao mudarem
+    for i, (povo, cidade, nome, ini, nome_ini, chegada, sobre_ini, sobre_chefe) in enumerate(DE_FORA):
+        x = 28 + i * 4
+        visita = quest(f'O acampamento dos {nome}', x, 0, [chegada], [{'id': novo(), 'type': 'structure', 'structure': f'{MOD}cidade_{cidade}'}],
+                       [item('minecraft:emerald', 16), xp(500)], [cinco], 'minecraft:filled_map')
+        quest(f'A patrulha: {nome_ini}', x, 2, [sobre_ini], [matar(ini, 3)],
+              [item(f'{MOD}carta_{ini}_comum', 2), item('minecraft:emerald', 16), xp(500)], [visita], f'{MOD}ovo_{ini}')
+        cinco = quest(f'O Campeão dos {nome}', x + 2, 0, [sobre_chefe], [matar('campeao_' + povo, 1), item_tarefa(f'{MOD}emblema_{povo}')],
+                      [item('minecraft:diamond', 8), xp(1200)], [visita], f'{MOD}emblema_{povo}', 'diamond', 1.5)
+    capitulo = {'id': capitulo_id, 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Povos do Mundo', 'icon': MOD + 'emblema_elfo',
                 'subtitle': ['O Pacto Quebrado'], 'default_quest_shape': '', 'default_hide_dependency_lines': False, 'quests': quests, 'quest_links': []}
     p = os.path.join(RES, 'ftbquests/povosdomundo.snbt')
     os.makedirs(os.path.dirname(p), exist_ok=True)

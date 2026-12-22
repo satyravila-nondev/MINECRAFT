@@ -76,6 +76,7 @@ public final class CartasEventos {
                 }
                 case ARMADURA -> somar(event, Attributes.ARMOR, carta, v, AttributeModifier.Operation.ADDITION);
                 case VIDA -> somar(event, Attributes.MAX_HEALTH, carta, v, AttributeModifier.Operation.ADDITION);
+                case FIRMEZA -> somar(event, Attributes.KNOCKBACK_RESISTANCE, carta, v / 100.0D, AttributeModifier.Operation.ADDITION);
                 case VELOCIDADE -> somar(event, Attributes.MOVEMENT_SPEED, carta, v / 100.0D, AttributeModifier.Operation.MULTIPLY_BASE);
                 case VELOCIDADE_ATAQUE -> somar(event, Attributes.ATTACK_SPEED, carta, v / 100.0D, AttributeModifier.Operation.MULTIPLY_BASE);
                 default -> { }      // os demais agem nos eventos abaixo
@@ -117,6 +118,8 @@ public final class CartasEventos {
         List<CartaItem> cartas = Encaixes.cartas(arco);
         if (!cartas.isEmpty()) {
             flecha.getPersistentData().put(Encaixes.NBT_CARTAS, Encaixes.gravar(cartas));
+            double rapida = soma(cartas, Atributo.ARQUEIRO);
+            if (rapida > 0.0D) flecha.setDeltaMovement(flecha.getDeltaMovement().scale(1.0D + rapida / 100.0D));
         }
     }
 
@@ -144,20 +147,29 @@ public final class CartasEventos {
     @SubscribeEvent
     public static void aoGolpear(CriticalHitEvent event) {
         Player p = event.getEntity();
-        if (p.level().isClientSide || event.isVanillaCritical()) return;
+        if (p.level().isClientSide) return;
         ItemStack arma = p.getMainHandItem();
         if (Encaixes.ehPeca(arma)) return;
-        if (sorteio(p.getRandom(), soma(Encaixes.cartas(arma), Atributo.CRITICO))) {
+        List<CartaItem> cartas = Encaixes.cartas(arma);
+        boolean critico = event.isVanillaCritical();
+        if (!critico && sorteio(p.getRandom(), soma(cartas, Atributo.CRITICO))) {
             event.setDamageModifier(1.5F);
             event.setResult(Event.Result.ALLOW);
+            critico = true;
         }
+        if (critico) event.setDamageModifier(event.getDamageModifier() + (float) (soma(cartas, Atributo.DANO_CRITICO) / 100.0D));
     }
 
     @SubscribeEvent
     public static void aoFerir(LivingHurtEvent event) {
         LivingEntity alvo = event.getEntity();
         DamageSource fonte = event.getSource();
-        if (alvo.level().isClientSide || !(fonte.getEntity() instanceof LivingEntity atacante)) return;
+        if (alvo.level().isClientSide) return;
+        if (fonte.is(DamageTypeTags.IS_FIRE) || fonte.is(DamageTypeTags.WITCH_RESISTANT_TO)) {
+            double protege = Encaixes.somaVestida(alvo, Atributo.PROTECAO_MAGIA);
+            if (protege > 0.0D) event.setAmount((float) (event.getAmount() * (1.0D - protege / 100.0D)));
+        }
+        if (!(fonte.getEntity() instanceof LivingEntity atacante)) return;
         List<CartaItem> cartas = cartasDoGolpe(fonte);
         if (!cartas.isEmpty()) {
             boolean flecha = fonte.getDirectEntity() instanceof AbstractArrow;
@@ -178,13 +190,14 @@ public final class CartasEventos {
                     case CAMPEAO_ELFO -> {
                         if (random.nextFloat() < 0.15F) atacante.heal(1.0F);
                     }
+                    case CAMPEAO_ORC -> dano *= 1.30F - 0.30F * atacante.getHealth() / atacante.getMaxHealth();
                     default -> { }
                 }
             }
             if (flecha) {
                 dano += (float) soma(cartas, Atributo.DANO);
                 if (sorteio(random, soma(cartas, Atributo.CRITICO))) {
-                    dano *= 1.5F;
+                    dano *= 1.5F + (float) (soma(cartas, Atributo.DANO_CRITICO) / 100.0D);
                     if (atacante instanceof Player p) p.crit(alvo);
                 }
             }
@@ -281,13 +294,14 @@ public final class CartasEventos {
     private static ItemStack pecaDoPovo(RaceWarrior quem) {
         Race raca = quem instanceof RaceChampion c ? c.champion().base.race : quem.warrior() == null ? null : quem.warrior().race;
         if (raca == null) return ItemStack.EMPTY;
-        return new ItemStack(switch (raca) {
-            case GOBLIN -> ModItems.ESCUDO_GOBLIN.get();
-            case KOBOLD -> ModItems.BOTAS_KOBOLD.get();
-            case LIZARDFOLK -> ModItems.CALCAS_LIZARDFOLK.get();
-            case ANAO -> ModItems.PEITORAL_ANAO.get();
-            case ELFO -> ModItems.CAPACETE_ELFO.get();
-        });
+        return switch (raca) {
+            case GOBLIN -> new ItemStack(ModItems.ESCUDO_GOBLIN.get());
+            case KOBOLD -> new ItemStack(ModItems.BOTAS_KOBOLD.get());
+            case LIZARDFOLK -> new ItemStack(ModItems.CALCAS_LIZARDFOLK.get());
+            case ANAO -> new ItemStack(ModItems.PEITORAL_ANAO.get());
+            case ELFO -> new ItemStack(ModItems.CAPACETE_ELFO.get());
+            case ORC -> ItemStack.EMPTY;      // o set e dos 5 povos do pacto
+        };
     }
 
     /** No maximo uma carta por criatura; o nivel mais raro e testado primeiro. */

@@ -97,7 +97,7 @@ public class RaceModel<T extends Mob> extends HumanoidModel<T> {
                 girar(rightArm, pose, Poses.DIREITO, k);
                 girar(leftArm, pose, Poses.ESQUERDO, k);
                 head.xRot += pose[Poses.CABECA] * k;
-                float parado = 1.0F - walk * 0.8F;
+                float parado = riding ? 0.0F : 1.0F - walk * 0.8F;      // montado, as pernas ficam na sela
                 rightLeg.xRot += pose[Poses.PERNA_D] * k * parado;
                 leftLeg.xRot += pose[Poses.PERNA_E] * k * parado;
                 rightArm.z -= pose[Poses.AVANCO] * k;
@@ -214,6 +214,7 @@ public class RaceModel<T extends Mob> extends HumanoidModel<T> {
         LIZARDFOLK(0.80F, 0.10F, 0.12F, 0.20F, 0.04F, 0.0F, 0.06F),
         ANAO(0.85F, 0.16F, 0.05F, 0.12F, 0.13F, 0.3F, 0.07F),
         ELFO(0.60F, 0.03F, 0.03F, 0.05F, 0.02F, 0.0F, 0.06F),
+        ORC(0.85F, 0.14F, 0.12F, 0.18F, 0.10F, 0.2F, 0.05F),
         TROLL(0.75F, 0.18F, 0.16F, 0.16F, 0.12F, 0.4F, 0.05F),
         ENT(0.45F, 0.14F, 0.04F, 0.05F, 0.09F, 0.0F, 0.035F);
 

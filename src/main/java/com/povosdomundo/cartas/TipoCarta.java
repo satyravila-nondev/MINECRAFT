@@ -4,12 +4,13 @@ import javax.annotation.Nullable;
 
 /** Uma carta por criatura. O id e o mesmo da entidade. Campeoes tem efeito unico (ver CartasEventos). */
 public enum TipoCarta {
-    // monstros selvagens
+    // monstros selvagens e a montaria dos orcs
     JAVALI(Atributo.DANO),
     ARANHA_CRISTAL(Atributo.CRITICO),
     CROCODILO(Atributo.RESPIRACAO),
     TROLL(Atributo.REGENERACAO),
     ENT(Atributo.ESPINHOS),
+    JAVALI_GUERRA(Atributo.FIRMEZA),
     // guerreiros
     GOBLIN_SAQUEADOR(Atributo.PILHAGEM),
     GOBLIN_ARQUEIRO(Atributo.DANO),
@@ -31,12 +32,17 @@ public enum TipoCarta {
     ELFO_DUELISTA(Atributo.VELOCIDADE_ATAQUE),
     ELFO_GUARDIAO(Atributo.VIDA),
     ELFO_MAGO(Atributo.REGENERACAO),
+    ORC_GUERREIRO(Atributo.DANO_CRITICO),
+    ORC_BERSERKER(Atributo.VELOCIDADE_ATAQUE),
+    ORC_CACADOR(Atributo.ARQUEIRO),
+    ORC_XAMA(Atributo.PROTECAO_MAGIA),
     // campeoes (atributo nulo = efeito unico)
     CAMPEAO_GOBLIN(null),
     CAMPEAO_KOBOLD(null),
     CAMPEAO_LIZARDFOLK(null),
     CAMPEAO_ANAO(null),
-    CAMPEAO_ELFO(null);
+    CAMPEAO_ELFO(null),
+    CAMPEAO_ORC(null);
 
     public final String id;
     @Nullable
@@ -56,7 +62,7 @@ public enum TipoCarta {
         return campeao() ? id : atributo.name();
     }
 
-    /** Cenario atras da criatura (textures/gui/carta/cenario_*.png): o do povo dela ou do povo de quem e inimiga. */
+    /** Cenario atras da criatura (textures/gui/carta/cenario_*.png): o do povo dela ou do povo de quem e inimiga (ou montaria). */
     public String cenario() {
         return switch (this) {
             case JAVALI -> "goblin";
@@ -64,6 +70,7 @@ public enum TipoCarta {
             case CROCODILO -> "lizardfolk";
             case TROLL -> "anao";
             case ENT -> "elfo";
+            case JAVALI_GUERRA -> "orc";
             default -> campeao() ? id : id.substring(0, id.indexOf('_'));
         };
     }

@@ -70,15 +70,15 @@ CENTRO = {'goblin': 'tenda_xama', 'kobold': 'forja_cristal', 'lizardfolk': 'alta
           'elfos': 'salao_conselho'}
 GUARDAS = {'goblin': ['goblin_bruto', 'goblin_arqueiro'], 'kobold': ['kobold_lanceiro', 'kobold_batedor'],
            'lizardfolk': ['lizardfolk_escudeiro', 'lizardfolk_lanceiro'], 'anao': ['anao_guerreiro', 'anao_besteiro'],
-           'elfos': ['elfo_guardiao', 'elfo_arqueiro']}
+           'elfos': ['elfo_guardiao', 'elfo_arqueiro'], 'orc': ['orc_guerreiro', 'orc_cacador']}
 CAMPEAO = {'goblin': 'campeao_goblin', 'kobold': 'campeao_kobold', 'lizardfolk': 'campeao_lizardfolk',
            'anao': 'campeao_anao', 'elfos': 'campeao_elfo'}
 
 # relacoes entre os povos: quem fica preso (2 rivais + 1 animal), quem visita como mercador e o gado
 PRESOS = {'goblin': ('anao', 'elfo', 'minecraft:pig'), 'kobold': ('goblin', 'lizardfolk', 'minecraft:chicken'),
           'lizardfolk': ('kobold', 'goblin', 'minecraft:sheep'), 'anao': ('elfo', 'goblin', 'minecraft:chicken'),
-          'elfos': ('goblin', 'anao', 'minecraft:pig')}
-VISITANTE = {'goblin': 'kobold', 'kobold': 'anao', 'lizardfolk': 'elfo', 'anao': 'kobold', 'elfos': 'lizardfolk'}
+          'elfos': ('goblin', 'anao', 'minecraft:pig'), 'orc': ('elfo', 'anao', 'minecraft:goat')}
+VISITANTE = {'goblin': 'kobold', 'kobold': 'anao', 'lizardfolk': 'elfo', 'anao': 'kobold', 'elfos': 'lizardfolk', 'orc': 'goblin'}
 GADO = {'goblin': 'minecraft:pig', 'kobold': 'minecraft:goat', 'lizardfolk': 'minecraft:chicken',
         'anao': 'minecraft:goat', 'elfos': 'minecraft:sheep'}
 

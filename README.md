@@ -1,6 +1,17 @@
-# Povos do Mundo – v0.10.0 (Forge 1.20.1)
+# Povos do Mundo – v0.11.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.11.0:
+- Orcs, o primeiro povo de fora do pacto: morador, 4 guerreiros (guerreiro, berserker, caçador, xamã) e o Campeão Quebra-Crânios.
+- Acampamento aberto na savana e nas badlands: tendas, forja, totem, cercado de javalis, prisão e arena de duelo.
+  Testar: `/place structure povosdomundo:cidade_orc`.
+- Patrulhas de 3 ou 4 orcs montados em javalis de guerra. Caçam monstros e só enfrentam quem as ataca.
+  Frequência em `patrulha_orc_minutos` na config (0 desliga); biomas na tag `povosdomundo:terras_orc`.
+- Armas: Machado Orc, Machado Duplo, Arco Orc e Cajado de Presas. Emblema Orc.
+- 6 cartas novas e 4 atributos: dano crítico, arqueiro (só arcos e bestas), firmeza, proteção contra magia e fogo.
+- Capítulo dos Orcs no Livro dos Povos e 3 missões novas no FTB Quests (22 no total). O capítulo já instalado se atualiza sozinho,
+  a não ser que tenha sido editado; o progresso continua.
+
 Novidades da v0.10.0:
 - Guerreiros lutam conforme a arma: espada, adaga, martelo/machado, lanca, cajado, arco, besta e zarabatana, com guarda, golpes alternados e arco que puxa.
 - Cada povo anda do seu jeito; monstros tem golpes proprios (javali investe, aranha empina, crocodilo morde e sacode).
@@ -91,5 +102,5 @@ Os valores de bônus e habilidades são ajustáveis em `config/povosdomundo-comm
 1. Instalar o JDK 17 (Temurin 17, em adoptium.net).
 2. Abrir esta pasta no IntelliJ IDEA e esperar o Gradle sincronizar.
 3. Testar: `gradlew runClient`
-4. Gerar o mod: `gradlew build`. O arquivo sai em `build/libs/povosdomundo-0.10.0.jar`.
+4. Gerar o mod: `gradlew build`. O arquivo sai em `build/libs/povosdomundo-0.11.0.jar`.
 5. Copiar o `.jar` para a pasta `mods` do modpack (Forge 1.20.1).

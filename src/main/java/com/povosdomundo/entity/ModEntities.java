@@ -6,6 +6,7 @@ import com.povosdomundo.entity.monster.AranhaCristal;
 import com.povosdomundo.entity.monster.Crocodilo;
 import com.povosdomundo.entity.monster.Ent;
 import com.povosdomundo.entity.monster.Javali;
+import com.povosdomundo.entity.monster.JavaliGuerra;
 import com.povosdomundo.entity.monster.Troll;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
@@ -35,6 +36,7 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<RaceVillager>> LIZARDFOLK = register("lizardfolk", Race.LIZARDFOLK, 0.7F, 1.95F);
     public static final RegistryObject<EntityType<RaceVillager>> ANAO = register("anao", Race.ANAO, 0.7F, 1.45F);
     public static final RegistryObject<EntityType<RaceVillager>> ELFO = register("elfo", Race.ELFO, 0.55F, 1.95F);
+    public static final RegistryObject<EntityType<RaceVillager>> ORC = register("orc", Race.ORC, 0.8F, 2.0F);
 
     // guerreiros: um tipo de entidade por classe (WarriorType, gerado por tools/arte)
     public static final Map<WarriorType, RegistryObject<EntityType<RaceWarrior>>> WARRIORS = new EnumMap<>(WarriorType.class);
@@ -69,6 +71,10 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<Troll>> TROLL = monster("troll", Troll::new, 1.4F, 2.6F);
     public static final RegistryObject<EntityType<Ent>> ENT = monster("ent", Ent::new, 1.0F, 2.9F);
 
+    // montaria dos orcs: nao e um monstro
+    public static final RegistryObject<EntityType<JavaliGuerra>> JAVALI_GUERRA = ENTITIES.register("javali_guerra",
+            () -> EntityType.Builder.of(JavaliGuerra::new, MobCategory.CREATURE).sized(1.4F, 1.4F).clientTrackingRange(10).build("javali_guerra"));
+
     private static <T extends Mob> RegistryObject<EntityType<T>> monster(String name, EntityType.EntityFactory<T> factory,
                                                                           float width, float height) {
         return ENTITIES.register(name, () -> EntityType.Builder.of(factory, MobCategory.MONSTER)
@@ -90,6 +96,7 @@ public final class ModEntities {
         event.put(LIZARDFOLK.get(), RaceVillager.createAttributes().build());
         event.put(ANAO.get(), RaceVillager.createAttributes().build());
         event.put(ELFO.get(), RaceVillager.createAttributes().build());
+        event.put(ORC.get(), RaceVillager.createAttributes().build());
         for (WarriorType w : WarriorType.values()) {
             event.put(WARRIORS.get(w).get(), RaceWarrior.createAttributes(w).build());
         }
@@ -101,6 +108,7 @@ public final class ModEntities {
         event.put(CROCODILO.get(), Crocodilo.createAttributes().build());
         event.put(TROLL.get(), Troll.createAttributes().build());
         event.put(ENT.get(), Ent.createAttributes().build());
+        event.put(JAVALI_GUERRA.get(), JavaliGuerra.createAttributes().build());
     }
 
     @SubscribeEvent

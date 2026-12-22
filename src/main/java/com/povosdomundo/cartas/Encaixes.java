@@ -51,6 +51,7 @@ public final class Encaixes {
             case AMBOS -> true;
             case PECA -> ehPeca(item);
             case ARMA -> !ehPeca(item);
+            case A_DISTANCIA -> !ehPeca(item) && item.getItem() instanceof ProjectileWeaponItem;
             case CORPO_A_CORPO -> !ehPeca(item) && !(item.getItem() instanceof ProjectileWeaponItem);
         };
     }

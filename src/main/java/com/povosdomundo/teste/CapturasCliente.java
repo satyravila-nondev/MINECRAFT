@@ -9,12 +9,16 @@ import com.povosdomundo.cartas.NivelCarta;
 import com.povosdomundo.cartas.RaridadeArma;
 import com.povosdomundo.cartas.TipoCarta;
 import com.povosdomundo.cartas.cliente.CartaScreen;
+import com.povosdomundo.entity.PatrulhaOrc;
+import com.povosdomundo.entity.RaceChampion;
 import com.povosdomundo.guia.cliente.GuiaScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -81,7 +85,25 @@ public final class CapturasCliente {
             new Tela("livro_cidades", () -> GuiaScreen.abrir(0, 2)),
             new Tela("livro_kobold", () -> GuiaScreen.abrir(2, 5)),
             new Tela("livro_campeao", () -> GuiaScreen.abrir(4, 6)),
-            new Tela("livro_atributos", () -> GuiaScreen.abrir(6, 3)));
+            new Tela("livro_atributos", () -> GuiaScreen.abrir(7, 3)),
+            new Tela("livro_jornada", () -> GuiaScreen.abrir(0, 1)),
+            new Tela("livro_orc", () -> GuiaScreen.abrir(6, 0)),
+            new Tela("livro_javali_guerra", () -> GuiaScreen.abrir(6, 5)),
+            new Tela("livro_campeao_orc", () -> GuiaScreen.abrir(6, 6)),
+            new Tela("carta_orc", () -> CartaScreen.abrir(Cartas.item(TipoCarta.ORC_BERSERKER, NivelCarta.LENDARIA))),
+            new Tela("carta_javali_guerra", () -> CartaScreen.abrir(Cartas.item(TipoCarta.JAVALI_GUERRA, NivelCarta.RARA))),
+            new Tela("carta_campeao_orc", () -> CartaScreen.abrir(Cartas.item(TipoCarta.CAMPEAO_ORC, NivelCarta.CAMPEAO))),
+            new Tela("mao_machado_orc", () -> naMao(ModItems.MACHADO_ORC.get())),
+            new Tela("mao_machado_duplo", () -> naMao(ModItems.MACHADO_DUPLO.get())),
+            new Tela("mao_cajado_presas", () -> naMao(ModItems.CAJADO_PRESAS.get())),
+            new Tela("patrulha_1", () -> servidor(CapturasCliente::patrulha)),
+            new Tela("patrulha_2", () -> { }),
+            new Tela("patrulha_3", () -> { }),
+            new Tela("acampamento_0", () -> servidor(CapturasCliente::acampamento)),
+            new Tela("acampamento_1", () -> { }),
+            new Tela("acampamento_alto", () -> servidor(p -> camera(p, 0, 46, -52, 0, 42))),
+            new Tela("acampamento_arena", () -> servidor(p -> camera(p, 9, 5, -12, 37, 18))),
+            new Tela("acampamento_chao", () -> servidor(p -> camera(p, 0, 4, 16, 200, 8)))));
 
     private static void naMao(net.minecraft.world.item.Item item) {
         Minecraft.getInstance().setScreen(null);
@@ -89,6 +111,36 @@ public final class CapturasCliente {
             p.getInventory().selected = 0;
             p.getInventory().setItem(0, new ItemStack(item));
         });
+    }
+
+    /** Patrulha montada na frente do jogador. */
+    private static void patrulha(ServerPlayer p) {
+        p.getInventory().clearContent();
+        p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+        ServerLevel level = p.serverLevel();
+        level.setDayTime(3000);
+        p.teleportTo(level, p.getX(), p.getY() + 1.0D, p.getZ() - 40.0D, 0.0F, 14.0F);
+        PatrulhaOrc.montar(level, p.blockPosition().offset(-1, 0, 7), 4).forEach(orc -> {
+            orc.getVehicle().setYRot(140.0F);
+            orc.getVehicle().setYBodyRot(140.0F);
+            orc.setYBodyRot(140.0F);
+        });
+    }
+
+    private static BlockPos arena = BlockPos.ZERO;
+
+    private static void acampamento(ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        BlockPos pos = p.blockPosition().offset(0, 0, -70);
+        level.getServer().getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),
+                "place structure povosdomundo:cidade_orc " + pos.getX() + " ~ " + pos.getZ());
+        for (var c : level.getEntitiesOfClass(RaceChampion.class, new AABB(pos).inflate(128.0D))) arena = c.blockPosition();
+        camera(p, 0, 46, -52, 0, 42);
+    }
+
+    /** Camera em relacao ao centro da arena do acampamento. */
+    private static void camera(ServerPlayer p, int x, int y, int z, float giro, float inclinacao) {
+        p.teleportTo(p.serverLevel(), arena.getX() + x + 0.5D, arena.getY() + y, arena.getZ() + z + 0.5D, giro, inclinacao);
     }
 
     /** Todas as armas e pecas no inventario, para conferir os icones. */

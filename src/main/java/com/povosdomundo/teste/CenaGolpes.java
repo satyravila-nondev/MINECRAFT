@@ -40,7 +40,12 @@ final class CenaGolpes extends Screen {
                     new Ator("troll", Modo.ANDAR), new Ator("ent", Modo.ANDAR), new Ator("anao_guarda", Modo.ANDAR),
                     new Ator("javali", Modo.ANDAR), new Ator("crocodilo", Modo.ANDAR),
                     new Ator("ent", Modo.GOLPE), new Ator("ent", Modo.ESPECIAL), new Ator("campeao_anao", Modo.ESPECIAL),
-                    new Ator("campeao_elfo", Modo.ESPECIAL), new Ator("javali", Modo.ESPECIAL))));
+                    new Ator("campeao_elfo", Modo.ESPECIAL), new Ator("javali", Modo.ESPECIAL))),
+            new Cena("orcs", 1, List.of(
+                    new Ator("orc_guerreiro", Modo.GOLPE), new Ator("orc_berserker", Modo.GOLPE), new Ator("orc_cacador", Modo.GOLPE),
+                    new Ator("orc_xama", Modo.GOLPE), new Ator("campeao_orc", Modo.ESPECIAL),
+                    new Ator("orc", Modo.ANDAR), new Ator("orc_guerreiro", Modo.ANDAR), new Ator("javali_guerra", Modo.ANDAR),
+                    new Ator("javali_guerra", Modo.GOLPE), new Ator("javali_guerra", Modo.ESPECIAL))));
 
     private final List<Mob> mobs = new ArrayList<>();
     private int cena = 0, tick = -4;

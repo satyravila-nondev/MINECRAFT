@@ -56,7 +56,7 @@ public final class GuiaConteudo {
     public static final String TXT = "guia." + PovosDoMundo.MOD_ID + ".";
     private static final String MOD = PovosDoMundo.MOD_ID + ":";
 
-    /** Monstro que e inimigo natural de cada povo. */
+    /** Monstro que e inimigo natural de cada povo; nos orcs, a montaria deles. */
     private static String inimigo(Race r) {
         return switch (r) {
             case GOBLIN -> "javali";
@@ -64,6 +64,7 @@ public final class GuiaConteudo {
             case LIZARDFOLK -> "crocodilo";
             case ANAO -> "troll";
             case ELFO -> "ent";
+            case ORC -> "javali_guerra";
         };
     }
 

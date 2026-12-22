@@ -27,6 +27,7 @@ import mobs as MB                                         # noqa: E402
 import classes as CL
 import criaturas as CK
 import cidades as CI                                      # noqa: E402
+import acampamento_orc as AO                              # noqa: E402
 import casas_elficas as CE                                # noqa: E402
 import blocos_previa as BP                                # noqa: E402
 import casas_racas as CR                                  # noqa: E402
@@ -110,7 +111,7 @@ def gerar():
     sprites = {'adaga_goblin': S2.adaga_goblin(), 'arco_elfo': S2.arco_elfo(0)}
     for k in range(3):
         sprites[f'arco_elfo_pulling_{k}'] = S2.arco_elfo(k + 1)
-    for race in ('goblin', 'kobold', 'lizardfolk', 'anao', 'elfo'):
+    for race in ('goblin', 'kobold', 'lizardfolk', 'anao', 'elfo', 'orc'):
         sprites[f'emblema_{race}'] = S2.emblema(race)
     sprites.update(S2.icones_armadura())
     for name, img in sprites.items():
@@ -187,7 +188,7 @@ def gerar():
     mobs = mobs + warriors + monstros
     with open(os.path.join(JAVA_MODELS, 'GeneratedModels.java'), 'w') as fp:
         fp.write(EN.java_file(mobs, armors))
-    out['armor3d'], out['mobs'], out['warriors'] = armors, mobs[:5], warriors
+    out['armor3d'], out['mobs'], out['warriors'] = armors, mobs[:len(MB.ALL)], warriors
 
     # ---------- Estruturas (casas elficas) ----------
     data = os.path.join(ROOT, 'src/main/resources/data/povosdomundo')
@@ -216,6 +217,7 @@ def gerar():
             out['racas'][race].append(b)
         ES.worldgen_race(data, race, names, CR.BIOMAS[race], 734512 + k * 1117)
     out['cidades'] = CI.gerar(data)
+    out['acampamento'] = AO.gerar(data)
     return out
 
 
@@ -247,6 +249,7 @@ CAMPEOES = {
     'lizardfolk': ('Chefe Lizardfolk Ancião-Pântano', 'Lizardfolk Swamp Elder', 'minecraft:scute'),
     'anao': ('Chefe Anão Senhor-da-Forja', 'Dwarf Forgelord', 'minecraft:iron_block'),
     'elfo': ('Chefe Elfo Guardião-da-Copa', 'Elf Canopy Warden', 'minecraft:emerald'),
+    'orc': ('Chefe Orc Quebra-Crânios', 'Orc Skullbreaker', 'minecraft:ancient_debris'),
 }
 
 

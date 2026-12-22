@@ -175,10 +175,10 @@ def camel(s):
 #  Pintura
 # ==================================================================================
 SKINS = ('goblinskin', 'koboldskin', 'koboldred', 'koboldblue', 'lizardskin', 'lizardbrown', 'lizardsand',
-         'dwarfskin', 'elfskin')
+         'dwarfskin', 'elfskin', 'orcskin', 'orcbrown', 'orcgrey')
 CLOTH = ('redcloth', 'bluecloth', 'cloth', 'whitecloth', 'purplecloth', 'hoodgreen', 'goblinpaint')
 HAIR = ('beard', 'beardbrown', 'beardgrey', 'elfhair', 'elfhairdark', 'elfhairsilver', 'straw')
-METAL = ('steel', 'dsteel', 'silver', 'goblinsteel', 'gold', 'copper')
+METAL = ('steel', 'dsteel', 'ferrugem', 'silver', 'goblinsteel', 'gold', 'copper')
 FACE_TONE = {'up': 0.16, 'down': -0.26, 'south': 0.04, 'north': -0.06, 'west': -0.02, 'east': -0.02}
 
 
@@ -478,4 +478,67 @@ def elfo():
     return Mob('elfo', 'elfo', piv, cubes, pal, scale=(0.95, 0.95, 0.95), hitbox=(0.55, 1.95))
 
 
-ALL = [goblin, kobold, lizardfolk, anao, elfo]
+# ==================================================================================
+#  ORC: enorme, ombros largos, cabeca baixa e para a frente, mandibula com presas
+# ==================================================================================
+def orc():
+    eyes = (["........",
+             "........",
+             ".DDDDDD.",
+             ".YP..PY.",
+             "........"],
+            {'D': ('skin', 0), 'Y': ('lizardcrest', -1), 'P': ('black', 0)})
+    boca = ([".........", ".MMMMMMM.", "........."], {'M': ('black', 0)})
+    caveira = (["B.B", "BBB"], {'B': ('black', 0)})
+    peito = (["............", "............", ".....DD.....", ".DDDDDDDDDD.", "............", "............"], {'D': ('skin', 1)})
+    cubes = [
+        C('body', 'peito', (-6, 0, -3.5), (12, 7, 7), 'torso', face={'south': peito}),
+        C('body', 'corcova', (-5, -1.5, -2), (10, 2, 5), 'torso'),
+        C('body', 'abdomen', (-4.5, 7, -2.5), (9, 4, 5), 'torso'),
+        C('body', 'cinto', (-5, 10, -3), (10, 2, 6), 'belt'),
+        C('body', 'fivela', (-1.5, 9.5, -3.75), (3, 2, 1), 'bone', face={'south': caveira}),
+        C('body', 'tanga', (-3, 12, -3.25), (6, 5, 1), 'cloth'),
+        C('body', 'tanga_tras', (-3, 12, 2.25), (6, 5, 1), 'cloth'),
+        C('head', 'cranio', (-4, -8, -4), (8, 7, 8), 'skin', face={'south': eyes}),
+        C('head', 'testa', (-4.25, -5.75, -4.75), (8, 1, 1), 'skin'),
+        C('head', 'nariz', (-1, -4.5, -5), (2, 2, 1), 'skin'),
+        C('head', 'mandibula', (-4.5, -2.5, -5), (9, 3, 6), 'skin', face={'south': boca}),
+        C('right_arm', 'ombro', (-2.5, -2, -2.5), (5, 6, 5), 'skin'),
+        C('right_arm', 'antebraco', (-2, 4, -2), (4, 5, 4), 'skin'),
+        C('right_arm', 'munhequeira', (-2.5, 6, -2.5), (5, 2, 5), 'belt'),
+        C('right_arm', 'mao', (-2.5, 8, -2.5), (5, 3, 5), 'skin'),
+        C('right_leg', 'coxa', (-2.5, 0, -2.5), (5, 6, 5), 'pants'),
+        C('right_leg', 'canela', (-2, 6, -2), (4, 3, 4), 'pants'),
+        C('right_leg', 'bota', (-2.5, 8, -3.5), (5, 4, 6), 'boots'),
+    ]
+    presa = C('head', 'presa_dir', (-3.75, -4.75, -5.5), (1, 3, 1), 'bone')
+    ear = C('head', 'orelha_dir', (-4, -1, -0.5), (4, 2, 1), 'skin', pose=(-3.75, -4.5, 0, 0, 0, 0.35))
+    cubes += [presa, mirrored(presa, 'head'), ear, mirrored(ear, 'head')]
+    cubes += [mirrored(c, 'left_arm') for c in cubes if c.part == 'right_arm']
+    cubes += [mirrored(c, 'left_leg') for c in cubes if c.part == 'right_leg']
+    # variacao 0: coque alto e pele de lobo no ombro
+    cubes += [C('head', 'coque', (-1.5, -11, 0), (3, 3, 3), 'hair', variant=0),
+              C('head', 'coque_fio', (-0.5, -13, 1), (1, 3, 1), 'hair', variant=0),
+              C('body', 'pele_ombro', (-6.5, -2, -4), (13, 3, 8), 'fur', variant=0)]
+    # variacao 1: ferreiro careca com avental e brincos
+    cubes += [C('body', 'avental', (-4.5, 1, -4), (9, 12, 1), 'brownleather', variant=1),
+              C('body', 'avental_tira', (-6.25, 0.5, -3.75), (13, 1, 8), 'leather', variant=1),
+              C('head', 'brinco_dir', (-7.5, -3.5, -0.5), (1, 2, 1), 'gold', variant=1),
+              C('head', 'brinco_esq', (6.5, -3.5, -0.5), (1, 2, 1), 'gold', variant=1)]
+    # variacao 2: trancas, faixa e penas
+    cubes += [C('head', 'cabelo', (-4.5, -9, -4), (9, 3, 9), 'hair', variant=2, holes={'south': (1, 2, 7, 1)}),
+              C('head', 'cabelo_tras', (-4.5, -6, 3.5), (9, 8, 1), 'hair', variant=2),
+              C('head', 'tranca_dir', (-5.25, -4, -3), (1, 9, 2), 'hair', variant=2),
+              C('head', 'tranca_esq', (4.25, -4, -3), (1, 9, 2), 'hair', variant=2),
+              C('head', 'faixa', (-4.75, -7, -4.5), (9, 1, 9), 'redcloth', variant=2),
+              C('head', 'pena', (3.5, -12, 0), (1, 5, 1), 'feather', variant=2),
+              C('body', 'colar_presas', (-4.5, 0, -4), (9, 1, 1), 'bone', variant=2)]
+    pal = [dict(skin='orcskin', torso='orcskin', belt='brownleather', cloth='redcloth', pants='brownleather', boots='darkwood', hair='black', fur='beardgrey'),
+           dict(skin='orcbrown', torso='orcbrown', belt='darkwood', cloth='leather', pants='leather', boots='darkwood'),
+           dict(skin='orcskin', torso='leather', belt='brownleather', cloth='redcloth', pants='leather', boots='brownleather', hair='elfhairdark')]
+    piv = {'head': (0, 1.5, -3), 'body': (0, 0, 0), 'right_arm': (-8, 2, 0), 'left_arm': (8, 2, 0),
+           'right_leg': (-2.75, 12, 0), 'left_leg': (2.75, 12, 0)}
+    return Mob('orc', 'orc', piv, cubes, pal, scale=(1.02, 1.02, 1.02), hitbox=(0.8, 2.0))
+
+
+ALL = [goblin, kobold, lizardfolk, anao, elfo, orc]

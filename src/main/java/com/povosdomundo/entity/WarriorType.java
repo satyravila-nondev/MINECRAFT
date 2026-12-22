@@ -23,7 +23,11 @@ public enum WarriorType {
     ELFO_ARQUEIRO("elfo_arqueiro", Race.ELFO, 24.0D, 4.0D, 0.32D, 2.0D, 0.55F, 1.95F, 0.95F, 0x50925E, 0x2C5A32, "povosdomundo:arco_elfo", Style.BOW, ""),
     ELFO_DUELISTA("elfo_duelista", Race.ELFO, 22.0D, 5.0D, 0.38D, 1.0D, 0.55F, 1.95F, 0.95F, 0x583484, 0x1E1030, "povosdomundo:adaga_elfica", Style.MELEE, ""),
     ELFO_GUARDIAO("elfo_guardiao", Race.ELFO, 34.0D, 6.0D, 0.3D, 7.0D, 0.55F, 1.95F, 0.95F, 0x50925E, 0xBAC3CB, "povosdomundo:espada_elfica", Style.MELEE, ""),
-    ELFO_MAGO("elfo_mago", Race.ELFO, 22.0D, 6.0D, 0.28D, 1.0D, 0.55F, 1.95F, 0.95F, 0x583484, 0xEEC54C, "povosdomundo:cajado_mago", Style.MAGIC, "slowness");
+    ELFO_MAGO("elfo_mago", Race.ELFO, 22.0D, 6.0D, 0.28D, 1.0D, 0.55F, 1.95F, 0.95F, 0x583484, 0xEEC54C, "povosdomundo:cajado_mago", Style.MAGIC, "slowness"),
+    ORC_GUERREIRO("orc_guerreiro", Race.ORC, 44.0D, 8.0D, 0.27D, 8.0D, 0.8F, 2.0F, 1.02F, 0x566B49, 0x604A40, "povosdomundo:machado_orc", Style.MELEE, ""),
+    ORC_BERSERKER("orc_berserker", Race.ORC, 40.0D, 9.0D, 0.33D, 2.0D, 0.85F, 2.1F, 1.06F, 0x566B49, 0xA23032, "povosdomundo:machado_duplo", Style.MELEE, ""),
+    ORC_CACADOR("orc_cacador", Race.ORC, 30.0D, 5.0D, 0.32D, 3.0D, 0.8F, 2.0F, 1.02F, 0x566B49, 0x62421F, "povosdomundo:arco_orc", Style.BOW, ""),
+    ORC_XAMA("orc_xama", Race.ORC, 32.0D, 6.0D, 0.28D, 2.0D, 0.8F, 2.0F, 1.02F, 0x566B49, 0x35BDD2, "povosdomundo:cajado_presas", Style.MAGIC, "harming");
 
     public final String id;
     public final Race race;

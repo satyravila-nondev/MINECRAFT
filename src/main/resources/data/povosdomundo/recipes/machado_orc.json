@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "GGD",
+    "GE ",
+    " S "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:iron_block"
+    },
+    "D": {
+      "item": "minecraft:bone"
+    },
+    "E": {
+      "item": "povosdomundo:emblema_elfo"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:machado_orc",
+    "count": 1
+  }
+}

@@ -108,6 +108,31 @@ def javali():
 
 
 # ==================================================================================
+#  JAVALI DE GUERRA (montaria dos orcs): o mesmo javali, maior, com sela e placas
+# ==================================================================================
+def javali_guerra():
+    base = javali()
+    cubes = [c for c in base.cubes if c.name != 'crina']
+    marca = (["R...R", ".R.R.", "..R..", ".R.R."], {'R': ('feather', 2)})
+    cubes += [C('body', 'crina_frente', (-1, -8, -8), (2, 3, 5), 'mane'),
+              C('body', 'crina_tras', (-1, -5.5, 5), (2, 2, 3), 'mane'),
+              C('body', 'manta', (-5.5, -4.5, -2), (11, 7, 7), 'cloth'),
+              C('body', 'sela', (-3, -7, -2), (6, 2, 7), 'brownleather'),
+              C('body', 'sela_encosto', (-3, -9, 4), (6, 3, 1), 'leather'),
+              C('body', 'sela_pomo', (-1, -8.5, -2.5), (2, 2, 1), 'bone'),
+              C('body', 'peitoral', (-5.5, -3, -8.5), (11, 6, 2), 'metal'),
+              C('head', 'testeira', (-3.5, -3.5, -6.75), (7, 3, 1), 'metal'),
+              C('head', 'espinho_testa', (-0.5, -5, -7.5), (1, 2, 1), 'bone'),
+              C('head', 'presa_grande_e', (-4, -3.5, -9.5), (1, 5, 1), 'bone', pose=(0, 0, 0, -0.35, 0, 0)),
+              C('head', 'presa_grande_d', (3, -3.5, -9.5), (1, 5, 1), 'bone', pose=(0, 0, 0, -0.35, 0, 0)),
+              C('body', 'pintura_e', (-5.25, -2, -7), (1, 4, 5), 'fur', face={'west': marca, 'east': marca}),
+              C('body', 'pintura_d', (4.25, -2, -7), (1, 4, 5), 'fur', face={'west': marca, 'east': marca})]
+    pal = [dict(fur='elfhairdark', mane='black', snout='dwarfskin', cloth='redcloth', metal='ferrugem'),
+           dict(fur='beardbrown', mane='beardgrey', snout='dwarfskin', cloth='leather', metal='dsteel')]
+    return Creature('javali_guerra', 'javaliGuerra', list(base.parts.values()), cubes, pal, scale=(1.25, 1.25, 1.25), hitbox=(1.4, 1.4))
+
+
+# ==================================================================================
 #  ARANHA DE CRISTAL (inimiga dos kobolds)
 # ==================================================================================
 def aranha_cristal():
@@ -221,5 +246,5 @@ def ent():
     return MB.Mob('ent', 'ent', piv, cubes, pal, scale=(1.45, 1.45, 1.45), hitbox=(1.0, 2.9))
 
 
-CRIATURAS = [javali, aranha_cristal, crocodilo]
+CRIATURAS = [javali, aranha_cristal, crocodilo, javali_guerra]
 HUMANOIDES = [troll, ent]

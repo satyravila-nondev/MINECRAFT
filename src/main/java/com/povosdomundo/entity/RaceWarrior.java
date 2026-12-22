@@ -3,6 +3,7 @@ package com.povosdomundo.entity;
 import com.povosdomundo.Config;
 import com.povosdomundo.cartas.Encaixes;
 import com.povosdomundo.cartas.RaridadeArma;
+import com.povosdomundo.entity.ai.PatrulharGoal;
 import com.povosdomundo.entity.anim.Golpeador;
 import com.povosdomundo.entity.anim.Movimento;
 import net.minecraft.core.particles.ParticleTypes;
@@ -51,6 +52,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import javax.annotation.Nullable;
+import java.util.UUID;
 
 /**
  * Guerreiro de uma raca (arqueiro, guarda, xama...).
@@ -93,6 +95,7 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(5, new MoveTowardsRestrictionGoal(this, 0.8D));
+        this.goalSelector.addGoal(6, new PatrulharGoal(this));
         this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.8D));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
@@ -186,10 +189,51 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
         };
     }
 
+    // ------------------------------------------------------------------ patrulha
+    private boolean patrulha = false;
+    @Nullable
+    private UUID lider;
+
+    /** lider nulo: este guerreiro e quem guia. */
+    public void entrarNaPatrulha(@Nullable RaceWarrior lider) {
+        this.patrulha = true;
+        this.lider = lider == null ? null : lider.getUUID();
+    }
+
+    public boolean emPatrulha() {
+        return patrulha;
+    }
+
+    /** Quem ele segue, ou nulo se ele mesmo guia (ou se o lider morreu). */
+    @Nullable
+    public LivingEntity lider() {
+        return lider != null && this.level() instanceof ServerLevel s && s.getEntity(lider) instanceof LivingEntity l && l.isAlive() ? l : null;
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        if (patrulha) tag.putBoolean("Patrulha", true);
+        if (lider != null) tag.putUUID("Lider", lider);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        patrulha = tag.getBoolean("Patrulha");
+        lider = tag.hasUUID("Lider") ? tag.getUUID("Lider") : null;
+    }
+
+    /** Montado, senta com o quadril na sela. */
+    @Override
+    public double getMyRidingOffset() {
+        return -0.6D;
+    }
+
     // ------------------------------------------------------------------ outros
     @Override
-    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
-        return false;
+    public boolean removeWhenFarAway(double distanciaAoQuadrado) {
+        return patrulha && distanciaAoQuadrado > PatrulhaOrc.LONGE * PatrulhaOrc.LONGE;
     }
 
     @Override

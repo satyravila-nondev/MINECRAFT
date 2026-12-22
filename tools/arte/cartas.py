@@ -32,7 +32,7 @@ MOLDURA = {
     'campeao': ('3C1258', 'A040D0', 'F0A8FF', 'D8B0E4', '6E3A8C'),
 }
 CHEFE = {'goblin': 'goblin_bruto', 'kobold': 'kobold_lanceiro', 'lizardfolk': 'lizardfolk_escudeiro',
-         'anao': 'anao_guerreiro', 'elfo': 'elfo_guardiao'}
+         'anao': 'anao_guerreiro', 'elfo': 'elfo_guardiao', 'orc': 'orc_berserker'}
 ICONE = {
     'DANO': ('D83A32', ['....#', '...#.', '#.#..', '.#...', '#.#..']),
     'ARMADURA': ('4C8CE0', ['#####', '#####', '#####', '.###.', '..#..']),
@@ -47,6 +47,10 @@ ICONE = {
     'REGENERACAO': ('6EE07A', ['..#..', '..#..', '#####', '..#..', '..#..']),
     'ESPINHOS': ('7FC24A', ['#.#.#', '.###.', '#####', '.###.', '#.#.#']),
     'RESPIRACAO': ('8AD8FF', ['.##..', '#..#.', '.##..', '...##', '...##']),
+    'DANO_CRITICO': ('FF7A2A', ['..#..', '#.#.#', '.###.', '#.#.#', '..#..']),
+    'ARQUEIRO': ('C8E890', ['..###', '...##', '..#.#', '.#...', '#....']),
+    'FIRMEZA': ('C8A070', ['..#..', '..#..', '.###.', '#####', '#####']),
+    'PROTECAO_MAGIA': ('B88CFF', ['..#..', '.#.#.', '#.#.#', '.#.#.', '..#..']),
     'CAMPEAO': ('FFD850', ['#.#.#', '#####', '#####', '.....', '#####']),
 }
 TEXTOS = {
@@ -68,18 +72,25 @@ TEXTOS = {
         'carta.povosdomundo.atributo.regeneracao': '+%s de vida por minuto',
         'carta.povosdomundo.atributo.espinhos': 'Devolve %s%% do dano',
         'carta.povosdomundo.atributo.respiracao': '+%s s de fôlego',
+        'carta.povosdomundo.atributo.dano_critico': '+%s%% de dano no crítico',
+        'carta.povosdomundo.atributo.arqueiro': 'Flechas %s%% mais rápidas',
+        'carta.povosdomundo.atributo.firmeza': '%s%% menos empurrão',
+        'carta.povosdomundo.atributo.protecao_magia': '-%s%% de dano de magia e fogo',
         **{f'carta.povosdomundo.nome_atributo.{k}': v for k, v in {
             'dano': 'Dano', 'armadura': 'Armadura', 'velocidade': 'Velocidade', 'perfuracao': 'Perfuração',
             'velocidade_ataque': 'Velocidade de ataque', 'critico': 'Crítico', 'roubo_vida': 'Roubo de vida',
             'pilhagem': 'Pilhagem', 'rapto': 'Rapto', 'vida': 'Vida', 'regeneracao': 'Regeneração',
-            'espinhos': 'Espinhos', 'respiracao': 'Respiração aquática'}.items()},
+            'espinhos': 'Espinhos', 'respiracao': 'Respiração aquática', 'dano_critico': 'Dano crítico', 'arqueiro': 'Arqueiro',
+            'firmeza': 'Firmeza', 'protecao_magia': 'Proteção contra magia e fogo'}.items()},
         'carta.povosdomundo.local.arma': 'Encaixa em: armas', 'carta.povosdomundo.local.corpo_a_corpo': 'Encaixa em: armas corpo a corpo',
+        'carta.povosdomundo.local.a_distancia': 'Encaixa em: arcos e bestas', 'carta.povosdomundo.tela.a_distancia': 'Arco ou besta:',
         'carta.povosdomundo.local.peca': 'Encaixa em: armaduras e escudo', 'carta.povosdomundo.local.ambos': 'Encaixa em: armas, armaduras e escudo',
         'carta.povosdomundo.efeito.campeao_goblin': '+25% de dano pelas costas',
         'carta.povosdomundo.efeito.campeao_kobold': '10% de chance de atordoar',
         'carta.povosdomundo.efeito.campeao_lizardfolk': '20% de chance de envenenar',
         'carta.povosdomundo.efeito.campeao_anao': 'Fura parte da armadura do alvo',
         'carta.povosdomundo.efeito.campeao_elfo': '15% de chance de curar meio coração ao acertar',
+        'carta.povosdomundo.efeito.campeao_orc': 'Fúria: até +30% de dano conforme sua vida cai',
         'carta.povosdomundo.como_encaixar': 'Segure a carta e clique com o botão direito na arma ou armadura',
         'carta.povosdomundo.como_fundir': 'Junte 5 iguais na Bancada de Cartas para subir de nível',
         'carta.povosdomundo.como_ver': 'Botão direito com a carta na mão: ver a carta',
@@ -113,18 +124,25 @@ TEXTOS = {
         'carta.povosdomundo.atributo.regeneracao': '+%s health per minute',
         'carta.povosdomundo.atributo.espinhos': 'Returns %s%% of damage',
         'carta.povosdomundo.atributo.respiracao': '+%s s of breath',
+        'carta.povosdomundo.atributo.dano_critico': '+%s%% critical damage',
+        'carta.povosdomundo.atributo.arqueiro': '%s%% faster arrows',
+        'carta.povosdomundo.atributo.firmeza': '%s%% less knockback',
+        'carta.povosdomundo.atributo.protecao_magia': '-%s%% magic and fire damage',
         **{f'carta.povosdomundo.nome_atributo.{k}': v for k, v in {
             'dano': 'Damage', 'armadura': 'Armor', 'velocidade': 'Speed', 'perfuracao': 'Piercing',
             'velocidade_ataque': 'Attack speed', 'critico': 'Critical', 'roubo_vida': 'Life steal',
             'pilhagem': 'Looting', 'rapto': 'Abduction', 'vida': 'Health', 'regeneracao': 'Regeneration',
-            'espinhos': 'Thorns', 'respiracao': 'Water breathing'}.items()},
+            'espinhos': 'Thorns', 'respiracao': 'Water breathing', 'dano_critico': 'Critical damage', 'arqueiro': 'Archer',
+            'firmeza': 'Steadiness', 'protecao_magia': 'Magic and fire protection'}.items()},
         'carta.povosdomundo.local.arma': 'Fits: weapons', 'carta.povosdomundo.local.corpo_a_corpo': 'Fits: melee weapons',
+        'carta.povosdomundo.local.a_distancia': 'Fits: bows and crossbows', 'carta.povosdomundo.tela.a_distancia': 'Bow or crossbow:',
         'carta.povosdomundo.local.peca': 'Fits: armor and shield', 'carta.povosdomundo.local.ambos': 'Fits: weapons, armor and shield',
         'carta.povosdomundo.efeito.campeao_goblin': '+25% damage from behind',
         'carta.povosdomundo.efeito.campeao_kobold': '10% chance to stun',
         'carta.povosdomundo.efeito.campeao_lizardfolk': '20% chance to poison',
         'carta.povosdomundo.efeito.campeao_anao': "Pierces part of the target's armor",
         'carta.povosdomundo.efeito.campeao_elfo': '15% chance to heal half a heart on hit',
+        'carta.povosdomundo.efeito.campeao_orc': 'Rage: up to +30% damage as your health drops',
         'carta.povosdomundo.como_encaixar': 'Hold the card and right-click the weapon or armor',
         'carta.povosdomundo.como_fundir': 'Combine 5 of the same at the Card Bench to level up',
         'carta.povosdomundo.como_ver': 'Right-click with the card in hand to view it',
@@ -232,7 +250,8 @@ def cabeca(mob):
 
 def povo(cid):
     """Cenario da criatura: o do povo dela ou, nos monstros, o do povo de quem sao inimigos."""
-    return {'javali': 'goblin', 'aranha_cristal': 'kobold', 'crocodilo': 'lizardfolk', 'troll': 'anao', 'ent': 'elfo'}.get(cid) \
+    return {'javali': 'goblin', 'aranha_cristal': 'kobold', 'crocodilo': 'lizardfolk', 'troll': 'anao', 'ent': 'elfo',
+            'javali_guerra': 'orc'}.get(cid) \
         or (cid if cid.startswith('campeao_') else cid.split('_')[0])
 
 

@@ -26,10 +26,17 @@ public enum Atributo {
     REGENERACAO(Local.PECA, "", 5.0D, 7.0D, 10.0D, 15.0D),
     ESPINHOS(Local.PECA, "%", 3.0D, 5.0D, 8.0D, 12.0D),
     /** Segundos a mais de folego. */
-    RESPIRACAO(Local.PECA, "s", 10.0D, 20.0D, 40.0D, 90.0D);
+    RESPIRACAO(Local.PECA, "s", 10.0D, 20.0D, 40.0D, 90.0D),
+    /** Soma no multiplicador do critico, seja do pulo ou da carta de critico. */
+    DANO_CRITICO(Local.ARMA, "%", 5.0D, 8.0D, 12.0D, 18.0D),
+    /** Velocidade da flecha, que tambem aumenta o dano dela. */
+    ARQUEIRO(Local.A_DISTANCIA, "%", 4.0D, 6.0D, 9.0D, 14.0D),
+    /** Resistencia a empurrao. */
+    FIRMEZA(Local.PECA, "%", 5.0D, 8.0D, 12.0D, 20.0D),
+    PROTECAO_MAGIA(Local.PECA, "%", 2.0D, 3.0D, 5.0D, 8.0D);
 
     /** Onde a carta entra. PECA = armadura ou escudo. */
-    public enum Local { ARMA, CORPO_A_CORPO, PECA, AMBOS }
+    public enum Local { ARMA, CORPO_A_CORPO, A_DISTANCIA, PECA, AMBOS }
 
     public final Local local;
     public final String unidade;

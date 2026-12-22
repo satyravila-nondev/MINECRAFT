@@ -14,7 +14,8 @@ public enum Race {
     KOBOLD(1.6F),
     LIZARDFOLK(0.75F),
     ANAO(0.8F),
-    ELFO(1.15F);
+    ELFO(1.15F),
+    ORC(0.6F);
 
     public final float voicePitch;
 
@@ -48,6 +49,12 @@ public enum Race {
                 offers.add(buy(new ItemStack(Items.APPLE, 6), 1));
                 offers.add(sell(3, new ItemStack(Items.ARROW, 16)));
                 offers.add(sell(2, new ItemStack(Items.FEATHER, 6)));
+            }
+            case ORC -> {
+                offers.add(buy(new ItemStack(Items.PORKCHOP, 6), 1));
+                offers.add(sell(2, new ItemStack(Items.LEATHER, 6)));
+                offers.add(sell(1, new ItemStack(Items.BONE, 8)));
+                offers.add(sell(3, new ItemStack(Items.QUARTZ, 8)));
             }
         }
     }

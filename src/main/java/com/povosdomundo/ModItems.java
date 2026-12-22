@@ -35,6 +35,7 @@ public final class ModItems {
     public static final RegistryObject<Item> EMBLEMA_LIZARDFOLK = emblem("emblema_lizardfolk");
     public static final RegistryObject<Item> EMBLEMA_ANAO = emblem("emblema_anao");
     public static final RegistryObject<Item> EMBLEMA_ELFO = emblem("emblema_elfo");
+    public static final RegistryObject<Item> EMBLEMA_ORC = emblem("emblema_orc");
 
     // ---------- Tier 1: Goblins ----------
     public static final RegistryObject<Item> ESCUDO_GOBLIN = ITEMS.register("escudo_goblin",
@@ -89,8 +90,15 @@ public final class ModItems {
     public static final RegistryObject<Item> ESPADA_ELFICA = sword("espada_elfica", ModTiers.ELFO, 5, -2.4F);
     public static final RegistryObject<Item> CAJADO_MAGO = sword("cajado_mago", ModTiers.ELFO, 2, -2.4F);
 
+    // Tier 6: Orcs. Machado Orc: dano 9 | velocidade 0.95. Machado Duplo: dano 11 | velocidade 0.8
+    public static final RegistryObject<Item> MACHADO_ORC = ITEMS.register("machado_orc",
+            () -> new AxeItem(ModTiers.ORC, 8.0F, -3.05F, new Item.Properties()));
+    public static final RegistryObject<Item> MACHADO_DUPLO = sword("machado_duplo", ModTiers.ORC, 10, -3.2F);
+    public static final RegistryObject<Item> ARCO_ORC = bow("arco_orc", 600);
+    public static final RegistryObject<Item> CAJADO_PRESAS = sword("cajado_presas", ModTiers.ORC, 3, -2.4F);
+
     /** Arcos com animacao de puxar (registrados em ClientSetup). */
-    public static final java.util.List<RegistryObject<Item>> BOWS = java.util.List.of(ARCO_GOBLIN, ZARABATANA, BESTA_ANA);
+    public static final java.util.List<RegistryObject<Item>> BOWS = java.util.List.of(ARCO_GOBLIN, ZARABATANA, BESTA_ANA, ARCO_ORC);
 
     // ---------- Ovos geradores dos moradores ----------
     public static final RegistryObject<Item> OVO_GOBLIN = ITEMS.register("ovo_goblin",
@@ -103,6 +111,8 @@ public final class ModItems {
             () -> new ForgeSpawnEggItem(ModEntities.ANAO, 0xA23032, 0xA2441E, new Item.Properties()));
     public static final RegistryObject<Item> OVO_ELFO = ITEMS.register("ovo_elfo",
             () -> new ForgeSpawnEggItem(ModEntities.ELFO, 0x50925E, 0xDCD2A8, new Item.Properties()));
+    public static final RegistryObject<Item> OVO_ORC = ITEMS.register("ovo_orc",
+            () -> new ForgeSpawnEggItem(ModEntities.ORC, 0x566B49, 0x7E2224, new Item.Properties()));
 
     // Ovos dos guerreiros (um por classe)
     static {
@@ -131,6 +141,9 @@ public final class ModItems {
             () -> new ForgeSpawnEggItem(ModEntities.TROLL, 0x3E5A8C, 0x4E8A2E, new Item.Properties()));
     public static final RegistryObject<Item> OVO_ENT = ITEMS.register("ovo_ent",
             () -> new ForgeSpawnEggItem(ModEntities.ENT, 0x4A3220, 0x8E5AC8, new Item.Properties()));
+
+    public static final RegistryObject<Item> OVO_JAVALI_GUERRA = ITEMS.register("ovo_javali_guerra",
+            () -> new ForgeSpawnEggItem(ModEntities.JAVALI_GUERRA, 0x342822, 0xA23032, new Item.Properties()));
 
     private static RegistryObject<Item> sword(String name, ModTiers tier, int damage, float speed) {
         return ITEMS.register(name, () -> new SwordItem(tier, damage, speed, new Item.Properties()));

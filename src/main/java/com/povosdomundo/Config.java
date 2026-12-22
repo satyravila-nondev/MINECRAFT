@@ -35,6 +35,8 @@ public final class Config {
     // Guerreiros
     public static final ForgeConfigSpec.BooleanValue WARRIORS_ATTACK_PLAYERS;
 
+    public static final ForgeConfigSpec.IntValue ORC_PATROL_MINUTES;
+
     // Guia e missoes
     public static final ForgeConfigSpec.BooleanValue GUIDE_ON_FIRST_JOIN;
     public static final ForgeConfigSpec.BooleanValue FTB_QUESTS_CHAPTER;
@@ -86,6 +88,8 @@ public final class Config {
         b.push("guerreiros");
         WARRIORS_ATTACK_PLAYERS = b.comment("Se true, os guerreiros das racas atacam jogadores. Padrao: so defendem e revidam")
                 .define("guerreiros_atacam_jogador", false);
+        ORC_PATROL_MINUTES = b.comment("Patrulhas de orcs montados: em media, uma a cada tantos minutos na savana e nas badlands. 0 = nenhuma")
+                .defineInRange("patrulha_orc_minutos", 6, 0, 1000);
         b.pop();
 
         b.push("guia");
