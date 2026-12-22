@@ -190,6 +190,7 @@ public class PovosGameTests {
         h.runAfterDelay(20, () -> {
             igual(h, Encaixes.aceitaCartas(c.getMainHandItem()), true, "arma do campeao aceita cartas");
             igual(h, Encaixes.raridade(c.getMainHandItem()).encaixes() >= 1, true, "arma do campeao tem encaixe");
+            c.discard();      // solto, ele entra na luta dos outros testes
             h.succeed();
         });
     }
