@@ -903,8 +903,12 @@ public class PovosGameTests {
         Player p = h.makeMockPlayer();
         igual(h, SeloPortaoBlock.aviso(1, Arena.vencidos(p)).toString().contains("adormecido") && SeloPortaoBlock.aviso(2, Arena.vencidos(p)).toString().contains("trancado"), true, "so o primeiro selo responde a quem chega");
         boolean preso = net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.level.BlockEvent.BreakEvent(arena, c, arena.getBlockState(c), p));
+        igual(h, preso, false, "no criativo, quebra");      // o jogador de mentira do teste e criativo
+        var comum = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(arena);
+        comum.gameMode.changeGameModeForPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        preso = net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.level.BlockEvent.BreakEvent(arena, c, arena.getBlockState(c), comum));
         igual(h, preso, true, "ninguem quebra a arena");
-        preso = net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.level.BlockEvent.BreakEvent(h.getLevel(), h.absolutePos(BlockPos.ZERO), arena.getBlockState(c), p));
+        preso = net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.level.BlockEvent.BreakEvent(h.getLevel(), h.absolutePos(BlockPos.ZERO), arena.getBlockState(c), comum));
         igual(h, preso, false, "fora dela, quebra normal");
         h.succeed();
     }
