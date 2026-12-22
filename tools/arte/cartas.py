@@ -212,7 +212,7 @@ def armas():
     """Armas registradas em ModItems (tudo que e sword/bow/lanca/machado/picareta; sem armadura, escudo e ovos)."""
     src = open(os.path.join(JAVA, 'ModItems.java'), encoding='utf-8').read()
     nomes = re.findall(r'= (?:sword|bow)\("(\w+)"', src)
-    nomes += re.findall(r'register\("(\w+)",\s*\(\) -> new (?:SwordItem|PickaxeItem|AxeItem|LizardSpearItem|ElvenBowItem|GanchoItem)\(', src)
+    nomes += re.findall(r'register\("(\w+)",\s*\(\) -> new (?:ElvenBowItem\(|\w+\(ModTiers\.)', src)
     return sorted(set(nomes))
 
 
