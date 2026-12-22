@@ -66,6 +66,11 @@ public final class CapturasCliente {
             new Tela("carta_troll", () -> CartaScreen.abrir(Cartas.item(TipoCarta.TROLL, NivelCarta.RARA))),
             new Tela("carta_campeao", () -> CartaScreen.abrir(Cartas.item(TipoCarta.CAMPEAO_ANAO, NivelCarta.CAMPEAO))),
             new Tela("carta_rapto", () -> CartaScreen.abrir(Cartas.item(TipoCarta.GOBLIN_XAMA, NivelCarta.LENDARIA))),
+            new Tela("mao_espada", () -> naMao(ModItems.ESPADA_ELFICA.get())),
+            new Tela("mao_machado", () -> naMao(ModItems.MACHADO_ANAO.get())),
+            new Tela("mao_lanca", () -> naMao(ModItems.LANCA_LIZARDFOLK.get())),
+            new Tela("armas", () -> servidor(CapturasCliente::abrirArmas)),
+            new Tela("carta_guardiao", () -> CartaScreen.abrir(Cartas.item(TipoCarta.ELFO_GUARDIAO, NivelCarta.LENDARIA))),
             new Tela("carta_mago", () -> CartaScreen.abrir(Cartas.item(TipoCarta.ELFO_MAGO, NivelCarta.MEDIA))),
             new Tela("carta_crocodilo", () -> CartaScreen.abrir(Cartas.item(TipoCarta.CROCODILO, NivelCarta.COMUM))),
             new Tela("carta_kobold", () -> CartaScreen.abrir(Cartas.item(TipoCarta.KOBOLD_XAMA, NivelCarta.RARA))),
@@ -75,6 +80,26 @@ public final class CapturasCliente {
             new Tela("livro_kobold", () -> GuiaScreen.abrir(2, 5)),
             new Tela("livro_campeao", () -> GuiaScreen.abrir(4, 6)),
             new Tela("livro_atributos", () -> GuiaScreen.abrir(6, 3)));
+
+    private static void naMao(net.minecraft.world.item.Item item) {
+        Minecraft.getInstance().setScreen(null);
+        servidor(p -> {
+            p.getInventory().selected = 0;
+            p.getInventory().setItem(0, new ItemStack(item));
+        });
+    }
+
+    /** Todas as armas e pecas no inventario, para conferir os icones. */
+    private static void abrirArmas(ServerPlayer p) {
+        p.getInventory().clearContent();
+        int k = 9;
+        for (var item : net.minecraftforge.registries.ForgeRegistries.ITEMS.getValues()) {
+            ItemStack s = new ItemStack(item);
+            if (Encaixes.aceitaCartas(s) && k < 36) p.getInventory().setItem(k++, s);
+        }
+        BlockPos pos = p.blockPosition().offset(1, 0, 1);
+        p.openMenu(Cartas.BANCADA.get().defaultBlockState().getMenuProvider(p.level(), pos));
+    }
 
     /** Tela do FTB Quests, sem depender dele para compilar. */
     private static void abrirMissoes() {

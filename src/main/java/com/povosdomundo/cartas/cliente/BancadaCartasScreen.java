@@ -16,6 +16,7 @@ public class BancadaCartasScreen extends AbstractContainerScreen<BancadaCartasMe
     public BancadaCartasScreen(BancadaCartasMenu menu, Inventory inv, Component titulo) {
         super(menu, inv, titulo);
         this.imageHeight = 180;
+        this.titleLabelY = 8;
         this.inventoryLabelY = 88;
     }
 

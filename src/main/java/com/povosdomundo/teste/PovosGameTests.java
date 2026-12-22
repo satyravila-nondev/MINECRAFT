@@ -331,6 +331,25 @@ public class PovosGameTests {
         h.succeed();
     }
 
+    /** Modelo 3D que herda de item/generated e ignorado pelo jogo, e o item fica invisivel. */
+    @GameTest(template = VAZIO)
+    public static void modelosVisiveis(GameTestHelper h) throws Exception {
+        int com3d = 0;
+        for (var e : net.minecraftforge.registries.ForgeRegistries.ITEMS.getEntries()) {
+            var id = e.getKey().location();
+            if (!id.getNamespace().equals(PovosDoMundo.MOD_ID)) continue;
+            try (var in = PovosDoMundo.class.getResourceAsStream("/assets/povosdomundo/models/item/" + id.getPath() + ".json")) {
+                igual(h, in != null, true, "modelo de " + id);
+                var m = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+                if (!m.has("elements")) continue;
+                igual(h, m.has("parent"), false, "modelo 3D com parent, que o esconde: " + id);
+                com3d++;
+            }
+        }
+        igual(h, com3d >= 16, true, "itens 3D: " + com3d);
+        h.succeed();
+    }
+
     @GameTest(template = VAZIO)
     public static void missoesInstalamUmaVez(GameTestHelper h) throws Exception {
         java.nio.file.Path pasta = java.nio.file.Files.createTempDirectory("povos");

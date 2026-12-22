@@ -139,7 +139,7 @@ class Model3D:
         return atlas
 
     # ------------------------- exportacao -------------------------
-    def write(self, models_dir, textures_dir, display, parent='item/handheld', extra_models=None):
+    def write(self, models_dir, textures_dir, display, parent=None, extra_models=None):
         self.build_atlas()
         Image.fromarray(self.atlas.astype(np.uint8), 'RGBA').save(os.path.join(textures_dir, self.name + '.png'))
         k = 16.0 / self.atlas_size
