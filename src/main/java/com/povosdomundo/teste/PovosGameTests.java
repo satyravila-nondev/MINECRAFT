@@ -59,7 +59,7 @@ public class PovosGameTests {
     }
 
     private static void igual(GameTestHelper h, Object real, Object esperado, String oque) {
-        if (!esperado.equals(real)) h.fail(oque + ": esperado " + esperado + ", veio " + real);
+        if (!java.util.Objects.equals(esperado, real)) h.fail(oque + ": esperado " + esperado + ", veio " + real);
     }
 
     @GameTest(template = VAZIO)

@@ -60,6 +60,7 @@ public final class PatrulhaOrc {
     /** Monta a patrulha em volta do ponto e devolve os orcs; o primeiro e o lider. Quem nao couber no terreno fica de fora. */
     public static List<RaceWarrior> montar(ServerLevel level, BlockPos centro, int quantos) {
         List<RaceWarrior> grupo = new ArrayList<>();
+        int solo = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, centro).getY();
         for (int i = 0; i < quantos; i++) {
             BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, centro.offset(3 * (i % 2), 0, 3 * (i / 2)));
             JavaliGuerra javali = ModEntities.JAVALI_GUERRA.get().create(level);
@@ -68,7 +69,7 @@ public final class PatrulhaOrc {
             if (javali == null || orc == null) continue;
             float giro = level.random.nextFloat() * 360.0F;
             javali.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, giro, 0.0F);
-            if (Math.abs(pos.getY() - centro.getY()) > 6 || !level.getBlockState(pos.below()).isSolid() || !level.getFluidState(pos).isEmpty()
+            if (Math.abs(pos.getY() - solo) > 6 || !level.getBlockState(pos.below()).isSolid() || !level.getFluidState(pos).isEmpty()
                     || !level.noCollision(javali, javali.getBoundingBox().expandTowards(0.0D, 1.6D, 0.0D))) continue;
             orc.moveTo(javali.getX(), javali.getY(), javali.getZ(), giro, 0.0F);
             javali.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.PATROL, null, null);
