@@ -25,7 +25,8 @@ import entidades as EN                                    # noqa: E402
 import estruturas as ES                                   # noqa: E402
 import mobs as MB                                         # noqa: E402
 import classes as CL
-import criaturas as CK                                      # noqa: E402
+import criaturas as CK
+import cidades as CI                                      # noqa: E402
 import casas_elficas as CE                                # noqa: E402
 import blocos_previa as BP                                # noqa: E402
 import casas_racas as CR                                  # noqa: E402
@@ -198,6 +199,7 @@ def gerar():
             names.append(f'{race}/{b.name}')
             out['racas'][race].append(b)
         ES.worldgen_race(data, race, names, CR.BIOMAS[race], 734512 + k * 1117)
+    out['cidades'] = CI.gerar(data)
     return out
 
 

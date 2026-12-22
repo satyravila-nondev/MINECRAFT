@@ -365,7 +365,7 @@ def worldgen_files(data_dir):
                          for i in (1, 2, 3)]},
         'worldgen/structure/casa_elfica.json': {
             "type": "minecraft:jigsaw", "biomes": "#povosdomundo:has_structure/casa_elfica",
-            "step": "surface_structures", "spawn_overrides": {}, "terrain_adaptation": "beard_thin",
+            "step": "surface_structures", "spawn_overrides": {}, "terrain_adaptation": adaptation,
             "start_pool": "povosdomundo:elfos/casas", "size": 1, "start_height": {"absolute": 0},
             "project_start_to_heightmap": "WORLD_SURFACE_WG", "max_distance_from_center": 80,
             "use_expansion_hack": False},
@@ -384,7 +384,7 @@ def worldgen_files(data_dir):
             json.dump(data, fp, indent=2)
 
 
-def worldgen_race(data_dir, race, names, biomes, salt, structure=None, pool=None, spacing=22, separation=7):
+def worldgen_race(data_dir, race, names, biomes, salt, structure=None, pool=None, spacing=22, separation=7, adaptation='beard_thin'):
     """Estrutura jigsaw de 1 peca que sorteia uma construcao da raca, nos biomas indicados."""
     import json
     structure = structure or f'{race}_construcao'
@@ -397,7 +397,7 @@ def worldgen_race(data_dir, race, names, biomes, salt, structure=None, pool=None
                                                    "processors": "minecraft:empty"}} for n in names]},
         f'worldgen/structure/{structure}.json': {
             "type": "minecraft:jigsaw", "biomes": f"#povosdomundo:has_structure/{structure}",
-            "step": "surface_structures", "spawn_overrides": {}, "terrain_adaptation": "beard_thin",
+            "step": "surface_structures", "spawn_overrides": {}, "terrain_adaptation": adaptation,
             "start_pool": f"povosdomundo:{pool}", "size": 1, "start_height": {"absolute": 0},
             "project_start_to_heightmap": "WORLD_SURFACE_WG", "max_distance_from_center": 80,
             "use_expansion_hack": False},
