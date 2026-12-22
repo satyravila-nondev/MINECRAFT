@@ -128,6 +128,35 @@ COLORS = {
     'dirt_path': (154, 126, 74), 'water': (58, 98, 200), 'stone_brick_stairs': (122, 121, 122),
     'cobblestone': (122, 122, 122), 'mossy_cobblestone': (110, 116, 104), 'stripped_birch_log': (200, 176, 118),
     'spruce_trapdoor': (110, 80, 48), 'dark_oak_slab': (66, 43, 20), 'birch_slab': (200, 183, 122),
+    'mud_bricks': (137, 104, 79), 'mud_brick_stairs': (137, 104, 79), 'mud_brick_slab': (137, 104, 79), 'mud_brick_wall': (137, 104, 79),
+    'packed_mud': (142, 106, 80), 'mud': (60, 57, 61), 'coarse_dirt': (119, 85, 59), 'podzol': (91, 63, 24),
+    'spruce_log': (58, 37, 16), 'stripped_spruce_log': (115, 89, 52), 'spruce_planks': (115, 85, 49), 'spruce_stairs': (115, 85, 49),
+    'spruce_slab': (115, 85, 49), 'spruce_fence': (115, 85, 49), 'spruce_fence_gate': (115, 85, 49), 'spruce_door': (106, 80, 48),
+    'mangrove_log': (84, 66, 41), 'mangrove_roots': (74, 59, 38), 'mangrove_planks': (117, 54, 48), 'mangrove_stairs': (117, 54, 48),
+    'mangrove_slab': (117, 54, 48), 'mangrove_fence': (117, 54, 48), 'mangrove_door': (112, 48, 46), 'mangrove_trapdoor': (112, 48, 46),
+    'bamboo_block': (127, 145, 54), 'bamboo_planks': (194, 173, 80), 'bamboo_fence': (194, 173, 80), 'bamboo_mosaic': (190, 170, 78),
+    'hay_block': (166, 136, 38), 'white_wool': (234, 236, 236), 'green_wool': (84, 109, 27), 'brown_wool': (114, 71, 40),
+    'purple_wool': (122, 42, 172), 'red_wool': (160, 39, 34), 'lime_wool': (112, 185, 25), 'white_carpet': (234, 236, 236),
+    'red_carpet': (160, 39, 34), 'deepslate_bricks': (70, 70, 71), 'deepslate_tiles': (54, 54, 55), 'deepslate_tile_stairs': (54, 54, 55),
+    'deepslate_tile_slab': (54, 54, 55), 'polished_deepslate': (72, 72, 73), 'cobbled_deepslate': (77, 77, 80),
+    'chiseled_deepslate': (54, 54, 55), 'polished_andesite': (132, 134, 133), 'andesite': (136, 136, 136), 'gravel': (131, 127, 126),
+    'stone': (125, 125, 125), 'cut_copper': (191, 106, 80), 'weathered_cut_copper_stairs': (108, 153, 110),
+    'weathered_cut_copper': (108, 153, 110), 'copper_block': (192, 107, 79), 'gold_block': (246, 208, 61),
+    'amethyst_block': (133, 97, 191), 'amethyst_cluster': (164, 120, 220), 'raw_iron_block': (166, 135, 107),
+    'raw_copper_block': (154, 105, 79), 'coal_block': (16, 15, 15), 'iron_ore': (136, 129, 122), 'coal_ore': (105, 105, 105),
+    'copper_ore': (124, 125, 120), 'campfire': (130, 90, 50), 'cauldron': (73, 72, 74), 'lava_cauldron': (210, 100, 20),
+    'water_cauldron': (60, 90, 190), 'anvil': (68, 68, 68), 'smithing_table': (57, 58, 70), 'blast_furnace': (80, 80, 81),
+    'furnace': (110, 110, 110), 'smoker': (85, 83, 81), 'grindstone': (142, 142, 142), 'stonecutter': (123, 118, 111),
+    'target': (229, 176, 168), 'fletching_table': (197, 180, 133), 'bone_block': (229, 225, 207), 'skeleton_skull': (200, 200, 200),
+    'chain': (60, 65, 80), 'rail': (125, 110, 90), 'iron_bars': (110, 110, 110), 'stone_brick_wall': (122, 121, 122),
+    'cobblestone_wall': (122, 122, 122), 'cobblestone_stairs': (122, 122, 122), 'cobblestone_slab': (122, 122, 122),
+    'soul_lantern': (90, 200, 210), 'sea_lantern': (172, 199, 190), 'brewing_stand': (120, 100, 80), 'dead_bush': (107, 79, 40),
+    'brown_mushroom': (153, 116, 92), 'red_mushroom': (217, 75, 68), 'blue_orchid': (47, 162, 168), 'sugar_cane': (148, 192, 101),
+    'turtle_egg': (228, 226, 191), 'sand': (219, 207, 163), 'blue_carpet': (53, 57, 157), 'yellow_carpet': (248, 197, 39),
+    'stone_brick_slab': (122, 121, 122), 'oak_planks': (162, 130, 78), 'oak_fence': (162, 130, 78), 'tinted_glass': (44, 38, 46),
+    'lectern': (180, 140, 90), 'composter': (110, 80, 40), 'smooth_stone': (158, 158, 158), 'smooth_stone_slab': (158, 158, 158),
+    'polished_blackstone_bricks': (48, 42, 49), 'dirt': (134, 96, 67), 'rooted_dirt': (144, 104, 77),
+    'orange_bed': (240, 118, 19), 'red_bed': (160, 39, 34), 'emerald_block': (42, 203, 87), 'mud_bricks_wall': (137, 104, 79), 'candle': (230, 220, 190), 'red_candle': (160, 39, 34), 'purple_candle': (122, 42, 172),
 }
 
 
@@ -347,6 +376,35 @@ def worldgen_files(data_dir):
             "replace": False,
             "values": ["minecraft:forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest",
                        "minecraft:flower_forest", "minecraft:dark_forest"]},
+    }
+    for rel, data in files.items():
+        p = os.path.join(data_dir, rel)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, 'w') as fp:
+            json.dump(data, fp, indent=2)
+
+
+def worldgen_race(data_dir, race, names, biomes, salt, structure=None, pool=None, spacing=22, separation=7):
+    """Estrutura jigsaw de 1 peca que sorteia uma construcao da raca, nos biomas indicados."""
+    import json
+    structure = structure or f'{race}_construcao'
+    pool = pool or f'{race}/construcoes'
+    files = {
+        f'worldgen/template_pool/{pool}.json': {
+            "fallback": "minecraft:empty",
+            "elements": [{"weight": 1, "element": {"element_type": "minecraft:single_pool_element",
+                                                   "location": f"povosdomundo:{n}", "projection": "rigid",
+                                                   "processors": "minecraft:empty"}} for n in names]},
+        f'worldgen/structure/{structure}.json': {
+            "type": "minecraft:jigsaw", "biomes": f"#povosdomundo:has_structure/{structure}",
+            "step": "surface_structures", "spawn_overrides": {}, "terrain_adaptation": "beard_thin",
+            "start_pool": f"povosdomundo:{pool}", "size": 1, "start_height": {"absolute": 0},
+            "project_start_to_heightmap": "WORLD_SURFACE_WG", "max_distance_from_center": 80,
+            "use_expansion_hack": False},
+        f'worldgen/structure_set/{structure}.json': {
+            "structures": [{"structure": f"povosdomundo:{structure}", "weight": 1}],
+            "placement": {"type": "minecraft:random_spread", "spacing": spacing, "separation": separation, "salt": salt}},
+        f'tags/worldgen/biome/has_structure/{structure}.json': {"replace": False, "values": biomes},
     }
     for rel, data in files.items():
         p = os.path.join(data_dir, rel)

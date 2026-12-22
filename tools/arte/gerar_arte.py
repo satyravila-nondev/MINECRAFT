@@ -27,6 +27,7 @@ import mobs as MB                                         # noqa: E402
 import classes as CL                                      # noqa: E402
 import casas_elficas as CE                                # noqa: E402
 import blocos_previa as BP                                # noqa: E402
+import casas_racas as CR                                  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 ASSETS = os.path.join(ROOT, 'src/main/resources/assets/povosdomundo')
@@ -144,7 +145,25 @@ def gerar():
         b = fn()
         b.write(os.path.join(data, f'structures/elfos/casa_{i}.nbt'))
         out['casas'].append(b)
-    ES.worldgen_files(data)
+    elf_names = [f'elfos/casa_{i}' for i in (1, 2, 3)]
+    for fn in CR.ELFOS_NOVAS:
+        b = fn()
+        b.write(os.path.join(data, f'structures/elfos/{b.name}.nbt'))
+        elf_names.append(f'elfos/{b.name}')
+        out['casas'].append(b)
+    ES.worldgen_race(data, 'elfos', elf_names, ["minecraft:forest", "minecraft:birch_forest",
+                     "minecraft:old_growth_birch_forest", "minecraft:flower_forest", "minecraft:dark_forest"],
+                     918273645, structure='casa_elfica', pool='elfos/casas', spacing=20, separation=6)
+    out['racas'] = {}
+    for k, (race, fns) in enumerate(CR.POR_RACA.items()):
+        names = []
+        out['racas'][race] = []
+        for fn in fns:
+            b = fn()
+            b.write(os.path.join(data, f'structures/{race}/{b.name}.nbt'))
+            names.append(f'{race}/{b.name}')
+            out['racas'][race].append(b)
+        ES.worldgen_race(data, race, names, CR.BIOMAS[race], 734512 + k * 1117)
     return out
 
 

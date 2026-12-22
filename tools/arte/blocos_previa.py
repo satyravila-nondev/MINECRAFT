@@ -138,6 +138,28 @@ def tex_for(name):
         side = top = planks(hx('6E4E2E'))
     elif 'oak' in n and 'leaves' not in n:
         side = top = planks(hx('A88A55'))
+    elif n in ('mud_bricks', 'mud_brick_stairs', 'mud_brick_slab', 'mud_brick_wall'):
+        side = top = bricks(hx('8A684F'), hx('6A4E3A'))
+    elif n.startswith('deepslate_tile') or n == 'deepslate_tiles':
+        side = top = bricks(hx('3A3A3C'), hx('262628'))
+    elif n == 'deepslate_bricks' or n.startswith('polished_blackstone'):
+        side = top = bricks(hx('4A4A4C'), hx('303032'))
+    elif 'mangrove' in n and 'root' not in n and 'log' not in n:
+        side = top = planks(hx('75362F'))
+    elif 'bamboo_block' == n:
+        side, top = log_side(hx('7F9136'), hx('5E6E22')), log_top(hx('7F9136'), hx('C2AD50'))
+    elif 'bamboo' in n:
+        side = top = planks(hx('C2AD50'))
+    elif n == 'hay_block':
+        side, top = log_side(hx('A68826'), hx('7A6018')), flat('B09030', 0.2, 30)
+    elif n.endswith('_wool') or n.endswith('_carpet'):
+        from estruturas import block_color
+        side = top = flat(block_color('minecraft:' + n), 0.08, 31)
+    elif n == 'spruce_log':
+        side, top = log_side(hx('3A2510'), hx('2A1A0A')), log_top(hx('3A2510'), hx('735934'))
+    elif 'cut_copper' in n or n == 'copper_block':
+        from estruturas import block_color
+        side = top = bricks(np.array(block_color('minecraft:' + n)), np.array(block_color('minecraft:' + n)) * 0.8)
     elif n == 'mossy_stone_bricks':
         side = top = bricks(hx('7A7A76'), hx('5A5A58'), mossy=True)
     elif n in ('stone_bricks', 'stone_brick_stairs', 'stone_brick_slab'):

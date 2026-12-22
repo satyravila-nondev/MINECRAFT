@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "povosdomundo:anao_construcao",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 22,
+    "separation": 7,
+    "salt": 737863
+  }
+}
