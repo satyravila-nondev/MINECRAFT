@@ -58,7 +58,8 @@ PAGINAS = {
     'jornada': ('A jornada',
                 'Os povos ficam mais fortes nesta ordem:\n\n1. Goblins\n2. Kobolds\n3. Lizardfolk\n4. Anões\n5. Elfos\n6. Orcs\n7. Mortos-vivos\n8. Exilados\n\n'
                 'O Emblema de um povo libera as receitas do seguinte. Vença o Campeão goblin para forjar as peças kobold, e assim por diante.\n\n'
-                'Guerreiros não atacam quem os respeita, mas revidam em grupo. Só os mortos-vivos atacam primeiro.'),
+                'Guerreiros não atacam quem os respeita, mas revidam em grupo. Só os mortos-vivos atacam primeiro.\n\n'
+                'Com os oito Emblemas, procure o Jakiro no End antes de abrir o portal. Ele tem algo a contar.'),
     'cidades': ('Cidades',
                 'Cada povo do pacto tem uma cidade murada no seu ambiente. Os orcs acampam em campo aberto, os mortos-vivos moram embaixo da terra e os exilados, na nave que caiu com eles. Neles há guardas, casas, um mercador visitante de outro povo e o Campeão.\n\n'
                 'Procure também a prisão: moradores de povos rivais ficam presos nela. Nas de pedra, a alavanca ao lado da porta solta o preso.\n\n'
@@ -226,7 +227,7 @@ PAGINAS = {
                '§l2 laranjas, 1 roxa: Meteoro§r\nCai e rola para a frente. Vá para o lado.\n\n'
                '§lUma de cada: Explosão§r\nOnda que empurra e enfraquece. Fique atrás de um bloco.'),
 
-    'jakiro': (None, 'No Fim, onde o jogo guardava um dragão, moram dois no mesmo corpo. Uma cabeça nasceu do fogo e a outra do gelo, e as duas discordam de tudo, menos de você.\n\nFoi deus de dois povos: a cabeça de fogo cuidava dos kobolds e a de gelo, dos lizardfolk.\n\n'
+    'jakiro': (None, 'No Fim, onde o jogo guardava um dragão, moram dois no mesmo corpo. Uma cabeça nasceu do fogo e a outra do gelo, e as duas discordam de tudo, menos de você.\n\nFoi deus de dois povos: a cabeça de fogo cuidava dos kobolds e a de gelo, dos lizardfolk. No dia em que os deuses sumiram, ele caiu aqui sozinho, e sozinho enfraqueceu.\n\n§lQuando ir§r\nDepois dos oito Campeões e antes da arena: os deuses de lá são bem mais fortes. Não é obrigatório para abrir o portal, mas ele sabe onde estão os outros.\n\n'
                'O caminho até ele é o de sempre: olhos do End, a fortaleza e o portal. Os cristais das torres o curam: quebre-os primeiro.\n\n'
                '§lSopro§r\nPousado, sopra uma cabeça de cada vez. O fogo deixa você em chamas. O gelo prende os pés e congela. Saia da nuvem.\n\n'
                '§lBolas§r\nVoando, cospe magma ou gelo. A nuvem que fica no chão tem o mesmo elemento da bola.\n\n'
@@ -563,6 +564,10 @@ def missoes():
                  [item('minecraft:apple', 8), item('minecraft:beef', 8), item('minecraft:carrot', 8), xp(150)], [inicio], 'minecraft:saddle')
     quest('Amigo de quatro patas', -4, 2, ['Ofereça a comida favorita até ver corações. Paciência: a primeira mordida nem sempre convence.'],
           [{'id': novo(), 'type': 'advancement', 'advancement': MOD + 'montaria', 'criterion': ''}], [item('minecraft:golden_carrot', 8), xp(300)], [sela], MOD + 'ovo_lobo_gigante')
+    quest('O deus exilado', 40, -2, ['Dizem que um dos deuses não atravessou com os outros. Caiu no End, e as duas cabeças dele discutem até hoje.', '',
+          'Vença o Jakiro e escute o que ele tem a dizer. Dá para abrir o portal sem ele, mas você vai saber menos.'],
+          [{'id': novo(), 'type': 'advancement', 'advancement': 'minecraft:end/kill_dragon', 'criterion': ''}], [item('minecraft:diamond', 8), item('minecraft:golden_apple', 4), xp(2000)], [cinco], 'minecraft:dragon_egg', 'diamond', 1.5)
+    quests[-1]['optional'] = True
     capitulo = {'id': capitulo_id, 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Povos do Mundo', 'icon': MOD + 'emblema_elfo',
                 'subtitle': ['O Pacto Quebrado'], 'default_quest_shape': '', 'default_hide_dependency_lines': False, 'quests': quests, 'quest_links': []}
     p = os.path.join(RES, 'ftbquests/povosdomundo.snbt')

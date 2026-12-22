@@ -4,6 +4,7 @@ import com.povosdomundo.PovosDoMundo;
 import com.povosdomundo.cartas.Cartas;
 import com.povosdomundo.cartas.NivelCarta;
 import com.povosdomundo.cartas.TipoCarta;
+import com.povosdomundo.invocador.Historia;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -15,6 +16,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.DragonFireball;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
@@ -36,6 +38,10 @@ public final class Jakiro {
 
     private static final String SOPRO = PovosDoMundo.MOD_ID + ":sopro", PROXIMO = PovosDoMundo.MOD_ID + ":proximo_gelo", CARTA = PovosDoMundo.MOD_ID + ":deixou_carta";
     private static final int QUEIMA = 5, LENTO = 60, ULTIMO_TICK = 199;
+    private static final String CONTOU = PovosDoMundo.MOD_ID + ":contou", OUVIU = PovosDoMundo.MOD_ID + ":ouviu_jakiro";
+    /** Falas ao cair e ate onde se escuta: a ilha inteira. */
+    public static final int FALAS = 5;
+    private static final double PLATEIA = 200.0D;
     /** As duas cabecas ficam lado a lado; a caixa da cabeca do jogo tem so 1 bloco. */
     private static final double CABECAS = 0.75D;
 
@@ -93,6 +99,10 @@ public final class Jakiro {
     @SubscribeEvent
     public static void aoMorrer(LivingEvent.LivingTickEvent event) {
         if (!(event.getEntity() instanceof EnderDragon dragao) || !(dragao.level() instanceof ServerLevel mundo) || dragao.dragonDeathTime < ULTIMO_TICK) return;
+        if (!dragao.getPersistentData().getBoolean(CONTOU)) {
+            dragao.getPersistentData().putBoolean(CONTOU, true);
+            Historia.contar("jakiro", FALAS, mundo.getPlayers(p -> !p.isSpectator() && p.distanceToSqr(dragao) < PLATEIA * PLATEIA && primeiraVez(p)));
+        }
         if (dragao.getPersistentData().getBoolean(CARTA) || !mundo.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) return;
         dragao.getPersistentData().putBoolean(CARTA, true);
         double x = dragao.getX(), y = dragao.getY(), z = dragao.getZ();
@@ -107,6 +117,15 @@ public final class Jakiro {
         carta.setUnlimitedLifetime();
         carta.setInvulnerable(true);
         mundo.addFreshEntity(carta);
+    }
+
+    /** Cada jogador ouve a historia uma vez so, mesmo que chame o dragao de novo. */
+    public static boolean primeiraVez(Player p) {
+        CompoundTag raiz = p.getPersistentData(), dados = raiz.getCompound(Player.PERSISTED_NBT_TAG);
+        if (dados.getBoolean(OUVIU)) return false;
+        dados.putBoolean(OUVIU, true);
+        raiz.put(Player.PERSISTED_NBT_TAG, dados);
+        return true;
     }
 
     @SubscribeEvent
