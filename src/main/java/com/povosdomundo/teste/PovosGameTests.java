@@ -2369,6 +2369,10 @@ public class PovosGameTests {
             igual(h, d.voando() && d.isNoGravity(), true, "decolou");
         });
         h.runAfterDelay(12, () -> igual(h, d.folego() < com.povosdomundo.entity.montaria.Dragonete.FOLEGO_PADRAO, true, "gasta folego: " + d.folego()));
+        h.runAfterDelay(50, () -> {
+            igual(h, d.voando(), true, "continua no ar");
+            d.move(net.minecraft.world.entity.MoverType.PLAYER, new Vec3(0.0D, -0.5D, 0.0D));      // como o pacote do jogador ao descer
+        });
         h.runAfterDelay(60, () -> {
             igual(h, d.voando() || d.isNoGravity(), false, "encostou no chao, pousou");
             var nbt = new net.minecraft.nbt.CompoundTag();
