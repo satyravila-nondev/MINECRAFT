@@ -1,5 +1,6 @@
 package com.povosdomundo;
 
+import com.povosdomundo.entity.ModEntities;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -28,6 +29,7 @@ public class PovosDoMundo {
     public PovosDoMundo() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ModItems.ITEMS.register(modBus);
+        ModEntities.ENTITIES.register(modBus);
         TABS.register(modBus);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         // Eventos de jogo e de cliente sao registrados via @Mod.EventBusSubscriber

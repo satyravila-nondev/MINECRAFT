@@ -2,11 +2,13 @@ package com.povosdomundo.client;
 
 import com.povosdomundo.ModItems;
 import com.povosdomundo.PovosDoMundo;
+import com.povosdomundo.client.model.GeneratedModels;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -18,6 +20,16 @@ public final class ClientSetup {
 
     @Mod.EventBusSubscriber(modid = PovosDoMundo.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static final class ModBus {
+        @SubscribeEvent
+        public static void onLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+            GeneratedModels.registerAll(event);
+        }
+
+        @SubscribeEvent
+        public static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {
+            RaceRenderer.registerAll(event);
+        }
+
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
             event.enqueueWork(() -> {
