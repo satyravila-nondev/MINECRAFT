@@ -40,11 +40,12 @@ public final class CriaturaNaTela {
     public static void desenhar(GuiGraphics g, LivingEntity criatura, int x0, int y0, int x1, int y1, float escala, int mouseX, int mouseY) {
         float alt = Math.max(criatura.getBbHeight(), criatura.getBbWidth() * 1.15F);
         if (criatura instanceof EnderDragon dragao) {      // so as asas sao largas assim: elas passam da janela e as cabecas aparecem
-            alt *= 0.55F;
+            alt *= 0.42F;
             dragao.oFlapTime = dragao.flapTime = (System.currentTimeMillis() % 3200L) / 3200.0F;
         }
         int tam = Math.round((y1 - y0) * 0.77F * escala / Math.max(0.6F, alt));
         int cx = Math.round((x0 + x1) / 2.0F * escala), pe = Math.round((y1 - 6) * escala);
+        if (criatura instanceof EnderDragon) pe -= Math.round((y1 - y0) * 0.24F * escala);      // as cabecas pendem abaixo dos pes
         g.enableScissor(Math.round(x0 * escala), Math.round(y0 * escala), Math.round(x1 * escala), Math.round(y1 * escala));
         InventoryScreen.renderEntityInInventoryFollowsMouse(g, cx, pe, tam, Mth.clamp(cx - mouseX, -60, 60),
                 Mth.clamp(pe - (y1 - y0) * 0.47F * escala - mouseY, -25, 25), criatura);
