@@ -1422,6 +1422,82 @@
 				}
 			]
 		}
+		{
+			id: "50564D00000000B6"
+			title: "Dois contra você"
+			x: 50.0d
+			y: 0.0d
+			icon: "povosdomundo:garra_ancestral"
+			shape: "diamond"
+			size: 1.5d
+			description: [
+				"O quarto selo cheira a terra molhada. Atrás dele alguém ronca, e não é gente."
+				""
+				"Primeiro o urso. Depois o velho. Depois o outro urso."
+			]
+			dependencies: [
+				"50564D00000000AD"
+			]
+			tasks: [
+				{
+					id: "50564D00000000B2"
+					type: "kill"
+					entity: "povosdomundo:lone_druid"
+					value: 1L
+				}
+				{
+					id: "50564D00000000B3"
+					type: "item"
+					item: "povosdomundo:garra_ancestral"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D00000000B4"
+					type: "item"
+					item: "minecraft:netherite_ingot"
+					count: 3
+				}
+				{
+					id: "50564D00000000B5"
+					type: "xp"
+					xp: 4000
+				}
+			]
+		}
+		{
+			id: "50564D00000000BA"
+			title: "Nunca mais sozinho"
+			x: 50.0d
+			y: 2.0d
+			icon: "povosdomundo:cajado_urso"
+			description: [
+				"Um galho velho, três garras e um amigo de quatro patas."
+			]
+			dependencies: [
+				"50564D00000000B6"
+			]
+			tasks: [
+				{
+					id: "50564D00000000B7"
+					type: "item"
+					item: "povosdomundo:cajado_urso"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D00000000B8"
+					type: "item"
+					item: "povosdomundo:garra_ancestral"
+					count: 3
+				}
+				{
+					id: "50564D00000000B9"
+					type: "xp"
+					xp: 1600
+				}
+			]
+		}
 	]
 	quest_links: []
 }

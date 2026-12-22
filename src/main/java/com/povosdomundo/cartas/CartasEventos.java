@@ -5,6 +5,7 @@ import com.povosdomundo.PovosDoMundo;
 import com.povosdomundo.entity.Race;
 import com.povosdomundo.entity.RaceChampion;
 import com.povosdomundo.entity.RaceWarrior;
+import com.povosdomundo.entity.boss.UrsoEspiritual;
 import com.povosdomundo.event.Atordoar;
 import com.povosdomundo.event.CombatEvents;
 import net.minecraft.nbt.Tag;
@@ -221,6 +222,9 @@ public final class CartasEventos {
                     case CAMPEAO_ORC -> dano *= 1.30F - 0.30F * atacante.getHealth() / atacante.getMaxHealth();
                     case PUDGE -> {
                         if (random.nextFloat() < 0.20F) puxar(atacante, alvo);
+                    }
+                    case LONE_DRUID -> {
+                        if (atacante instanceof Player p && random.nextFloat() < 0.08F && !UrsoEspiritual.jaTem(p)) UrsoEspiritual.doJogador(p, 300);
                     }
                     case MIRANA -> {
                         if (atacante.distanceToSqr(alvo) >= LONGE * LONGE && random.nextFloat() < 0.25F) Atordoar.aplicar(alvo, 40, atacante);

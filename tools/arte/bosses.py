@@ -367,7 +367,7 @@ def urso_espiritual():
     return CK.Creature('urso_espiritual', 'ursoEspiritual', parts, cubes, pal, scale=(1.45, 1.45, 1.45), hitbox=(2.0, 2.1))
 
 
-BOSSES = [pudge, axe, mirana, felino]      # o felino so existe embaixo da Mirana
+BOSSES = [pudge, axe, mirana, felino, lone_druid, urso_espiritual]      # o felino so existe embaixo da Mirana
 
 # id: (pt, en, descricao, drops [(item, min, max)])
 FICHAS = {
@@ -377,4 +377,6 @@ FICHAS = {
             [('povosdomundo:carta_axe', 1, 1), ('povosdomundo:lasca_rubra', 2, 3), ('minecraft:iron_block', 2, 4), ('minecraft:cooked_beef', 6, 12), ('minecraft:diamond', 4, 7)]),
     'mirana': ('Mirana', 'Mirana', 'A arqueira da lua. Quanto mais longe a flecha voa, mais dói.',
                [('povosdomundo:carta_mirana', 1, 1), ('povosdomundo:fragmento_lunar', 2, 3), ('minecraft:arrow', 16, 32), ('minecraft:amethyst_shard', 6, 12), ('minecraft:diamond', 4, 8)]),
+    'lone_druid': ('Lone Druid', 'Lone Druid', 'Nunca lutou sozinho. O urso é tão velho quanto ele, e tem menos paciência.',
+                   [('povosdomundo:carta_lone_druid', 1, 1), ('povosdomundo:garra_ancestral', 2, 3), ('minecraft:honey_bottle', 4, 8), ('minecraft:emerald', 8, 16), ('minecraft:diamond', 5, 8)]),
 }

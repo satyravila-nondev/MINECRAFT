@@ -179,6 +179,29 @@ def lasca_rubra():
     return sprite(LASCA, {'S': 'silver', 'R': 'rubra', 'D': 'tripa'})
 
 
+GARRA = ["................",
+         "............PP..",
+         "..........PPPP..",
+         ".......OOPPPPP..",
+         "......OOOOPPPP..",
+         ".....OOOOOOPP...",
+         "....OOOOOOE.....",
+         "....OOOOOE......",
+         "...OOOOOE.......",
+         "...OOOOE........",
+         "...OOOE.........",
+         "...OOO..........",
+         "...OO...........",
+         "...OO...........",
+         "....O...........",
+         "................"]
+
+
+def garra_ancestral():
+    """Material do Lone Druid: garra de urso com o pelo ainda na raiz e uma linha de runa acesa por dentro."""
+    return sprite(GARRA, {'P': 'ursopelo', 'O': 'bone', 'E': 'emerald'})
+
+
 CRESCENTE = ["................",
              ".......LLL......",
              ".....LLLLG......",

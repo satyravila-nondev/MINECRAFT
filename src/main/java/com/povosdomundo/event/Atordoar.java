@@ -19,10 +19,8 @@ public final class Atordoar {
 
     public static boolean aplicar(LivingEntity alvo, int ticks, @Nullable LivingEntity autor) {
         if (ticks <= 0 || !alvo.isAlive() || alvo.getType().is(Tags.EntityTypes.BOSSES)) return false;
-        alvo.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 9, false, false, true), autor);
-        if (alvo instanceof Player) alvo.addEffect(new MobEffectInstance(MobEffects.JUMP, ticks, SEM_PULO, false, false, false), autor);      // em mobs seria um pulo enorme
+        prender(alvo, ticks, autor);
         alvo.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, ticks, 1, false, false, true), autor);
-        if (alvo instanceof Mob m) m.getNavigation().stop();
         if (alvo.level() instanceof ServerLevel s) {
             for (int i = 0; i < 8; i++) {
                 double a = Math.PI * 0.25D * i;
@@ -30,6 +28,13 @@ public final class Atordoar {
             }
         }
         return true;
+    }
+
+    /** So segura no lugar: quem esta preso ainda bate e atira. */
+    public static void prender(LivingEntity alvo, int ticks, @Nullable LivingEntity autor) {
+        alvo.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 9, false, false, true), autor);
+        if (alvo instanceof Player) alvo.addEffect(new MobEffectInstance(MobEffects.JUMP, ticks, SEM_PULO, false, false, false), autor);      // em mobs seria um pulo enorme
+        if (alvo instanceof Mob m) m.getNavigation().stop();
     }
 
     public static boolean atordoado(LivingEntity quem) {

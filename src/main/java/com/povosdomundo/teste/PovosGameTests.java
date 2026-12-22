@@ -23,7 +23,9 @@ import com.povosdomundo.entity.boss.BossDaArena;
 import com.povosdomundo.entity.boss.Axe;
 import com.povosdomundo.entity.boss.FlechaLunar;
 import com.povosdomundo.entity.boss.Gancho;
+import com.povosdomundo.entity.boss.LoneDruid;
 import com.povosdomundo.entity.boss.Mirana;
+import com.povosdomundo.entity.boss.UrsoEspiritual;
 import com.povosdomundo.entity.boss.Pudge;
 import com.povosdomundo.event.Atordoar;
 import com.povosdomundo.portal.Arena;
@@ -518,13 +520,13 @@ public class PovosGameTests {
             }
             igual(h, capitulo != null, true, "capitulo carregado pelo FTB Quests");
             var lista = (java.util.List<?>) capitulo.getClass().getMethod("getQuests").invoke(capitulo);
-            igual(h, lista.size(), 36, "missoes carregadas");
+            igual(h, lista.size(), 38, "missoes carregadas");
             int comDependencia = 0;
             for (Object q : lista) {
                 igual(h, ((java.util.Collection<?>) q.getClass().getMethod("getTasks").invoke(q)).isEmpty(), false, "tarefas da missao");
                 if ((boolean) q.getClass().getMethod("hasDependencies").invoke(q)) comDependencia++;
             }
-            igual(h, comDependencia, 35, "missoes ligadas a uma anterior");
+            igual(h, comDependencia, 37, "missoes ligadas a uma anterior");
             com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
         }
         h.succeed();
@@ -987,7 +989,7 @@ public class PovosGameTests {
             igual(h, Arena.vencer(p, 1) && !Arena.vencer(p, 1), true, "conta uma vez");
             igual(h, Chamado.aviso(2, Arena.vencidos(p)).toString().contains("chamar") && Chamado.aviso(3, Arena.vencidos(p)).toString().contains("trancado"), true, "selo 2 passa a responder");
             igual(h, Chamado.tocar(arena, 1, p, emblema).toString().contains("acordou"), true, "pode lutar de novo");
-            igual(h, Chamado.aviso(3, 2).toString().contains("chamar") && Chamado.aviso(4, 3).toString().contains("adormecido"), true, "selo 3 tem dona, o 4 ainda nao");
+            igual(h, Chamado.aviso(3, 2).toString().contains("chamar") && Chamado.aviso(4, 3).toString().contains("chamar") && Chamado.aviso(5, 4).toString().contains("adormecido"), true, "selos 3 e 4 tem dono, o 5 ainda nao");
         });
         h.runAfterDelay(120, () -> {
             for (Mob m : arena.getEntitiesOfClass(Mob.class, new AABB(Arena.CENTRO).inflate(96.0D))) m.discard();
@@ -1418,6 +1420,145 @@ public class PovosGameTests {
             igual(h, Atordoar.atordoado(longe) && !Atordoar.atordoado(perto), true, "so a de longe atordoa");
             perto.discard();
             longe.discard();
+            h.succeed();
+        });
+    }
+
+    /** Chama o urso, as raizes prendem, a queda do urso doi nele e na metade da vida ele vira urso (tambem depois de recarregar). */
+    @GameTest(template = VAZIO, batch = "boss_lone_druid", timeoutTicks = 1600)
+    public static void druidaChamaPrendeEVira(GameTestHelper h) {
+        ServerLevel arena = h.getLevel().getServer().getLevel(Arena.DIMENSAO);
+        Arena.montar(arena);
+        chunks(arena, 0, 0, 3, true);
+        BlockPos meio = Arena.CENTRO.above();
+        int[] etapa = {0};
+        LoneDruid[] boss = {null};
+        Mob[] alvo = {null};
+        float[] vida = {0.0F};
+        h.runAfterDelay(20, () -> {
+            boss[0] = (LoneDruid) Chamado.chamar(arena, 4);
+            alvo[0] = porco(arena, meio);
+        });
+        h.onEachTick(() -> {
+            if (etapa[0] < 0 || boss[0] == null) return;
+            LoneDruid d = boss[0];
+            Mob porco = alvo[0];
+            d.setTarget(porco);
+            porco.setHealth(Math.max(porco.getHealth(), 500.0F));
+            switch (etapa[0]) {
+                case 0 -> {
+                    UrsoEspiritual urso = d.urso();
+                    if (urso == null || !Atordoar.atordoado(porco)) return;
+                    igual(h, urso.getTarget() == porco, true, "urso ataca o mesmo alvo");
+                    igual(h, urso.canAttack(d) || d.canAttack(urso), false, "os dois nao brigam");
+                    vida[0] = d.getHealth();
+                    urso.invulnerableTime = 0;
+                    urso.hurt(arena.damageSources().mobAttack(porco), 10000.0F);
+                    igual(h, urso.isDeadOrDying(), true, "urso caiu");
+                    etapa[0] = 1;
+                }
+                case 1 -> {
+                    if (!d.abalado()) return;
+                    float perdeu = vida[0] - d.getHealth();
+                    igual(h, perdeu > 70.0F && perdeu < 80.0F, true, "a queda do urso doi nele: " + perdeu);
+                    igual(h, d.virouUrso(), false, "ainda e homem");
+                    d.setHealth(370.0F);
+                    etapa[0] = 2;
+                }
+                case 2 -> {
+                    if (!d.virouUrso()) return;
+                    igual(h, d.getBbWidth() > 2.0F && d.getAttributeValue(Attributes.ATTACK_DAMAGE) == 22.0D, true, "maior e mais forte: " + d.getBbWidth());
+                    var nbt = new net.minecraft.nbt.CompoundTag();
+                    d.saveWithoutId(nbt);
+                    LoneDruid outro = ModEntities.LONE_DRUID.get().create(arena);
+                    outro.load(nbt);
+                    igual(h, outro.virouUrso() && outro.getMainHandItem().isEmpty(), true, "continua urso depois de recarregar");
+                    porco.setHealth(1000.0F);
+                    etapa[0] = 3;
+                }
+                case 3 -> {
+                    if (porco.getHealth() > 990.0F) return;
+                    igual(h, d.urso() == null, true, "como urso nao chama outro");
+                    etapa[0] = -1;
+                    for (var e : arena.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new AABB(Arena.CENTRO).inflate(96.0D), e -> !(e instanceof Player))) e.discard();
+                    chunks(arena, 0, 0, 3, false);
+                    h.succeed();
+                }
+                default -> { }
+            }
+        });
+    }
+
+    /** Carta e garras garantidas, receitas, carta e cajado que chamam o urso, e a furia das garras. */
+    @GameTest(template = VAZIO, batch = "boss_lone_druid_premios", timeoutTicks = 300)
+    public static void premiosDoLoneDruid(GameTestHelper h) {
+        limpar(h);
+        ServerLevel level = h.getLevel();
+        BlockPos b = pista(h);
+        var druida = ModEntities.LONE_DRUID.get().create(level);
+        druida.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+        var dados = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, druida)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, druida.position())
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.DAMAGE_SOURCE, level.damageSources().generic())
+                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.ENTITY);
+        var carta = Cartas.item(TipoCarta.LONE_DRUID, NivelCarta.BOSS);
+        for (int i = 0; i < 20; i++) {
+            var itens = level.getServer().getLootData().getLootTable(druida.getLootTable()).getRandomItems(dados);
+            int garras = itens.stream().filter(s -> s.is(ModItems.GARRA_ANCESTRAL.get())).mapToInt(ItemStack::getCount).sum();
+            igual(h, itens.stream().filter(s -> s.is(carta)).count(), 1L, "carta do Lone Druid");
+            igual(h, garras == 2 || garras == 3, true, "garras: " + garras);
+        }
+        for (String r : new String[]{"cajado_urso", "garras_urso"}) {
+            igual(h, level.getRecipeManager().byKey(new net.minecraft.resources.ResourceLocation(PovosDoMundo.MOD_ID, r)).isPresent(), true, "receita de " + r);
+        }
+        var p = aventureiro(level);
+        p.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+        p.removeAllEffects();
+        AABB perto = new AABB(b).inflate(40.0D);
+
+        // carta: perto de 8% dos golpes chama um urso, nunca dois
+        p.setItemSlot(EquipmentSlot.MAINHAND, lendaria(ModItems.GARRAS_URSO.get(), TipoCarta.LONE_DRUID));
+        var alvo = porco(level, b.offset(0, 0, 3));
+        int vezes = 0;
+        for (int i = 0; i < 600; i++) {
+            alvo.invulnerableTime = 0;
+            alvo.setHealth(1000.0F);
+            alvo.hurt(level.damageSources().playerAttack(p), 1.0F);
+            var ursos = level.getEntitiesOfClass(UrsoEspiritual.class, perto);
+            igual(h, ursos.size() <= 1, true, "um urso por vez");
+            vezes += ursos.size();
+            ursos.forEach(net.minecraft.world.entity.Entity::discard);
+        }
+        igual(h, vezes > 20 && vezes < 85, true, "perto de 8% das vezes: " + vezes + " em 600");
+        alvo.discard();
+
+        // garras: furia
+        ItemStack garras = new ItemStack(ModItems.GARRAS_URSO.get());
+        p.setItemSlot(EquipmentSlot.MAINHAND, garras);
+        garras.use(level, p, net.minecraft.world.InteractionHand.MAIN_HAND);
+        igual(h, p.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST) && p.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED), true, "furia do urso");
+
+        // cajado: chama um urso que defende o dono
+        ItemStack cajado = new ItemStack(ModItems.CAJADO_URSO.get());
+        p.setItemSlot(EquipmentSlot.MAINHAND, cajado);
+        cajado.use(level, p, net.minecraft.world.InteractionHand.MAIN_HAND);
+        cajado.use(level, p, net.minecraft.world.InteractionHand.MAIN_HAND);
+        var chamados = level.getEntitiesOfClass(UrsoEspiritual.class, perto);
+        igual(h, chamados.size(), 1, "um urso chamado");
+        UrsoEspiritual urso = chamados.get(0);
+        igual(h, urso.canAttack(p), false, "nao ataca o dono");
+        igual(h, urso.hurt(level.damageSources().playerAttack(p), 5.0F), false, "o dono nao o fere sem querer");
+        var inimigo = porco(level, b.offset(0, 0, 9));
+        p.setLastHurtMob(inimigo);
+        boolean[] fim = {false};
+        h.onEachTick(() -> {
+            if (fim[0] || inimigo.getHealth() > 990.0F) return;
+            fim[0] = true;
+            igual(h, urso.getTarget() == inimigo, true, "luta contra quem o dono atacou");
+            urso.discard();
+            inimigo.discard();
+            p.removeAllEffects();
             h.succeed();
         });
     }

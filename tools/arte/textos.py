@@ -35,11 +35,17 @@ ITENS = {
     'gancho_acougueiro': ('Gancho do Açougueiro', "Butcher's Hook", 'Botão direito: lança o gancho e puxa quem ele pegar.'),
     'lasca_rubra': ('Lasca Rubra', 'Crimson Splinter', 'Pedaço da lâmina do Axe. Ainda está quente.'),
     'machado_redemoinho': ('Machado do Redemoinho', 'Whirlwind Axe', 'Botão direito: gira e fere todos em volta.'),
+    'garra_ancestral': ('Garra Ancestral', 'Ancestral Claw', 'Do urso do Lone Druid. As runas ainda respiram.'),
+    'cajado_urso': ('Cajado do Urso', 'Bear Staff', 'Botão direito: chama um urso que luta com você por 30 segundos.'),
+    'garras_urso': ('Garras do Urso', 'Bear Claws', 'Botão direito: fúria do urso por 8 segundos, com mais força e velocidade.'),
     'fragmento_lunar': ('Fragmento Lunar', 'Lunar Shard', 'Caiu da tiara da Mirana. É frio e brilha sozinho.'),
     'arco_lunar': ('Arco da Lua', 'Moon Bow', 'Quanto mais longe a flecha voa, mais dói. De bem longe, atordoa.'),
     'lanca_luar': ('Lança do Luar', 'Moonlight Spear', 'Botão direito: salta para onde você olha, sem se machucar na queda.'),
     'machadinha_provocador': ('Machadinha do Provocador', "Taunter's Hatchet", 'Botão direito: chama os monstros para você e deixa sua pele mais dura.'),
     'cajado_mago': ('Cajado do Mago', 'Mage Staff', 'Canaliza a magia da floresta.'),
+}
+SEM_OVO = {   # criaturas que so existem chamadas por outras
+    'urso_espiritual': ('Urso Espiritual', 'Spirit Bear'),
 }
 ENTIDADES = {   # id -> (pt, en, descricao do ovo)
     'orc': ('Orc', 'Orc', 'Morador que faz trocas.'),

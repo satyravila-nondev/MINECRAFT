@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LLL",
+    "NCN"
+  ],
+  "key": {
+    "L": {
+      "item": "povosdomundo:garra_ancestral"
+    },
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "C": {
+      "item": "minecraft:leather"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:garras_urso"
+  }
+}

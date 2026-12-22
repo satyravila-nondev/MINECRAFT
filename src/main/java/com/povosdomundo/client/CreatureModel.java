@@ -67,6 +67,14 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
             walk *= 1.0F - Math.max(abaixa, estica);
             root.y += abaixa * ABAIXA;
         }
+        boolean urso = "urso_espiritual".equals(id);
+        float ergue = 0.0F, patada = 0.0F;
+        if (urso) {      // ergue as patas da frente para bater e, antes de investir, para avisar
+            float esp = mov == null ? -1.0F : mov.faseEspecial(ageInTicks, Golpe.DURACAO_ESPECIAL);
+            ergue = Math.max(pico(f, 0.0F, 0.34F, 0.72F) * 0.75F, pico(esp, 0.0F, 0.26F, 0.50F));
+            patada = pico(f, 0.30F, 0.48F, 0.90F);
+            corrida = esp < 0.5F ? 0.0F : Mth.clamp((1.0F - esp) * 10.0F, 0.0F, 1.0F);
+        }
         float bote = pico(f, 0.0F, 0.22F, 0.45F);       // prepara
         float golpe = pico(f, 0.22F, 0.42F, 1.0F);      // acerta e volta
         float cabeca = 0.0F, boca = 0.0F, patas = 0.0F;
@@ -79,6 +87,12 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
                 inclinar(-bote * 0.60F + golpe * 0.12F, 0.0F, 0.0F);
                 patas = bote * 0.90F - golpe * 0.35F;
                 boca = bote * 0.60F;
+            }
+            case "urso_espiritual" -> {
+                boca = 0.0F;
+                cabeca = ergue * 0.35F - patada * 0.10F;
+                inclinar(-ergue * 0.62F + patada * 0.10F + corrida * 0.05F, 0.0F, patada * 0.06F);
+                root.y -= 11.0F * Mth.sin(ergue * 0.62F);      // apoiado nas patas de tras, que ficam atras do centro
             }
             case "felino" -> cabeca = abaixa * 0.25F - estica * 0.15F;
             default -> {
@@ -101,6 +115,7 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
                 case "leg" -> {
                     p.xRot += Mth.cos(step + a.phase) * (felino ? 0.8F : 1.1F + corrida * 0.4F) * walk;
                     p.xRot += (a.dianteira ? -1.15F : 1.05F) * estica + (a.dianteira ? -0.45F : 0.45F) * abaixa;
+                    if (urso) p.xRot += a.dianteira ? -ergue * 0.55F - (a.phase == 0.0F ? patada * 0.9F : 0.0F) : ergue * 0.62F;
                 }
                 case "spider" -> {
                     p.yRot += Mth.cos(step * 2.0F + a.phase) * 0.4F * walk;

@@ -65,7 +65,7 @@ PAGINAS = {
     'arena': ('A arena',
               'O portal leva a uma ilha no vazio, com cinco portões lacrados em volta de uma praça. Cada selo guarda alguém, e só responde a quem venceu o anterior.\n\n'
               '§lAcordar um boss§r\nEncoste um Emblema no selo. Ele não é gasto, e você pode lutar de novo quando quiser. Só um boss fica de pé por vez.\n\n'
-              'Por enquanto só os dos três primeiros selos despertam. A vitória vale para todos que estiverem na luta.\n\n'
+              'Por enquanto só os dos quatro primeiros selos despertam. A vitória vale para todos que estiverem na luta.\n\n'
               'Nada se quebra nem se constrói ali. Quem cai da ilha volta ao centro, machucado. O portal ao sul leva de volta ao lugar de onde você veio.'),
 
     'goblin': (None, 'Pequenos, barulhentos e donos de um faro incrível para o lixo dos outros. Um goblin nunca joga nada fora: troca, remenda ou transforma em armadilha.\n\n'
@@ -164,6 +164,11 @@ PAGINAS = {
                '§lFlecha da lua§r\nEla para e mira. Quando a linha acender no ar, saia dela. Atordoa, e quanto mais longe você estiver, mais dói. O escudo segura.\n\n'
                '§lFúria§r\nCom metade da vida atira 3 flechas em leque e salta mais vezes.\n\n'
                'Deixa sempre a carta dela e 2 ou 3 Fragmentos Lunares, que forjam o Arco da Lua e a Lança do Luar.'),
+    'lone_druid': (None, 'Era o guardião da floresta que ligava os dois lados. A floresta secou quando o portal fechou. Sobraram ele, o urso e a raiva.\n\n'
+                   '§lUrso§r\nLuta ao lado dele e investe em linha reta depois de rugir. Derrube o urso: o druida sente a dor, perde vida e fica parado por 3 segundos. Depois de um tempo ele chama outro.\n\n'
+                   '§lRaízes§r\nErgue os braços e o chão racha embaixo de você. Saia do círculo em 1 segundo ou fica preso.\n\n'
+                   '§lForma de urso§r\nCom metade da vida ele mesmo vira urso, maior e mais rápido. Não chama mais ninguém, mas o urso que estiver de pé continua lutando.\n\n'
+                   'Deixa sempre a carta dele e 2 ou 3 Garras Ancestrais, que forjam o Cajado do Urso e as Garras do Urso.'),
 
     'cartas': ('Como conseguir',
                'Toda criatura dos povos pode deixar a sua carta ao ser derrotada. É raro, e quanto maior o nível, mais raro.\n\n'
@@ -186,7 +191,7 @@ PAGINAS = {
                        'Anão: fura parte da armadura\nElfo: 15% de chance de curar meio coração\nOrc: até +30% de dano ao perder vida\nMorto-vivo: cura 1 coração por inimigo derrotado\nExilado: -25% de dano recebido com pouca vida'),
     'cartas_boss': ('Cartas de Boss',
                     'Cada boss da arena deixa sempre a sua carta. Não podem ser fundidas e encaixam em armas.\n\n'
-                    'Pudge: 20% de chance de puxar o alvo e deixá-lo lento. Combina bem com arcos.\n\nAxe: derruba na hora quem está com menos de 15% da vida. Não vale para jogadores nem bosses.\n\nMirana: a mais de 15 blocos, 25% de chance de atordoar por 2 segundos. Não vale para bosses.'),
+                    'Pudge: 20% de chance de puxar o alvo e deixá-lo lento. Combina bem com arcos.\n\nAxe: derruba na hora quem está com menos de 15% da vida. Não vale para jogadores nem bosses.\n\nMirana: a mais de 15 blocos, 25% de chance de atordoar por 2 segundos. Não vale para bosses.\n\nLone Druid: 8% de chance por golpe de chamar um urso que luta com você por 15 segundos.'),
 }
 DESCRICAO = {
     'DANO': 'mais dano por golpe ou flecha', 'PERFURACAO': 'ignora parte da armadura', 'VELOCIDADE_ATAQUE': 'golpes mais rápidos, só corpo a corpo',
@@ -453,6 +458,11 @@ def missoes():
                    [item('minecraft:netherite_ingot', 3), xp(3500)], [axe], MOD + 'fragmento_lunar', 'diamond', 1.5)
     quest('Do outro lado do vale', 48, 2, ['Três fragmentos e uma corda firme. Agora a distância está do seu lado.'],
           [item_tarefa(MOD + 'arco_lunar')], [item(MOD + 'fragmento_lunar', 3), xp(1400)], [mirana], MOD + 'arco_lunar')
+    druida = quest('Dois contra você', 50, 0, ['O quarto selo cheira a terra molhada. Atrás dele alguém ronca, e não é gente.', '',
+                   'Primeiro o urso. Depois o velho. Depois o outro urso.'], [matar('lone_druid', 1), item_tarefa(MOD + 'garra_ancestral')],
+                   [item('minecraft:netherite_ingot', 3), xp(4000)], [mirana], MOD + 'garra_ancestral', 'diamond', 1.5)
+    quest('Nunca mais sozinho', 50, 2, ['Um galho velho, três garras e um amigo de quatro patas.'],
+          [item_tarefa(MOD + 'cajado_urso')], [item(MOD + 'garra_ancestral', 3), xp(1600)], [druida], MOD + 'cajado_urso')
     capitulo = {'id': capitulo_id, 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Povos do Mundo', 'icon': MOD + 'emblema_elfo',
                 'subtitle': ['O Pacto Quebrado'], 'default_quest_shape': '', 'default_hide_dependency_lines': False, 'quests': quests, 'quest_links': []}
     p = os.path.join(RES, 'ftbquests/povosdomundo.snbt')

@@ -154,6 +154,43 @@ def lanca_luar(name, gui=0.56):
     return m, tool_display(gui)
 
 
+def cajado_urso(name, gui=0.58):
+    """O cajado do Lone Druid: galho torto com um cranio de urso na ponta e folhas nascendo nele."""
+    m = Model3D(name, rotation=DIAG)
+    m.box('raiz', [7, -9, 7], [9, -7, 9], 'swampwood')
+    m.box('haste', [7.3, -7, 7.3], [8.7, 14, 8.7], 'swampwood', hide=('up', 'down'))
+    m.box('no_1', [6.9, 2, 7], [9.1, 4, 9.1], 'darkwood')
+    m.box('faixa', [7.05, 7, 7.05], [8.95, 9.5, 8.95], 'ursopelo')
+    m.box('folha_1', [8.7, 4, 7.5], [11, 5, 8.7], 'leaves')
+    m.box('folha_2', [5.2, 10, 7.4], [7.3, 11, 8.6], 'leaves')
+    m.box('garfo_1', [4.5, 14, 7.4], [11.5, 15.5, 8.6], 'swampwood')
+    m.box('galho_1', [3.75, 15, 7.5], [5, 21, 8.5], 'swampwood')
+    m.box('galho_2', [11, 15, 7.5], [12.25, 19.5, 8.5], 'swampwood')
+    m.box('broto_1', [2.75, 20, 7.2], [5.5, 22, 8.8], 'leaves')
+    m.box('broto_2', [10.5, 19, 7.2], [13, 20.75, 8.8], 'leaves')
+    m.box('cranio', [5.75, 15.5, 6], [10.25, 19.5, 10], 'bone')
+    m.box('focinho', [6.75, 15.5, 10], [9.25, 17.5, 12.5], 'bone', hide=('north',))
+    m.box('olho_1', [6.2, 17.25, 10], [7.4, 18.5, 10.1], 'emerald', hide=('north',))
+    m.box('olho_2', [8.6, 17.25, 10], [9.8, 18.5, 10.1], 'emerald', hide=('north',))
+    m.box('presa_1', [6.8, 14.25, 11.5], [7.5, 15.5, 12.3], 'bone')
+    m.box('presa_2', [8.5, 14.25, 11.5], [9.2, 15.5, 12.3], 'bone')
+    return m, tool_display(gui)
+
+
+def garras_urso(name, gui=0.85):
+    """Luva de pele com tres garras compridas saindo dos dedos."""
+    m = Model3D(name, rotation=DIAG)
+    m.box('punho', [6.5, -2, 6.5], [9.5, 3.5, 9.5], 'brownleather')
+    m.box('pelo', [5.75, 2.5, 5.75], [10.25, 5.5, 10.25], 'ursopelo')
+    m.box('placa', [5.25, 5.5, 6.25], [10.75, 7.5, 9.75], 'darkwood')
+    m.box('runa', [7.25, 3.25, 10.25], [8.75, 4.75, 10.5], 'emerald', hide=('north',))
+    for k, (x, alto) in enumerate(((5.4, 12.5), (7.4, 14), (9.4, 12.5))):
+        m.box(f'garra_{k}', [x, 7.5, 7.2], [x + 1.2, alto, 8.8], 'bone')
+        m.box(f'garra_ponta_{k}', [x + 0.1, alto, 6.4], [x + 1.1, alto + 2.5, 7.8], 'bone')
+        m.box(f'garra_fim_{k}', [x + 0.25, alto + 2.5, 5.8], [x + 0.95, alto + 4, 6.8], 'emerald')
+    return m, tool_display(gui)
+
+
 def clava(name, cabo, cabeca, pregos, gui=0.75):
     m = Model3D(name, rotation=DIAG)
     m.box('cabo', [7.3, -3, 7.3], [8.7, 8, 8.7], cabo, hide=('up',))
@@ -366,6 +403,8 @@ ARMAS_3D = [
     ('martelo_prisma', lambda: martelo_prisma('martelo_prisma')),
     ('lanca_prisma', lambda: lanca_prisma('lanca_prisma')),
     ('lanca_luar', lambda: lanca_luar('lanca_luar')),
+    ('cajado_urso', lambda: cajado_urso('cajado_urso')),
+    ('garras_urso', lambda: garras_urso('garras_urso')),
     ('cajado_luz', lambda: cajado('cajado_luz', 'silver', 'gold', 'prisma', 'luz')),
     ('cutelo_acougueiro', lambda: cutelo_acougueiro('cutelo_acougueiro')),
     ('gancho_acougueiro', lambda: gancho_acougueiro('gancho_acougueiro')),

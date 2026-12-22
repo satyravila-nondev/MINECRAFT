@@ -62,6 +62,7 @@ public final class CapturasCliente {
         fotografarGancho(mc);
         fotografarAxe(mc);
         fotografarMirana(mc);
+        fotografarDruida(mc);
         int passo = (t - 95) / 25, resto = (t - 95) % 25;
         if (t < 95) return;
         if (passo >= TELAS.size()) {
@@ -125,6 +126,8 @@ public final class CapturasCliente {
             new Tela("mao_cajado_luz", () -> naMao(ModItems.CAJADO_LUZ.get())),
             new Tela("mao_cutelo_acougueiro", () -> naMao(ModItems.CUTELO_ACOUGUEIRO.get())),
             new Tela("mao_gancho_acougueiro", () -> naMao(ModItems.GANCHO_ACOUGUEIRO.get())),
+            new Tela("mao_cajado_urso", () -> naMao(ModItems.CAJADO_URSO.get())),
+            new Tela("mao_garras_urso", () -> naMao(ModItems.GARRAS_URSO.get())),
             new Tela("mao_arco_lunar", () -> naMao(ModItems.ARCO_LUNAR.get())),
             new Tela("mao_lanca_luar", () -> naMao(ModItems.LANCA_LUAR.get())),
             new Tela("mao_machado_redemoinho", () -> naMao(ModItems.MACHADO_REDEMOINHO.get())),
@@ -195,6 +198,8 @@ public final class CapturasCliente {
             new Tela("livro_portal", () -> GuiaScreen.abrir(0, 4)),
             new Tela("livro_arena", () -> GuiaScreen.abrir(9, 0)),
             new Tela("livro_pudge", () -> GuiaScreen.abrir(9, 1)),
+            new Tela("livro_druida", () -> GuiaScreen.abrir(9, 4)),
+            new Tela("carta_druida", () -> CartaScreen.abrir(Cartas.item(TipoCarta.LONE_DRUID, NivelCarta.BOSS))),
             new Tela("livro_mirana", () -> GuiaScreen.abrir(9, 3)),
             new Tela("carta_mirana", () -> CartaScreen.abrir(Cartas.item(TipoCarta.MIRANA, NivelCarta.BOSS))),
             new Tela("livro_axe", () -> GuiaScreen.abrir(9, 2)),
@@ -304,6 +309,36 @@ public final class CapturasCliente {
                 CapturasCliente.boss.invulnerableTime = 0;
                 CapturasCliente.boss.hurt(p.damageSources().playerAttack(p), 100000.0F);
             })),
+            new Tela("druida_acorda", () -> servidor(CapturasCliente::acordarDruida)),
+            new Tela("druida_acordou", () -> { }),
+            new Tela("druida_perto", () -> servidor(p -> naArena(p, -8, 2, 11, 36, -4))),
+            new Tela("druida_luta_0", () -> servidor(CapturasCliente::rival)),
+            new Tela("druida_luta_1", () -> servidor(CapturasCliente::rival)),
+            new Tela("druida_luta_2", () -> servidor(CapturasCliente::rival)),
+            new Tela("druida_luta_3", () -> servidor(CapturasCliente::rival)),
+            new Tela("druida_luta_4", () -> servidor(CapturasCliente::rival)),
+            new Tela("druida_luta_5", () -> servidor(CapturasCliente::rival)),
+            new Tela("druida_luta_6", () -> servidor(CapturasCliente::rival)),
+            new Tela("druida_luta_7", () -> servidor(CapturasCliente::rival)),
+            new Tela("druida_luta_8", () -> servidor(CapturasCliente::rival)),
+            new Tela("druida_luta_9", () -> servidor(CapturasCliente::rival)),
+            new Tela("druida_vira_0", () -> servidor(p -> {
+                CapturasCliente.boss.setHealth(350.0F);
+                rival(p);
+            })),
+            new Tela("druida_vira_1", () -> servidor(CapturasCliente::rival)),
+            new Tela("druida_vira_2", () -> servidor(CapturasCliente::rival)),
+            new Tela("druida_vira_3", () -> servidor(CapturasCliente::rival)),
+            new Tela("druida_vira_4", () -> servidor(CapturasCliente::rival)),
+            new Tela("druida_vira_5", () -> servidor(CapturasCliente::rival)),
+            new Tela("druida_vira_6", () -> servidor(CapturasCliente::rival)),
+            new Tela("druida_vira_7", () -> servidor(CapturasCliente::rival)),
+            new Tela("druida_vira_8", () -> servidor(CapturasCliente::rival)),
+            new Tela("druida_vencido", () -> servidor(p -> {
+                p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+                CapturasCliente.boss.invulnerableTime = 0;
+                CapturasCliente.boss.hurt(p.damageSources().playerAttack(p), 100000.0F);
+            })),
             new Tela("volta_0", () -> servidor(p -> {
                 p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
                 naArena(p, 1, 1, 24, 0, 0);
@@ -384,6 +419,32 @@ public final class CapturasCliente {
             int passo = Math.round(m.movimento().faseEspecial(m.tickCount, 24) * 24.0F);
             if (passo == 1) saltos++;
             if (saltos >= 1 && saltos <= 2 && (passo == 5 || passo == 9 || passo == 14 || passo == 19)) foto("mirana_salto_" + saltos + "_" + passo);
+        }
+    }
+
+    /** O selo 4 so responde porque o jogador venceu a Mirana na cena anterior. */
+    private static void acordarDruida(ServerPlayer p) {
+        rival.discard();
+        rival = null;
+        naArena(p, -3, 3, 10, 52, 4);
+        p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+        p.getInventory().clearContent();
+        p.displayClientMessage(com.povosdomundo.portal.Chamado.tocar(p.serverLevel(), 4, p, new ItemStack(ModItems.EMBLEMA_ANAO.get())), true);
+        boss = com.povosdomundo.portal.Chamado.acordado(p.serverLevel());
+    }
+
+    /** As raizes e as investidas, nos quadros que contam. */
+    private static final java.util.Map<String, Integer> INVESTIDAS = new java.util.HashMap<>();
+
+    private static void fotografarDruida(Minecraft mc) {
+        for (var e : mc.level.entitiesForRendering()) {
+            boolean druida = e instanceof com.povosdomundo.entity.boss.LoneDruid;
+            if (!druida && !(e instanceof com.povosdomundo.entity.boss.UrsoEspiritual)) continue;
+            String nome = !druida ? "urso" : ((com.povosdomundo.entity.boss.LoneDruid) e).virouUrso() ? "forma" : "raizes";
+            int passo = Math.round(((com.povosdomundo.entity.anim.Golpeador) e).movimento().faseEspecial(e.tickCount, 24) * 24.0F);
+            if (passo == 1) INVESTIDAS.merge(nome, 1, Integer::sum);
+            int vez = INVESTIDAS.getOrDefault(nome, 0);
+            if (vez >= 1 && vez <= 2 && (passo == 7 || passo == 14 || passo == 20)) foto("druida_" + nome + "_" + vez + "_" + passo);
         }
     }
 

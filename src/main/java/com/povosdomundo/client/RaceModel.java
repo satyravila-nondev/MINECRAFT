@@ -232,6 +232,7 @@ public class RaceModel<T extends Mob> extends HumanoidModel<T> {
         EXILADO(0.60F, 0.10F, 0.04F, 0.10F, 0.05F, 0.1F, 0.045F),
         TROLL(0.75F, 0.18F, 0.16F, 0.16F, 0.12F, 0.4F, 0.05F),
         MIRANA(0.20F, 0.05F, 0.10F, 0.03F, 0.02F, 0.6F, 0.06F),
+        LONE_DRUID(0.55F, 0.14F, 0.10F, 0.10F, 0.10F, 0.1F, 0.04F),
         AXE(0.80F, 0.18F, 0.10F, 0.18F, 0.10F, 0.2F, 0.05F),
         PUDGE(0.55F, 0.20F, 0.06F, 0.12F, 0.16F, 0.3F, 0.045F),
         ENT(0.45F, 0.14F, 0.04F, 0.05F, 0.09F, 0.0F, 0.035F);

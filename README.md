@@ -1,6 +1,16 @@
-# Povos do Mundo – v0.17.0 (Forge 1.20.1)
+# Povos do Mundo – v0.18.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.18.0:
+- Lone Druid, o boss do quarto portão (750 de vida). O selo 4 responde a quem já venceu a Mirana.
+- Urso: luta ao lado dele e investe em linha reta. Derrubar o urso tira 75 de vida do druida e o deixa parado por 3 segundos; 25
+  segundos depois ele chama outro. Raízes: o chão racha embaixo de cada jogador e, 1 segundo depois, prende quem ficou no círculo.
+  Na metade da vida ele mesmo vira urso, maior, mais rápido e com investida.
+- Prêmios garantidos: carta do Lone Druid (8% de chance por golpe de chamar um urso por 15 segundos) e 2 ou 3 Garras Ancestrais.
+- Armas: Cajado do Urso (o botão direito chama um urso que luta com você por 30 segundos) e Garras do Urso (dano 10, rápidas; o
+  botão direito dá força e velocidade por 8 segundos).
+- Página no Livro dos Povos e 2 missões novas (38 no total).
+
 Novidades da v0.17.0:
 - Mirana, a boss do terceiro portão (650 de vida), montada em um felino. O selo 3 responde a quem já venceu o Axe.
 - Ronda: cavalga em volta do alvo e atira. Salto: quando alguém encosta, o felino salta para o lado mais vazio da praça e depois

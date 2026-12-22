@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LML",
+    " L ",
+    "NMN"
+  ],
+  "key": {
+    "L": {
+      "item": "povosdomundo:garra_ancestral"
+    },
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "M": {
+      "item": "minecraft:oak_log"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:cajado_urso"
+  }
+}
