@@ -618,6 +618,23 @@ public class PovosGameTests {
         });
     }
 
+    /** Gerada pelo mundo, a cripta fica rente ao chao e o resto embaixo dele. */
+    @GameTest(template = VAZIO)
+    public static void criptaNaAlturaDoChao(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        int cx = 8000, cz = 5000;
+        level.getChunk(cx >> 4, cz >> 4);
+        int solo = level.getHeight(Heightmap.Types.WORLD_SURFACE, cx, cz) - 1;
+        var estrutura = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
+                .get(new net.minecraft.resources.ResourceLocation(PovosDoMundo.MOD_ID, "cidade_morto"));
+        var gerador = level.getChunkSource().getGenerator();
+        var inicio = estrutura.generate(level.registryAccess(), gerador, gerador.getBiomeSource(), level.getChunkSource().randomState(),
+                level.getStructureManager(), level.getSeed(), new net.minecraft.world.level.ChunkPos(cx >> 4, cz >> 4), 0, level, b -> true);
+        igual(h, inicio.isValid(), true, "catacumbas geradas");
+        igual(h, inicio.getPieces().get(0).getBoundingBox().minY(), solo - 25, "fundo das catacumbas");
+        h.succeed();
+    }
+
     // ------------------------------------------------------------------ mortos-vivos
     /** Hostis com quem encontram, em paz entre si, e o coveiro nao e alvo de ninguem. */
     @GameTest(template = VAZIO, batch = "mortos_hostis", timeoutTicks = 300)

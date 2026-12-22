@@ -130,7 +130,7 @@ PAGINAS = {
     'morto_carnical': (None, 'Corre curvado e fareja quem ainda respira. Costuma vir em bando.\n\nTem pouca vida e nenhuma armadura. Fique de costas para uma parede.'),
     'morto_arqueiro': (None, 'Perdeu os olhos e a mira melhorou. O arco é feito das costelas de alguém.\n\nUse as curvas dos túneis: sem ver você, ele não atira.'),
     'morto_necromante': (None, 'A cada poucos segundos ergue o cajado e puxa um Carniçal do chão. O erguido não deixa nada ao cair.\n\nDerrube primeiro. Poções de dano curam mortos-vivos.'),
-    'campeao_morto': (None, 'O Rei da Cripta espera sentado no segundo andar das catacumbas. Ele não precisa ser provocado: ataca quem entrar na sala. Usa golpe sísmico e entra em fúria com metade da vida.\n\n'
+    'campeao_morto': (None, 'O Rei da Cripta guarda o trono no segundo andar das catacumbas. Ele não precisa ser provocado: ataca quem entrar na sala. Usa golpe sísmico e entra em fúria com metade da vida.\n\n'
                       'As colunas do salão protegem das flechas da guarda. Deixa o Emblema dos Mortos, a segunda marca de fora do pacto.'),
 
     'cartas': ('Como conseguir',
