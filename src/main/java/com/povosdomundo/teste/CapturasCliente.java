@@ -103,7 +103,7 @@ public final class CapturasCliente {
             new Tela("acampamento_1", () -> { }),
             new Tela("acampamento_alto", () -> servidor(p -> camera(p, 0, 46, -52, 0, 42))),
             new Tela("acampamento_arena", () -> servidor(p -> camera(p, 9, 5, -12, 37, 18))),
-            new Tela("acampamento_chao", () -> servidor(p -> camera(p, 0, 4, 16, 200, 8)))));
+            new Tela("acampamento_chao", () -> servidor(p -> camera(p, 0, 4, 16, 200, 8))));
 
     private static void naMao(net.minecraft.world.item.Item item) {
         Minecraft.getInstance().setScreen(null);

@@ -92,6 +92,7 @@ Arte: `python tools/arte/gerar_arte.py --previa previa.png` regenera modelos, te
 | 3 | Lizardfolk | Calças | Lança | Emblema Kobold |
 | 4 | Anões | Peitoral | Machado Rúnico | Emblema Lizardfolk |
 | 5 | Elfos | Capacete | Arco Élfico | Emblema Anão |
+| 6 | Orcs | (sem peça de set) | Machado Orc | Emblema Élfico |
 
 Os Emblemas têm **receita provisória** (esmeralda + 2 itens), só para teste. Ela sai quando os bosses existirem.
 
