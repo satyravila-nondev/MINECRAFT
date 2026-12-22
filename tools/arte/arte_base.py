@@ -85,6 +85,32 @@ FACES = ['north', 'south', 'east', 'west', 'up', 'down']
 # ===================================================================================
 #  Modelos 3D
 # ===================================================================================
+def ajustar_display(model):
+    """Poses das armas na diagonal: icone que preenche o espaco do inventario e tamanho certo na primeira pessoa."""
+    els = [e for e in model['elements'] if e.get('rotation', {}).get('axis') == 'z']
+    if not els:
+        return
+    pts = np.array([[e[a][0], e[b][1], e[c][2]] for e in els for a in ('from', 'to') for b in ('from', 'to') for c in ('from', 'to')], float) - 8
+    comprimento = np.ptp(pts[:, 1])
+    ang = np.radians(els[0]['rotation']['angle'])
+    pts = pts @ np.array([[np.cos(ang), -np.sin(ang), 0], [np.sin(ang), np.cos(ang), 0], [0, 0, 1]]).T
+    d = model['display']
+    rx, ry, rz = np.radians(d['gui']['rotation'])
+    X = np.array([[1, 0, 0], [0, np.cos(rx), -np.sin(rx)], [0, np.sin(rx), np.cos(rx)]])
+    Y = np.array([[np.cos(ry), 0, np.sin(ry)], [0, 1, 0], [-np.sin(ry), 0, np.cos(ry)]])
+    Z = np.array([[np.cos(rz), -np.sin(rz), 0], [np.sin(rz), np.cos(rz), 0], [0, 0, 1]])
+    tela = pts @ (X @ Y @ Z).T
+    lo, hi = tela.min(0), tela.max(0)
+    s = min(1.35, 15.6 / max(hi[0] - lo[0], hi[1] - lo[1]))
+    meio = (lo + hi) / 2 * s
+    d['gui']['scale'] = [round(float(s), 3)] * 3
+    d['gui']['translation'] = [round(float(-meio[0]), 2), round(float(-meio[1]), 2), 0]
+    p = round(float(np.interp(comprimento, [14, 22, 34], [0.58, 0.48, 0.42])), 2)
+    for lado in ('firstperson_righthand', 'firstperson_lefthand'):
+        d[lado]['scale'] = [p] * 3
+        d[lado]['translation'] = [-0.6, 3.4, -1.6]
+
+
 class Model3D:
     """Lista de cubos (elementos) no espaco 0-16 do Minecraft."""
 
@@ -159,6 +185,7 @@ class Model3D:
             if e['rotation']:
                 el["rotation"] = e['rotation']
             model["elements"].append(el)
+        ajustar_display(model)
         if extra_models:
             model.update(extra_models)
         with open(os.path.join(models_dir, self.name + '.json'), 'w') as fp:

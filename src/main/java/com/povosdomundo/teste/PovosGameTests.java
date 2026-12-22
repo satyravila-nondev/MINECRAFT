@@ -144,14 +144,18 @@ public class PovosGameTests {
     @GameTest(template = VAZIO, batch = "drops")
     public static void monstroDeixaCarta(GameTestHelper h) {
         double antes = CartasConfig.DROP_COMUM.get();
-        CartasConfig.DROP_COMUM.set(1.0D);
         try {
+          // o jogo pode reler o arquivo de config no meio do teste e voltar a chance normal: tenta algumas vezes
+          boolean caiu = false;
+          for (int i = 0; i < 5 && !caiu; i++) {
+            CartasConfig.DROP_COMUM.set(1.0D);
             Javali j = h.spawn(ModEntities.JAVALI.get(), new BlockPos(2, 2, 2));
             AABB area = j.getBoundingBox().inflate(4.0D);
             j.hurt(h.getLevel().damageSources().playerAttack(h.makeMockPlayer()), 1000.0F);
-            boolean caiu = h.getLevel().getEntitiesOfClass(ItemEntity.class, area).stream()
+            caiu = h.getLevel().getEntitiesOfClass(ItemEntity.class, area).stream()
                     .anyMatch(e -> e.getItem().getItem() instanceof CartaItem c && c.tipo() == TipoCarta.JAVALI);
-            igual(h, caiu, true, "carta do javali no chao");
+          }
+          igual(h, caiu, true, "carta do javali no chao");
         } finally {
             CartasConfig.DROP_COMUM.set(antes);
         }
