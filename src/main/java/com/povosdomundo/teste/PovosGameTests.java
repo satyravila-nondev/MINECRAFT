@@ -24,6 +24,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -641,9 +642,16 @@ public class PovosGameTests {
     }
 
     // ------------------------------------------------------------------ mortos-vivos
+    /** Tira as criaturas que sobraram de testes anteriores: elas entrariam na luta. */
+    private static void limpar(GameTestHelper h) {
+        AABB area = new AABB(h.absolutePos(BlockPos.ZERO)).inflate(64.0D);
+        for (Mob m : h.getLevel().getEntitiesOfClass(Mob.class, area)) m.discard();
+    }
+
     /** Hostis com quem encontram, em paz entre si, e o coveiro nao e alvo de ninguem. */
     @GameTest(template = VAZIO, batch = "mortos_hostis", timeoutTicks = 300)
     public static void mortosAtacamPovos(GameTestHelper h) {
+        limpar(h);
         ServerLevel level = h.getLevel();
         level.setDayTime(18000);
         var goblin = h.spawn(ModEntities.GOBLIN.get(), 1, 2, 1);
@@ -678,6 +686,7 @@ public class PovosGameTests {
     /** O Necromante ergue um Carnical, que ao cair nao deixa nada. */
     @GameTest(template = VAZIO, batch = "mortos_ritual", timeoutTicks = 400)
     public static void necromanteErgueMortos(GameTestHelper h) {
+        limpar(h);
         ServerLevel level = h.getLevel();
         level.setDayTime(18000);
         var golem = h.spawn(net.minecraft.world.entity.EntityType.IRON_GOLEM, 1, 2, 1);
@@ -772,6 +781,7 @@ public class PovosGameTests {
     /** O Curandeiro ergue o cajado e cura 8 de vida dos feridos do proprio povo, e so deles. */
     @GameTest(template = VAZIO, batch = "exilados_cura", timeoutTicks = 200)
     public static void curandeiroCuraAliados(GameTestHelper h) {
+        limpar(h);
         var vindicante = h.spawnWithNoFreeWill(ModEntities.WARRIORS.get(WarriorType.EXILADO_VINDICANTE).get(), new BlockPos(1, 2, 1));
         var morador = h.spawnWithNoFreeWill(ModEntities.EXILADO.get(), new BlockPos(3, 2, 1));
         var bruto = h.spawnWithNoFreeWill(ModEntities.WARRIORS.get(WarriorType.GOBLIN_BRUTO).get(), new BlockPos(1, 2, 3));
