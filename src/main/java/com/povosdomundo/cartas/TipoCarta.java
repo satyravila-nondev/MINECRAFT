@@ -60,7 +60,9 @@ public enum TipoCarta {
     LONE_DRUID(null),
     LICH(null),
     /** O Ender Dragon do jogo; a carta sai em jakiro/Jakiro. */
-    JAKIRO(null);
+    JAKIRO(null),
+    /** O boss final, chamado no altar. */
+    INVOCADOR(null);
 
     public final String id;
     @Nullable

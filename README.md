@@ -1,6 +1,14 @@
-# Povos do Mundo – v0.22.0 (Forge 1.20.1)
+# Povos do Mundo – v0.23.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.23.0:
+- O último inimigo: o Invoker, chamado no Overworld. 1.200 de vida, três orbes (Quas, Wex e Exort) e dez magias. A combinação das orbes avisa o que vem.
+- Três fases: magias de uma cor só; com 60% da vida, as dez, e o Tornado puxa o Meteoro; com 25%, duas seguidas.
+- História nova no livro e nas missões: os bosses da arena eram os deuses dos povos. O Lich conta a verdade ao ser vencido e deixa o Testemunho.
+- Altar dos Povos: com o Testemunho na mão e os 8 Emblemas na mochila, a céu aberto, chama o Invoker. Nada é gasto.
+- Prêmios: as três orbes, que viram o Cajado das Três Orbes (muralha, tornado e meteoro), e a carta do Invoker (53 no total).
+- Os Emblemas perderam a receita provisória: agora só os Campeões deixam.
+
 Novidades da v0.22.0:
 - Forja dos Povos: bloco novo que melhora armas, armaduras e o escudo do mod até o nível 5, com minérios. Receita: 3 ferros; cobre, bigorna,
   cobre; 3 ardósias profundas. A melhoria nunca falha e guarda cartas, encantamentos e raridade. A descrição do item mostra as estrelas.
@@ -202,7 +210,7 @@ Arte: `python tools/arte/gerar_arte.py --previa previa.png` regenera modelos, te
 | 7 | Mortos-vivos | (sem peça de set) | Montante da Tumba | Emblema Orc |
 | 8 | Exilados | (sem peça de set) | Lança de Prisma | Emblema dos Mortos |
 
-Os Emblemas têm **receita provisória** (esmeralda + 2 itens), só para teste. Ela sai quando os bosses existirem.
+Os Emblemas não têm receita: só os Campeões deixam. Cada Campeão vencido deixa um.
 
 Os valores de bônus e habilidades são ajustáveis em `config/povosdomundo-common.toml`, que é criado quando o jogo abre pela primeira vez.
 

@@ -29,6 +29,7 @@ import criaturas as CK
 import bosses as BO
 import jakiro as JK
 import forja as FO
+import altar as AT
 import cidades as CI                                      # noqa: E402
 import acampamento_orc as AO                              # noqa: E402
 import catacumbas_mortos as CM                            # noqa: E402
@@ -237,6 +238,7 @@ def gerar():
     out['arena'] = PA.gerar()
     PA.textos()
     FO.gerar()
+    AT.gerar()
     return out
 
 

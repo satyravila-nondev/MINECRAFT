@@ -2,7 +2,6 @@ package com.povosdomundo.entity.boss;
 
 import com.povosdomundo.ModItems;
 import com.povosdomundo.entity.anim.Golpe;
-import com.povosdomundo.portal.Arena;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -16,7 +15,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
@@ -29,7 +27,6 @@ import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
 
 /**
@@ -45,7 +42,7 @@ public class Lich extends BossDaArena {
 
     private enum Especial { NENHUM, CHAO, ESFERA, NOVA }
 
-    private static final double PERTO = 4.0D, IDEAL_MINIMO = 7.0D, IDEAL_MAXIMO = 14.0D, ALCANCE = 30.0D, BORDA = 25.0D, RAIO_NOVA = 5.0D;
+    private static final double PERTO = 4.0D, IDEAL_MINIMO = 7.0D, IDEAL_MAXIMO = 14.0D, ALCANCE = 30.0D, RAIO_NOVA = 5.0D;
     private static final float DANO_TIRO = 14.0F, DANO_ESFERA = 14.0F, DANO_NOVA = 12.0F;
     private static final int JUNTAR = 24;
 
@@ -72,7 +69,7 @@ public class Lich extends BossDaArena {
 
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(2, new Distancia());
+        this.goalSelector.addGoal(2, new MeiaDistancia(this, IDEAL_MINIMO, IDEAL_MAXIMO));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 24.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
@@ -248,61 +245,6 @@ public class Lich extends BossDaArena {
             }
         }
         if (relogio >= PREPARO * 2) acabar();
-    }
-
-    /** Fica a meia distancia: chega perto se o alvo sumiu de vista ou esta longe, recua se ele encosta. */
-    private final class Distancia extends Goal {
-
-        private int repensar = 0;
-
-        private Distancia() {
-            this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
-        }
-
-        @Override
-        public boolean canUse() {
-            return serve(getTarget());
-        }
-
-        @Override
-        public void start() {
-            setAggressive(true);
-            repensar = 0;
-        }
-
-        @Override
-        public void stop() {
-            setAggressive(false);
-            getNavigation().stop();
-        }
-
-        @Override
-        public boolean requiresUpdateEveryTick() {
-            return true;
-        }
-
-        @Override
-        public void tick() {
-            LivingEntity alvo = getTarget();
-            if (alvo == null || ocupado()) return;
-            getLookControl().setLookAt(alvo, 40.0F, 40.0F);
-            if (--repensar > 0) return;
-            repensar = 10;
-            double longe = distanceTo(alvo);
-            if (longe > IDEAL_MAXIMO || !hasLineOfSight(alvo)) {
-                getNavigation().moveTo(alvo, 1.0D);
-            } else if (longe < IDEAL_MINIMO) {
-                Vec3 fuga = position().subtract(alvo.position()).multiply(1.0D, 0.0D, 1.0D).normalize().scale(8.0D);
-                for (float a : new float[]{0.0F, 0.8F, -0.8F, 1.6F, -1.6F}) {
-                    Vec3 p = position().add(fuga.yRot(a));
-                    double dx = p.x - Arena.CENTRO.getX() - 0.5D, dz = p.z - Arena.CENTRO.getZ() - 0.5D;
-                    if (level().dimension() == Arena.DIMENSAO && dx * dx + dz * dz > BORDA * BORDA) continue;
-                    if (getNavigation().moveTo(p.x, p.y, p.z, 0.9D)) return;
-                }
-            } else {
-                getNavigation().stop();
-            }
-        }
     }
 
     @Override

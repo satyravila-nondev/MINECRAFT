@@ -32,6 +32,11 @@ import com.povosdomundo.entity.boss.Pudge;
 import com.povosdomundo.event.Atordoar;
 import com.povosdomundo.lugares.Chegada;
 import com.povosdomundo.lugares.Lugar;
+import com.povosdomundo.invocador.AltarPovosBlock;
+import com.povosdomundo.invocador.EspiritoForja;
+import com.povosdomundo.invocador.Feitico;
+import com.povosdomundo.invocador.Invocador;
+import com.povosdomundo.invocador.Magia;
 import com.povosdomundo.portal.Arena;
 import com.povosdomundo.portal.Chamado;
 import com.povosdomundo.portal.Moldura;
@@ -663,13 +668,13 @@ public class PovosGameTests {
             }
             igual(h, capitulo != null, true, "capitulo carregado pelo FTB Quests");
             var lista = (java.util.List<?>) capitulo.getClass().getMethod("getQuests").invoke(capitulo);
-            igual(h, lista.size(), 41, "missoes carregadas");
+            igual(h, lista.size(), 45, "missoes carregadas");
             int comDependencia = 0;
             for (Object q : lista) {
                 igual(h, ((java.util.Collection<?>) q.getClass().getMethod("getTasks").invoke(q)).isEmpty(), false, "tarefas da missao");
                 if ((boolean) q.getClass().getMethod("hasDependencies").invoke(q)) comDependencia++;
             }
-            igual(h, comDependencia, 39, "missoes ligadas a uma anterior");
+            igual(h, comDependencia, 44, "missoes ligadas a uma anterior");
             com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
         }
         h.succeed();
@@ -1822,6 +1827,220 @@ public class PovosGameTests {
                 }
                 default -> { }
             }
+        });
+    }
+
+    /** O altar explica o que falta e, com tudo na mao, faz o ritual e chama o Invoker, um por vez, sem gastar nada. */
+    @GameTest(template = VAZIO, batch = "invoker_altar", timeoutTicks = 400)
+    public static void altarChamaOInvoker(GameTestHelper h) {
+        limpar(h);
+        ServerLevel level = h.getLevel();
+        BlockPos b = pista(h), altar = b.offset(0, 0, 6);
+        level.setBlock(altar, com.povosdomundo.invocador.Altar.BLOCO.get().defaultBlockState(), 3);
+        var p = aventureiro(level);
+        p.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+        p.getInventory().clearContent();
+        ItemStack testemunho = new ItemStack(ModItems.TESTEMUNHO_LICH.get());
+        igual(h, AltarPovosBlock.tocar(level, altar, p, ItemStack.EMPTY).toString().contains("altar.povosdomundo.testemunho"), true, "pede o testemunho");
+        var emblemas = AltarPovosBlock.emblemas();
+        igual(h, emblemas.size(), 8, "oito emblemas");
+        for (var e : emblemas) {
+            igual(h, AltarPovosBlock.tocar(level, altar, p, testemunho).toString().contains("altar.povosdomundo.faltam"), true, "falta " + e);
+            p.getInventory().add(new ItemStack(e));
+            igual(h, level.getRecipeManager().byKey(new net.minecraft.resources.ResourceLocation(PovosDoMundo.MOD_ID, e.toString())).isPresent(), false, "emblema nao tem receita: " + e);
+        }
+        level.setBlock(altar.above(3), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+        igual(h, AltarPovosBlock.tocar(level, altar, p, testemunho).toString().contains("altar.povosdomundo.ceu"), true, "pede ceu aberto");
+        level.setBlock(altar.above(3), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        igual(h, AltarPovosBlock.tocar(level, altar, p, testemunho).toString().contains("altar.povosdomundo.comecou"), true, "comeca");
+        igual(h, AltarPovosBlock.tocar(level, altar, p, testemunho).toString().contains("altar.povosdomundo.ocupado"), true, "um ritual por vez");
+        igual(h, emblemas.stream().allMatch(e -> p.getInventory().hasAnyMatching(s -> s.is(e))), true, "nada e gasto");
+        boolean[] fim = {false};
+        h.onEachTick(() -> {
+            if (fim[0]) return;
+            var bosses = level.getEntitiesOfClass(Invocador.class, new AABB(altar).inflate(24.0D));
+            if (bosses.isEmpty()) return;
+            fim[0] = true;
+            igual(h, bosses.size(), 1, "um so");
+            igual(h, bosses.get(0).acordado(), false, "chega sem atacar");
+            igual(h, bosses.get(0).getMaxHealth(), 1200.0F, "vida");
+            igual(h, AltarPovosBlock.tocar(level, altar, p, testemunho).toString().contains("altar.povosdomundo.ocupado"), true, "um boss por vez");
+            bosses.get(0).discard();
+            p.getInventory().clearContent();
+            level.removeBlock(altar, false);
+            h.succeed();
+        });
+    }
+
+    /** Cada uma das dez magias faz o que promete, as fases vem na hora certa e o Tornado puxa o Meteoro. */
+    @GameTest(template = VAZIO, batch = "invoker_magias", timeoutTicks = 3000)
+    public static void dezMagiasDoInvoker(GameTestHelper h) {
+        limpar(h);
+        ServerLevel level = h.getLevel();
+        BlockPos b = pista(h);
+        for (BlockPos q : BlockPos.betweenClosed(b.offset(-12, -1, -12), b.offset(12, -1, 26))) level.setBlock(q, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+        java.util.Set<Integer> codigos = new java.util.HashSet<>();
+        for (Feitico f : Feitico.values()) {
+            codigos.add(f.codigo());
+            for (int i = 0; i < 3; i++) igual(h, Feitico.orbe(f.codigo(), i), f.orbe(i), "orbe " + i + " de " + f);
+        }
+        igual(h, codigos.size(), 10, "dez combinacoes diferentes");
+        Invocador boss = ModEntities.INVOCADOR.get().create(level);
+        boss.setNoAi(true);
+        boss.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+        level.addFreshEntity(boss);
+        var porco = porco(level, b.offset(0, 0, 8));
+        AABB perto = new AABB(b).inflate(40.0D);
+        var regen = net.minecraft.world.effect.MobEffects.REGENERATION;
+        var lento = net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN;
+        int[] vez = {0}, etapa = {0};
+        h.onEachTick(() -> {
+            if (etapa[0] < 0) return;
+            boss.setTarget(porco);
+            porco.setHealth(Math.max(porco.getHealth(), 500.0F));
+            if (vez[0] < 10) {
+                Feitico f = Feitico.values()[vez[0]];
+                if (etapa[0] == 0) {
+                    level.getEntitiesOfClass(Magia.class, perto).forEach(Magia::discard);
+                    boss.setHealth(1200.0F);
+                    boss.teleportTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D);
+                    porco.removeAllEffects();
+                    porco.clearFire();
+                    porco.setHealth(1000.0F);
+                    porco.setDeltaMovement(0.0D, 0.0D, 0.0D);
+                    porco.teleportTo(b.getX() + 0.5D, b.getY(), b.getZ() + 8.5D);
+                    if (f == Feitico.PULSO) porco.addEffect(new net.minecraft.world.effect.MobEffectInstance(regen, 2000));
+                    boss.comecar(f);
+                    igual(h, boss.orbe(0) == f.orbe(0) && boss.orbe(2) == f.orbe(2) && boss.conjura(), true, "as orbes avisam " + f);
+                    etapa[0] = 1;
+                    return;
+                }
+                if (boss.conjurando() == f) return;
+                if (f == Feitico.MURALHA) porco.teleportTo(b.getX() + 0.5D, b.getY(), b.getZ() + 6.0D);      // em cima da parede
+                boolean feito = switch (f) {
+                    case ESTALO -> {
+                        porco.invulnerableTime = 0;
+                        porco.hurt(level.damageSources().mobAttack(boss), 2.0F);
+                        yield Invocador.noEstalo(porco) && Atordoar.atordoado(porco);
+                    }
+                    case FANTASMA -> {
+                        if (!boss.isInvisible()) yield false;
+                        boss.invulnerableTime = 0;
+                        boss.hurt(level.damageSources().mobAttack(porco), 5.0F);
+                        igual(h, boss.isInvisible(), false, "um golpe revela");
+                        yield true;
+                    }
+                    case MURALHA -> porco.hasEffect(lento) && porco.getEffect(lento).getAmplifier() == 3;
+                    case PULSO -> !porco.hasEffect(regen);
+                    case TORNADO -> porco.getDeltaMovement().y > 0.3D || porco.getY() > b.getY() + 1.0D;
+                    case PRONTIDAO -> boss.getAttributeBaseValue(Attributes.MOVEMENT_SPEED) > 0.4D;
+                    case RAIO, METEORO -> porco.isOnFire() && porco.getHealth() < 985.0F;
+                    case FORJADOS -> level.getEntitiesOfClass(EspiritoForja.class, perto).size() == 2;
+                    case EXPLOSAO -> porco.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS);
+                };
+                if (!feito) return;
+                igual(h, boss.fase(), 1, "ainda na fase 1");
+                vez[0]++;
+                etapa[0] = 0;
+                return;
+            }
+            switch (etapa[0]) {
+                case 0 -> {      // fase 2: o tornado puxa o meteoro
+                    level.getEntitiesOfClass(Magia.class, perto).forEach(Magia::discard);
+                    porco.setDeltaMovement(0.0D, 0.0D, 0.0D);
+                    porco.teleportTo(b.getX() + 0.5D, b.getY(), b.getZ() + 8.5D);
+                    boss.teleportTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D);
+                    boss.setHealth(700.0F);
+                    etapa[0] = 1;
+                }
+                case 1 -> {
+                    if (!boss.emFuria()) return;
+                    igual(h, boss.fase(), 2, "fase 2 com 60%");
+                    boss.comecar(Feitico.TORNADO);
+                    etapa[0] = 2;
+                }
+                case 2 -> {
+                    if (level.getEntitiesOfClass(Magia.class, perto, m -> m.tipo() == Magia.Tipo.METEORO).isEmpty()) return;
+                    boss.setHealth(299.0F);
+                    igual(h, boss.fase(), 3, "fase 3 com 25%");
+                    boss.hurt(level.damageSources().fellOutOfWorld(), 100000.0F);
+                    igual(h, boss.isDeadOrDying(), true, "caiu");
+                    etapa[0] = 3;
+                }
+                default -> {
+                    if (!boss.isRemoved()) return;
+                    igual(h, level.getEntitiesOfClass(EspiritoForja.class, perto).size(), 0, "os espiritos somem com ele");
+                    etapa[0] = -1;
+                    level.getEntitiesOfClass(Magia.class, perto).forEach(Magia::discard);
+                    level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, perto).forEach(net.minecraft.world.entity.Entity::discard);
+                    porco.discard();
+                    h.succeed();
+                }
+            }
+        });
+    }
+
+    /** Orbes, carta e testemunho garantidos, receitas, e o cajado que solta a magia de cada orbe sem ferir o dono. */
+    @GameTest(template = VAZIO, batch = "invoker_premios", timeoutTicks = 600)
+    public static void premiosDoInvoker(GameTestHelper h) {
+        limpar(h);
+        ServerLevel level = h.getLevel();
+        BlockPos b = pista(h);
+        for (Mob boss : new Mob[]{ModEntities.INVOCADOR.get().create(level), ModEntities.LICH.get().create(level)}) {
+            boss.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+            var dados = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, boss)
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, new net.minecraft.world.phys.Vec3(b.getX(), b.getY(), b.getZ()))
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.DAMAGE_SOURCE, level.damageSources().generic())
+                    .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.ENTITY);
+            var itens = level.getServer().getLootData().getLootTable(boss.getLootTable()).getRandomItems(dados);
+            var esperados = boss instanceof Invocador ? new net.minecraft.world.item.Item[]{ModItems.ORBE_QUAS.get(), ModItems.ORBE_WEX.get(), ModItems.ORBE_EXORT.get(), Cartas.item(TipoCarta.INVOCADOR, NivelCarta.BOSS)}
+                    : new net.minecraft.world.item.Item[]{ModItems.TESTEMUNHO_LICH.get()};
+            for (var e : esperados) igual(h, itens.stream().filter(s -> s.is(e)).mapToInt(ItemStack::getCount).sum(), 1, "deixa " + e);
+        }
+        for (String r : new String[]{"altar_povos", "cajado_invocador"}) {
+            igual(h, level.getRecipeManager().byKey(new net.minecraft.resources.ResourceLocation(PovosDoMundo.MOD_ID, r)).isPresent(), true, "receita de " + r);
+        }
+        var p = aventureiro(level);
+        p.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 25.0F);
+        p.removeAllEffects();
+        ItemStack cajado = new ItemStack(ModItems.CAJADO_INVOCADOR.get());
+        p.setItemSlot(EquipmentSlot.MAINHAND, cajado);
+        Mob orc = orcParado(level, b.offset(0, 0, 4));
+        orc.setTarget(p);
+        float vp = p.getHealth();
+        int[] etapa = {0};
+        h.onEachTick(() -> {
+            if (etapa[0] < 0) return;
+            int i = etapa[0] / 2;
+            if (etapa[0] % 2 == 0) {
+                level.getEntitiesOfClass(Magia.class, new AABB(b).inflate(60.0D)).forEach(Magia::discard);
+                orc.removeAllEffects();
+                orc.clearFire();
+                orc.setHealth(1000.0F);
+                orc.setDeltaMovement(0.0D, 0.0D, 0.0D);
+                orc.teleportTo(b.getX() + 0.5D, b.getY(), b.getZ() + 4.5D);
+                orc.setTarget(p);
+                p.getCooldowns().removeCooldown(cajado.getItem());
+                igual(h, com.povosdomundo.item.CajadoInvocadorItem.orbe(cajado).ordinal(), i, "orbe acesa");
+                cajado.use(level, p, net.minecraft.world.InteractionHand.MAIN_HAND);
+                igual(h, p.getCooldowns().isOnCooldown(cajado.getItem()), true, "entra em espera");
+                etapa[0]++;
+                return;
+            }
+            orc.setTarget(p);
+            if (orc.getHealth() >= 1000.0F) return;
+            igual(h, p.getHealth(), vp, "nao fere o dono");
+            p.setShiftKeyDown(true);
+            p.getCooldowns().removeCooldown(cajado.getItem());
+            cajado.use(level, p, net.minecraft.world.InteractionHand.MAIN_HAND);
+            p.setShiftKeyDown(false);
+            if (++etapa[0] < 6) return;
+            etapa[0] = -1;
+            igual(h, com.povosdomundo.item.CajadoInvocadorItem.orbe(cajado).ordinal(), 0, "volta para a primeira");
+            level.getEntitiesOfClass(Magia.class, new AABB(b).inflate(60.0D)).forEach(Magia::discard);
+            orc.discard();
+            h.succeed();
         });
     }
 

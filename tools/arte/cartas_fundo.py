@@ -946,7 +946,57 @@ def jakiro():
     return t.im
 
 
-BOSSES = {'pudge': pudge, 'axe': axe, 'mirana': mirana, 'lone_druid': lone_druid, 'lich': lich, 'jakiro': jakiro}
+def invocador():
+    """Campo aberto sob tempestade: circulo de pedras, o altar aceso e o ceu rasgado pelos tres elementos."""
+    t = Tela(ceu('120A2A', '3A1E62', '8A4A9E'), 77)
+    t.brilho(24, 30, 80, '2E8CE0', .75); t.brilho(128, 20, 70, 'A04CF0', .8); t.brilho(236, 34, 84, 'F0701A', .8)
+    t.nevoa(30, 18, '2A1A48', .7); t.nevoa(66, 14, '5A3A80', .45)
+
+    def raios(d):
+        for x0, y0, passos, cor in ((30, 0, 15, (190, 232, 255, 255)), (122, 0, 11, (236, 206, 255, 255)), (222, 0, 14, (255, 214, 150, 255))):
+            x, y = x0, y0
+            for k in range(passos):
+                nx, ny = x + int(t.rnd.integers(-9, 10)), y + int(t.rnd.integers(5, 10))
+                d.line((x, y, nx, ny), fill=cor, width=2 if k < passos // 2 else 1)
+                if k % 4 == 2:
+                    d.line((nx, ny, nx + int(t.rnd.integers(-16, 17)), ny + 9), fill=cor[:3] + (170,))
+                x, y = nx, ny
+    t.camada(raios)
+
+    def morros(d):
+        d.polygon([(0, 128), (34, 108), (70, 122), (112, 104), (150, 120), (196, 102), (232, 118), (256, 108), (256, 172), (0, 172)], fill=(44, 26, 70, 255))
+        for x, h in ((10, 20), (52, 16), (88, 14), (176, 16), (216, 22), (246, 16)):
+            pinheiro(d, x, 128, h + 8, (30, 18, 52, 255))
+    t.camada(morros); t.chao(132, '5A6E4A', '1C2A2A')
+
+    def pedras(d):
+        for x, y, l, a, cor in ((22, 152, 9, 62, (116, 196, 248)), (58, 144, 7, 46, (123, 192, 67)), (92, 140, 5, 32, (217, 128, 58)), (164, 140, 5, 32, (208, 72, 74)), (198, 144, 7, 46, (154, 108, 224)), (234, 152, 9, 62, (255, 166, 56))):
+            d.polygon([(x - l, y), (x - l + 2, y - a), (x + 1, y - a - 5), (x + l - 1, y - a + 2), (x + l, y)], fill=(74, 66, 96, 255), outline=(28, 22, 44, 255))
+            d.polygon([(x - l + 1, y), (x - l + 3, y - a + 1), (x - l + 5, y - a), (x - l // 2, y)], fill=(128, 116, 156, 255))
+            for k in range(3):
+                yy = y - a + 12 + k * (a // 4)
+                d.line((x - 1, yy, x + 2, yy + 3), fill=cor + (255,)); d.line((x + 2, yy + 3, x - 1, yy + 6), fill=cor + (255,))
+    t.camada(pedras)
+    for x, y, c in ((22, 118, '3A9CE8'), (234, 118, 'F08020')):
+        t.brilho(x, y, 26, c, .4)
+
+    def circulo(d):
+        d.ellipse((58, 146, 198, 170), outline=(214, 160, 255, 255), width=2); d.ellipse((76, 150, 180, 167), outline=(255, 240, 255, 200))
+        for k in range(8):
+            a = np.pi * 2 * k / 8; x, y = 128 + 64 * np.cos(a), 158 + 10 * np.sin(a)
+            gema(d, int(x), int(y), 3, rgb(('7BC043', 'D9803A', '3FB8A0', 'D0484A', '9A6CE0', 'E09060', '58C8C8', '6C88F0')[k]))
+    t.camada(circulo); t.brilho(128, 158, 56, 'B060FF', .5)
+
+    def faiscas(d):
+        for k in range(120):
+            x, y = int(t.rnd.integers(0, CW)), int(t.rnd.integers(30, 168))
+            cor = (190, 236, 255, 255) if x < 86 else (232, 190, 255, 255) if x < 170 else (255, 206, 120, 255)
+            d.rectangle((x, y, x + k % 2, y + k % 2), fill=cor)
+    t.camada(faiscas)
+    return t.im
+
+
+BOSSES = {'pudge': pudge, 'axe': axe, 'mirana': mirana, 'lone_druid': lone_druid, 'lich': lich, 'jakiro': jakiro, 'invocador': invocador}
 CENARIOS = {'goblin': goblin, 'kobold': kobold, 'lizardfolk': lizardfolk, 'anao': anao, 'elfo': elfo, 'orc': orc, 'morto': morto, 'exilado': exilado}
 COR_POVO = {'goblin': '4E8A2E', 'kobold': 'C66B2C', 'lizardfolk': '2B8B79', 'anao': 'A23032', 'elfo': '5A3C9C', 'orc': '6E3A1E', 'morto': '2A6A6E', 'exilado': '3A4C9A'}
 

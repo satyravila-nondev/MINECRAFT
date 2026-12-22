@@ -22,7 +22,7 @@ INTERFACE = {
               T + 'carta_unica': 'Efeito único',
               T + 'capitulo.comeco': 'O começo', T + 'capitulo.goblin': 'Goblins', T + 'capitulo.kobold': 'Kobolds',
               T + 'capitulo.lizardfolk': 'Lizardfolk', T + 'capitulo.anao': 'Anões', T + 'capitulo.elfo': 'Elfos',
-              T + 'capitulo.orc': 'Orcs', T + 'capitulo.morto': 'Mortos-vivos', T + 'capitulo.exilado': 'Exilados', T + 'capitulo.arena': 'A arena',
+              T + 'capitulo.orc': 'Orcs', T + 'capitulo.morto': 'Mortos-vivos', T + 'capitulo.exilado': 'Exilados', T + 'capitulo.fim': 'O último inimigo', T + 'capitulo.arena': 'A arena',
               T + 'capitulo.cartas': 'Cartas'},
     'en_us': {'item.povosdomundo.livro_dos_povos': 'Book of the Peoples',
               'tooltip.povosdomundo.livro_dos_povos': 'All about the peoples, the creatures and the cards.',
@@ -30,21 +30,21 @@ INTERFACE = {
               T + 'carta_unica': 'Unique effect',
               T + 'capitulo.comeco': 'The beginning', T + 'capitulo.goblin': 'Goblins', T + 'capitulo.kobold': 'Kobolds',
               T + 'capitulo.lizardfolk': 'Lizardfolk', T + 'capitulo.anao': 'Dwarves', T + 'capitulo.elfo': 'Elves',
-              T + 'capitulo.orc': 'Orcs', T + 'capitulo.morto': 'Undead', T + 'capitulo.exilado': 'Exiles', T + 'capitulo.arena': 'The arena',
+              T + 'capitulo.orc': 'Orcs', T + 'capitulo.morto': 'Undead', T + 'capitulo.exilado': 'Exiles', T + 'capitulo.arena': 'The arena', T + 'capitulo.fim': 'The last enemy',
               T + 'capitulo.cartas': 'Cards'},
 }
 
-ABERTURA = ('Cinco povos já foram aliados. Hoje, cada um vive atrás da própria muralha. Fora delas andam os que nunca assinaram nada.\n\n'
-            'Este livro reúne o que os viajantes aprenderam sobre eles: onde moram, o que temem e como vencer seus Campeões.\n\n'
+ABERTURA = ('Oito povos dividem este mundo e nenhum confia no outro. Todos contam a mesma história: um portal se abriu, um portal se fechou, e a culpa foi do vizinho.\n\n'
+            'Este livro reúne o que os viajantes aprenderam: onde cada povo mora, o que teme e como vencer seu Campeão.\n\n'
             'Escolha um capítulo ao lado.')
 
 # id -> (titulo, texto)
 PAGINAS = {
     'pacto': ('O Pacto Quebrado',
-              'Há muito tempo, os cinco povos assinaram um pacto e construíram juntos um portal. Cada um gravou nele a sua marca.\n\n'
-              'Do outro lado havia algo que ninguém esperava. O portal foi desfeito, as marcas foram divididas e os povos passaram a culpar uns aos outros.\n\n'
-              'Hoje cada Campeão guarda um Emblema, a parte do pacto que coube ao seu povo. Quem reunir os cinco poderá mexer no que foi enterrado.\n\n'
-              'Mas a moldura tinha lugar para mais três marcas. Há povos que ficaram de fora do pacto, e eles não esqueceram.'),
+              'Antes das muralhas, cada povo tinha um deus que andava entre eles. Cinco povos assinaram um pacto e construíram juntos um portal, com lugar para oito marcas.\n\n'
+              'Um dia os deuses atravessaram e o portal se partiu atrás deles. Os povos tentaram trazê-los de volta e falharam. Ninguém viu quem o quebrou, então cada um culpou o vizinho.\n\n'
+              'Sem deuses, os povos escolheram Campeões. Cada Campeão guarda um Emblema, a marca do seu povo na moldura.\n\n'
+              'Quem reunir os oito poderá atravessar e perguntar aos deuses o que aconteceu.'),
     'jornada': ('A jornada',
                 'Os povos ficam mais fortes nesta ordem:\n\n1. Goblins\n2. Kobolds\n3. Lizardfolk\n4. Anões\n5. Elfos\n6. Orcs\n7. Mortos-vivos\n8. Exilados\n\n'
                 'O Emblema de um povo libera as receitas do seguinte. Vença o Campeão goblin para forjar as peças kobold, e assim por diante.\n\n'
@@ -73,7 +73,7 @@ PAGINAS = {
               '§lNível 5§r\n1 netherita e 5 diamantes\n+50% ou +2\n\n'
               'Nos arcos, o dano vai para as flechas. O escudo ganha durabilidade: 25% por nível.'),
     'arena': ('A arena',
-              'O portal leva a uma ilha no vazio, com cinco portões lacrados em volta de uma praça. Cada selo guarda alguém, e só responde a quem venceu o anterior.\n\n'
+              'O portal leva a uma ilha no vazio, com cinco portões lacrados em volta de uma praça. Cada selo guarda um deus esquecido, e só responde a quem venceu o anterior.\n\n'
               '§lAcordar um boss§r\nEncoste um Emblema no selo. Ele não é gasto, e você pode lutar de novo quando quiser. Só um boss fica de pé por vez.\n\n'
               'A vitória vale para todos que estiverem na luta.\n\n'
               'Nada se quebra nem se constrói ali. Quem cai da ilha volta ao centro, machucado. O portal ao sul leva de volta ao lugar de onde você veio.'),
@@ -157,36 +157,65 @@ PAGINAS = {
     'campeao_exilado': (None, 'O Comandante pousou a nave quebrada e salvou quem estava dentro. Desde então não sai da ponte. É o Campeão com mais vida. Usa golpe sísmico e entra em fúria com metade dela.\n\n'
                         'Afaste-o dos curandeiros. Deixa o Emblema dos Exilados, a última marca da moldura.'),
 
-    'pudge': (None, 'Era o açougueiro da cidade que ficava do outro lado. Quando o portal foi fechado, a comida acabou. Ele não parou de trabalhar.\n\n'
+    'pudge': (None, 'Foi o deus dos goblins, que nunca passavam fome perto dele. Preso do outro lado, a comida acabou. Ele não parou de trabalhar.\n\n'
               '§lGancho§r\nGira a corrente antes de lançar. Ande para o lado, levante o escudo ou fique atrás de um pilar.\n\n'
               '§lNuvem§r\nDe perto, solta um gás que envenena e deixa lento. Recue até passar. Leite ajuda.\n\n'
               '§lFúria§r\nCom metade da vida fica rápido e morde quem o gancho trouxer, recuperando vida. Bata nele para se soltar.\n\n'
               'Deixa sempre a carta dele e 2 ou 3 Elos Malditos, que forjam o Cutelo e o Gancho do Açougueiro.'),
-    'axe': (None, 'Ninguém o trancou. Ele ouviu dizer que atrás do portão ficavam os piores inimigos dos dois mundos, entrou e fechou a porta por dentro.\n\n'
+    'axe': (None, 'Foi o deus dos orcs e nunca recusou um desafio. Alguém disse a ele que atrás do portão estavam os piores inimigos dos dois mundos. Ele entrou correndo.\n\n'
             '§lProvocação§r\nErgue os braços e grita. Quem estiver perto e à vista é arrastado até ele por 3 segundos. Afaste-se antes do grito ou use um pilar.\n\n'
             '§lGiro§r\nA cada 4 golpes que leva de perto, gira o machado. Quando soltar faíscas, falta um: recue. Flechas não contam.\n\n'
             '§lExecução§r\nSe você tiver menos de 30% da vida, ele salta para acabar com a luta. Saia de baixo, cure-se ou levante o escudo.\n\n'
             '§lFúria§r\nCom metade da vida corre mais, grita mais vezes e gira a cada 3 golpes.\n\n'
             'Deixa sempre a carta dele e 2 ou 3 Lascas Rubras, que forjam o Machado do Redemoinho e a Machadinha do Provocador.'),
-    'mirana': (None, 'Guardava as estradas entre os dois mundos à noite. Quando o portal foi fechado, ela estava do lado errado, e as estrelas daqui não são as dela.\n\n'
+    'mirana': (None, 'Foi a deusa dos elfos e guardava as estradas à noite. Quando o portal se partiu, ela estava do lado errado, e as estrelas de lá não são as dela.\n\n'
                '§lRonda§r\nCavalga em volta de você, atirando. Use os pilares e leve um arco.\n\n'
                '§lSalto§r\nSe alguém encosta, o felino se abaixa e salta para o outro lado da praça. Depois do salto ele cansa: corra atrás e bata.\n\n'
                '§lFlecha da lua§r\nEla para e mira. Quando a linha acender no ar, saia dela. Atordoa, e quanto mais longe você estiver, mais dói. O escudo segura.\n\n'
                '§lFúria§r\nCom metade da vida atira 3 flechas em leque e salta mais vezes.\n\n'
                'Deixa sempre a carta dela e 2 ou 3 Fragmentos Lunares, que forjam o Arco da Lua e a Lança do Luar.'),
-    'lone_druid': (None, 'Era o guardião da floresta que ligava os dois lados. A floresta secou quando o portal fechou. Sobraram ele, o urso e a raiva.\n\n'
+    'lone_druid': (None, 'Foi o deus dos anões e ensinou a eles que montanha também é bicho. Preso longe de casa, sobraram ele, o urso e a raiva.\n\n'
                    '§lUrso§r\nLuta ao lado dele e investe em linha reta depois de rugir. Derrube o urso: o druida sente a dor, perde vida e fica parado por 3 segundos. Depois de um tempo ele chama outro.\n\n'
                    '§lRaízes§r\nErgue os braços e o chão racha embaixo de você. Saia do círculo em 1 segundo ou fica preso.\n\n'
                    '§lForma de urso§r\nCom metade da vida ele mesmo vira urso, maior e mais rápido. Não chama mais ninguém, mas o urso que estiver de pé continua lutando.\n\n'
                    'Deixa sempre a carta dele e 2 ou 3 Garras Ancestrais, que forjam o Cajado do Urso e as Garras do Urso.'),
-    'lich': (None, 'Foi ele quem fechou o portal. Os cinco povos assinaram o pacto, mas quem segurou a pena foi ele. Desde então espera, no frio, que alguém venha reclamar.\n\n'
+    'lich': (None, 'Foi o deus dos mortos-vivos, e os povos juram que foi ele quem fechou o portal. Ele nunca respondeu. Diz que só fala com quem conseguir vencê-lo.\n\n'
              '§lChão gelado§r\nUm anel branco aparece embaixo de você. Saia antes de ele fechar ou fica preso. O gelo continua liso por 8 segundos.\n\n'
              '§lEsfera§r\nPersegue e ricocheteia de jogador em jogador, cada vez mais rápida. Bata nela ou acerte uma flecha para mandá-la de volta: é o que mais dói nele. Pilares também a quebram.\n\n'
              '§lNova§r\nNão fique colado nele: o gelo estoura e empurra.\n\n'
              '§lFúria§r\nCom metade da vida congela também o chão em volta dele, e a esfera ricocheteia mais.\n\n'
-             'Deixa sempre a carta dele e 2 ou 3 Corações Gélidos, que forjam o Cajado do Inverno e a Foice da Geada.'),
+             'Deixa sempre a carta dele e 2 ou 3 Corações Gélidos, que forjam o Cajado do Inverno e a Foice da Geada. Deixa também o Testemunho do Lich.'),
 
-    'jakiro': (None, 'No Fim, onde o jogo guardava um dragão, moram dois no mesmo corpo. Uma cabeça nasceu do fogo e a outra do gelo, e as duas discordam de tudo, menos de você.\n\n'
+    'testemunho': ('O Testemunho do Lich',
+                   '"Eu não fechei portal nenhum. Eu estava do lado de cá quando ele quebrou, como os outros.\n\n'
+                   'Havia um mago que os povos nunca escolheram para nada. Ele sabia dez magias e queria um templo só dele. Chamou cada um de nós para atravessar, com uma mentira diferente. Depois partiu a moldura.\n\n'
+                   'Achou que, sem deuses, os povos iriam até ele. Eles escolheram Campeões. Então ele se sentou para esperar que se matassem.\n\n'
+                   'Vocês o chamam de Invoker. Ele ainda está no mundo de vocês e não resiste a uma plateia: junte os oito Emblemas em um altar, a céu aberto, leia isto em voz alta e ele virá."'),
+    'altar': ('O Altar dos Povos',
+              'Receita: ouro, bloco de ametista e ouro em cima; netherita no meio; ardósia polida em volta e embaixo.\n\n'
+              '§lChamar§r\nPonha o altar no mundo normal, a céu aberto. Com o Testemunho do Lich na mão e os 8 Emblemas na mochila, clique nele com o botão direito. Nada é gasto, e você pode chamar de novo depois.\n\n'
+              '§lOnde§r\nEscolha um campo plano e longe de casa. As magias dele não quebram blocos, mas a luta se espalha por uns 40 blocos. Pedras e árvores servem de abrigo.\n\n'
+              'Se todos forem embora, ele também vai. É só chamar de novo.'),
+    'invocador': (None, 'Quebrou o portal, prendeu os deuses e deixou os povos brigarem. Só queria ser o escolhido.\n\n'
+                  '§lAs orbes§r\nTrês orbes giram em volta dele. Antes de cada magia elas trocam de cor e sobem. Azul é Quas, o gelo. Roxo é Wex, a tempestade. Laranja é Exort, o fogo. A combinação diz o que vem: veja a página As dez magias.\n\n'
+                  '§lFase 1§r\nUsa só as magias de uma cor, uma por vez.\n\n'
+                  '§lFase 2§r\nCom 60% da vida, usa as dez. Se o Tornado pegar você, o Meteoro vem logo atrás: corra ao cair.\n\n'
+                  '§lFase 3§r\nCom 25%, solta duas magias seguidas, e o Raio Solar cai em todos ao mesmo tempo.\n\n'
+                  'Ele foge de perto. Leve um arco e guarde o fôlego para depois das magias.\n\n'
+                  'Deixa sempre a carta dele e as três orbes, que forjam o Cajado das Três Orbes.'),
+    'magias': ('As dez magias',
+               '§l3 azuis: Estalo Gélido§r\nPor 5 segundos, cada golpe trava você. Fuja.\n\n'
+               '§l2 azuis, 1 roxa: Andar Fantasma§r\nSome. Siga a neve no chão e bata.\n\n'
+               '§l2 azuis, 1 laranja: Muralha de Gelo§r\nDê a volta.\n\n'
+               '§l3 roxas: Pulso§r\nSaia do círculo. Tira a comida e os efeitos bons.\n\n'
+               '§l2 roxas, 1 azul: Tornado§r\nAnda reto. Vá para o lado.\n\n'
+               '§l2 roxas, 1 laranja: Prontidão§r\nEle fica rápido. Use o escudo.\n\n'
+               '§l3 laranjas: Raio Solar§r\nSaia do círculo em 1 segundo.\n\n'
+               '§l2 laranjas, 1 azul: Espíritos§r\nDois blazes pequenos. Derrube logo.\n\n'
+               '§l2 laranjas, 1 roxa: Meteoro§r\nCai e rola para a frente. Vá para o lado.\n\n'
+               '§lUma de cada: Explosão§r\nOnda que empurra e enfraquece. Fique atrás de um bloco.'),
+
+    'jakiro': (None, 'No Fim, onde o jogo guardava um dragão, moram dois no mesmo corpo. Uma cabeça nasceu do fogo e a outra do gelo, e as duas discordam de tudo, menos de você.\n\nFoi deus de dois povos: a cabeça de fogo cuidava dos kobolds e a de gelo, dos lizardfolk.\n\n'
                'O caminho até ele é o de sempre: olhos do End, a fortaleza e o portal. Os cristais das torres o curam: quebre-os primeiro.\n\n'
                '§lSopro§r\nPousado, sopra uma cabeça de cada vez. O fogo deixa você em chamas. O gelo prende os pés e congela. Saia da nuvem.\n\n'
                '§lBolas§r\nVoando, cospe magma ou gelo. A nuvem que fica no chão tem o mesmo elemento da bola.\n\n'
@@ -214,7 +243,7 @@ PAGINAS = {
                        'Anão: fura parte da armadura\nElfo: 15% de chance de curar meio coração\nOrc: até +30% de dano ao perder vida\nMorto-vivo: cura 1 coração por inimigo derrotado\nExilado: -25% de dano recebido com pouca vida'),
     'cartas_boss': ('Cartas de Boss',
                     'Cada boss da arena deixa sempre a sua carta. Não podem ser fundidas e encaixam em armas.\n\n'
-                    'Pudge: 20% de chance de puxar o alvo e deixá-lo lento. Combina bem com arcos.\n\nAxe: derruba na hora quem está com menos de 15% da vida. Não vale para jogadores nem bosses.\n\nMirana: a mais de 15 blocos, 25% de chance de atordoar por 2 segundos. Não vale para bosses.\n\nLone Druid: 8% de chance por golpe de chamar um urso que luta com você por 15 segundos.\n\nLich: cada golpe deixa lentos o alvo e os monstros colados nele.\n\nJakiro: cada golpe queima por 4 segundos ou gela e deixa lento, metade das vezes cada um.'),
+                    'Pudge: 20% de chance de puxar o alvo e deixá-lo lento. Combina bem com arcos.\n\nAxe: derruba na hora quem está com menos de 15% da vida. Não vale para jogadores nem bosses.\n\nMirana: a mais de 15 blocos, 25% de chance de atordoar por 2 segundos. Não vale para bosses.\n\nLone Druid: 8% de chance por golpe de chamar um urso que luta com você por 15 segundos.\n\nLich: cada golpe deixa lentos o alvo e os monstros colados nele.\n\nJakiro: cada golpe queima por 4 segundos ou gela e deixa lento, metade das vezes cada um.\n\nInvoker: 15% de chance por golpe de soltar um elemento: o gelo prende, a tempestade joga para o alto e o fogo queima.'),
 }
 DESCRICAO = {
     'DANO': 'mais dano por golpe ou flecha', 'PERFURACAO': 'ignora parte da armadura', 'VELOCIDADE_ATAQUE': 'golpes mais rápidos, só corpo a corpo',
@@ -345,9 +374,9 @@ POVOS = [   # id, cidade, nome no plural, inimigo, nome do inimigo, chegada, sob
      'Os trolls quebram o que os anões constroem. De dia eles ficam fracos.',
      'O Senhor da Forja fez a moldura do portal com as próprias mãos. Leve uma arma que perfure armadura.'),
     ('elfo', 'elfos', 'Elfos', 'ent', 'Ents Corrompidos',
-     'Falta uma marca. Os elfos foram os últimos a assinar o pacto e os primeiros a rompê-lo. Procure nas florestas claras.',
+     'Falta uma marca. Dizem que os elfos foram os últimos a assinar o pacto e os primeiros a rompê-lo. Dizem. Procure nas florestas claras.',
      'A corrupção que saiu do portal tomou os guardiões da floresta. O fogo dá descanso a eles.',
-     'O Campeão élfico fechou o portal. Ele sabe o que existe do outro lado e não quer que você descubra.'),
+     'Todos juram que o Campeão élfico fechou o portal. Ele só diz que tentou segurá-lo aberto. Ninguém acreditou.'),
 ]
 
 
@@ -486,14 +515,26 @@ def missoes():
                    [item('minecraft:netherite_ingot', 3), xp(4000)], [mirana], MOD + 'garra_ancestral', 'diamond', 1.5)
     quest('Nunca mais sozinho', 50, 2, ['Um galho velho, três garras e um amigo de quatro patas.'],
           [item_tarefa(MOD + 'cajado_urso')], [item(MOD + 'garra_ancestral', 3), xp(1600)], [druida], MOD + 'cajado_urso')
-    lich = quest('Quem segurou a pena', 52, 0, ['O último selo está frio. Do outro lado, alguém já sabe o seu nome.', '',
+    lich = quest('Quem segurou a pena', 52, 0, ['Todos os povos culpam o mesmo nome. O último selo está frio, e quem dorme atrás dele tem uma versão para contar.', '',
                  'Quando a esfera vier, não fuja. Rebata.'], [matar('lich', 1), item_tarefa(MOD + 'coracao_gelido')],
                  [item('minecraft:nether_star'), item('minecraft:netherite_ingot', 4), xp(6000)], [druida], MOD + 'coracao_gelido', 'gear', 2)
-    quest('O inverno agora é seu', 52, 2, ['Os cinco selos se renderam e o pacto não tem mais dono. Leve um pouco do frio para casa.'],
+    quest('O inverno agora é seu', 52, 2, ['Ele não era o culpado. Mesmo assim, leve um pouco do frio para casa.'],
           [item_tarefa(MOD + 'cajado_inverno')], [item(MOD + 'coracao_gelido', 3), xp(2000)], [lich], MOD + 'cajado_inverno')
     quest('A Forja dos Povos', 0, -4, ['Ferro, ouro, diamante, netherita. Cada povo guardou um segredo de forja, e juntos eles cabem em um bloco só.', '',
           'Leve uma arma ou peça dos povos e os minérios que ela pedir. São cinco níveis.'], [item_tarefa(MOD + 'forja_povos')],
           [item('minecraft:iron_ingot', 5), item('minecraft:coal', 5), xp(100)], [inicio], MOD + 'forja_povos')
+    # ---- o fim da historia
+    testemunho = quest('Não fui eu', 54, 0, ['O Lich deixou por escrito o que ninguém quis ouvir. Leia com o botão direito.', '',
+                       'O nome que falta na história está na última linha.'], [item_tarefa(MOD + 'testemunho_lich')],
+                       [item('minecraft:amethyst_block', 2), xp(1500)], [lich], MOD + 'testemunho_lich')
+    altar = quest('Uma plateia para ele', 56, 0, ['Ouro, ametista, netherita e ardósia. Ponha o altar em campo aberto, longe de casa.', '',
+                  'Antes de chamar, junte os oito Emblemas, comida e um bom escudo.'], [item_tarefa(MOD + 'altar_povos')] + [item_tarefa(f'{MOD}emblema_{p[0]}') for p in POVOS + DE_FORA],
+                  [item('minecraft:enchanted_golden_apple', 2), item('minecraft:totem_of_undying'), xp(2000)], [testemunho], MOD + 'altar_povos')
+    invoker = quest('Quem quebrou o portal', 58, 0, ['Três orbes, dez magias. Olhe as cores, não as mãos.', '',
+                    'Vença e os povos saberão a verdade.'], [matar('invocador', 1), item_tarefa(MOD + 'orbe_quas'), item_tarefa(MOD + 'orbe_wex'), item_tarefa(MOD + 'orbe_exort')],
+                    [item('minecraft:netherite_block'), item('minecraft:nether_star'), xp(12000)], [altar], MOD + 'orbe_wex', 'gear', 2.5)
+    quest('As três orbes', 58, 2, ['Gelo, tempestade e fogo na mesma haste. Agachado, você troca de elemento.'],
+          [item_tarefa(MOD + 'cajado_invocador')], [item(MOD + 'carta_campeao_exilado'), xp(3000)], [invoker], MOD + 'cajado_invocador')
     capitulo = {'id': capitulo_id, 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Povos do Mundo', 'icon': MOD + 'emblema_elfo',
                 'subtitle': ['O Pacto Quebrado'], 'default_quest_shape': '', 'default_hide_dependency_lines': False, 'quests': quests, 'quest_links': []}
     p = os.path.join(RES, 'ftbquests/povosdomundo.snbt')

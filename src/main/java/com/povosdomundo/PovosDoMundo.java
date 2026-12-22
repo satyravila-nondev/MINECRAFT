@@ -26,6 +26,7 @@ public class PovosDoMundo {
             .displayItems((params, output) -> {
                 ModItems.ITEMS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.forja.Forja.ITENS.getEntries().forEach(item -> output.accept(item.get()));
+                com.povosdomundo.invocador.Altar.ITENS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.portal.Portal.ITENS.getEntries().forEach(item -> output.accept(item.get()));
             })
             .build());
@@ -37,6 +38,7 @@ public class PovosDoMundo {
         com.povosdomundo.cartas.Cartas.iniciar(modBus);
         com.povosdomundo.forja.Forja.iniciar(modBus);
         com.povosdomundo.portal.Portal.iniciar(modBus);
+        com.povosdomundo.invocador.Altar.iniciar(modBus);
         com.povosdomundo.lugares.Chegada.iniciar();
         TABS.register(modBus);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);

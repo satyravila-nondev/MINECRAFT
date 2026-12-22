@@ -95,6 +95,8 @@ public final class GuiaConteudo {
                 texto("atributos_arma", MOD + "machado_anao"), texto("atributos_peca", MOD + "escudo_goblin"),
                 texto("cartas_campeao", MOD + Cartas.nome(TipoCarta.CAMPEAO_ANAO, NivelCarta.CAMPEAO)),
                 texto("cartas_boss", MOD + Cartas.nome(TipoCarta.PUDGE, NivelCarta.BOSS)))));
+        livro.add(new Capitulo("fim", MOD + "orbe_wex", List.of(
+                texto("testemunho", MOD + "testemunho_lich"), texto("altar", MOD + "altar_povos"), criatura("invocador"), texto("magias", MOD + "orbe_exort"))));
         return livro;
     }
 

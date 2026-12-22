@@ -1,6 +1,9 @@
 package com.povosdomundo.entity;
 
 import com.povosdomundo.PovosDoMundo;
+import com.povosdomundo.invocador.EspiritoForja;
+import com.povosdomundo.invocador.Invocador;
+import com.povosdomundo.invocador.Magia;
 import net.minecraft.world.entity.EntityType;
 import com.povosdomundo.entity.boss.Axe;
 import com.povosdomundo.entity.boss.EsferaGelo;
@@ -104,6 +107,13 @@ public final class ModEntities {
             () -> EntityType.Builder.of(Lich::new, MobCategory.MONSTER).sized(1.5F, 3.6F).fireImmune().immuneTo(net.minecraft.world.level.block.Blocks.POWDER_SNOW).clientTrackingRange(12).build("lich"));
     public static final RegistryObject<EntityType<EsferaGelo>> ESFERA_GELO = ENTITIES.register("esfera_gelo",
             () -> EntityType.Builder.<EsferaGelo>of(EsferaGelo::new, MobCategory.MISC).sized(0.9F, 0.9F).noSave().noSummon().clientTrackingRange(8).updateInterval(1).build("esfera_gelo"));
+    // boss final, chamado no altar (invocador/AltarPovosBlock)
+    public static final RegistryObject<EntityType<Invocador>> INVOCADOR = ENTITIES.register("invocador",
+            () -> EntityType.Builder.of(Invocador::new, MobCategory.MONSTER).sized(1.1F, 2.9F).fireImmune().immuneTo(net.minecraft.world.level.block.Blocks.POWDER_SNOW).clientTrackingRange(12).build("invocador"));
+    public static final RegistryObject<EntityType<Magia>> MAGIA = ENTITIES.register("magia",
+            () -> EntityType.Builder.<Magia>of(Magia::new, MobCategory.MISC).sized(0.5F, 0.5F).fireImmune().noSave().noSummon().clientTrackingRange(8).updateInterval(1).build("magia"));
+    public static final RegistryObject<EntityType<EspiritoForja>> ESPIRITO_FORJA = ENTITIES.register("espirito_forja",
+            () -> EntityType.Builder.of(EspiritoForja::new, MobCategory.MONSTER).sized(0.5F, 1.35F).fireImmune().noSave().clientTrackingRange(8).build("espirito_forja"));
     public static final RegistryObject<EntityType<Gancho>> GANCHO = ENTITIES.register("gancho",
             () -> EntityType.Builder.<Gancho>of(Gancho::new, MobCategory.MISC).sized(0.5F, 0.5F).noSave().noSummon().clientTrackingRange(8).updateInterval(1).build("gancho"));
 
@@ -151,6 +161,8 @@ public final class ModEntities {
         event.put(LONE_DRUID.get(), LoneDruid.createAttributes().build());
         event.put(URSO_ESPIRITUAL.get(), UrsoEspiritual.createAttributes().build());
         event.put(LICH.get(), Lich.createAttributes().build());
+        event.put(INVOCADOR.get(), Invocador.createAttributes().build());
+        event.put(ESPIRITO_FORJA.get(), EspiritoForja.createAttributes().build());
         event.put(PUDGE.get(), Pudge.createAttributes().build());
         event.put(JAVALI_GUERRA.get(), JavaliGuerra.createAttributes().build());
     }

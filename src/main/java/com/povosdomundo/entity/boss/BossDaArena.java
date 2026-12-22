@@ -3,6 +3,7 @@ package com.povosdomundo.entity.boss;
 import com.povosdomundo.entity.anim.Golpe;
 import com.povosdomundo.entity.anim.Golpeador;
 import com.povosdomundo.entity.anim.Movimento;
+import com.povosdomundo.invocador.Historia;
 import com.povosdomundo.portal.Arena;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -28,7 +29,9 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -65,8 +68,13 @@ public abstract class BossDaArena extends Monster implements Golpeador {
     /** Golpes especiais, a cada tick no servidor, ja acordado. */
     protected abstract void lutar();
 
-    /** Chamado uma vez, ao passar da metade da vida. */
+    /** Chamado uma vez, quando a furia comeca. */
     protected abstract void enfurecer();
+
+    /** Parte da vida em que a furia comeca. */
+    protected float inicioDaFuria() {
+        return 0.5F;
+    }
 
     /** Verdadeiro enquanto um golpe especial impede os golpes comuns. */
     protected abstract boolean ocupado();
@@ -122,7 +130,7 @@ public abstract class BossDaArena extends Monster implements Golpeador {
         }
         // sem ninguem de pe para enfrentar, descansa
         if (this.getTarget() == null && this.tickCount % 20 == 0 && this.getHealth() < this.getMaxHealth()) this.heal(4.0F);
-        if (!furia && this.getHealth() < this.getMaxHealth() / 2) {
+        if (!furia && this.getHealth() < this.getMaxHealth() * inicioDaFuria()) {
             furia = true;
             barra.setDarkenScreen(true);
             rugir(mundo);
@@ -149,20 +157,28 @@ public abstract class BossDaArena extends Monster implements Golpeador {
         return super.hurt(fonte, dano);
     }
 
+    /** Verdadeiro para quem ja bateu nele nesta luta. */
+    protected final boolean lutou(Player p) {
+        return lutadores.contains(p.getUUID());
+    }
+
     /** Conta para quem bateu nele e para quem esta na arena, mesmo caido. */
     @Override
     public void die(DamageSource fonte) {
         boolean primeira = !this.isRemoved() && !this.dead;
         super.die(fonte);
         if (!primeira || !(this.level() instanceof ServerLevel mundo) || mundo.dimension() != Arena.DIMENSAO) return;
+        List<ServerPlayer> ouvintes = new ArrayList<>();
         for (ServerPlayer p : mundo.getServer().getPlayerList().getPlayers()) {
             boolean presente = p.level() == mundo && !p.isSpectator() && p.distanceToSqr(this) < RAIO_DA_ARENA * RAIO_DA_ARENA * 4.0D;
             if (!presente && !lutadores.contains(p.getUUID())) continue;
             if (Arena.vencer(p, portao())) {
                 p.sendSystemMessage(Component.translatable(portao() == 5 ? "arena.povosdomundo.vencido_todos" : "arena.povosdomundo.vencido", portao()));
+                ouvintes.add(p);
                 p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.0F);
             }
         }
+        if (portao() == 5) Historia.contar("lich", 6, ouvintes);      // vencido, ele conta quem abriu e quem quebrou o portal
     }
 
     // ------------------------------------------------------------------ nada o tira da luta

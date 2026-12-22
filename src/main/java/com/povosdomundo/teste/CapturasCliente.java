@@ -64,6 +64,7 @@ public final class CapturasCliente {
         fotografarMirana(mc);
         fotografarDruida(mc);
         fotografarLich(mc);
+        CenaInvoker.fotografar(mc);
         int passo = (t - 95) / 25, resto = (t - 95) % 25;
         if (t < 95) return;
         if (passo >= TELAS.size()) {
@@ -224,6 +225,66 @@ public final class CapturasCliente {
             new Tela("livro_axe", () -> GuiaScreen.abrir(9, 2)),
             new Tela("carta_axe", () -> CartaScreen.abrir(Cartas.item(TipoCarta.AXE, NivelCarta.BOSS))),
             new Tela("carta_pudge", () -> CartaScreen.abrir(Cartas.item(TipoCarta.PUDGE, NivelCarta.BOSS))),
+            new Tela("livro_testemunho", () -> GuiaScreen.abrir(11, 0)),
+            new Tela("livro_altar", () -> GuiaScreen.abrir(11, 1)),
+            new Tela("livro_invoker", () -> GuiaScreen.abrir(11, 2)),
+            new Tela("livro_magias", () -> GuiaScreen.abrir(11, 3)),
+            new Tela("carta_invoker", () -> CartaScreen.abrir(Cartas.item(TipoCarta.INVOCADOR, NivelCarta.BOSS))),
+            new Tela("invoker_altar_0", () -> {
+                Minecraft.getInstance().setScreen(null);
+                servidor(CenaInvoker::altar);
+            }),
+            new Tela("invoker_altar_1", () -> { }),
+            new Tela("invoker_altar_2", () -> servidor(CenaInvoker::ritual)),
+            new Tela("invoker_ritual_0", () -> { }),
+            new Tela("invoker_ritual_1", () -> { }),
+            new Tela("invoker_ritual_2", () -> { }),
+            new Tela("invoker_ritual_3", () -> { }),
+            new Tela("invoker_chegou", () -> { }),
+            new Tela("invoker_frente", () -> servidor(CenaInvoker::frente)),
+            new Tela("invoker_frente_1", () -> { }),
+            new Tela("invoker_estalo_a", () -> servidor(p -> CenaInvoker.magia(p, com.povosdomundo.invocador.Feitico.ESTALO))),
+            new Tela("invoker_estalo_b", () -> { }),
+            new Tela("invoker_estalo_c", () -> { }),
+            new Tela("invoker_estalo_d", () -> { }),
+            new Tela("invoker_fantasma_a", () -> servidor(p -> CenaInvoker.magia(p, com.povosdomundo.invocador.Feitico.FANTASMA))),
+            new Tela("invoker_fantasma_b", () -> { }),
+            new Tela("invoker_fantasma_c", () -> { }),
+            new Tela("invoker_fantasma_d", () -> { }),
+            new Tela("invoker_muralha_a", () -> servidor(p -> CenaInvoker.magia(p, com.povosdomundo.invocador.Feitico.MURALHA))),
+            new Tela("invoker_muralha_b", () -> { }),
+            new Tela("invoker_muralha_c", () -> { }),
+            new Tela("invoker_muralha_d", () -> { }),
+            new Tela("invoker_pulso_a", () -> servidor(p -> CenaInvoker.magia(p, com.povosdomundo.invocador.Feitico.PULSO))),
+            new Tela("invoker_pulso_b", () -> { }),
+            new Tela("invoker_pulso_c", () -> { }),
+            new Tela("invoker_pulso_d", () -> { }),
+            new Tela("invoker_tornado_a", () -> servidor(p -> CenaInvoker.magia(p, com.povosdomundo.invocador.Feitico.TORNADO))),
+            new Tela("invoker_tornado_b", () -> { }),
+            new Tela("invoker_tornado_c", () -> { }),
+            new Tela("invoker_tornado_d", () -> { }),
+            new Tela("invoker_prontidao_a", () -> servidor(p -> CenaInvoker.magia(p, com.povosdomundo.invocador.Feitico.PRONTIDAO))),
+            new Tela("invoker_prontidao_b", () -> { }),
+            new Tela("invoker_prontidao_c", () -> { }),
+            new Tela("invoker_prontidao_d", () -> { }),
+            new Tela("invoker_raio_a", () -> servidor(p -> CenaInvoker.magia(p, com.povosdomundo.invocador.Feitico.RAIO))),
+            new Tela("invoker_raio_b", () -> { }),
+            new Tela("invoker_raio_c", () -> { }),
+            new Tela("invoker_raio_d", () -> { }),
+            new Tela("invoker_forjados_a", () -> servidor(p -> CenaInvoker.magia(p, com.povosdomundo.invocador.Feitico.FORJADOS))),
+            new Tela("invoker_forjados_b", () -> { }),
+            new Tela("invoker_forjados_c", () -> { }),
+            new Tela("invoker_forjados_d", () -> { }),
+            new Tela("invoker_meteoro_a", () -> servidor(p -> CenaInvoker.magia(p, com.povosdomundo.invocador.Feitico.METEORO))),
+            new Tela("invoker_meteoro_b", () -> { }),
+            new Tela("invoker_meteoro_c", () -> { }),
+            new Tela("invoker_meteoro_d", () -> { }),
+            new Tela("invoker_explosao_a", () -> servidor(p -> CenaInvoker.magia(p, com.povosdomundo.invocador.Feitico.EXPLOSAO))),
+            new Tela("invoker_explosao_b", () -> { }),
+            new Tela("invoker_explosao_c", () -> { }),
+            new Tela("invoker_explosao_d", () -> { }),
+            new Tela("invoker_cajado", () -> servidor(CenaInvoker::cajado)),
+            new Tela("invoker_fim", () -> servidor(CenaInvoker::fim)),
             new Tela("portal_apagado", () -> {
                 Minecraft.getInstance().setScreen(null);
                 servidor(p -> portal(p, false));
@@ -855,7 +916,7 @@ public final class CapturasCliente {
         }
     }
 
-    private static void foto(String nome) {
+    static void foto(String nome) {
         Minecraft mc = Minecraft.getInstance();
         Screenshot.grab(mc.gameDirectory, nome + ".png", mc.getMainRenderTarget(), c -> {});
     }

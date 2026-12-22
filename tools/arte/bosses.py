@@ -367,7 +367,70 @@ def urso_espiritual():
     return CK.Creature('urso_espiritual', 'ursoEspiritual', parts, cubes, pal, scale=(1.45, 1.45, 1.45), hitbox=(2.0, 2.1))
 
 
-BOSSES = [pudge, axe, mirana, felino, lone_druid, urso_espiritual, lich]      # o felino so existe embaixo da Mirana
+def invocador():
+    """Mago vaidoso de cabelo comprido: casaca branca e roxa com filetes de ouro, gola enorme e capa. As tres orbes sao desenhadas pelo jogo."""
+    face = (["........", "........", ".DD..DD.", ".WE..EW.", "........", "...SS...", "..DDDD..", "........"],
+            {'D': ('hair', 0), 'W': ('eye', 4), 'E': ('eye', 1), 'S': ('skin', 1)})
+    frente = (["OOO......OOO", "RROO....OORR", "RRROO..OORRR", ".RRROOOORRR.", "..RRROORRR..", "...RROORR...", "....ROOR....", "....ROOR...."],
+              {'O': ('ouro', 3), 'R': ('roxo', 3)})
+    aba = (["O..ROOR..O", "O..ROOR..O", "O..ROOR..O", "O..RR.R..O", "O..R..R..O", "O..R..R..O", "OO.R..R.OO", ".OOR..ROO."], {'O': ('ouro', 3), 'R': ('roxo', 3)})
+    cubes = [
+        C('body', 'peito', (-5.5, 0, -3), (11, 8, 6), 'branco', face={'south': frente}),
+        C('body', 'cintura', (-4.5, 8, -2.5), (9, 3, 5), 'roxo'),
+        C('body', 'cinto', (-5, 10, -3), (10, 2, 6), 'ouro'),
+        C('body', 'fivela', (-1.5, 9.5, -3.75), (3, 3, 1), 'gema'),
+        C('body', 'casaca', (-5.5, 12, -3.5), (11, 5, 7), 'branco', face={'south': aba}),
+        C('body', 'aba_dir', (-5.75, 16, -3.75), (4, 6, 1), 'branco', pose=(0, 0, 0, -0.06, 0, 0)),
+        C('body', 'aba_esq', (1.75, 16, -3.75), (4, 6, 1), 'branco', pose=(0, 0, 0, -0.06, 0, 0)),
+        C('body', 'aba_dir_ouro', (-5.75, 21.5, -4), (4, 1, 1), 'ouro', pose=(0, 0, 0, -0.06, 0, 0)),
+        C('body', 'aba_esq_ouro', (1.75, 21.5, -4), (4, 1, 1), 'ouro', pose=(0, 0, 0, -0.06, 0, 0)),
+        C('body', 'capa_costas', (-7, 0.5, 3.25), (14, 22, 1), 'capa', pose=(0, 0, 0, 0.10, 0, 0)),
+        C('body', 'capa_ombros', (-7.5, -1, -2.5), (15, 3, 6), 'capa'),
+        C('body', 'gola_tras', (-7, -9, 3), (14, 10, 1), 'capa', pose=(0, 0, 0, -0.30, 0, 0)),
+        C('body', 'gola_tras_ouro', (-7.5, -10, 2.9), (15, 1, 1), 'ouro', pose=(0, 0, 0, -0.30, 0, 0)),
+        C('body', 'gola_dir', (-7.5, -7, -2), (1, 8, 6), 'capa', pose=(0, 0, 0, 0, 0, -0.30)),
+        C('body', 'gola_esq', (6.5, -7, -2), (1, 8, 6), 'capa', pose=(0, 0, 0, 0, 0, 0.30)),
+        C('body', 'broche', (-1.5, -0.75, -3.75), (3, 3, 1), 'ouro'),
+        C('body', 'broche_gema', (-0.5, 0.25, -4.25), (1, 1, 1), 'gema'),
+        C('head', 'cabeca', (-4, -8, -4), (8, 8, 8), 'skin', face={'south': face}),
+        C('head', 'nariz', (-0.5, -4.25, -5), (1, 2, 1), 'skin'),
+        C('head', 'cabelo_topo', (-4.5, -9.5, -4.25), (9, 3, 9), 'hair'),
+        C('head', 'topete_1', (-3.5, -11.5, -5), (4, 3, 5), 'hair', pose=(0, 0, 0, 0, 0, -0.12)),
+        C('head', 'topete_2', (0, -11, -4.5), (4, 2, 5), 'hair', pose=(0, 0, 0, 0, 0, 0.14)),
+        C('head', 'cabelo_dir', (-5, -8, -2.5), (1, 12, 6), 'hair', pose=(0, 0, 0, 0, 0, 0.05)),
+        C('head', 'cabelo_esq', (4, -8, -2.5), (1, 12, 6), 'hair', pose=(0, 0, 0, 0, 0, -0.05)),
+        C('head', 'mecha_dir', (-4.75, -8, -4.75), (1, 9, 2), 'hair'),
+        C('head', 'mecha_esq', (3.75, -8, -4.75), (1, 9, 2), 'hair'),
+        C('head', 'cabelo_tras', (-4.5, -8, 2.5), (9, 6, 2), 'hair', pose=(0, 0, 0, 0.08, 0, 0)),
+        C('head', 'cavanhaque', (-1, 0, -4.25), (2, 2, 1), 'hair'),
+        C('head', 'tiara', (-4.75, -7, -4.75), (9, 1, 1), 'ouro'),
+        C('head', 'tiara_gema', (-1, -7.75, -5.25), (2, 2, 1), 'gema'),
+        C('head', 'orelha_dir', (-6, -5.5, -1), (2, 3, 1), 'skin', pose=(0, 0, 0, 0, 0.3, 0)),
+        C('head', 'orelha_esq', (4, -5.5, -1), (2, 3, 1), 'skin', pose=(0, 0, 0, 0, -0.3, 0)),
+        C('right_arm', 'ombreira', (-5, -3.5, -3.5), (6, 4, 7), 'roxo'),
+        C('right_arm', 'ombreira_ouro', (-5.25, 0, -3.75), (6, 1, 7), 'ouro'),
+        C('right_arm', 'ombreira_ponta', (-6.5, -5, -1), (3, 3, 2), 'ouro', pose=(0, 0, 0, 0, 0, 0.35)),
+        C('right_arm', 'manga', (-3.5, 1, -2.25), (4, 5, 4), 'branco'),
+        C('right_arm', 'manga_boca', (-4.25, 6, -3), (5, 4, 6), 'roxo'),
+        C('right_arm', 'punho', (-4.5, 9, -3.25), (5, 1, 6), 'ouro'),
+        C('right_arm', 'mao', (-3.25, 10, -1.75), (3, 4, 3), 'luva'),
+        C('right_leg', 'coxa', (-2.5, 0, -2.5), (5, 6, 5), 'roxo'),
+        C('right_leg', 'bota', (-2.75, 5.5, -2.75), (5, 7, 5), 'luva'),
+        C('right_leg', 'bota_ouro', (-3, 5, -3), (5, 1, 6), 'ouro'),
+        C('right_leg', 'bota_bico', (-2.5, 10, -4.5), (4, 2, 2), 'luva'),
+    ]
+    cubes += [MB.mirrored(c, 'left_arm') for c in cubes if c.part == 'right_arm']
+    cubes += [MB.mirrored(c, 'left_leg') for c in cubes if c.part == 'right_leg']
+    for c in cubes:
+        if c.part in ('left_arm', 'left_leg'):
+            c.name += '_e'
+    pal = [dict(skin='invpele', hair='invcabelo', branco='invbranco', roxo='invroxo', capa='invcapa', ouro='gold', gema='orbewex', luva='leather', eye='orbequas')]
+    piv = {'head': (0, -1, 0), 'body': (0, -0.5, 0), 'right_arm': (-7, 2.5, 0), 'left_arm': (7, 2.5, 0),
+           'right_leg': (-2.75, 11.5, 0), 'left_leg': (2.75, 11.5, 0)}
+    return MB.Mob('invocador', 'invocador', piv, cubes, pal, scale=(1.4, 1.4, 1.4), hitbox=(1.1, 2.9))
+
+
+BOSSES = [pudge, axe, mirana, felino, lone_druid, urso_espiritual, lich, invocador]      # o felino so existe embaixo da Mirana
 
 # id: (pt, en, descricao, drops [(item, min, max)])
 FICHAS = {
@@ -380,5 +443,8 @@ FICHAS = {
     'lone_druid': ('Lone Druid', 'Lone Druid', 'Nunca lutou sozinho. O urso é tão velho quanto ele, e tem menos paciência.',
                    [('povosdomundo:carta_lone_druid', 1, 1), ('povosdomundo:garra_ancestral', 2, 3), ('minecraft:honey_bottle', 4, 8), ('minecraft:emerald', 8, 16), ('minecraft:diamond', 5, 8)]),
     'lich': ('Lich', 'Lich', 'O senhor do último portão. Quem ouve o gelo estalar já está preso nele.',
-             [('povosdomundo:carta_lich', 1, 1), ('povosdomundo:coracao_gelido', 2, 3), ('minecraft:blue_ice', 8, 16), ('minecraft:netherite_ingot', 1, 2), ('minecraft:diamond', 8, 12)]),
+             [('povosdomundo:carta_lich', 1, 1), ('povosdomundo:coracao_gelido', 2, 3), ('minecraft:blue_ice', 8, 16), ('minecraft:netherite_ingot', 1, 2), ('minecraft:diamond', 8, 12), ('povosdomundo:testemunho_lich', 1, 1)]),
+    'invocador': ('Invoker', 'Invoker', 'Três orbes, dez magias e nenhum amigo. Olhe a cor das orbes antes de ele levantar as mãos.',
+                  [('povosdomundo:carta_invocador', 1, 1), ('povosdomundo:orbe_quas', 1, 1), ('povosdomundo:orbe_wex', 1, 1), ('povosdomundo:orbe_exort', 1, 1),
+                   ('minecraft:nether_star', 1, 1), ('minecraft:netherite_ingot', 3, 5), ('minecraft:experience_bottle', 16, 32)]),
 }

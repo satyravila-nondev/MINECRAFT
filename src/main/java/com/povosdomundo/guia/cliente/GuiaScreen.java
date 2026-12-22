@@ -66,6 +66,16 @@ public class GuiaScreen extends Screen {
         abrir();
     }
 
+    /** Abre na pagina com este id. */
+    public static void abrirEm(String id) {
+        List<Capitulo> livro = GuiaConteudo.capitulos();
+        for (int c = 0; c < livro.size(); c++) {
+            for (int p = 0; p < livro.get(c).paginas().size(); p++) {
+                if (livro.get(c).paginas().get(p).id().equals(id)) abrir(c, p);
+            }
+        }
+    }
+
     @Override
     protected void init() {
         escala = Math.max(1.0F, Math.min(1.75F, Math.min((height - 12) / (float) A, (width - 12) / (float) L)));

@@ -1,0 +1,218 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "povosdomundo:block/altar_povos_coluna",
+    "pedra": "povosdomundo:block/altar_povos_coluna",
+    "base": "povosdomundo:block/altar_povos_base",
+    "coluna": "povosdomundo:block/altar_povos_coluna",
+    "mesa": "povosdomundo:block/altar_povos_mesa",
+    "topo": "povosdomundo:block/altar_povos_topo"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        4,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#base",
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#base",
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#base",
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#base",
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#pedra",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#pedra",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        4,
+        3
+      ],
+      "to": [
+        13,
+        11,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#coluna",
+          "uv": [
+            3,
+            4,
+            13,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#coluna",
+          "uv": [
+            3,
+            4,
+            13,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#coluna",
+          "uv": [
+            3,
+            4,
+            13,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#coluna",
+          "uv": [
+            3,
+            4,
+            13,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#pedra",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#pedra",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        11,
+        1
+      ],
+      "to": [
+        15,
+        15,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#mesa",
+          "uv": [
+            1,
+            1,
+            15,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#mesa",
+          "uv": [
+            1,
+            1,
+            15,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#mesa",
+          "uv": [
+            1,
+            1,
+            15,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#mesa",
+          "uv": [
+            1,
+            1,
+            15,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#topo",
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#pedra",
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ]
+        }
+      }
+    }
+  ]
+}

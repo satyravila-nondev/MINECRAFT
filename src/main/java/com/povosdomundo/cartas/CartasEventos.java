@@ -230,6 +230,9 @@ public final class CartasEventos {
                         if (atacante instanceof Player p && random.nextFloat() < 0.08F && !UrsoEspiritual.jaTem(p)) UrsoEspiritual.doJogador(p, 300);
                     }
                     case LICH -> gelar(atacante, alvo);
+                    case INVOCADOR -> {
+                        if (random.nextFloat() < 0.15F) com.povosdomundo.invocador.Invocador.elemento(atacante, alvo);
+                    }
                     case JAKIRO -> com.povosdomundo.jakiro.Jakiro.golpe(atacante, alvo);
                     case MIRANA -> {
                         if (atacante.distanceToSqr(alvo) >= LONGE * LONGE && random.nextFloat() < 0.25F) Atordoar.aplicar(alvo, 40, atacante);

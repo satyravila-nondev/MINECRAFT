@@ -212,6 +212,28 @@ def cajado_inverno(name, gui=0.56):
     return m, tool_display(gui)
 
 
+def cajado_invocador(name, gui=0.56):
+    """Haste roxa e branca com um tridente de ouro: uma orbe em cada ponta."""
+    m = Model3D(name, rotation=DIAG)
+    m.box('pomo', [7, -10, 7], [9, -8, 9], 'gold')
+    m.box('pomo_gema', [7.4, -11, 7.4], [8.6, -10, 8.6], 'orbewex')
+    m.box('haste', [7.35, -8, 7.35], [8.65, 14, 8.65], 'invroxo', hide=('up', 'down'))
+    for i, y in enumerate((-4, 2, 8)):
+        m.box(f'faixa_{i}', [7.1, y, 7.1], [8.9, y + 1.5, 8.9], 'invbranco' if i == 1 else 'gold')
+    m.box('copo', [6.25, 14, 6.5], [9.75, 15.5, 9.5], 'gold')
+    m.box('travessa', [2.5, 15.25, 7.25], [13.5, 16.5, 8.75], 'gold')
+    m.box('ponta_1', [2.25, 16.5, 7.4], [3.25, 19, 8.6], 'gold')
+    m.box('ponta_2', [12.75, 16.5, 7.4], [13.75, 19, 8.6], 'gold')
+    m.box('ponta_3', [7.5, 16.5, 7.4], [8.5, 20.5, 8.6], 'gold')
+    m.box('garra_1', [0.9, 18.5, 7.5], [1.7, 21.5, 8.5], 'gold')
+    m.box('garra_2', [14.3, 18.5, 7.5], [15.1, 21.5, 8.5], 'gold')
+    m.box('quas', [1.5, 19, 6.75], [4, 21.5, 9.25], 'orbequas')
+    m.box('exort', [12, 19, 6.75], [14.5, 21.5, 9.25], 'orbeexort')
+    m.box('wex', [6.5, 20.5, 6.5], [9.5, 23.5, 9.5], 'orbewex')
+    m.box('wex_topo', [7.25, 23.5, 7.25], [8.75, 24.25, 8.75], 'orbewex')
+    return m, tool_display(gui)
+
+
 def foice_geada(name, gui=0.56):
     """Foice comprida: cabo escuro com faixas e uma lamina curva de gelo com dentes pendurados."""
     m = Model3D(name, rotation=DIAG)
@@ -446,6 +468,7 @@ ARMAS_3D = [
     ('cajado_urso', lambda: cajado_urso('cajado_urso')),
     ('garras_urso', lambda: garras_urso('garras_urso')),
     ('cajado_inverno', lambda: cajado_inverno('cajado_inverno')),
+    ('cajado_invocador', lambda: cajado_invocador('cajado_invocador')),
     ('foice_geada', lambda: foice_geada('foice_geada')),
     ('cajado_luz', lambda: cajado('cajado_luz', 'silver', 'gold', 'prisma', 'luz')),
     ('cutelo_acougueiro', lambda: cutelo_acougueiro('cutelo_acougueiro')),

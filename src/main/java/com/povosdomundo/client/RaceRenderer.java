@@ -99,6 +99,9 @@ public class RaceRenderer<T extends Mob> extends MobRenderer<T, RaceModel<T>> {
         event.registerEntityRenderer(ModEntities.LONE_DRUID.get(), LoneDruidRenderer::new);
         event.registerEntityRenderer(ModEntities.URSO_ESPIRITUAL.get(), ctx -> new CreatureRenderer<>(ctx, "urso_espiritual", 1, 1.45F, 1.1F));
         event.registerEntityRenderer(ModEntities.LICH.get(), LichRenderer::new);
+        event.registerEntityRenderer(ModEntities.INVOCADOR.get(), InvocadorRenderer::new);
+        event.registerEntityRenderer(ModEntities.MAGIA.get(), MagiaRenderer::new);
+        event.registerEntityRenderer(ModEntities.ESPIRITO_FORJA.get(), EspiritoForjaRenderer::new);
         event.registerEntityRenderer(net.minecraft.world.entity.EntityType.ENDER_DRAGON, JakiroRenderer::new);
         event.registerEntityRenderer(net.minecraft.world.entity.EntityType.DRAGON_FIREBALL, JakiroCliente.BolaRenderer::new);
         event.registerEntityRenderer(ModEntities.ESFERA_GELO.get(), EsferaGeloRenderer::new);

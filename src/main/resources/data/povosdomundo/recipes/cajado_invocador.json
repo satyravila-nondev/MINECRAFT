@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "QWE",
+    " N ",
+    " G "
+  ],
+  "key": {
+    "Q": {
+      "item": "povosdomundo:orbe_quas"
+    },
+    "W": {
+      "item": "povosdomundo:orbe_wex"
+    },
+    "E": {
+      "item": "povosdomundo:orbe_exort"
+    },
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "G": {
+      "item": "minecraft:gold_block"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:cajado_invocador"
+  }
+}

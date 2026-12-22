@@ -2,6 +2,7 @@ package com.povosdomundo;
 
 import com.povosdomundo.item.ArcoLunarItem;
 import com.povosdomundo.item.CajadoInvernoItem;
+import com.povosdomundo.item.CajadoInvocadorItem;
 import com.povosdomundo.item.CajadoUrsoItem;
 import com.povosdomundo.item.ElvenBowItem;
 import com.povosdomundo.item.GanchoItem;
@@ -38,7 +39,7 @@ public final class ModItems {
     // ---------- Livro guia ----------
     public static final RegistryObject<Item> LIVRO_DOS_POVOS = ITEMS.register("livro_dos_povos", com.povosdomundo.guia.GuiaItem::new);
 
-    // ---------- Emblemas (dropados pelos bosses; receita provisoria nesta versao) ----------
+    // ---------- Emblemas (so os Campeoes deixam) ----------
     public static final RegistryObject<Item> EMBLEMA_GOBLIN = emblem("emblema_goblin");
     public static final RegistryObject<Item> EMBLEMA_KOBOLD = emblem("emblema_kobold");
     public static final RegistryObject<Item> EMBLEMA_LIZARDFOLK = emblem("emblema_lizardfolk");
@@ -162,6 +163,13 @@ public final class ModItems {
     public static final RegistryObject<Item> FOICE_GEADA = ITEMS.register("foice_geada",
             () -> new FoiceGeadaItem(ModTiers.BOSS, 17, -3.0F, new Item.Properties().fireResistant()));
 
+    // ---------- O Invoker ----------
+    public static final RegistryObject<Item> TESTEMUNHO_LICH = ITEMS.register("testemunho_lich", com.povosdomundo.invocador.TestemunhoItem::new);
+    public static final RegistryObject<Item> ORBE_QUAS = orbe("orbe_quas"), ORBE_WEX = orbe("orbe_wex"), ORBE_EXORT = orbe("orbe_exort");
+    // Dano 13 | velocidade 1.6, botao direito solta a magia da orbe acesa
+    public static final RegistryObject<Item> CAJADO_INVOCADOR = ITEMS.register("cajado_invocador",
+            () -> new CajadoInvocadorItem(ModTiers.BOSS, 12, -2.4F, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+
     /** Arcos com animacao de puxar (registrados em ClientSetup). */
     public static final java.util.List<RegistryObject<Item>> BOWS = java.util.List.of(ARCO_GOBLIN, ZARABATANA, BESTA_ANA, ARCO_ORC, ARCO_OSSOS, ARCO_PRISMA, ARCO_LUNAR);
 
@@ -228,6 +236,9 @@ public final class ModItems {
     public static final RegistryObject<Item> OVO_LICH = ITEMS.register("ovo_lich",
             () -> new ForgeSpawnEggItem(ModEntities.LICH, 0x241A4A, 0x7CCCE8, new Item.Properties()));
 
+    public static final RegistryObject<Item> OVO_INVOCADOR = ITEMS.register("ovo_invocador",
+            () -> new ForgeSpawnEggItem(ModEntities.INVOCADOR, 0xE8E4F0, 0x8A3AC8, new Item.Properties()));
+
     public static final RegistryObject<Item> OVO_JAVALI_GUERRA = ITEMS.register("ovo_javali_guerra",
             () -> new ForgeSpawnEggItem(ModEntities.JAVALI_GUERRA, 0x342822, 0xA23032, new Item.Properties()));
 
@@ -237,6 +248,10 @@ public final class ModItems {
 
     private static RegistryObject<Item> bow(String name, int durability) {
         return ITEMS.register(name, () -> new BowItem(new Item.Properties().durability(durability)));
+    }
+
+    private static RegistryObject<Item> orbe(String name) {
+        return ITEMS.register(name, () -> new Item(new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
     }
 
     private static RegistryObject<Item> emblem(String name) {

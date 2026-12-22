@@ -69,6 +69,7 @@ public final class GeneratedModels {
     public static final ModelLayerLocation LONE_DRUID = new ModelLayerLocation(new ResourceLocation(PovosDoMundo.MOD_ID, "lone_druid"), "main");
     public static final ModelLayerLocation URSO_ESPIRITUAL = new ModelLayerLocation(new ResourceLocation(PovosDoMundo.MOD_ID, "urso_espiritual"), "main");
     public static final ModelLayerLocation LICH = new ModelLayerLocation(new ResourceLocation(PovosDoMundo.MOD_ID, "lich"), "main");
+    public static final ModelLayerLocation INVOCADOR = new ModelLayerLocation(new ResourceLocation(PovosDoMundo.MOD_ID, "invocador"), "main");
     public static final ModelLayerLocation JAKIRO = new ModelLayerLocation(new ResourceLocation(PovosDoMundo.MOD_ID, "jakiro"), "main");
     public static final ModelLayerLocation CAPACETE_ELFO = new ModelLayerLocation(new ResourceLocation(PovosDoMundo.MOD_ID, "capacete_elfo"), "main");
     public static final ModelLayerLocation PEITORAL_ANAO = new ModelLayerLocation(new ResourceLocation(PovosDoMundo.MOD_ID, "peitoral_anao"), "main");
@@ -139,6 +140,7 @@ public final class GeneratedModels {
         event.registerLayerDefinition(LONE_DRUID, GeneratedModels::loneDruid);
         event.registerLayerDefinition(URSO_ESPIRITUAL, GeneratedModels::ursoEspiritual);
         event.registerLayerDefinition(LICH, GeneratedModels::lich);
+        event.registerLayerDefinition(INVOCADOR, GeneratedModels::invocador);
         event.registerLayerDefinition(JAKIRO, GeneratedModels::jakiro);
         event.registerLayerDefinition(CAPACETE_ELFO, GeneratedModels::capaceteElfo);
         event.registerLayerDefinition(PEITORAL_ANAO, GeneratedModels::peitoralAnao);
@@ -252,6 +254,8 @@ public final class GeneratedModels {
     public static final String[][] URSO_ESPIRITUAL_ANIM = {{"head", "head", "0.0"}, {"cauda", "tail", "0.0"}, {"perna_fd", "leg", "0.0"}, {"perna_fe", "leg", "3.141592653589793"}, {"perna_td", "leg", "3.141592653589793"}, {"perna_te", "leg", "0.0"}};
     public static final String[][] LICH_VARIANTS = {};
     public static final String[][] LICH_ANIM = {{"body", "capa_costas", "cape", "1"}};
+    public static final String[][] INVOCADOR_VARIANTS = {};
+    public static final String[][] INVOCADOR_ANIM = {{"body", "capa_costas", "cape", "1"}, {"body", "capa_ombros", "cape", "1"}, {"head", "cabelo_tras", "cape", "1"}, {"head", "orelha_dir", "ear", "1"}, {"head", "orelha_esq", "ear", "-1"}};
     public static final String[][] JAKIRO_VARIANTS = {};
     public static final String[][] JAKIRO_ANIM = {};
 
@@ -310,6 +314,7 @@ public final class GeneratedModels {
             case "lone_druid" -> LONE_DRUID;
             case "urso_espiritual" -> URSO_ESPIRITUAL;
             case "lich" -> LICH;
+            case "invocador" -> INVOCADOR;
             case "jakiro" -> JAKIRO;
             default -> throw new IllegalArgumentException("Mob sem modelo: " + id);
         };
@@ -370,6 +375,7 @@ public final class GeneratedModels {
             case "lone_druid" -> LONE_DRUID_VARIANTS;
             case "urso_espiritual" -> URSO_ESPIRITUAL_VARIANTS;
             case "lich" -> LICH_VARIANTS;
+            case "invocador" -> INVOCADOR_VARIANTS;
             case "jakiro" -> JAKIRO_VARIANTS;
             default -> throw new IllegalArgumentException("Mob sem modelo: " + id);
         };
@@ -430,6 +436,7 @@ public final class GeneratedModels {
             case "lone_druid" -> LONE_DRUID_ANIM;
             case "urso_espiritual" -> URSO_ESPIRITUAL_ANIM;
             case "lich" -> LICH_ANIM;
+            case "invocador" -> INVOCADOR_ANIM;
             case "jakiro" -> JAKIRO_ANIM;
             default -> throw new IllegalArgumentException("Mob sem modelo: " + id);
         };
@@ -2930,6 +2937,73 @@ public final class GeneratedModels {
         leftLeg.addOrReplaceChild("farrapo_1", CubeListBuilder.create().texOffs(114, 77).mirror().addBox(1.5F, 4.0F, -3.5F, 2.0F, 3.0F, 2.0F), PartPose.offsetAndRotation(-0.0F, 0.0F, 0.0F, 0.0F, -0.0F, -0.0F));
         leftLeg.addOrReplaceChild("farrapo_2", CubeListBuilder.create().texOffs(68, 77).mirror().addBox(-1.5F, 4.0F, -3.0F, 2.0F, 4.0F, 2.0F), PartPose.offsetAndRotation(-0.0F, 0.0F, 0.0F, 0.0F, -0.0F, -0.0F));
         leftLeg.addOrReplaceChild("farrapo_3", CubeListBuilder.create().texOffs(76, 77).mirror().addBox(0.0F, 4.0F, 2.0F, 3.0F, 4.0F, 2.0F), PartPose.offsetAndRotation(-0.0F, 0.0F, 0.0F, 0.0F, -0.0F, -0.0F));
+        return LayerDefinition.create(mesh, 128, 128);
+    }
+
+    public static LayerDefinition invocador() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create(), PartPose.offset(0.0F, -1.0F, 0.0F));
+        PartDefinition hat = root.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.offset(0.0F, -1.0F, 0.0F));
+        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(0.0F, -0.5F, 0.0F));
+        PartDefinition rightArm = root.addOrReplaceChild("right_arm", CubeListBuilder.create(), PartPose.offset(-7.0F, 2.5F, 0.0F));
+        PartDefinition leftArm = root.addOrReplaceChild("left_arm", CubeListBuilder.create(), PartPose.offset(7.0F, 2.5F, 0.0F));
+        PartDefinition rightLeg = root.addOrReplaceChild("right_leg", CubeListBuilder.create(), PartPose.offset(-2.75F, 11.5F, 0.0F));
+        PartDefinition leftLeg = root.addOrReplaceChild("left_leg", CubeListBuilder.create(), PartPose.offset(2.75F, 11.5F, 0.0F));
+        body.addOrReplaceChild("peito", CubeListBuilder.create().texOffs(90, 0).addBox(-5.5F, 0.0F, -3.0F, 11.0F, 8.0F, 6.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        body.addOrReplaceChild("cintura", CubeListBuilder.create().texOffs(74, 60).addBox(-4.5F, 8.0F, -2.5F, 9.0F, 3.0F, 5.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        body.addOrReplaceChild("cinto", CubeListBuilder.create().texOffs(0, 69).addBox(-5.0F, 10.0F, -3.0F, 10.0F, 2.0F, 6.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        body.addOrReplaceChild("fivela", CubeListBuilder.create().texOffs(42, 84).addBox(-1.5F, 9.5F, -3.75F, 3.0F, 3.0F, 1.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        body.addOrReplaceChild("casaca", CubeListBuilder.create().texOffs(28, 23).addBox(-5.5F, 12.0F, -3.5F, 11.0F, 5.0F, 7.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        body.addOrReplaceChild("aba_dir", CubeListBuilder.create().texOffs(0, 77).addBox(-5.75F, 16.0F, -3.75F, 4.0F, 6.0F, 1.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.06F, 0.0F, 0.0F));
+        body.addOrReplaceChild("aba_esq", CubeListBuilder.create().texOffs(10, 77).addBox(1.75F, 16.0F, -3.75F, 4.0F, 6.0F, 1.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.06F, 0.0F, 0.0F));
+        body.addOrReplaceChild("aba_dir_ouro", CubeListBuilder.create().texOffs(110, 84).addBox(-5.75F, 21.5F, -4.0F, 4.0F, 1.0F, 1.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.06F, 0.0F, 0.0F));
+        body.addOrReplaceChild("aba_esq_ouro", CubeListBuilder.create().texOffs(0, 91).addBox(1.75F, 21.5F, -4.0F, 4.0F, 1.0F, 1.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.06F, 0.0F, 0.0F));
+        body.addOrReplaceChild("capa_costas", CubeListBuilder.create().texOffs(0, 0).addBox(-7.0F, 0.5F, 3.25F, 14.0F, 22.0F, 1.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.1F, 0.0F, 0.0F));
+        body.addOrReplaceChild("capa_ombros", CubeListBuilder.create().texOffs(0, 60).addBox(-7.5F, -1.0F, -2.5F, 15.0F, 3.0F, 6.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        body.addOrReplaceChild("gola_tras", CubeListBuilder.create().texOffs(20, 37).addBox(-7.0F, -9.0F, 3.0F, 14.0F, 10.0F, 1.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.3F, 0.0F, 0.0F));
+        body.addOrReplaceChild("gola_tras_ouro", CubeListBuilder.create().texOffs(10, 91).addBox(-7.5F, -10.0F, 2.9F, 15.0F, 1.0F, 1.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.3F, 0.0F, 0.0F));
+        body.addOrReplaceChild("gola_dir", CubeListBuilder.create().texOffs(0, 23).addBox(-7.5F, -7.0F, -2.0F, 1.0F, 8.0F, 6.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -0.3F));
+        body.addOrReplaceChild("gola_esq", CubeListBuilder.create().texOffs(14, 23).addBox(6.5F, -7.0F, -2.0F, 1.0F, 8.0F, 6.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.3F));
+        body.addOrReplaceChild("broche", CubeListBuilder.create().texOffs(50, 84).addBox(-1.5F, -0.75F, -3.75F, 3.0F, 3.0F, 1.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        body.addOrReplaceChild("broche_gema", CubeListBuilder.create().texOffs(42, 91).addBox(-0.5F, 0.25F, -4.25F, 1.0F, 1.0F, 1.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        head.addOrReplaceChild("cabeca", CubeListBuilder.create().texOffs(58, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        head.addOrReplaceChild("nariz", CubeListBuilder.create().texOffs(94, 84).addBox(-0.5F, -4.25F, -5.0F, 1.0F, 2.0F, 1.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        head.addOrReplaceChild("cabelo_topo", CubeListBuilder.create().texOffs(64, 23).addBox(-4.5F, -9.5F, -4.25F, 9.0F, 3.0F, 9.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        head.addOrReplaceChild("topete_1", CubeListBuilder.create().texOffs(32, 69).addBox(-3.5F, -11.5F, -5.0F, 4.0F, 3.0F, 5.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -0.12F));
+        head.addOrReplaceChild("topete_2", CubeListBuilder.create().texOffs(20, 77).addBox(0.0F, -11.0F, -4.5F, 4.0F, 2.0F, 5.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.14F));
+        head.addOrReplaceChild("cabelo_dir", CubeListBuilder.create().texOffs(30, 0).addBox(-5.0F, -8.0F, -2.5F, 1.0F, 12.0F, 6.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.05F));
+        head.addOrReplaceChild("cabelo_esq", CubeListBuilder.create().texOffs(44, 0).addBox(4.0F, -8.0F, -2.5F, 1.0F, 12.0F, 6.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -0.05F));
+        head.addOrReplaceChild("mecha_dir", CubeListBuilder.create().texOffs(50, 37).addBox(-4.75F, -8.0F, -4.75F, 1.0F, 9.0F, 2.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        head.addOrReplaceChild("mecha_esq", CubeListBuilder.create().texOffs(56, 37).addBox(3.75F, -8.0F, -4.75F, 1.0F, 9.0F, 2.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        head.addOrReplaceChild("cabelo_tras", CubeListBuilder.create().texOffs(50, 69).addBox(-4.5F, -8.0F, 2.5F, 9.0F, 6.0F, 2.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.08F, 0.0F, 0.0F));
+        head.addOrReplaceChild("cavanhaque", CubeListBuilder.create().texOffs(98, 84).addBox(-1.0F, 0.0F, -4.25F, 2.0F, 2.0F, 1.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        head.addOrReplaceChild("tiara", CubeListBuilder.create().texOffs(46, 91).addBox(-4.75F, -7.0F, -4.75F, 9.0F, 1.0F, 1.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        head.addOrReplaceChild("tiara_gema", CubeListBuilder.create().texOffs(104, 84).addBox(-1.0F, -7.75F, -5.25F, 2.0F, 2.0F, 1.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        head.addOrReplaceChild("orelha_dir", CubeListBuilder.create().texOffs(58, 84).addBox(-6.0F, -5.5F, -1.0F, 2.0F, 3.0F, 1.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.3F, 0.0F));
+        head.addOrReplaceChild("orelha_esq", CubeListBuilder.create().texOffs(64, 84).addBox(4.0F, -5.5F, -1.0F, 2.0F, 3.0F, 1.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, -0.3F, 0.0F));
+        rightArm.addOrReplaceChild("ombreira", CubeListBuilder.create().texOffs(62, 37).addBox(-5.0F, -3.5F, -3.5F, 6.0F, 4.0F, 7.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        rightArm.addOrReplaceChild("ombreira_ouro", CubeListBuilder.create().texOffs(72, 69).addBox(-5.25F, 0.0F, -3.75F, 6.0F, 1.0F, 7.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        rightArm.addOrReplaceChild("ombreira_ponta", CubeListBuilder.create().texOffs(22, 84).addBox(-6.5F, -5.0F, -1.0F, 3.0F, 3.0F, 2.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.35F));
+        rightArm.addOrReplaceChild("manga", CubeListBuilder.create().texOffs(42, 60).addBox(-3.5F, 1.0F, -2.25F, 4.0F, 5.0F, 4.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        rightArm.addOrReplaceChild("manga_boca", CubeListBuilder.create().texOffs(46, 49).addBox(-4.25F, 6.0F, -3.0F, 5.0F, 4.0F, 6.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        rightArm.addOrReplaceChild("punho", CubeListBuilder.create().texOffs(38, 77).addBox(-4.5F, 9.0F, -3.25F, 5.0F, 1.0F, 6.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        rightArm.addOrReplaceChild("mao", CubeListBuilder.create().texOffs(60, 77).addBox(-3.25F, 10.0F, -1.75F, 3.0F, 4.0F, 3.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        rightLeg.addOrReplaceChild("coxa", CubeListBuilder.create().texOffs(88, 37).addBox(-2.5F, 0.0F, -2.5F, 5.0F, 6.0F, 5.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        rightLeg.addOrReplaceChild("bota", CubeListBuilder.create().texOffs(100, 23).addBox(-2.75F, 5.5F, -2.75F, 5.0F, 7.0F, 5.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        rightLeg.addOrReplaceChild("bota_ouro", CubeListBuilder.create().texOffs(72, 77).addBox(-3.0F, 5.0F, -3.0F, 5.0F, 1.0F, 6.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        rightLeg.addOrReplaceChild("bota_bico", CubeListBuilder.create().texOffs(70, 84).addBox(-2.5F, 10.0F, -4.5F, 4.0F, 2.0F, 2.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        leftArm.addOrReplaceChild("ombreira_e", CubeListBuilder.create().texOffs(0, 49).mirror().addBox(-1.0F, -3.5F, -3.5F, 6.0F, 4.0F, 7.0F), PartPose.offsetAndRotation(-0.0F, 0.0F, 0.0F, 0.0F, -0.0F, -0.0F));
+        leftArm.addOrReplaceChild("ombreira_ouro_e", CubeListBuilder.create().texOffs(98, 69).mirror().addBox(-0.75F, 0.0F, -3.75F, 6.0F, 1.0F, 7.0F), PartPose.offsetAndRotation(-0.0F, 0.0F, 0.0F, 0.0F, -0.0F, -0.0F));
+        leftArm.addOrReplaceChild("ombreira_ponta_e", CubeListBuilder.create().texOffs(32, 84).mirror().addBox(3.5F, -5.0F, -1.0F, 3.0F, 3.0F, 2.0F), PartPose.offsetAndRotation(-0.0F, 0.0F, 0.0F, 0.0F, -0.0F, -0.35F));
+        leftArm.addOrReplaceChild("manga_e", CubeListBuilder.create().texOffs(58, 60).mirror().addBox(-0.5F, 1.0F, -2.25F, 4.0F, 5.0F, 4.0F), PartPose.offsetAndRotation(-0.0F, 0.0F, 0.0F, 0.0F, -0.0F, -0.0F));
+        leftArm.addOrReplaceChild("manga_boca_e", CubeListBuilder.create().texOffs(68, 49).mirror().addBox(-0.75F, 6.0F, -3.0F, 5.0F, 4.0F, 6.0F), PartPose.offsetAndRotation(-0.0F, 0.0F, 0.0F, 0.0F, -0.0F, -0.0F));
+        leftArm.addOrReplaceChild("punho_e", CubeListBuilder.create().texOffs(94, 77).mirror().addBox(-0.5F, 9.0F, -3.25F, 5.0F, 1.0F, 6.0F), PartPose.offsetAndRotation(-0.0F, 0.0F, 0.0F, 0.0F, -0.0F, -0.0F));
+        leftArm.addOrReplaceChild("mao_e", CubeListBuilder.create().texOffs(116, 77).mirror().addBox(0.25F, 10.0F, -1.75F, 3.0F, 4.0F, 3.0F), PartPose.offsetAndRotation(-0.0F, 0.0F, 0.0F, 0.0F, -0.0F, -0.0F));
+        leftLeg.addOrReplaceChild("coxa_e", CubeListBuilder.create().texOffs(26, 49).mirror().addBox(-2.5F, 0.0F, -2.5F, 5.0F, 6.0F, 5.0F), PartPose.offsetAndRotation(-0.0F, 0.0F, 0.0F, 0.0F, -0.0F, -0.0F));
+        leftLeg.addOrReplaceChild("bota_e", CubeListBuilder.create().texOffs(0, 37).mirror().addBox(-2.25F, 5.5F, -2.75F, 5.0F, 7.0F, 5.0F), PartPose.offsetAndRotation(-0.0F, 0.0F, 0.0F, 0.0F, -0.0F, -0.0F));
+        leftLeg.addOrReplaceChild("bota_ouro_e", CubeListBuilder.create().texOffs(0, 84).mirror().addBox(-2.0F, 5.0F, -3.0F, 5.0F, 1.0F, 6.0F), PartPose.offsetAndRotation(-0.0F, 0.0F, 0.0F, 0.0F, -0.0F, -0.0F));
+        leftLeg.addOrReplaceChild("bota_bico_e", CubeListBuilder.create().texOffs(82, 84).mirror().addBox(-1.5F, 10.0F, -4.5F, 4.0F, 2.0F, 2.0F), PartPose.offsetAndRotation(-0.0F, 0.0F, 0.0F, 0.0F, -0.0F, -0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
 
