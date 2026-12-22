@@ -226,6 +226,7 @@ public class LoneDruid extends BossDaArena {
             for (LivingEntity e : s.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(p, p).inflate(RAIO_RAIZES, 2.0D, RAIO_RAIZES), this::serve)) {
                 double dx = e.getX() - p.x, dz = e.getZ() - p.z;
                 if (dx * dx + dz * dz > RAIO_RAIZES * RAIO_RAIZES) continue;
+                e.invulnerableTime = 0;      // quem acabou de apanhar de outro golpe tambem fica preso
                 if (e.hurt(this.damageSources().indirectMagic(this, this), DANO_RAIZES)) Atordoar.prender(e, PRESO, this);
             }
         }

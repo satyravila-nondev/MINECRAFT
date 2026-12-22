@@ -1446,6 +1446,7 @@ public class PovosGameTests {
             Mob porco = alvo[0];
             d.setTarget(porco);
             porco.setHealth(Math.max(porco.getHealth(), 500.0F));
+            if (porco.distanceToSqr(meio.getCenter()) > 400.0D) porco.teleportTo(meio.getX() + 0.5D, meio.getY(), meio.getZ() + 0.5D);      // jogado longe demais
             switch (etapa[0]) {
                 case 0 -> {
                     UrsoEspiritual urso = d.urso();
