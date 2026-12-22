@@ -20,6 +20,7 @@ import com.povosdomundo.entity.anim.Golpe;
 import com.povosdomundo.entity.monster.Javali;
 import com.povosdomundo.entity.monster.Troll;
 import com.povosdomundo.entity.boss.BossDaArena;
+import com.povosdomundo.entity.boss.Axe;
 import com.povosdomundo.entity.boss.Gancho;
 import com.povosdomundo.entity.boss.Pudge;
 import com.povosdomundo.portal.Arena;
@@ -981,10 +982,15 @@ public class PovosGameTests {
             igual(h, boss.isDeadOrDying() && Chamado.acordado(arena) == null, true, "derrotado");
             igual(h, Arena.vencer(p, 2), false, "fora de ordem nao conta");
             igual(h, Arena.vencer(p, 1) && !Arena.vencer(p, 1), true, "conta uma vez");
-            igual(h, Chamado.aviso(2, Arena.vencidos(p)).toString().contains("adormecido") && Chamado.aviso(3, Arena.vencidos(p)).toString().contains("trancado"), true, "selo 2 passa a responder");
+            igual(h, Chamado.aviso(2, Arena.vencidos(p)).toString().contains("chamar") && Chamado.aviso(3, Arena.vencidos(p)).toString().contains("trancado"), true, "selo 2 passa a responder");
             igual(h, Chamado.tocar(arena, 1, p, emblema).toString().contains("acordou"), true, "pode lutar de novo");
         });
         h.runAfterDelay(120, () -> {
+            for (Mob m : arena.getEntitiesOfClass(Mob.class, new AABB(Arena.CENTRO).inflate(96.0D))) m.discard();
+        });
+        h.runAfterDelay(125, () -> igual(h, Chamado.tocar(arena, 2, p, emblema).toString().contains("acordou"), true, "selo 2 acorda o proximo"));
+        h.runAfterDelay(135, () -> {
+            igual(h, Chamado.acordado(arena) instanceof Axe, true, "Axe na arena: " + Chamado.acordado(arena));
             for (Mob m : arena.getEntitiesOfClass(Mob.class, new AABB(Arena.CENTRO).inflate(96.0D))) m.discard();
             for (ItemEntity i : arena.getEntitiesOfClass(ItemEntity.class, new AABB(Arena.CENTRO).inflate(96.0D))) i.discard();
             chunks(arena, 0, 0, 3, false);
@@ -1132,6 +1138,144 @@ public class PovosGameTests {
         }
         porco.discard();
         igual(h, puxados > 30 && puxados < 95, true, "perto de 20% das vezes: " + puxados + " em 300");
+        h.succeed();
+    }
+
+    /** O grito arrasta quem esta perto, o 4o golpe faz girar e quem tem pouca vida e executado. */
+    @GameTest(template = VAZIO, batch = "boss_axe", timeoutTicks = 900)
+    public static void axeProvocaGiraEExecuta(GameTestHelper h) {
+        limpar(h);
+        ServerLevel level = h.getLevel();
+        BlockPos b = pista(h);
+        Axe axe = ModEntities.AXE.get().create(level);
+        axe.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+        level.addFreshEntity(axe);
+        var porco = porco(level, b.offset(0, 0, 8));
+        int[] etapa = {0};
+        float[] vida = {0.0F};
+        h.onEachTick(() -> {
+            if (etapa[0] < 0) return;
+            axe.setTarget(porco);
+            switch (etapa[0]) {
+                case 0 -> {
+                    if (axe.provocando()) {
+                        igual(h, axe.getArmorValue(), 24, "pele dura durante a provocacao");
+                        etapa[0] = 1;
+                        return;
+                    }
+                    axe.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+                    porco.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 8.5D, 0.0F, 0.0F);
+                }
+                case 1 -> {
+                    axe.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);      // parado: quem chega perto e o porco
+                    igual(h, axe.provocando(), true, "arrastado antes de a provocacao acabar: a " + porco.distanceTo(axe));
+                    if (porco.distanceTo(axe) > 3.5F) return;
+                    for (int i = 1; i <= 4; i++) {
+                        igual(h, axe.girando(), false, "ainda nao gira no golpe " + i);
+                        axe.invulnerableTime = 0;
+                        igual(h, axe.hurt(level.damageSources().mobAttack(porco), 5.0F), true, "golpe " + i);
+                    }
+                    etapa[0] = 2;
+                }
+                case 2 -> {
+                    if (!axe.girando()) return;
+                    porco.moveTo(axe.getX(), axe.getY(), axe.getZ() + 3.0D, 0.0F, 0.0F);
+                    porco.invulnerableTime = 0;
+                    vida[0] = porco.getHealth();
+                    etapa[0] = 3;
+                }
+                case 3 -> {
+                    if (axe.girando()) return;
+                    igual(h, porco.getHealth() < vida[0] - 8.0F, true, "ferido pelo giro: " + vida[0] + " para " + porco.getHealth());
+                    igual(h, axe.executando(), false, "nao executa quem esta inteiro");
+                    porco.setHealth(250.0F);
+                    porco.moveTo(axe.getX(), axe.getY(), axe.getZ() + 4.0D, 0.0F, 0.0F);
+                    etapa[0] = 4;
+                }
+                case 4 -> {
+                    if (!axe.executando()) return;
+                    porco.setHealth(55.0F);
+                    axe.setHealth(400.0F);
+                    etapa[0] = 5;
+                }
+                case 5 -> {
+                    if (axe.executando() && porco.isAlive()) return;
+                    igual(h, porco.isAlive(), false, "executado");
+                    igual(h, axe.getHealth() > 430.0F && axe.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED), true, "comemora: vida " + axe.getHealth());
+                    etapa[0] = -1;
+                    axe.discard();
+                    h.succeed();
+                }
+                default -> { }
+            }
+        });
+    }
+
+    /** Carta e lascas garantidas, receitas, carta que executa e os botoes direitos das duas armas. */
+    @GameTest(template = VAZIO, batch = "boss_axe_premios", timeoutTicks = 200)
+    public static void premiosDoAxe(GameTestHelper h) {
+        limpar(h);
+        ServerLevel level = h.getLevel();
+        BlockPos b = pista(h);
+        var axe = ModEntities.AXE.get().create(level);
+        axe.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+        var dados = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, axe)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, axe.position())
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.DAMAGE_SOURCE, level.damageSources().generic())
+                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.ENTITY);
+        var carta = Cartas.item(TipoCarta.AXE, NivelCarta.BOSS);
+        for (int i = 0; i < 20; i++) {
+            var itens = level.getServer().getLootData().getLootTable(axe.getLootTable()).getRandomItems(dados);
+            int lascas = itens.stream().filter(s -> s.is(ModItems.LASCA_RUBRA.get())).mapToInt(ItemStack::getCount).sum();
+            igual(h, itens.stream().filter(s -> s.is(carta)).count(), 1L, "carta do Axe");
+            igual(h, lascas == 2 || lascas == 3, true, "lascas: " + lascas);
+        }
+        igual(h, axe.getType().is(net.minecraftforge.common.Tags.EntityTypes.BOSSES), true, "marcado como boss");
+        for (String r : new String[]{"machado_redemoinho", "machadinha_provocador"}) {
+            igual(h, level.getRecipeManager().byKey(new net.minecraft.resources.ResourceLocation(PovosDoMundo.MOD_ID, r)).isPresent(), true, "receita de " + r);
+        }
+        var p = aventureiro(level);
+        p.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+
+        // carta: so derruba abaixo de 15%
+        p.setItemSlot(EquipmentSlot.MAINHAND, lendaria(ModItems.MACHADO_REDEMOINHO.get(), TipoCarta.AXE));
+        var alvo = porco(level, b.offset(0, 0, 2));
+        alvo.setHealth(200.0F);
+        alvo.hurt(level.damageSources().playerAttack(p), 1.0F);
+        igual(h, alvo.getHealth() > 190.0F, true, "com 20% da vida aguenta: " + alvo.getHealth());
+        alvo.setHealth(140.0F);
+        alvo.invulnerableTime = 0;
+        alvo.hurt(level.damageSources().playerAttack(p), 1.0F);
+        igual(h, alvo.isAlive(), false, "com 14% cai");
+
+        // machado: fere todos em volta, e so ate 4 blocos
+        ItemStack machado = new ItemStack(ModItems.MACHADO_REDEMOINHO.get());
+        p.setItemSlot(EquipmentSlot.MAINHAND, machado);
+        var frente = porco(level, b.offset(0, 0, 3));
+        var lado = porco(level, b.offset(-3, 0, 0));
+        var longe = porco(level, b.offset(0, 0, 8));
+        machado.use(level, p, net.minecraft.world.InteractionHand.MAIN_HAND);
+        igual(h, frente.getHealth() < 1000.0F && lado.getHealth() < 1000.0F, true, "giro fere os dois de perto");
+        igual(h, longe.getHealth(), 1000.0F, "e nao alcanca o de longe");
+        igual(h, p.getCooldowns().isOnCooldown(machado.getItem()), true, "em espera depois de girar");
+
+        // machadinha: chama os monstros e deixa os povos pacificos em paz
+        ItemStack machadinha = new ItemStack(ModItems.MACHADINHA_PROVOCADOR.get());
+        p.setItemSlot(EquipmentSlot.MAINHAND, machadinha);
+        var zumbi = net.minecraft.world.entity.EntityType.HUSK.create(level);
+        zumbi.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 10.5D, 0.0F, 0.0F);
+        zumbi.removeFreeWill();
+        level.addFreshEntity(zumbi);
+        var guarda = ModEntities.WARRIORS.get(WarriorType.ORC_GUERREIRO).get().create(level);
+        guarda.moveTo(b.getX() + 2.5D, b.getY(), b.getZ() + 5.5D, 0.0F, 0.0F);
+        guarda.removeFreeWill();
+        level.addFreshEntity(guarda);
+        machadinha.use(level, p, net.minecraft.world.InteractionHand.MAIN_HAND);
+        igual(h, zumbi.getTarget() == p, true, "zumbi provocado");
+        igual(h, guarda.getTarget() == null, true, "guarda da cidade nao");
+        igual(h, p.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE), true, "pele dura");
+        for (Mob m : java.util.List.of(frente, lado, longe, zumbi, guarda)) m.discard();
         h.succeed();
     }
 

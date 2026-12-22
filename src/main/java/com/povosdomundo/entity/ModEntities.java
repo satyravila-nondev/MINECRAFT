@@ -2,6 +2,7 @@ package com.povosdomundo.entity;
 
 import com.povosdomundo.PovosDoMundo;
 import net.minecraft.world.entity.EntityType;
+import com.povosdomundo.entity.boss.Axe;
 import com.povosdomundo.entity.boss.Gancho;
 import com.povosdomundo.entity.boss.Pudge;
 import com.povosdomundo.entity.monster.AranhaCristal;
@@ -83,6 +84,8 @@ public final class ModEntities {
     // bosses da arena, chamados pelos selos (portal/Chamado)
     public static final RegistryObject<EntityType<Pudge>> PUDGE = ENTITIES.register("pudge",
             () -> EntityType.Builder.of(Pudge::new, MobCategory.MONSTER).sized(1.9F, 3.1F).fireImmune().clientTrackingRange(12).build("pudge"));
+    public static final RegistryObject<EntityType<Axe>> AXE = ENTITIES.register("axe",
+            () -> EntityType.Builder.of(Axe::new, MobCategory.MONSTER).sized(1.6F, 3.3F).fireImmune().clientTrackingRange(12).build("axe"));
     public static final RegistryObject<EntityType<Gancho>> GANCHO = ENTITIES.register("gancho",
             () -> EntityType.Builder.<Gancho>of(Gancho::new, MobCategory.MISC).sized(0.5F, 0.5F).noSave().noSummon().clientTrackingRange(8).updateInterval(1).build("gancho"));
 
@@ -125,6 +128,7 @@ public final class ModEntities {
         event.put(CROCODILO.get(), Crocodilo.createAttributes().build());
         event.put(TROLL.get(), Troll.createAttributes().build());
         event.put(ENT.get(), Ent.createAttributes().build());
+        event.put(AXE.get(), Axe.createAttributes().build());
         event.put(PUDGE.get(), Pudge.createAttributes().build());
         event.put(JAVALI_GUERRA.get(), JavaliGuerra.createAttributes().build());
     }

@@ -33,6 +33,9 @@ ITENS = {
     'elo_maldito': ('Elo Maldito', 'Cursed Link', 'Pedaço da corrente do Pudge. Forja armas acima das élficas.'),
     'cutelo_acougueiro': ('Cutelo do Açougueiro', "Butcher's Cleaver", 'Pesa como uma porta. Corta como uma também.'),
     'gancho_acougueiro': ('Gancho do Açougueiro', "Butcher's Hook", 'Botão direito: lança o gancho e puxa quem ele pegar.'),
+    'lasca_rubra': ('Lasca Rubra', 'Crimson Splinter', 'Pedaço da lâmina do Axe. Ainda está quente.'),
+    'machado_redemoinho': ('Machado do Redemoinho', 'Whirlwind Axe', 'Botão direito: gira e fere todos em volta.'),
+    'machadinha_provocador': ('Machadinha do Provocador', "Taunter's Hatchet", 'Botão direito: chama os monstros para você e deixa sua pele mais dura.'),
     'cajado_mago': ('Cajado do Mago', 'Mage Staff', 'Canaliza a magia da floresta.'),
 }
 ENTIDADES = {   # id -> (pt, en, descricao do ovo)

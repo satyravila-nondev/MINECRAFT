@@ -1,10 +1,12 @@
 package com.povosdomundo.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import com.povosdomundo.PovosDoMundo;
 import com.povosdomundo.client.model.GeneratedModels;
 import com.povosdomundo.entity.ModEntities;
 import com.povosdomundo.entity.WarriorType;
+import com.povosdomundo.entity.anim.Golpeador;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
@@ -54,6 +56,16 @@ public class RaceRenderer<T extends Mob> extends MobRenderer<T, RaceModel<T>> {
         poseStack.scale(scale, scale, scale);
     }
 
+    /** No golpe de giro, o corpo inteiro roda. */
+    @Override
+    protected void setupRotations(T entity, PoseStack poseStack, float idade, float giro, float parcial) {
+        super.setupRotations(entity, poseStack, idade, giro, parcial);
+        if (entity instanceof Golpeador g) {
+            float volta = g.movimento().volta(idade);
+            if (volta != 0.0F) poseStack.mulPose(Axis.YP.rotationDegrees(volta));
+        }
+    }
+
     public static void registerAll(EntityRenderersEvent.RegisterRenderers event) {
         // moradores (3 variacoes) - escalas iguais as fichas em tools/arte/mobs.py
         event.registerEntityRenderer(ModEntities.GOBLIN.get(), ctx -> new RaceRenderer<>(ctx, "goblin", 3, 0.78F));
@@ -82,6 +94,7 @@ public class RaceRenderer<T extends Mob> extends MobRenderer<T, RaceModel<T>> {
         event.registerEntityRenderer(ModEntities.TROLL.get(), ctx -> new RaceRenderer<>(ctx, "troll", 2, 1.55F));
         // bosses
         event.registerEntityRenderer(ModEntities.PUDGE.get(), ctx -> new RaceRenderer<>(ctx, "pudge", 1, 1.75F));
+        event.registerEntityRenderer(ModEntities.AXE.get(), ctx -> new RaceRenderer<>(ctx, "axe", 1, 1.6F));
         event.registerEntityRenderer(ModEntities.GANCHO.get(), GanchoRenderer::new);
         event.registerEntityRenderer(ModEntities.ENT.get(), ctx -> new RaceRenderer<>(ctx, "ent", 2, 1.45F));
     }

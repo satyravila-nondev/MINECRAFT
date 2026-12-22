@@ -60,6 +60,7 @@ public final class CapturasCliente {
         if (t == 60) servidor(CapturasCliente::abrirBancada);
         if (t == 90) foto("bancada");
         fotografarGancho(mc);
+        fotografarAxe(mc);
         int passo = (t - 95) / 25, resto = (t - 95) % 25;
         if (t < 95) return;
         if (passo >= TELAS.size()) {
@@ -123,6 +124,9 @@ public final class CapturasCliente {
             new Tela("mao_cajado_luz", () -> naMao(ModItems.CAJADO_LUZ.get())),
             new Tela("mao_cutelo_acougueiro", () -> naMao(ModItems.CUTELO_ACOUGUEIRO.get())),
             new Tela("mao_gancho_acougueiro", () -> naMao(ModItems.GANCHO_ACOUGUEIRO.get())),
+            new Tela("mao_machado_redemoinho", () -> naMao(ModItems.MACHADO_REDEMOINHO.get())),
+            new Tela("mao_machadinha_provocador", () -> naMao(ModItems.MACHADINHA_PROVOCADOR.get())),
+            new Tela("mao_lasca", () -> naMao(ModItems.LASCA_RUBRA.get())),
             new Tela("mao_elo", () -> naMao(ModItems.ELO_MALDITO.get())),
             new Tela("livro_exilado", () -> GuiaScreen.abrir(8, 0)),
             new Tela("livro_curandeiro", () -> GuiaScreen.abrir(8, 4)),
@@ -188,6 +192,8 @@ public final class CapturasCliente {
             new Tela("livro_portal", () -> GuiaScreen.abrir(0, 4)),
             new Tela("livro_arena", () -> GuiaScreen.abrir(9, 0)),
             new Tela("livro_pudge", () -> GuiaScreen.abrir(9, 1)),
+            new Tela("livro_axe", () -> GuiaScreen.abrir(9, 2)),
+            new Tela("carta_axe", () -> CartaScreen.abrir(Cartas.item(TipoCarta.AXE, NivelCarta.BOSS))),
             new Tela("carta_pudge", () -> CartaScreen.abrir(Cartas.item(TipoCarta.PUDGE, NivelCarta.BOSS))),
             new Tela("portal_apagado", () -> {
                 Minecraft.getInstance().setScreen(null);
@@ -217,18 +223,47 @@ public final class CapturasCliente {
             new Tela("pudge_luta_5", () -> servidor(CapturasCliente::rival)),
             new Tela("pudge_luta_6", () -> servidor(CapturasCliente::rival)),
             new Tela("pudge_furia_0", () -> servidor(p -> {
-                CapturasCliente.pudge.setHealth(200.0F);
+                CapturasCliente.boss.setHealth(200.0F);
                 rival(p);
             })),
             new Tela("pudge_furia_1", () -> servidor(CapturasCliente::rival)),
             new Tela("pudge_furia_2", () -> servidor(CapturasCliente::rival)),
             new Tela("pudge_vencido", () -> servidor(p -> {
                 p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
-                CapturasCliente.pudge.invulnerableTime = 0;
-                CapturasCliente.pudge.hurt(p.damageSources().playerAttack(p), 100000.0F);
+                CapturasCliente.boss.invulnerableTime = 0;
+                CapturasCliente.boss.hurt(p.damageSources().playerAttack(p), 100000.0F);
             })),
             new Tela("pudge_premios", () -> { }),
             new Tela("gancho_na_mao", () -> servidor(CapturasCliente::lancarGancho)),
+            new Tela("axe_acorda", () -> servidor(CapturasCliente::acordarAxe)),
+            new Tela("axe_acordou", () -> { }),
+            new Tela("axe_perto", () -> servidor(p -> naArena(p, 14, 2, -4, 252, -3))),
+            new Tela("axe_luta_0", () -> servidor(CapturasCliente::rival)),
+            new Tela("axe_luta_1", () -> servidor(CapturasCliente::rival)),
+            new Tela("axe_luta_2", () -> servidor(CapturasCliente::rival)),
+            new Tela("axe_luta_3", () -> servidor(CapturasCliente::rival)),
+            new Tela("axe_luta_4", () -> servidor(CapturasCliente::rival)),
+            new Tela("axe_luta_5", () -> servidor(CapturasCliente::rival)),
+            new Tela("axe_luta_6", () -> servidor(CapturasCliente::rival)),
+            new Tela("axe_luta_7", () -> servidor(CapturasCliente::rival)),
+            new Tela("axe_luta_8", () -> servidor(CapturasCliente::rival)),
+            new Tela("axe_luta_9", () -> servidor(CapturasCliente::rival)),
+            new Tela("axe_execucao_0", () -> servidor(p -> {
+                CapturasCliente.rival.setHealth(250.0F);
+                rival(p);
+            })),
+            new Tela("axe_execucao_1", () -> servidor(CapturasCliente::rival)),
+            new Tela("axe_execucao_2", () -> servidor(CapturasCliente::rival)),
+            new Tela("axe_execucao_3", () -> servidor(CapturasCliente::rival)),
+            new Tela("axe_furia", () -> servidor(p -> {
+                CapturasCliente.boss.setHealth(250.0F);
+                rival(p);
+            })),
+            new Tela("axe_vencido", () -> servidor(p -> {
+                p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+                CapturasCliente.boss.invulnerableTime = 0;
+                CapturasCliente.boss.hurt(p.damageSources().playerAttack(p), 100000.0F);
+            })),
             new Tela("volta_0", () -> servidor(p -> {
                 p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
                 naArena(p, 1, 1, 24, 0, 0);
@@ -236,8 +271,8 @@ public final class CapturasCliente {
             new Tela("volta_1", () -> { }),
             new Tela("volta_2", () -> { }));
 
-    // ------------------------------------------------------------------ Pudge
-    private static com.povosdomundo.entity.boss.BossDaArena pudge;
+    // ------------------------------------------------------------------ bosses
+    private static com.povosdomundo.entity.boss.BossDaArena boss;
     private static Mob rival;
     /** Ganchos ja fotografados, para nao repetir a mesma cena a cada lancamento. */
     private static int ganchos = 0;
@@ -248,7 +283,32 @@ public final class CapturasCliente {
         p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
         p.getInventory().clearContent();
         p.displayClientMessage(com.povosdomundo.portal.Chamado.tocar(p.serverLevel(), 1, p, new ItemStack(ModItems.EMBLEMA_GOBLIN.get())), true);
-        pudge = com.povosdomundo.portal.Chamado.acordado(p.serverLevel());
+        boss = com.povosdomundo.portal.Chamado.acordado(p.serverLevel());
+    }
+
+    /** O selo 2 so responde porque o jogador venceu o Pudge na cena anterior. */
+    private static void acordarAxe(ServerPlayer p) {
+        rival.discard();
+        rival = null;
+        naArena(p, 9, 3, -11, 300, 6);
+        p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+        p.getInventory().clearContent();
+        p.displayClientMessage(com.povosdomundo.portal.Chamado.tocar(p.serverLevel(), 2, p, new ItemStack(ModItems.EMBLEMA_ORC.get())), true);
+        boss = com.povosdomundo.portal.Chamado.acordado(p.serverLevel());
+    }
+
+    /** Os especiais do Axe, nos quadros que contam: aviso, meio e impacto. Os dois primeiros de cada tipo. */
+    private static final java.util.Map<Integer, Integer> ESPECIAIS = new java.util.HashMap<>();
+
+    private static void fotografarAxe(Minecraft mc) {
+        for (var e : mc.level.entitiesForRendering()) {
+            if (!(e instanceof com.povosdomundo.entity.boss.Axe axe)) continue;
+            var mov = axe.movimento();
+            int passo = Math.round(mov.faseEspecial(axe.tickCount, 24) * 24.0F), tipo = mov.tipoEspecial();
+            if (passo == 1) ESPECIAIS.merge(tipo, 1, Integer::sum);
+            int vez = ESPECIAIS.getOrDefault(tipo, 0);
+            if (vez >= 1 && vez <= 2 && (passo == 6 || passo == 9 || passo == 13)) foto("axe_especial_" + tipo + "_" + vez + "_" + passo);
+        }
     }
 
     /** Um brutamontes com muita vida para apanhar no lugar do jogador; a camera olha de lado. */
@@ -256,15 +316,16 @@ public final class CapturasCliente {
         ServerLevel level = p.serverLevel();
         BlockPos c = com.povosdomundo.portal.Arena.CENTRO;
         if (rival == null) {
-            naArena(p, 10, 5, -2, 132, 16);
+            if (boss instanceof com.povosdomundo.entity.boss.Axe) naArena(p, 5, 5, 11, 165, 18);
+            else naArena(p, 10, 5, -2, 132, 16);
             rival = ModEntities.WARRIORS.get(com.povosdomundo.entity.WarriorType.ORC_BERSERKER).get().create(level);
             rival.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000.0D);
             rival.setHealth(1000.0F);
             rival.moveTo(c.getX() + 0.5D, c.getY() + 1.0D, c.getZ() + 1.5D, 180.0F, 0.0F);
             level.addFreshEntity(rival);
         }
-        rival.setTarget(pudge);
-        pudge.setTarget(rival);
+        rival.setTarget(boss);
+        boss.setTarget(rival);
     }
 
     /** O jogador lanca o gancho no rival que sobrou. */

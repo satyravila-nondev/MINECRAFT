@@ -254,6 +254,46 @@ def cutelo_acougueiro(name, gui=0.62):
     return m, tool_display(gui)
 
 
+def machado_redemoinho(name, gui=0.6):
+    """O machado do Axe: meia-lua enorme de um lado, bico do outro, com sangue seco no fio."""
+    m = Model3D(name, rotation=DIAG)
+    m.box('pomo', [6.7, -7, 6.7], [9.3, -5, 9.3], 'gold')
+    m.box('cabo', [7.2, -5, 7.2], [8.8, 20, 8.8], 'darkwood')
+    for k, y in enumerate((-4, -1.5, 1)):
+        m.box(f'faixa_{k}', [7, y, 7], [9, y + 1.5, 9], 'redcloth')
+    m.box('soquete', [6.4, 11, 6.4], [9.6, 18.5, 9.6], 'gold')
+    m.box('topo', [7.3, 20, 7.3], [8.7, 22.5, 8.7], 'dsteel')
+    m.box('raiz', [4, 12, 7.1], [6.4, 17.5, 8.9], 'dsteel')
+    m.box('meio', [2, 10.5, 7.3], [4, 19, 8.7], 'dsteel')
+    m.box('aba', [0, 8.5, 7.45], [2, 21, 8.55], 'dsteel')
+    m.box('fio', [-1.5, 9.5, 7.65], [0, 20, 8.35], 'silver')
+    m.box('ponta_cima', [0, 21, 7.6], [2.5, 22.75, 8.4], 'silver')
+    m.box('ponta_baixo', [0, 6.5, 7.6], [2.75, 8.5, 8.4], 'silver')
+    m.box('bico', [9.6, 13, 7.3], [12, 16.5, 8.7], 'dsteel')
+    m.box('bico_ponta', [12, 14, 7.6], [14.5, 15.75, 8.4], 'silver')
+    for z0, z1, h in ((8.55, 8.75, 'north'), (7.25, 7.45, 'south')):
+        m.box(f'sangue_1_{h}', [0, 10, z0], [1.2, 14, z1], 'rubra', hide=(h,))
+        m.box(f'sangue_2_{h}', [0, 16, z0], [0.8, 19, z1], 'rubra', hide=(h,))
+    return m, tool_display(gui)
+
+
+def machadinha_provocador(name, gui=0.7):
+    """Machadinha de uma mao, com penas de guerra e lamina vermelha."""
+    m = Model3D(name, rotation=DIAG)
+    m.box('pomo', [7, -3.5, 7], [9, -2.25, 9], 'bone')
+    m.box('cabo', [7.35, -2.25, 7.35], [8.65, 13.5, 8.65], 'darkwood')
+    m.box('faixa', [7.1, -1.5, 7.1], [8.9, 2.5, 8.9], 'brownleather')
+    m.box('soquete', [6.8, 8, 6.8], [9.2, 12.5, 9.2], 'gold')
+    m.box('raiz', [4.8, 8.5, 7.3], [6.8, 12, 8.7], 'rubra')
+    m.box('aba', [3, 7, 7.45], [4.8, 13, 8.55], 'rubra')
+    m.box('fio', [1.9, 6.5, 7.65], [3, 13.5, 8.35], 'silver')
+    m.box('barba', [2.4, 5, 7.65], [4, 7, 8.35], 'silver')
+    m.box('dente', [9.2, 9.25, 7.5], [11.5, 11.25, 8.5], 'bone')
+    m.box('pena_1', [8.65, 4, 7.6], [9.9, 7.5, 8.1], 'feather')
+    m.box('pena_2', [8.65, 3, 8.1], [9.4, 6, 8.5], 'feather')
+    return m, tool_display(gui)
+
+
 def _anzol(m, y, x=0.0):
     """Gancho de acougue apontado para cima, com farpa. y: onde comeca a haste."""
     m.box('olhal', [7 + x, y, 7], [9 + x, y + 1.5, 9], 'ferrugem')
@@ -311,6 +351,8 @@ ARMAS_3D = [
     ('cutelo_acougueiro', lambda: cutelo_acougueiro('cutelo_acougueiro')),
     ('gancho_acougueiro', lambda: gancho_acougueiro('gancho_acougueiro')),
     ('gancho_ponta', lambda: gancho_ponta('gancho_ponta')),
+    ('machado_redemoinho', lambda: machado_redemoinho('machado_redemoinho')),
+    ('machadinha_provocador', lambda: machadinha_provocador('machadinha_provocador')),
     ('cajado_mago', lambda: cajado('cajado_mago', 'wood', 'gold', 'emerald', 'folha')),
 ]
 

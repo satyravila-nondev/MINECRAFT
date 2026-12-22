@@ -123,7 +123,7 @@ public class RaceModel<T extends Mob> extends HumanoidModel<T> {
         float fase = mov.faseEspecial(idade, Golpe.DURACAO_ESPECIAL);
         float[] pose = guarda;
         if (fase >= 0.0F) {
-            pose = Poses.especial(golpe, guarda, fase);
+            pose = Poses.especial(golpe, mov.tipoEspecial(), guarda, fase);
         } else if (!golpe.aDistancia()) {
             fase = mov.fase(idade, golpe.duracao);
             if (fase >= 0.0F) pose = Poses.golpe(golpe, mov.golpes(), fase);
@@ -221,6 +221,7 @@ public class RaceModel<T extends Mob> extends HumanoidModel<T> {
         MORTO(0.35F, 0.07F, 0.20F, 0.08F, 0.16F, 0.1F, 0.025F),
         EXILADO(0.60F, 0.10F, 0.04F, 0.10F, 0.05F, 0.1F, 0.045F),
         TROLL(0.75F, 0.18F, 0.16F, 0.16F, 0.12F, 0.4F, 0.05F),
+        AXE(0.80F, 0.18F, 0.10F, 0.18F, 0.10F, 0.2F, 0.05F),
         PUDGE(0.55F, 0.20F, 0.06F, 0.12F, 0.16F, 0.3F, 0.045F),
         ENT(0.45F, 0.14F, 0.04F, 0.05F, 0.09F, 0.0F, 0.035F);
 

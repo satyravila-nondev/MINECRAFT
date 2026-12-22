@@ -18,7 +18,7 @@ import java.util.List;
 /** Filma os movimentos quadro a quadro: cada quadro e um tick do jogo. So abre no modo de fotos. */
 final class CenaGolpes extends Screen {
 
-    enum Modo { GOLPE, ESPECIAL, ANDAR }
+    enum Modo { GOLPE, ESPECIAL, PROVOCAR, GIRO, ANDAR }
 
     record Ator(String id, Modo modo) {}
 
@@ -56,7 +56,9 @@ final class CenaGolpes extends Screen {
                     new Ator("exilado_curandeiro", Modo.ESPECIAL), new Ator("campeao_exilado", Modo.ESPECIAL),
                     new Ator("exilado", Modo.ANDAR), new Ator("exilado_vindicante", Modo.ANDAR), new Ator("exilado_sentinela", Modo.ANDAR),
                     new Ator("exilado_cacador", Modo.ANDAR), new Ator("exilado_curandeiro", Modo.ANDAR))),
-            new Cena("bosses", 1, List.of(new Ator("pudge", Modo.GOLPE), new Ator("pudge", Modo.ESPECIAL), new Ator("pudge", Modo.ANDAR))));
+            new Cena("bosses", 1, List.of(new Ator("pudge", Modo.GOLPE), new Ator("pudge", Modo.ESPECIAL), new Ator("pudge", Modo.ANDAR))),
+            new Cena("axe", 1, List.of(new Ator("axe", Modo.GOLPE), new Ator("axe", Modo.ESPECIAL), new Ator("axe", Modo.PROVOCAR), new Ator("axe", Modo.GIRO),
+                    new Ator("axe", Modo.ANDAR))));
 
     private final List<Mob> mobs = new ArrayList<>();
     private int cena = 0, tick = -4;
@@ -100,6 +102,8 @@ final class CenaGolpes extends Screen {
             if (tick >= 0 && m instanceof Golpeador gp && (t == 2 || t == 26)) {
                 if (a.modo == Modo.GOLPE) gp.movimento().golpear(BASE + t);
                 if (a.modo == Modo.ESPECIAL) gp.movimento().especial(BASE + t);
+                if (a.modo == Modo.PROVOCAR) gp.movimento().especial(BASE + t, Golpeador.EVENTO_PROVOCAR);
+                if (a.modo == Modo.GIRO) gp.movimento().especial(BASE + t, Golpeador.EVENTO_GIRO);
             }
             if (a.modo == Modo.ANDAR) for (int k = 0; k < c.passo; k++) m.walkAnimation.update(0.75F, 1.0F);
             int x = larg * (i % COLUNAS), y = alt * (i / COLUNAS);

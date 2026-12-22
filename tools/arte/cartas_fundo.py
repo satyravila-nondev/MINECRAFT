@@ -681,7 +681,71 @@ def pudge():
     return t.im
 
 
-BOSSES = {'pudge': pudge}
+def axe():
+    """Campo de batalha ao por do sol: portao de tijolo, estandartes rasgados e machados cravados na areia."""
+    t = Tela(ceu('3A0C10', 'A8341C', 'F0A048'), 12)
+    t.brilho(128, 96, 80, 'FFD070', .9)
+    t.camada(lambda d: d.ellipse((98, 58, 158, 118), fill=(255, 226, 150, 255)))
+
+    def nuvens(d):
+        for _ in range(16):
+            x, y, l = int(t.rnd.integers(-20, CW)), int(t.rnd.integers(6, 80)), int(t.rnd.integers(24, 80))
+            d.polygon([(x, y), (x + l * .3, y - 3), (x + l, y), (x + l * .6, y + 2)], fill=((110, 26, 24, 150), (238, 130, 60, 130))[y % 2])
+    t.camada(nuvens)
+
+    def mesas(d):
+        for x, y, l, c in ((-20, 92, 70, (112, 40, 30, 255)), (196, 86, 90, (104, 36, 30, 255)), (52, 108, 34, (138, 54, 34, 255))):
+            d.polygon([(x - 8, 140), (x, y), (x + l, y), (x + l + 10, 140)], fill=c); d.line((x, y, x + l, y), fill=(230, 124, 66, 255))
+            for k in range(3):
+                d.line((x - k * 2, y + 9 + k * 11, x + l + k * 2, y + 9 + k * 11), fill=(76, 24, 24, 255))
+    t.camada(mesas); t.nevoa(126, 16, 'F0A050', .5)
+
+    def portao(d):
+        for x in (74, 158):                                                 # torres de tijolo
+            d.rectangle((x, 66, x + 24, 146), fill=(120, 56, 42, 255))
+            for j, y in enumerate(range(66, 146, 6)):
+                d.line((x, y, x + 24, y), fill=(74, 30, 26, 255))
+                for k in range(x + (j % 2) * 5, x + 24, 10):
+                    d.line((k, y, k, y + 6), fill=(74, 30, 26, 255))
+            for k in range(3):
+                d.rectangle((x - 1 + k * 10, 58, x + 4 + k * 10, 66), fill=(132, 62, 46, 255))
+            d.line((x, 66, x, 146), fill=(232, 140, 80, 255)); d.rectangle((x + 19, 66, x + 24, 146), fill=(84, 36, 32, 255))
+        d.rectangle((98, 74, 158, 86), fill=(168, 172, 180, 255)); d.line((98, 74, 158, 74), fill=(236, 238, 242, 255)); d.line((98, 86, 158, 86), fill=(92, 96, 108, 255))
+        for x in range(101, 158, 8):                                        # grade
+            d.line((x, 87, x, 146), fill=(52, 38, 40, 255), width=2)
+        for y in (100, 118, 134):
+            d.line((98, y, 158, y), fill=(52, 38, 40, 255), width=2)
+    t.camada(portao)
+
+    def estandarte(d, x, base, alt, s):
+        d.line((x, base, x, base - alt), fill=(50, 28, 20, 255), width=max(2, int(3 * s))); d.polygon([(x - 3 * s, base - alt), (x, base - alt - 9 * s), (x + 3 * s, base - alt)], fill=(208, 210, 216, 255))
+        q = 24 * s; y = base - alt + 5
+        d.polygon([(x, y), (x + q, y + 3), (x + q * .9, y + 38 * s), (x + q * .66, y + 30 * s), (x + q * .5, y + 44 * s), (x + q * .25, y + 33 * s), (x, y + 40 * s)], fill=(150, 26, 26, 255))
+        d.polygon([(x, y), (x + q * .3, y + 1), (x + q * .3, y + 33 * s), (x, y + 40 * s)], fill=(196, 48, 38, 255))
+        d.ellipse((x + 6 * s, y + 9 * s, x + 19 * s, y + 22 * s), fill=(28, 14, 16, 255)); d.polygon([(x + 8 * s, y + 21 * s), (x + 17 * s, y + 21 * s), (x + 12.5 * s, y + 29 * s)], fill=(28, 14, 16, 255))
+    t.camada(lambda d: [estandarte(d, *q) for q in ((60, 146, 66, .7), (190, 146, 70, .7))])
+    t.chao(142, 'C8743C', '5A2418')
+
+    def cravado(d, x, y, s, inc):
+        """Machado fincado no chao, cabo para cima."""
+        c, k = np.cos(inc), np.sin(inc); p = lambda a, b: (x + (a * c + b * k) * s, y + (a * k - b * c) * s)
+        d.line([p(0, 4), p(0, 46)], fill=(66, 38, 24, 255), width=max(2, int(3 * s))); d.line([p(-1, 8), p(-1, 46)], fill=(134, 84, 50, 255))
+        d.polygon([p(-3, 2), p(3, 2), p(3, 12), p(-3, 12)], fill=(190, 142, 52, 255))
+        d.polygon([p(-3, 3), p(-12, -3), p(-17, 2), p(-18, 9), p(-14, 16), p(-3, 11)], fill=(108, 116, 130, 255)); d.line([p(-12, -3), p(-17, 2), p(-18, 9), p(-14, 16)], fill=(238, 242, 246, 255), width=2)
+        d.ellipse((x - 13 * s, y - 3, x + 11 * s, y + 4), fill=(104, 50, 30, 255))
+
+    def frente(d):
+        estandarte(d, 18, 170, 104, 1.25); estandarte(d, 224, 170, 112, 1.2)
+        cravado(d, 60, 164, .9, .22); cravado(d, 206, 160, .8, -.25); cravado(d, 96, 156, .55, -.12)
+        for x, y in ((128, 164), (164, 168)):                               # elmos caidos
+            d.pieslice((x - 9, y - 9, x + 9, y + 9), 180, 360, fill=(96, 102, 116, 255)); d.line((x - 9, y, x + 9, y), fill=(196, 204, 214, 255), width=2); d.line((x, y - 9, x, y), fill=(178, 40, 36, 255), width=2)
+        for _ in range(80):
+            x, y = int(t.rnd.integers(0, CW)), int(t.rnd.integers(50, CH)); d.rectangle((x, y, x + x % 2, y), fill=((255, 196, 96, 210), (246, 120, 50, 210))[y % 2])
+    t.camada(frente); t.nevoa(160, 12, 'E89048', .35)
+    return t.im
+
+
+BOSSES = {'pudge': pudge, 'axe': axe}
 CENARIOS = {'goblin': goblin, 'kobold': kobold, 'lizardfolk': lizardfolk, 'anao': anao, 'elfo': elfo, 'orc': orc, 'morto': morto, 'exilado': exilado}
 COR_POVO = {'goblin': '4E8A2E', 'kobold': 'C66B2C', 'lizardfolk': '2B8B79', 'anao': 'A23032', 'elfo': '5A3C9C', 'orc': '6E3A1E', 'morto': '2A6A6E', 'exilado': '3A4C9A'}
 

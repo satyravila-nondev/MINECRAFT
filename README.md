@@ -1,13 +1,23 @@
-# Povos do Mundo – v0.15.0 (Forge 1.20.1)
+# Povos do Mundo – v0.16.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.16.0:
+- Axe, o boss do segundo portão (600 de vida). O selo 2 responde a quem já venceu o Pudge, com qualquer Emblema na mão.
+- Provocação: ergue os braços, grita e arrasta quem estiver perto e à vista por 3 segundos, com a pele mais dura. Giro: a cada 4
+  golpes de perto que leva (3 na fúria), gira o machado; faíscas avisam que falta um. Execução: salta sobre quem tem menos de 30%
+  da vida; dá para sair de baixo, se curar ou usar o escudo.
+- Prêmios garantidos: carta do Axe (derruba quem está com menos de 15% da vida, menos jogadores e bosses) e 2 ou 3 Lascas Rubras.
+- Armas: Machado do Redemoinho (dano 16; o botão direito gira e fere todos em volta) e Machadinha do Provocador (dano 11; o botão
+  direito chama os monstros e dá resistência por 6 segundos).
+- Página no Livro dos Povos e 2 missões novas (34 no total).
+
 Novidades da v0.15.0:
 - Pudge, o primeiro boss da arena (500 de vida). Encoste um Emblema no selo 1 para acordá-lo; o Emblema não é gasto e dá para
   lutar de novo quantas vezes quiser. Um boss de pé por vez.
 - Gancho: gira a corrente, lança em linha reta e puxa quem pegar. Dá para sair da frente, bloquear com escudo ou usar pilares.
   Nuvem: gás em volta dele que envenena e deixa lento. Fúria na metade da vida: mais rápido, nuvem maior e mordidas que o curam
   em quem o gancho trouxer; bater nele faz soltar.
-- A vitória fica gravada em cada jogador que participou e libera o selo 2 (o próximo boss chega na v0.16.0).
+- A vitória fica gravada em cada jogador que participou e libera o selo 2 (Axe, na v0.16.0).
 - Prêmios garantidos: carta do Pudge, com moldura de boss (20% de chance de puxar o alvo), e 2 ou 3 Elos Malditos.
 - Armas acima do nível dos povos, feitas com os elos: Cutelo do Açougueiro (dano 14) e Gancho do Açougueiro (dano 10; o botão
   direito lança o gancho a até 16 blocos).

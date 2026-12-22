@@ -230,7 +230,7 @@ public abstract class BossDaArena extends Monster implements Golpeador {
 
     @Override
     public void handleEntityEvent(byte evento) {
-        if (evento == EVENTO_ESPECIAL) movimento.especial(this.tickCount);
+        if (evento == EVENTO_ESPECIAL || evento == EVENTO_PROVOCAR || evento == EVENTO_GIRO) movimento.especial(this.tickCount, evento);
         else super.handleEntityEvent(evento);
     }
 

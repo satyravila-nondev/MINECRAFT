@@ -1,6 +1,7 @@
 package com.povosdomundo.client;
 
 import com.povosdomundo.entity.anim.Golpe;
+import com.povosdomundo.entity.anim.Golpeador;
 
 /**
  * Poses dos golpes, em quadros-chave. Cada pose tem, nesta ordem (radianos):
@@ -128,6 +129,13 @@ final class Poses {
     /** Martelos e machados sao compridos: a mao para mais alto, senao a cabeca da arma some no chao. */
     private static final float[] ARMA_NO_CHAO = p(0.72, 0, 0, -1.25, -0.30, 0, -1.20, 0.40, 0, -0.45, -0.25, 0.25);
 
+    /** Provocacao: recolhe os bracos, abre tudo com o peito estufado e grita. */
+    private static final float[] RECOLHIDO = p(0.35, 0, 0, -1.30, -0.70, 0.20, -1.30, 0.70, -0.20, 0.35, 0.15, -0.15);
+    private static final float[] GRITO = p(-0.32, 0, 0, -0.55, 0.35, 1.45, -0.55, -0.35, -1.45, -0.45, 0.25, -0.25);
+    /** Giro: machado esticado para o lado, na horizontal; o corpo inteiro gira no RaceRenderer. */
+    private static final float[] ARMAR_GIRO = p(0.18, 0.90, 0, -1.20, 0.30, 0.90, -1.00, 0.60, -0.10, 0, 0.35, -0.35);
+    private static final float[] GIRO = p(0.12, 0, 0, -0.30, 0.00, 1.50, -0.30, 0.00, -1.20, 0, 0.30, -0.30);
+
     static float[] guarda(Golpe g) {
         return switch (g) {
             case ESPADA -> G_ESPADA;
@@ -155,7 +163,9 @@ final class Poses {
         return em(opcoes[Math.floorMod(numero, opcoes.length)], fase);
     }
 
-    static float[] especial(Golpe g, float[] guarda, float fase) {
+    static float[] especial(Golpe g, byte tipo, float[] guarda, float fase) {
+        if (tipo == Golpeador.EVENTO_PROVOCAR) return em(mov(guarda, new float[]{0.26F, 0.46F, 0.84F}, RECOLHIDO, GRITO, GRITO), fase);
+        if (tipo == Golpeador.EVENTO_GIRO) return em(mov(guarda, new float[]{0.18F, 0.30F, 0.78F}, ARMAR_GIRO, GIRO, GIRO), fase);
         if (g == Golpe.ACOUGUE) return em(LANCAR_GANCHO, fase);
         float[] impacto = g == Golpe.PESADA ? ARMA_NO_CHAO : NO_CHAO;
         return em(mov(guarda, new float[]{0.28F, 0.42F, 0.50F, 0.74F}, BRACOS_NO_ALTO, BRACOS_NO_ALTO, impacto, impacto), fase);

@@ -154,6 +154,29 @@ def elo_maldito():
     return sprite(ELO, {'F': 'ferrugem', 'T': 'tripa'})
 
 
+LASCA = ["................",
+         "..........SS....",
+         ".........SRRS...",
+         "........SRRRS...",
+         ".......SRRRRS...",
+         "......SRRRDRS...",
+         ".....SRRRDDRS...",
+         "....SRRRRDRS....",
+         "...SRRRRDRRS....",
+         "...SRRRDDRS.....",
+         "..SRRRRDRRS.....",
+         "..SRRRDRRS......",
+         "..SRRRRRS.......",
+         "...SRRRS........",
+         "....SSS.........",
+         "................"]
+
+
+def lasca_rubra():
+    """Material do Axe: um pedaco da lamina dele, vermelho por dentro."""
+    return sprite(LASCA, {'S': 'silver', 'R': 'rubra', 'D': 'tripa'})
+
+
 # ------------------------------------------------------------------ Icones de armadura
 BOTAS = ["................",
          "................",

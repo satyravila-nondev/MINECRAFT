@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LL",
+    "LB",
+    "NB"
+  ],
+  "key": {
+    "L": {
+      "item": "povosdomundo:lasca_rubra"
+    },
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "B": {
+      "item": "minecraft:bone"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:machadinha_provocador"
+  }
+}

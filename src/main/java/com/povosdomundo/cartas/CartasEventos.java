@@ -232,6 +232,7 @@ public final class CartasEventos {
             if (alvo.getMobType() == MobType.UNDEAD) dano *= 1.0F + (float) (soma(cartas, Atributo.CACADOR) / 100.0D);
             double perfura = soma(cartas, Atributo.PERFURACAO) / 100.0D;
             if (perfura > 0.0D && !fonte.is(DamageTypeTags.BYPASSES_ARMOR)) dano = perfurar(dano, alvo, perfura);
+            if (cartas.stream().anyMatch(c -> c.tipo() == TipoCarta.AXE)) dano = executar(dano, alvo);
             event.setAmount(dano);
         }
         // espinhos: so contra golpes corpo a corpo, e nunca em resposta a outros espinhos
@@ -250,6 +251,12 @@ public final class CartasEventos {
         alvo.setDeltaMovement(ate.x / longe * forca, 0.5D, ate.z / longe * forca);
         alvo.hurtMarked = true;
         alvo.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1), atacante);
+    }
+
+    /** Carta do Axe: quem esta com menos de 15% da vida cai com o golpe. Nao vale para jogadores nem bosses. */
+    static float executar(float dano, LivingEntity alvo) {
+        if (alvo instanceof Player || alvo.getType().is(Tags.EntityTypes.BOSSES) || alvo.getHealth() >= alvo.getMaxHealth() * 0.15F) return dano;
+        return Math.max(dano, alvo.getHealth() * 12.0F);      // sobra para passar por armadura e encantamentos
     }
 
     /** Tira do dano a porcentagem somada das cartas vestidas. */

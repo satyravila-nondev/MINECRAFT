@@ -9,6 +9,7 @@ public final class Movimento {
 
     private int inicio = NUNCA;
     private int especial = NUNCA;
+    private byte tipo = Golpeador.EVENTO_ESPECIAL;
     private int golpes = 0;
     private float guarda = 0.0F;
     private float ultimaIdade = -1.0F;
@@ -19,7 +20,24 @@ public final class Movimento {
     }
 
     public void especial(int tick) {
-        especial = tick;
+        especial(tick, Golpeador.EVENTO_ESPECIAL);
+    }
+
+    public void especial(int tick, byte tipo) {
+        this.especial = tick;
+        this.tipo = tipo;
+    }
+
+    /** Qual golpe especial foi o ultimo: um dos EVENTO_ de {@link Golpeador}. */
+    public byte tipoEspecial() {
+        return tipo;
+    }
+
+    /** Quantos graus o corpo inteiro ja girou no golpe de giro: duas voltas, rapidas no meio. */
+    public float volta(float idade) {
+        if (tipo != Golpeador.EVENTO_GIRO) return 0.0F;
+        float fase = Mth.clamp((faseEspecial(idade, Golpe.DURACAO_ESPECIAL) - 0.22F) / 0.56F, 0.0F, 1.0F);
+        return 720.0F * fase * fase * (3.0F - 2.0F * fase);
     }
 
     /** Quantos golpes ja deu: alterna entre os movimentos da mesma arma. */

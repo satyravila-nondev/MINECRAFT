@@ -1270,6 +1270,82 @@
 				}
 			]
 		}
+		{
+			id: "50564D00000000A4"
+			title: "Quem gritou primeiro"
+			x: 46.0d
+			y: 0.0d
+			icon: "povosdomundo:lasca_rubra"
+			shape: "diamond"
+			size: 1.5d
+			description: [
+				"O segundo selo agora ouve você. Quem mora ali não foi preso: entrou porque quis."
+				""
+				"Conte seus golpes. Quando o machado soltar faíscas, recue."
+			]
+			dependencies: [
+				"50564D000000009B"
+			]
+			tasks: [
+				{
+					id: "50564D00000000A0"
+					type: "kill"
+					entity: "povosdomundo:axe"
+					value: 1L
+				}
+				{
+					id: "50564D00000000A1"
+					type: "item"
+					item: "povosdomundo:lasca_rubra"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D00000000A2"
+					type: "item"
+					item: "minecraft:netherite_ingot"
+					count: 2
+				}
+				{
+					id: "50564D00000000A3"
+					type: "xp"
+					xp: 3000
+				}
+			]
+		}
+		{
+			id: "50564D00000000A8"
+			title: "No olho do redemoinho"
+			x: 46.0d
+			y: 2.0d
+			icon: "povosdomundo:machado_redemoinho"
+			description: [
+				"Quatro lascas e um cabo comprido. Dê espaço aos amigos."
+			]
+			dependencies: [
+				"50564D00000000A4"
+			]
+			tasks: [
+				{
+					id: "50564D00000000A5"
+					type: "item"
+					item: "povosdomundo:machado_redemoinho"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D00000000A6"
+					type: "item"
+					item: "povosdomundo:lasca_rubra"
+					count: 3
+				}
+				{
+					id: "50564D00000000A7"
+					type: "xp"
+					xp: 1200
+				}
+			]
+		}
 	]
 	quest_links: []
 }
