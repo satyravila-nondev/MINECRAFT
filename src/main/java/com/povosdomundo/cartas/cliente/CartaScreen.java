@@ -117,8 +117,12 @@ public class CartaScreen extends Screen {
         }
         g.pose().popPose();
         String num = String.format("%02d/%d", carta.tipo().ordinal() + 1, TipoCarta.values().length);
-        g.drawString(font, num, x + L - 11 - font.width(num), y + A - 17, FRACO, false);
-        g.drawString(font, "Povos do Mundo", x + 12, y + A - 17, FRACO, false);
+        g.pose().pushPose();
+        g.pose().translate(x + 13, y + 201, 0);
+        g.pose().scale(mini, mini, 1.0F);
+        g.drawString(font, "Povos do Mundo", 0, 0, TEXTO, false);
+        g.drawString(font, num, Math.round((L - 26) / mini) - font.width(num), 0, TEXTO, false);
+        g.pose().popPose();
         g.pose().popPose();
 
         // criatura viva, recortada pela janela da ilustracao

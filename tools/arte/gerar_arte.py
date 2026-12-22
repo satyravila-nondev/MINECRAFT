@@ -211,7 +211,7 @@ MONSTROS = {
     'aranha_cristal': ('Aranha de Cristal', 'Crystal Spider', 'Inimiga dos kobolds. Envenena e estilhaça.',
                        ['minecraft:dripstone_caves', 'minecraft:lush_caves', 'minecraft:stony_peaks', 'minecraft:windswept_hills'], 40, 1, 2,
                        [('minecraft:amethyst_shard', 1, 3), ('minecraft:string', 1, 2), ('minecraft:spider_eye', 0, 1)]),
-    'crocodilo': ('Crocodilo do Pantano', 'Swamp Crocodile', 'Inimigo dos lizardfolk. Prende a vítima.',
+    'crocodilo': ('Crocodilo do Pântano', 'Swamp Crocodile', 'Inimigo dos lizardfolk. Prende a vítima.',
                   ['minecraft:swamp', 'minecraft:mangrove_swamp'], 35, 1, 2,
                   [('minecraft:leather', 1, 3), ('minecraft:bone', 1, 2), ('minecraft:scute', 0, 1)]),
     'troll': ('Troll da Montanha', 'Mountain Troll', 'Inimigo dos anões. Regenera no escuro, enfraquece ao sol.',
