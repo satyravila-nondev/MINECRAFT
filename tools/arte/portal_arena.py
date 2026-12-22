@@ -244,6 +244,7 @@ def terreno_tema(b, rnd, n):
 
 def portao(b, rnd, n):
     ang, parede, destaque, chao, luz = TEMAS[n]
+    frente = []
     for x in range(-META, META + 1):
         for z in range(-META, META + 1):
             u, w = local(x, z, ang)
@@ -254,7 +255,9 @@ def portao(b, rnd, n):
                 vao = au <= 2.6 and y <= 6 - max(0, au - 1.4)
                 if vao:
                     if abs(w) <= .72:
-                        b.set(x, y, z, M + 'selo_portao', numero=n, marca=au <= .6 and y == 4)
+                        b.set(x, y, z, M + 'selo_portao', numero=n, marca=False)
+                        if y == 4:
+                            frente.append((au * 1.5 + w, x, z))
                     continue
                 torre = 4.4 <= au <= 7.0
                 alto = 10 + (rnd.random() < .5 and au > 6.4) if torre else 8.4 - .35 * au
@@ -264,6 +267,8 @@ def portao(b, rnd, n):
                 arco = not torre and au <= 3.7 and y <= 7.4
                 m = destaque if quina or arco else wpick(rnd, parede)
                 por_bloco(b, x, y, z, m)
+    _, x, z = min(frente)                                    # o numero fica em um bloco so, o do meio e virado para a praca
+    b.set(x, 4, z, M + 'selo_portao', numero=n, marca=True)
     # braseiros no alto das torres e luz por dentro da passagem
     for s in (-1, 1):
         c, sn = math.cos(math.radians(ang)), math.sin(math.radians(ang))
