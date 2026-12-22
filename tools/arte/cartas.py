@@ -294,22 +294,47 @@ def bancada():
     gravar(os.path.join(RES, 'data/minecraft/tags/blocks/mineable/axe.json'), {"replace": False, "values": ["povosdomundo:bancada_cartas"]})
 
     # tela: 176x180, posicoes iguais as de BancadaCartasMenu
+    from cartas_fundo import gema, riscos, rgb, ruido
+    r2 = np.random.default_rng(11)
+    larg, alt = 176, 180
+    yy, xx = np.mgrid[0:alt, 0:larg]
+    borda = np.minimum(np.minimum(xx, larg - 1 - xx), np.minimum(yy, alt - 1 - yy))
+    papel = rgb('D9C79E') * (1 + 0.10 * ruido(r2, alt, larg, [(40, 2), (12, 1)]) + 0.03 * r2.normal(0, 1, (alt, larg))
+                             + 0.09 * riscos(r2, alt, larg, 130, 18) - 0.30 * np.exp(-(borda - 6) / 4.0))[..., None]
+    veio = np.where((borda == xx) | (borda == larg - 1 - xx), xx * 1.7 + 0.03 * yy, yy * 1.7 + 0.03 * xx)
+    madeira_ = rgb('6A4424') * (1 + 0.14 * np.sin(veio * 2.1 + 2 * ruido(r2, alt, larg, [(18, 1)])) + 0.12 * ruido(r2, alt, larg, [(9, 1), (3, 1)])
+                                + 0.30 * riscos(r2, alt, larg, 90, 12))[..., None]
+    perfil = np.select([borda == 0, borda == 1, borda == 5, borda == 6], [-.8, .35, -.35, -.65], 0.0)[..., None]
+    madeira_ = madeira_ * (1 + perfil)
+    img = np.where(borda[..., None] < 7, madeira_, papel)
+    px0, py0, px1, py1 = 9, 18, 103, 85                                                                      # pano roxo da fusao
+    h_, w_ = py1 - py0 + 1, px1 - px0 + 1
+    bd = np.minimum(np.minimum(*np.mgrid[0:h_, 0:w_]), np.minimum(np.arange(h_)[::-1, None], np.arange(w_)[None, ::-1]))
+    pano = rgb('5B2A86') * (1 + 0.14 * ruido(r2, h_, w_, [(22, 2), (7, 1)]) + 0.05 * ((np.add(*np.mgrid[0:h_, 0:w_]) % 2) - .5)
+                            + 0.14 * riscos(r2, h_, w_, 40, 14) - 0.25 * np.exp(-bd / 5.0))[..., None]
+    pano = np.where((bd == 0)[..., None], rgb('2A1040'), np.where((bd == 2)[..., None], rgb('C8902C'), pano))
+    img[py0:py1 + 1, px0:px1 + 1] = pano
     g = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
+    g.paste(Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)), (0, 0))
     d = ImageDraw.Draw(g)
-    d.rectangle((0, 0, 175, 179), fill=(0, 0, 0, 255)); d.rectangle((1, 1, 174, 178), fill=(255, 255, 255, 255))
-    d.rectangle((3, 3, 174, 178), fill=(85, 85, 85, 255)); d.rectangle((3, 3, 172, 176), fill=(198, 198, 198, 255))
-    d.rectangle((9, 18, 103, 85), fill=hx('5B2A86')); d.rectangle((10, 19, 102, 84), fill=hx('7A48A6'))      # pano da fusao
+    for x in (4, larg - 5):
+        for y in (4, alt - 5):
+            gema(d, x, y, 3, rgb('B060F0'))
+    for x, y in ((0, 0), (larg - 1, 0), (0, alt - 1), (larg - 1, alt - 1)):
+        g.putpixel((x, y), (0, 0, 0, 0))
     pos = [(16, 60), (24, 36), (48, 24), (72, 36), (80, 60)]
     for x, y in pos:                                                                                        # raios ate o resultado
         d.line((x + 8, y + 8, 56, 68), fill=hx('B98AE0'), width=2)
-    d.ellipse((42, 54, 70, 82), fill=hx('E0A020')); d.ellipse((44, 56, 68, 80), fill=hx('5B2A86'))
+    d.ellipse((41, 53, 71, 83), fill=hx('6A4408')); d.ellipse((42, 54, 70, 82), fill=hx('E8B040')); d.ellipse((44, 56, 68, 80), fill=hx('3A1658'))
+    for k in range(20):                                                                                     # runas no aro
+        a_ = k * np.pi / 10; g.putpixel((round(56 + 13.4 * np.cos(a_)), round(68 + 13.4 * np.sin(a_))), hx('7A4A08'))
 
     def espaco(x, y):
-        d.rectangle((x - 1, y - 1, x + 16, y + 16), fill=(55, 55, 55, 255)); d.rectangle((x, y, x + 16, y + 16), fill=(255, 255, 255, 255))
-        d.rectangle((x, y, x + 15, y + 15), fill=(139, 139, 139, 255))
+        d.rectangle((x - 1, y - 1, x + 16, y + 16), fill=(74, 52, 30, 255)); d.rectangle((x, y, x + 16, y + 16), fill=(240, 224, 184, 255))
+        d.rectangle((x, y, x + 15, y + 15), fill=(158, 134, 98, 255))
     for x, y in pos + [(48, 60), (116, 48), (148, 48)]:
         espaco(x, y)
-    d.polygon([(136, 53), (141, 53), (141, 50), (146, 56), (141, 62), (141, 59), (136, 59)], fill=(110, 110, 110, 255))
+    d.polygon([(136, 53), (141, 53), (141, 50), (146, 56), (141, 62), (141, 59), (136, 59)], fill=(110, 78, 42, 255))
     for r in range(3):
         for c in range(9):
             espaco(8 + c * 18, 98 + r * 18)
