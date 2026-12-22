@@ -26,11 +26,11 @@ final class Luz {
 
     /** Como os do jogo, mas sem marcar a profundidade: a luz nunca esconde o que esta dentro ou atras dela. */
     private static final class Tipos extends RenderType {
-        private static final RenderType TINTA = tipo("tinta", TRANSLUCENT_TRANSPARENCY), BRILHO = tipo("brilho", LIGHTNING_TRANSPARENCY);
+        private static final RenderType TINTA = tipo("tinta", TRANSLUCENT_TRANSPARENCY, NO_CULL), BRILHO = tipo("brilho", LIGHTNING_TRANSPARENCY, CULL);
 
-        private static RenderType tipo(String nome, TransparencyStateShard mistura) {
+        private static RenderType tipo(String nome, TransparencyStateShard mistura, CullStateShard lados) {
             return create("povosdomundo_" + nome, DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 1536, false, true,
-                    CompositeState.builder().setShaderState(POSITION_COLOR_SHADER).setTransparencyState(mistura).setCullState(NO_CULL)
+                    CompositeState.builder().setShaderState(POSITION_COLOR_SHADER).setTransparencyState(mistura).setCullState(lados)
                             .setWriteMaskState(COLOR_WRITE).createCompositeState(false));
         }
 
