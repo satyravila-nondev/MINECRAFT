@@ -111,6 +111,43 @@ final class CenaMontaria {
         mc.setCameraEntity(olho);
     }
 
+    // ------------------------------------------------------------------ passeio: o cliente anda, pula e voa de verdade
+    private static net.minecraft.world.phys.Vec3 partida = net.minecraft.world.phys.Vec3.ZERO;
+
+    static void anotar(String quando) {
+        Minecraft mc = Minecraft.getInstance();
+        var b = mc.player.getVehicle();
+        if (b == null) {
+            com.mojang.logging.LogUtils.getLogger().info("PASSEIO {}: desmontou em {}", quando, mc.player.position());
+            return;
+        }
+        String extra = b instanceof com.povosdomundo.entity.montaria.Dragonete d ? ", voando " + d.voando() + ", folego " + d.folego() : "";
+        com.mojang.logging.LogUtils.getLogger().info("PASSEIO {} {}: andou {}, no chao {}, na agua {}{}", b.getType().toShortString(), quando, b.position().subtract(partida), b.onGround(), b.isInWater(), extra);
+        partida = b.position();
+    }
+
+    static void andar(float olhar) {
+        Minecraft mc = Minecraft.getInstance();
+        anotar("antes");
+        mc.player.setXRot(olhar);
+        mc.options.keyUp.setDown(true);
+    }
+
+    /** O mesmo que segurar e soltar a tecla de pulo. */
+    static void pular() {
+        Minecraft mc = Minecraft.getInstance();
+        anotar("pula");
+        if (mc.player.getVehicle() instanceof Montaria m) {
+            m.onPlayerJump(100);
+            mc.player.connection.send(new net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket(mc.player, net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action.START_RIDING_JUMP, 100));
+        }
+    }
+
+    static void parar() {
+        anotar("para");
+        Minecraft.getInstance().options.keyUp.setDown(false);
+    }
+
     static void olhos() {
         Minecraft mc = Minecraft.getInstance();
         mc.options.hideGui = false;

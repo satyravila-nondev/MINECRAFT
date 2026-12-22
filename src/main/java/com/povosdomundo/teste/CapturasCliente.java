@@ -37,6 +37,8 @@ public final class CapturasCliente {
     private static final boolean LIGADO = Boolean.getBoolean("povos.capturas");
     /** gradlew runClient -Pcapturas=missoes -Pftb: fotografa so a tela do FTB Quests. */
     private static final boolean MISSOES = "missoes".equals(System.getProperty("povos.capturas.tela"));
+    /** gradlew runClient -Pcapturas=so:montaria: so as telas cujo nome comeca assim, sem o filme dos golpes. */
+    private static final String SO = System.getProperty("povos.capturas.tela", "").startsWith("so:") ? System.getProperty("povos.capturas.tela").substring(3) : "";
     private static int t = 0;
     private static CenaGolpes filme;
 
@@ -68,7 +70,8 @@ public final class CapturasCliente {
         int passo = (t - 95) / 25, resto = (t - 95) % 25;
         if (t < 95) return;
         if (passo >= TELAS.size()) {
-            if (filme == null) mc.setScreen(filme = new CenaGolpes());
+            if (!SO.isEmpty()) mc.stop();
+            else if (filme == null) mc.setScreen(filme = new CenaGolpes());
             else if (filme.terminou()) mc.stop();
         } else if (resto == 0) {
             TELAS.get(passo).abrir().run();
@@ -90,7 +93,7 @@ public final class CapturasCliente {
 
     private record Tela(String nome, Runnable abrir) {}
 
-    private static final java.util.List<Tela> TELAS = java.util.List.of(
+    private static final java.util.List<Tela> TODAS = java.util.List.of(
             new Tela("carta_troll", () -> CartaScreen.abrir(Cartas.item(TipoCarta.TROLL, NivelCarta.RARA))),
             new Tela("carta_campeao", () -> CartaScreen.abrir(Cartas.item(TipoCarta.CAMPEAO_ANAO, NivelCarta.CAMPEAO))),
             new Tela("carta_rapto", () -> CartaScreen.abrir(Cartas.item(TipoCarta.GOBLIN_XAMA, NivelCarta.LENDARIA))),
@@ -334,9 +337,46 @@ public final class CapturasCliente {
                 servidor(CenaMontaria::nadar);
             }),
             new Tela("montaria_crocodilo", CenaMontaria::lado),
+            new Tela("montaria_passeio_0", () -> {
+                CenaMontaria.olhos();
+                servidor(p -> CenaMontaria.montar(p, 0));
+            }),
+            new Tela("montaria_passeio_lobo", () -> CenaMontaria.andar(0.0F)),
+            new Tela("montaria_passeio_lobo_1", CenaMontaria::pular),
+            new Tela("montaria_passeio_lobo_2", () -> {
+                CenaMontaria.parar();
+                servidor(p -> CenaMontaria.montar(p, 2));
+            }),
+            new Tela("montaria_passeio_cervo", CenaMontaria::pular),
+            new Tela("montaria_passeio_cervo_1", () -> {
+                CenaMontaria.parar();
+                servidor(CenaMontaria::nadar);
+            }),
+            new Tela("montaria_passeio_crocodilo", () -> CenaMontaria.andar(0.0F)),
+            new Tela("montaria_passeio_crocodilo_1", () -> {
+                CenaMontaria.parar();
+                servidor(p -> CenaMontaria.montar(p, 5));
+            }),
+            new Tela("montaria_passeio_dragonete", () -> {
+                CenaMontaria.andar(-20.0F);
+                CenaMontaria.pular();
+            }),
+            new Tela("montaria_passeio_dragonete_1", () -> CenaMontaria.anotar("voando")),
+            new Tela("montaria_passeio_dragonete_2", () -> CenaMontaria.anotar("voando")),
+            new Tela("montaria_voo", () -> {
+                CenaMontaria.parar();
+                CenaMontaria.lado();
+            }),
+            new Tela("montaria_passeio_fim", () -> {
+                CenaMontaria.olhos();
+                CenaMontaria.andar(40.0F);
+            }),
+            new Tela("montaria_passeio_pouso", () -> CenaMontaria.anotar("descendo")),
+            new Tela("montaria_passeio_pouso_1", () -> CenaMontaria.anotar("no chao")),
             new Tela("montaria_costas_0", () -> {
                 CenaMontaria.olhos();
                 CenaMontaria.camera(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+                CenaMontaria.parar();
                 servidor(CenaMontaria::voar);
             }),
             new Tela("montaria_costas", () -> { }),
@@ -544,6 +584,8 @@ public final class CapturasCliente {
             new Tela("jakiro_morte_2", () -> { }),
             new Tela("jakiro_morte_3", () -> { }),
             new Tela("jakiro_carta", () -> servidor(p -> p.teleportTo(p.serverLevel(), 0.5D, p.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 9) + 1.0D, 12.5D, 180.0F, 20.0F))));
+
+    private static final java.util.List<Tela> TELAS = TODAS.stream().filter(x -> x.nome().startsWith(SO)).toList();
 
     // ------------------------------------------------------------------ Jakiro
     /** O dragao da luta de verdade do Fim; se ela ainda nao comecou, um solto no mesmo lugar. */

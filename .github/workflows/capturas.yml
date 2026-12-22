@@ -28,7 +28,12 @@ jobs:
           cp -r run/world run/saves/teste
           printf 'lang:pt_br\nguiScale:2\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\npauseOnLostFocus:false\nrenderDistance:8\nsoundCategory_master:0.0\n' > run/options.txt
       - name: Fotos
-        run: timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -Pcapturas --no-daemon || true
+        env:
+          RECADO: ${{ github.event.head_commit.message }}
+        run: |
+          # "[fotos: montaria]" no recado do commit fotografa so as telas que comecam assim
+          so=$(printf '%s' "$RECADO" | sed -n 's/.*\[fotos: \([a-z_]*\)\].*/\1/p' | head -1)
+          timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -Pcapturas="${so:+so:$so}" --no-daemon || true
       - name: Fotos no log
         run: |
           for f in run/screenshots/*.png; do
