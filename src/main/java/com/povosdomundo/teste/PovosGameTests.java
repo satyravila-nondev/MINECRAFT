@@ -668,13 +668,13 @@ public class PovosGameTests {
             }
             igual(h, capitulo != null, true, "capitulo carregado pelo FTB Quests");
             var lista = (java.util.List<?>) capitulo.getClass().getMethod("getQuests").invoke(capitulo);
-            igual(h, lista.size(), 45, "missoes carregadas");
+            igual(h, lista.size(), 47, "missoes carregadas");
             int comDependencia = 0;
             for (Object q : lista) {
                 igual(h, ((java.util.Collection<?>) q.getClass().getMethod("getTasks").invoke(q)).isEmpty(), false, "tarefas da missao");
                 if ((boolean) q.getClass().getMethod("hasDependencies").invoke(q)) comDependencia++;
             }
-            igual(h, comDependencia, 44, "missoes ligadas a uma anterior");
+            igual(h, comDependencia, 46, "missoes ligadas a uma anterior");
             com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
         }
         h.succeed();
@@ -2161,6 +2161,146 @@ public class PovosGameTests {
             long estrangeiros = level.getEntitiesOfClass(RaceVillager.class, area, v -> v.race() != raca).size();
             igual(h, estrangeiros, 3L, "2 presos e 1 mercador de fora em " + nome);
             chunks(level, cx, cz, 8, false);
+            h.succeed();
+        });
+    }
+
+    // ------------------------------------------------------------------ montarias
+    private static <T extends com.povosdomundo.entity.montaria.Montaria> T montaria(ServerLevel level, net.minecraft.world.entity.EntityType<T> tipo, BlockPos pos) {
+        T m = tipo.create(level);
+        m.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, 0.0F, 0.0F);
+        m.setNoAi(true);
+        level.addFreshEntity(m);
+        return m;
+    }
+
+    /** Comida favorita doma, sem sela ninguem sobe, com sela o jogador guia. Vale para as quatro. */
+    @GameTest(template = VAZIO)
+    public static void montariasDomamESelam(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos b = pista(h);
+        var p = aventureiro(level);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        java.util.Map<net.minecraft.world.entity.EntityType<? extends com.povosdomundo.entity.montaria.Montaria>, net.minecraft.world.item.Item> comidas = java.util.Map.of(
+                ModEntities.LOBO_GIGANTE.get(), net.minecraft.world.item.Items.BEEF, ModEntities.JAVALI_GUERRA.get(), net.minecraft.world.item.Items.CARROT,
+                ModEntities.CERVO_REAL.get(), net.minecraft.world.item.Items.APPLE, ModEntities.CORCEL_OSSUDO.get(), net.minecraft.world.item.Items.BONE);
+        comidas.forEach((tipo, comida) -> {
+            var m = montaria(level, tipo, b);
+            m.finalizeSpawn(level, level.getCurrentDifficultyAt(b), net.minecraft.world.entity.MobSpawnType.EVENT, null, null);
+            m.setAge(0);
+            igual(h, m.cor() < m.cores() && Math.abs(m.getMaxHealth() / m.padrao(Attributes.MAX_HEALTH) - 1.0D) < 0.101D, true, "atributos de nascenca de " + tipo);
+            p.setItemInHand(hand, ItemStack.EMPTY);
+            m.mobInteract(p, hand);
+            igual(h, m.isVehicle() || m.isTamed(), false, "selvagem nao deixa montar: " + tipo);
+            p.setItemInHand(hand, new ItemStack(net.minecraft.world.item.Items.STICK));
+            m.mobInteract(p, hand);
+            igual(h, m.isTamed(), false, "graveto nao doma " + tipo);
+            for (int i = 0; i < 200 && !m.isTamed(); i++) {
+                p.setItemInHand(hand, new ItemStack(comida));
+                m.mobInteract(p, hand);
+            }
+            igual(h, m.isTamed() && p.getUUID().equals(m.getOwnerUUID()), true, "domado: " + tipo);
+            igual(h, m.canAttack(p), false, "nao ataca o dono: " + tipo);
+            p.setItemInHand(hand, ItemStack.EMPTY);
+            m.mobInteract(p, hand);
+            igual(h, m.isVehicle(), false, "sem sela ninguem sobe: " + tipo);
+            igual(h, m.mostraSela(), false, "sela escondida: " + tipo);
+            p.setItemInHand(hand, new ItemStack(net.minecraft.world.item.Items.SADDLE));
+            m.mobInteract(p, hand);
+            igual(h, m.isSaddled() && m.mostraSela() && p.getItemInHand(hand).isEmpty(), true, "selado: " + tipo);
+            m.setHealth(10.0F);
+            p.setItemInHand(hand, new ItemStack(comida));
+            m.mobInteract(p, hand);
+            igual(h, m.getHealth(), 16.0F, "comida cura: " + tipo);
+            m.setHealth(m.getMaxHealth());
+            m.mobInteract(p, hand);
+            p.setItemInHand(hand, ItemStack.EMPTY);
+            if (!m.isVehicle()) m.mobInteract(p, hand);
+            igual(h, m.getControllingPassenger() == p && m.canJump(), true, "o jogador guia: " + tipo);
+            p.stopRiding();
+            var nbt = new net.minecraft.nbt.CompoundTag();
+            m.cor(m.cores() - 1);
+            m.addAdditionalSaveData(nbt);
+            var copia = tipo.create(level);
+            copia.readAdditionalSaveData(nbt);
+            igual(h, copia.isTamed() && copia.isSaddled() && copia.cor() == m.cor(), true, "volta igual ao carregar: " + tipo);
+            m.discard();
+        });
+        h.succeed();
+    }
+
+    /** O filhote fica perto da media dos pais, dentro do limite da especie, e herda cor e dono. */
+    @GameTest(template = VAZIO)
+    public static void filhoteHerdaDosPais(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos b = pista(h);
+        var tipo = ModEntities.LOBO_GIGANTE.get();
+        var pai = montaria(level, tipo, b);
+        var mae = montaria(level, tipo, b.offset(0, 0, 3));
+        java.util.UUID dono = java.util.UUID.randomUUID();
+        for (var m : java.util.List.of(pai, mae)) {
+            m.setTamed(true);
+            m.setOwnerUUID(dono);
+            m.setInLove(null);
+        }
+        pai.cor(1);
+        mae.cor(3);
+        double base = pai.padrao(Attributes.MOVEMENT_SPEED), soma = 0.0D;
+        pai.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(base * 1.1D);
+        igual(h, pai.canMate(mae), true, "podem namorar");
+        int dosPais = 0, melhores = 0;
+        for (int i = 0; i < 400; i++) {
+            var f = (com.povosdomundo.entity.montaria.Montaria) pai.getBreedOffspring(level, mae);
+            double v = f.getAttributeBaseValue(Attributes.MOVEMENT_SPEED) / base;
+            igual(h, v >= 0.849D && v <= 1.251D, true, "dentro do limite: " + v);
+            igual(h, f.isTamed() && dono.equals(f.getOwnerUUID()), true, "nasce do mesmo dono");
+            soma += v;
+            if (v > 1.1D) melhores++;
+            if (f.cor() == 1 || f.cor() == 3) dosPais++;
+        }
+        igual(h, Math.abs(soma / 400.0D - 1.065D) < 0.015D, true, "media dos filhotes: " + soma / 400.0D);
+        igual(h, melhores > 40 && melhores < 160, true, "melhores que os dois pais: " + melhores);
+        igual(h, dosPais > 340, true, "cor dos pais: " + dosPais);
+        pai.spawnChildFromBreeding(level, mae);
+        var filhotes = level.getEntitiesOfClass(com.povosdomundo.entity.montaria.LoboGigante.class, new AABB(b).inflate(6.0D), net.minecraft.world.entity.AgeableMob::isBaby);
+        igual(h, filhotes.size(), 1, "nasceu um");
+        var corcel = montaria(level, ModEntities.CORCEL_OSSUDO.get(), b);
+        var outro = montaria(level, ModEntities.CORCEL_OSSUDO.get(), b);
+        corcel.setTamed(true);
+        outro.setTamed(true);
+        corcel.setInLove(null);
+        outro.setInLove(null);
+        igual(h, corcel.canMate(outro) || pai.canMate(corcel), false, "corcel nao procria");
+        for (var m : java.util.List.of(pai, mae, filhotes.get(0), corcel, outro)) m.discard();
+        h.succeed();
+    }
+
+    /** A tecla de pulo no javali atropela quem esta na frente, uma vez so, e precisa de descanso. */
+    @GameTest(template = VAZIO, timeoutTicks = 200)
+    public static void javaliAtropela(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos b = pista(h);
+        var p = aventureiro(level);
+        var javali = ModEntities.JAVALI_GUERRA.get().create(level);
+        javali.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+        javali.setTamed(true);
+        javali.setOwnerUUID(p.getUUID());
+        javali.equipSaddle(null);
+        level.addFreshEntity(javali);
+        p.startRiding(javali, true);
+        var porco = porco(level, b.offset(0, 0, 2));
+        h.runAfterDelay(5, () -> {
+            igual(h, porco.getHealth(), 1000.0F, "parado nao fere");
+            javali.handleStartJump(100);
+            javali.handleStartJump(100);
+        });
+        h.runAfterDelay(40, () -> {
+            igual(h, porco.getHealth(), 990.0F, "uma trombada");
+            igual(h, porco.getZ() > b.getZ() + 3.0D, true, "jogado para a frente: " + (porco.getZ() - b.getZ()));
+            igual(h, javali.getJumpCooldown() > 0, true, "descansando");
+            p.stopRiding();
+            javali.discard();
+            porco.discard();
             h.succeed();
         });
     }

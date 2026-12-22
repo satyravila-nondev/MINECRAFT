@@ -1,0 +1,145 @@
+"""
+Montarias dos povos: lobo gigante (goblins), cervo real (elfos) e corcel ossudo (mortos-vivos).
+O javali de guerra (orcs) continua em criaturas.py. Mesmas convencoes de criaturas.py.
+A parte 'sela' (kind 'sela') so aparece quando a montaria esta selada; veja CreatureModel em Java.
+Cada paleta e uma cor de pelagem: o filhote puxa a cor de um dos pais.
+"""
+import math
+
+import criaturas as CK
+from mobs import C
+
+PI = math.pi
+COURO = dict(couro='brownleather', cobre='copper')
+
+
+def pernas(x, y, z_frente, z_tras):
+    return [CK.Part('perna_fd', (-x, y, z_frente), kind='leg', phase=0.0), CK.Part('perna_fe', (x, y, z_frente), kind='leg', phase=PI),
+            CK.Part('perna_td', (-x, y, z_tras), kind='leg', phase=PI), CK.Part('perna_te', (x, y, z_tras), kind='leg', phase=0.0)]
+
+
+def sela(larg, topo, z, manta, altura=6):
+    """Manta, assento, encosto e estribos. topo: y do dorso em relacao ao corpo."""
+    m = larg / 2 + 0.5
+    return [C('sela', 'manta', (-m, topo - 0.5, z - 1), (larg + 1, altura, 9), manta),
+            C('sela', 'assento', (-3, topo - 2, z), (6, 2, 7), 'couro'),
+            C('sela', 'encosto', (-3, topo - 4, z + 6), (6, 3, 1), 'couro'),
+            C('sela', 'pomo', (-1, topo - 3.5, z - 0.5), (2, 2, 1), 'cobre'),
+            C('sela', 'estribo_dir', (-m - 1, topo + 1, z + 2), (1, 6, 2), 'couro'),
+            C('sela', 'estribo_esq', (m, topo + 1, z + 2), (1, 6, 2), 'couro'),
+            C('sela', 'argola_dir', (-m - 1.5, topo + 7, z + 1.5), (2, 1, 3), 'cobre'),
+            C('sela', 'argola_esq', (m - 0.5, topo + 7, z + 1.5), (2, 1, 3), 'cobre')]
+
+
+def lobo_gigante():
+    face = (["........", "........", ".AK..KA.", "........", "........", "........", "........"], {'A': ('flame', 3), 'K': ('black', 0)})
+    nariz = ([".NN.", "....", "...."], {'N': ('black', 0)})
+    parts = [CK.Part('body', (0, 10, 0)), CK.Part('sela', (0, 10, 0), kind='sela'), CK.Part('head', (0, 7, -10), kind='head'),
+             CK.Part('cauda', (0, 7, 9), (0.9, 0, 0), kind='tail')] + pernas(3, 13, -6.5, 7)
+    cubes = [
+        C('body', 'tronco', (-4.5, -4, -4), (9, 8, 14), 'pelo'),
+        C('body', 'peito', (-5.5, -5, -10), (11, 10, 8), 'pelo'),
+        C('body', 'juba', (-6, -6.5, -11), (12, 7, 5), 'juba'),
+        C('body', 'dorso', (-2, -6, -6), (4, 2, 15), 'juba'),
+        C('body', 'barriga', (-3.5, 3.5, -4), (7, 1, 12), 'claro'),
+        C('head', 'cranio', (-4, -5, -6), (8, 7, 7), 'pelo', face={'south': face}),
+        C('head', 'focinho', (-2, -1, -11), (4, 3, 5), 'pelo', face={'south': nariz}),
+        C('head', 'queixo', (-1.5, 2, -10), (3, 1, 4), 'claro'),
+        C('head', 'presa_dir', (-1.75, 1.5, -10.75), (1, 2, 1), 'bone'),
+        C('head', 'presa_esq', (0.75, 1.5, -10.75), (1, 2, 1), 'bone'),
+        C('head', 'bochecha_dir', (-5, -2, -3), (2, 5, 3), 'juba'),
+        C('head', 'bochecha_esq', (3, -2, -3), (2, 5, 3), 'juba'),
+        C('head', 'orelha_dir', (-4, -9, -2), (3, 4, 1), 'pelo'),
+        C('head', 'orelha_esq', (1, -9, -2), (3, 4, 1), 'pelo'),
+        C('head', 'cicatriz', (1.5, -5.25, -6.25), (1, 2, 1), 'claro'),
+        C('cauda', 'cauda_1', (-1.5, 0, -1.5), (3, 5, 3), 'pelo'),
+        C('cauda', 'cauda_2', (-2, 4, -2), (4, 7, 4), 'juba'),
+        C('cauda', 'cauda_3', (-1, 11, -1), (2, 2, 2), 'claro'),
+    ] + sela(9, -4, -2, 'manta')
+    for p in ('fd', 'fe', 'td', 'te'):
+        q = 'perna_' + p
+        cubes += [C(q, 'coxa_' + p, (-2, -3, -2.5), (4, 7, 5), 'pelo'), C(q, 'canela_' + p, (-1.5, 4, -1.5), (3, 6, 3), 'pelo'),
+                  C(q, 'pata_' + p, (-2, 9, -3), (4, 2, 5), 'claro')]
+    base = dict(COURO, manta='hoodgreen')
+    pal = [dict(base, pelo='beardgrey', juba='steel', claro='whitecloth'), dict(base, pelo='breu', juba='black', claro='dsteel'),
+           dict(base, pelo='beardbrown', juba='ursopelo', claro='ursoclaro'), dict(base, pelo='elfhairsilver', juba='whitecloth', claro='white')]
+    return CK.Creature('lobo_gigante', 'loboGigante', parts, cubes, pal, scale=(1.25, 1.25, 1.25), hitbox=(1.4, 1.6))
+
+
+def cervo_real():
+    face = (["......", ".K..K.", "......", "......", "......"], {'K': ('black', 0)})
+    nariz = (["....", "N..N", "...."], {'N': ('black', 0)})
+    pintas = (["................", ".P...P....P.....", "...P....P....P..", "......P....P....", "..P.......P.....", "................", "................", "................"], {'P': ('white', 0)})
+    parts = [CK.Part('body', (0, 9, 0)), CK.Part('sela', (0, 9, 0), kind='sela'), CK.Part('head', (0, 7, -7), kind='head'),
+             CK.Part('cauda', (0, 6, 8), (0.5, 0, 0), kind='tail')] + pernas(2.75, 12, -5.5, 6)
+    cubes = [
+        C('body', 'tronco', (-4, -4, -8), (8, 8, 16), 'pelo', face={'east': pintas, 'west': pintas}),
+        C('body', 'peito', (-4.5, -4.5, -8.5), (9, 8, 5), 'juba'),
+        C('body', 'barriga', (-3, 3.5, -7), (6, 1, 14), 'claro'),
+        C('head', 'pescoco', (-2.5, -9, -3), (5, 12, 5), 'pelo', pose=(0, 0, 0, 0.35, 0, 0)),
+        C('head', 'colar', (-3.5, -3, -4), (7, 5, 6), 'juba', pose=(0, 0, 0, 0.35, 0, 0)),
+        C('head', 'cranio', (-3, -14, -8), (6, 5, 7), 'pelo', face={'south': face}),
+        C('head', 'focinho', (-2, -12.5, -12), (4, 3, 4), 'claro', face={'south': nariz}),
+        C('head', 'orelha_dir', (-6, -14, -2.5), (3, 2, 1), 'pelo'),
+        C('head', 'orelha_esq', (3, -14, -2.5), (3, 2, 1), 'pelo'),
+        C('head', 'tiara', (-3.25, -14.25, -6.5), (6, 1, 1), 'ouro'),
+        C('cauda', 'rabo', (-1.5, 0, -1), (3, 4, 2), 'claro'),
+    ]
+    for lado, s in (('dir', -1), ('esq', 1)):      # galhada em leque, com ramos para a frente
+        esp = s > 0
+        cubes += [C('head', 'galho_1_' + lado, (-0.5, -8, -0.5), (1, 8, 1), 'chifre', pose=(s * 1.75, -13.5, -3, 0, 0, s * 0.6), mirror=esp),
+                  C('head', 'galho_2_' + lado, (-0.5, -8, -0.5), (1, 8, 1), 'chifre', pose=(s * 6, -20, -3, 0, 0, s * 0.05), mirror=esp),
+                  C('head', 'ramo_1_' + lado, (-0.5, -4, -0.5), (1, 4, 1), 'chifre', pose=(s * 3.75, -16.5, -3, 0.9, 0, 0), mirror=esp),
+                  C('head', 'ramo_2_' + lado, (-0.5, -5, -0.5), (1, 5, 1), 'chifre', pose=(s * 6, -20, -3, 0.8, 0, 0), mirror=esp),
+                  C('head', 'ramo_3_' + lado, (-0.5, -5, -0.5), (1, 5, 1), 'chifre', pose=(s * 6.2, -24, -3, 0, 0, s * 0.8), mirror=esp),
+                  C('head', 'ramo_4_' + lado, (-0.5, -4, -0.5), (1, 4, 1), 'chifre', pose=(s * 6, -22.5, -3, 0, 0, -s * 0.6), mirror=esp)]
+    cubes += sela(8, -4, -3, 'manta', 5)
+    for p in ('fd', 'fe', 'td', 'te'):
+        q = 'perna_' + p
+        cubes += [C(q, 'coxa_' + p, (-1.5, -2, -2), (3, 6, 4), 'pelo'), C(q, 'canela_' + p, (-1, 4, -1), (2, 7, 2), 'claro'),
+                  C(q, 'casco_' + p, (-1.5, 10, -1.5), (3, 2, 3), 'black')]
+    base = dict(COURO, manta='hoodgreen', ouro='gold', chifre='bone')
+    pal = [dict(base, pelo='beardbrown', juba='ursopelo', claro='ursoclaro'), dict(base, pelo='elfhair', juba='whitecloth', claro='white', chifre='gold'),
+           dict(base, pelo='ursopelo', juba='breu', claro='mortopalido')]
+    return CK.Creature('cervo_real', 'cervoReal', parts, cubes, pal, scale=(1.3, 1.3, 1.3), hitbox=(1.3, 1.7))
+
+
+def corcel_ossudo():
+    face = ([".......", "KK...KK", "KA...AK", ".K...K.", "......."], {'K': ('black', 0), 'A': ('alma', 4)})
+    dentes = (["....", ".KK.", "KWKW"], {'K': ('black', 0), 'W': ('white', 0)})
+    parts = [CK.Part('body', (0, 9, 0)), CK.Part('sela', (0, 9, 0), kind='sela'), CK.Part('head', (0, 6, -8), kind='head'),
+             CK.Part('cauda', (0, 5, 9), (0.45, 0, 0), kind='tail')] + pernas(3, 12, -6.5, 7)
+    cubes = [
+        C('body', 'espinha', (-1, -4, -9), (2, 2, 19), 'osso'),
+        C('body', 'nucleo', (-2, -2, -6), (4, 5, 8), 'fogo'),
+        C('body', 'ombros', (-3.5, -4, -8.5), (7, 5, 4), 'osso'),
+        C('body', 'bacia', (-3.5, -4, 5), (7, 4, 4), 'osso'),
+        C('body', 'esterno', (-1, 3.5, -8), (2, 1, 11), 'osso'),
+        C('body', 'trapo_dir', (-4.5, -4.5, 4.5), (1, 8, 5), 'mortalha'),
+        C('body', 'trapo_esq', (3.5, -4.5, 4.5), (1, 8, 5), 'mortalha'),
+        C('head', 'pescoco', (-1.5, -9, -2), (3, 11, 3), 'osso', pose=(0, 0, 0, 0.5, 0, 0)),
+        C('head', 'cranio', (-3.5, -13, -9), (7, 5, 7), 'osso', face={'south': face}),
+        C('head', 'focinho', (-2, -11.5, -15), (4, 3, 6), 'osso', face={'south': dentes}),
+        C('head', 'mandibula_osso', (-1.5, -8.25, -14), (3, 1, 8), 'osso'),
+        C('head', 'orelha_dir', (-3, -15, -4), (1, 3, 1), 'osso'),
+        C('head', 'orelha_esq', (2, -15, -4), (1, 3, 1), 'osso'),
+        C('head', 'crina_1', (-0.5, -16, -7), (1, 4, 6), 'fogo'),
+        C('head', 'crina_2', (-0.5, -11, 1.5), (1, 11, 4), 'fogo', pose=(0, 0, 0, 0.5, 0, 0)),
+        C('cauda', 'cauda_1', (-1, 0, -1), (2, 6, 2), 'osso'),
+        C('cauda', 'cauda_2', (-1.5, 5, -1.5), (3, 8, 3), 'fogo'),
+    ]
+    for k, z in enumerate((-3.5, -0.5, 2.5)):      # costelas
+        for lado, x in (('dir', -4), ('esq', 3)):
+            cubes.append(C('body', f'costela_{k}_{lado}', (x, -3, z), (1, 7, 1), 'osso'))
+        cubes += [C('body', f'costela_{k}_cima', (-3.5, -3.5, z), (7, 1, 1), 'osso'), C('body', f'costela_{k}_baixo', (-3.5, 3, z), (7, 1, 1), 'osso')]
+    cubes += sela(8, -4, -3, 'mortalha', 5)
+    for p in ('fd', 'fe', 'td', 'te'):
+        q = 'perna_' + p
+        cubes += [C(q, 'coxa_' + p, (-1.5, -2, -1.5), (3, 6, 3), 'osso'), C(q, 'canela_' + p, (-1, 4, -1), (2, 6, 2), 'osso'),
+                  C(q, 'casco_' + p, (-1.5, 10, -1.5), (3, 2, 3), 'breu')]
+    pal = [dict(COURO, osso='bone', fogo='alma', mortalha='mortalha', breu='breu'), dict(COURO, osso='breu', fogo='alma', mortalha='redcloth', breu='black'),
+           dict(COURO, osso='mortopalido', fogo='prisma', mortalha='mortalha', breu='breu')]
+    return CK.Creature('corcel_ossudo', 'corcelOssudo', parts, cubes, pal, scale=(1.25, 1.25, 1.25), hitbox=(1.4, 1.6))
+
+
+MONTARIAS = [lobo_gigante, cervo_real, corcel_ossudo]

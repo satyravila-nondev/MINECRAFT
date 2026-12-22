@@ -283,6 +283,7 @@ def mobiliar(b, rnd, s, via):
                 for k in range(1, s.alto + 1):
                     por(i, k, 0, 'bone_block')
         luz(0, 0); luz(-4, 1); luz(4, -1)
+        gente(0, 2, M + 'corcel_ossudo')
         gente(1, 1, M + 'morto_carnical'); gente(-1, -1, M + 'morto_carnical'); gente(3, 1, M + 'morto_arqueiro')
     elif s.nome == 'capela':
         g = 1 if mp > ml else 0                           # eixo comprido
@@ -416,6 +417,7 @@ def mobiliar(b, rnd, s, via):
             if livre(i, j):
                 for q in range(1, s.alto + 1):
                     por(i, q, j, 'bone_block' if q % 3 else 'chiseled_deepslate')
+        gente(3, -3, M + 'corcel_ossudo')
         gente(4, 0, M + 'morto_necromante'); gente(-4, 0, M + 'morto_carnical'); gente(0, 4, M + 'morto_carnical'); gente(0, -4, M + 'morto_carnical')
     elif s.nome == 'tesouro':
         for i, j in cantos:

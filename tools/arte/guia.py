@@ -23,7 +23,12 @@ INTERFACE = {
               T + 'capitulo.comeco': 'O começo', T + 'capitulo.goblin': 'Goblins', T + 'capitulo.kobold': 'Kobolds',
               T + 'capitulo.lizardfolk': 'Lizardfolk', T + 'capitulo.anao': 'Anões', T + 'capitulo.elfo': 'Elfos',
               T + 'capitulo.orc': 'Orcs', T + 'capitulo.morto': 'Mortos-vivos', T + 'capitulo.exilado': 'Exilados', T + 'capitulo.fim': 'O último inimigo', T + 'capitulo.arena': 'A arena',
-              T + 'capitulo.cartas': 'Cartas'},
+              T + 'capitulo.cartas': 'Cartas', T + 'capitulo.montarias': 'Montarias',
+              'montaria.povosdomundo.sem_sela': 'Coloque uma sela primeiro. Agachado, você abre a bagagem.',
+              'montaria.povosdomundo.selvagem.lobo_gigante': 'Ele fareja a sua mão. Ofereça carne crua.',
+              'montaria.povosdomundo.selvagem.javali_guerra': 'Ele bufa. Ofereça cenoura, batata ou beterraba.',
+              'montaria.povosdomundo.selvagem.cervo_real': 'Ele observa você. Ofereça maçã ou frutinhas.',
+              'montaria.povosdomundo.selvagem.corcel_ossudo': 'Os olhos dele acendem. Ofereça um osso.'},
     'en_us': {'item.povosdomundo.livro_dos_povos': 'Book of the Peoples',
               'tooltip.povosdomundo.livro_dos_povos': 'All about the peoples, the creatures and the cards.',
               T + 'indice': 'Contents', T + 'vida': 'Health %s', T + 'ataque': 'Attack %s', T + 'defesa': 'Defense %s',
@@ -31,7 +36,12 @@ INTERFACE = {
               T + 'capitulo.comeco': 'The beginning', T + 'capitulo.goblin': 'Goblins', T + 'capitulo.kobold': 'Kobolds',
               T + 'capitulo.lizardfolk': 'Lizardfolk', T + 'capitulo.anao': 'Dwarves', T + 'capitulo.elfo': 'Elves',
               T + 'capitulo.orc': 'Orcs', T + 'capitulo.morto': 'Undead', T + 'capitulo.exilado': 'Exiles', T + 'capitulo.arena': 'The arena', T + 'capitulo.fim': 'The last enemy',
-              T + 'capitulo.cartas': 'Cards'},
+              T + 'capitulo.cartas': 'Cards', T + 'capitulo.montarias': 'Mounts',
+              'montaria.povosdomundo.sem_sela': 'It needs a saddle first. Sneak to open its inventory.',
+              'montaria.povosdomundo.selvagem.lobo_gigante': 'It sniffs your hand. Offer raw meat.',
+              'montaria.povosdomundo.selvagem.javali_guerra': 'It snorts. Offer a carrot, potato or beetroot.',
+              'montaria.povosdomundo.selvagem.cervo_real': 'It watches you. Offer an apple or berries.',
+              'montaria.povosdomundo.selvagem.corcel_ossudo': 'Its eyes light up. Offer a bone.'},
 }
 
 ABERTURA = ('Oito povos dividem este mundo e nenhum confia no outro. Todos contam a mesma história: um portal se abriu, um portal se fechou, e a culpa foi do vizinho.\n\n'
@@ -135,7 +145,8 @@ PAGINAS = {
     'orc_cacador': (None, 'Veste a pele do primeiro javali que venceu. Segue rastros por dias e acerta em movimento, montado ou a pé.\n\nUse o relevo como cobertura.'),
     'orc_xama': (None, 'Diz que o trovão fala com ele, e ninguém discute. Arremessa frascos que ferem na hora.\n\nA magia ignora a armadura. A carta dele protege contra ela.'),
     'javali_guerra': (None, 'Criado desde filhote no acampamento. Leva um orc nas costas e investe contra quem o montador atacar.\n\n'
-                      'Patrulhas de 3 ou 4 percorrem a savana e as badlands. Elas caçam monstros e só enfrentam quem as ataca. Sozinho, o javali é manso até ser ferido.'),
+                      'Patrulhas de 3 ou 4 percorrem a savana e as badlands. Elas caçam monstros e só enfrentam quem as ataca. Sozinho, o javali é manso até ser ferido.\n\n'
+                      'Sem montador, pode ser seu: ofereça cenoura, batata ou beterraba. Com você na sela, a tecla de pulo faz a investida, que atropela quem estiver na frente.'),
     'campeao_orc': (None, 'O Quebra-Crânios nunca perdeu um duelo e espera o próximo no meio da arena. É o Campeão que bate mais forte. Usa golpe sísmico e entra em fúria com metade da vida.\n\n'
                     'Lute dentro da roda e olho nos machados. Deixa o Emblema Orc, a primeira marca de fora do pacto.'),
 
@@ -221,6 +232,17 @@ PAGINAS = {
                '§lBolas§r\nVoando, cospe magma ou gelo. A nuvem que fica no chão tem o mesmo elemento da bola.\n\n'
                '§lOnde bater§r\nQualquer uma das cabeças vale o dano inteiro. No corpo, vale um quarto.\n\n'
                'Frascos vazios ainda recolhem o sopro. Deixa a experiência, o ovo e a passagem de sempre, e também a carta dele, ao lado da fonte.'),
+
+    'montarias': ('Domar e criar', 'Ofereça a comida favorita até aparecerem corações. Uma em cada três costuma bastar.\n\n'
+                  'Depois, ponha uma sela. Ela também pode ser feita: 5 couros, 1 linha e 2 cobres. Agachado, você abre a bagagem do animal. A mesma comida cura.\n\n'
+                  'Dois animais domados, adultos e com a vida cheia, alimentados, têm um filhote. Ele herda a cor de um dos pais e fica perto da média deles em vida, velocidade e pulo, com sorte um pouco melhor. '
+                  'Cruze os melhores e a família melhora, até o limite da espécie.\n\nSegure a tecla de pulo e solte para usar a habilidade.'),
+    'lobo_gigante': (None, 'Vive em matilha nas taigas e na floresta escura. Os goblins dividem a comida com ele, e é a única coisa que dividem.\n\n'
+                     'Doma com carne crua de boi, porco, ovelha, galinha ou coelho. É o mais rápido em distância curta: a tecla de pulo dá uma arrancada. Mexeu com um, a matilha inteira vem.'),
+    'cervo_real': (None, 'Os elfos dizem que ele escolhe o cavaleiro. O dourado é o mais orgulhoso de todos.\n\n'
+                   'Vive em florestas claras e prados. Doma com maçã ou frutinhas. Pula muros altos e cai do próprio salto sem se machucar. Foge de briga.'),
+    'corcel_ossudo': (None, 'Puxou a carruagem do Rei da Cripta e nunca recebeu ordem de parar.\n\n'
+                      'Está nas catacumbas, no ossário e no poço das almas. Doma com osso. Não cansa, anda no fundo da água e não tem filhotes. Poções de cura o machucam.'),
 
     'cartas': ('Como conseguir',
                'Toda criatura dos povos pode deixar a sua carta ao ser derrotada. É raro, e quanto maior o nível, mais raro.\n\n'
@@ -535,6 +557,12 @@ def missoes():
                     [item('minecraft:netherite_block'), item('minecraft:nether_star'), xp(12000)], [altar], MOD + 'orbe_wex', 'gear', 2.5)
     quest('As três orbes', 58, 2, ['Gelo, tempestade e fogo na mesma haste. Agachado, você troca de elemento.'],
           [item_tarefa(MOD + 'cajado_invocador')], [item(MOD + 'carta_campeao_exilado'), xp(3000)], [invoker], MOD + 'cajado_invocador')
+    # ---- montarias
+    sela = quest('Quatro patas', -4, 0, ['Cada povo confia em um animal. Os animais ainda não decidiram se confiam em você.', '',
+                 'Couro, uma linha e dois cobres fazem uma sela. O Livro dos Povos diz o que cada um come.'], [item_tarefa('minecraft:saddle')],
+                 [item('minecraft:apple', 8), item('minecraft:beef', 8), item('minecraft:carrot', 8), xp(150)], [inicio], 'minecraft:saddle')
+    quest('Amigo de quatro patas', -4, 2, ['Ofereça a comida favorita até ver corações. Paciência: a primeira mordida nem sempre convence.'],
+          [{'id': novo(), 'type': 'advancement', 'advancement': MOD + 'montaria', 'criterion': ''}], [item('minecraft:golden_carrot', 8), xp(300)], [sela], MOD + 'ovo_lobo_gigante')
     capitulo = {'id': capitulo_id, 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Povos do Mundo', 'icon': MOD + 'emblema_elfo',
                 'subtitle': ['O Pacto Quebrado'], 'default_quest_shape': '', 'default_hide_dependency_lines': False, 'quests': quests, 'quest_links': []}
     p = os.path.join(RES, 'ftbquests/povosdomundo.snbt')

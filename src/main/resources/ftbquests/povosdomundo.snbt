@@ -1824,6 +1824,87 @@
 				}
 			]
 		}
+		{
+			id: "50564D00000000EC"
+			title: "Quatro patas"
+			x: -4.0d
+			y: 0.0d
+			icon: "minecraft:saddle"
+			description: [
+				"Cada povo confia em um animal. Os animais ainda não decidiram se confiam em você."
+				""
+				"Couro, uma linha e dois cobres fazem uma sela. O Livro dos Povos diz o que cada um come."
+			]
+			dependencies: [
+				"50564D0000000004"
+			]
+			tasks: [
+				{
+					id: "50564D00000000E7"
+					type: "item"
+					item: "minecraft:saddle"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D00000000E8"
+					type: "item"
+					item: "minecraft:apple"
+					count: 8
+				}
+				{
+					id: "50564D00000000E9"
+					type: "item"
+					item: "minecraft:beef"
+					count: 8
+				}
+				{
+					id: "50564D00000000EA"
+					type: "item"
+					item: "minecraft:carrot"
+					count: 8
+				}
+				{
+					id: "50564D00000000EB"
+					type: "xp"
+					xp: 150
+				}
+			]
+		}
+		{
+			id: "50564D00000000F0"
+			title: "Amigo de quatro patas"
+			x: -4.0d
+			y: 2.0d
+			icon: "povosdomundo:ovo_lobo_gigante"
+			description: [
+				"Ofereça a comida favorita até ver corações. Paciência: a primeira mordida nem sempre convence."
+			]
+			dependencies: [
+				"50564D00000000EC"
+			]
+			tasks: [
+				{
+					id: "50564D00000000ED"
+					type: "advancement"
+					advancement: "povosdomundo:montaria"
+					criterion: ""
+				}
+			]
+			rewards: [
+				{
+					id: "50564D00000000EE"
+					type: "item"
+					item: "minecraft:golden_carrot"
+					count: 8
+				}
+				{
+					id: "50564D00000000EF"
+					type: "xp"
+					xp: 300
+				}
+			]
+		}
 	]
 	quest_links: []
 }

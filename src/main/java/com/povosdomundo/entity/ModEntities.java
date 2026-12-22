@@ -14,6 +14,10 @@ import com.povosdomundo.entity.boss.LoneDruid;
 import com.povosdomundo.entity.boss.Mirana;
 import com.povosdomundo.entity.boss.UrsoEspiritual;
 import com.povosdomundo.entity.boss.Pudge;
+import com.povosdomundo.entity.montaria.CervoReal;
+import com.povosdomundo.entity.montaria.CorcelOssudo;
+import com.povosdomundo.entity.montaria.LoboGigante;
+import com.povosdomundo.entity.montaria.Montaria;
 import com.povosdomundo.entity.monster.AranhaCristal;
 import com.povosdomundo.entity.monster.Crocodilo;
 import com.povosdomundo.entity.monster.Ent;
@@ -24,6 +28,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
@@ -90,6 +95,11 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<JavaliGuerra>> JAVALI_GUERRA = ENTITIES.register("javali_guerra",
             () -> EntityType.Builder.of(JavaliGuerra::new, MobCategory.CREATURE).sized(1.4F, 1.4F).clientTrackingRange(10).build("javali_guerra"));
 
+    // montarias dos outros povos
+    public static final RegistryObject<EntityType<LoboGigante>> LOBO_GIGANTE = montaria("lobo_gigante", LoboGigante::new, 1.4F, 1.6F);
+    public static final RegistryObject<EntityType<CervoReal>> CERVO_REAL = montaria("cervo_real", CervoReal::new, 1.3F, 1.7F);
+    public static final RegistryObject<EntityType<CorcelOssudo>> CORCEL_OSSUDO = montaria("corcel_ossudo", CorcelOssudo::new, 1.4F, 1.6F);
+
     // bosses da arena, chamados pelos selos (portal/Chamado)
     public static final RegistryObject<EntityType<Pudge>> PUDGE = ENTITIES.register("pudge",
             () -> EntityType.Builder.of(Pudge::new, MobCategory.MONSTER).sized(1.9F, 3.1F).fireImmune().clientTrackingRange(12).build("pudge"));
@@ -119,6 +129,11 @@ public final class ModEntities {
 
     private static MobCategory categoria(Race raca) {
         return raca.hostil() ? MobCategory.MONSTER : MobCategory.CREATURE;
+    }
+
+    private static <T extends Montaria> RegistryObject<EntityType<T>> montaria(String name, EntityType.EntityFactory<T> factory, float width, float height) {
+        return ENTITIES.register(name, () -> EntityType.Builder.of(factory, MobCategory.CREATURE)
+                .sized(width, height).clientTrackingRange(10).build(name));
     }
 
     private static <T extends Mob> RegistryObject<EntityType<T>> monster(String name, EntityType.EntityFactory<T> factory,
@@ -165,6 +180,9 @@ public final class ModEntities {
         event.put(ESPIRITO_FORJA.get(), EspiritoForja.createAttributes().build());
         event.put(PUDGE.get(), Pudge.createAttributes().build());
         event.put(JAVALI_GUERRA.get(), JavaliGuerra.createAttributes().build());
+        event.put(LOBO_GIGANTE.get(), LoboGigante.createAttributes().build());
+        event.put(CERVO_REAL.get(), CervoReal.createAttributes().build());
+        event.put(CORCEL_OSSUDO.get(), CorcelOssudo.createAttributes().build());
     }
 
     @SubscribeEvent
@@ -173,6 +191,10 @@ public final class ModEntities {
         monsterRules(event, ARANHA_CRISTAL.get());
         monsterRules(event, TROLL.get());
         monsterRules(event, ENT.get());
+        for (EntityType<? extends Montaria> montaria : java.util.List.of(LOBO_GIGANTE.get(), CERVO_REAL.get())) {
+            event.register(montaria, SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    Animal::checkAnimalSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
+        }
         // guerreiros de povos hostis surgem no escuro, como os zumbis
         for (WarriorType w : WarriorType.values()) {
             if (!w.race.hostil()) continue;

@@ -242,6 +242,15 @@ public final class ModItems {
     public static final RegistryObject<Item> OVO_JAVALI_GUERRA = ITEMS.register("ovo_javali_guerra",
             () -> new ForgeSpawnEggItem(ModEntities.JAVALI_GUERRA, 0x342822, 0xA23032, new Item.Properties()));
 
+    public static final RegistryObject<Item> OVO_LOBO_GIGANTE = ITEMS.register("ovo_lobo_gigante",
+            () -> new ForgeSpawnEggItem(ModEntities.LOBO_GIGANTE, 0x7A7A80, 0x204426, new Item.Properties()));
+
+    public static final RegistryObject<Item> OVO_CERVO_REAL = ITEMS.register("ovo_cervo_real",
+            () -> new ForgeSpawnEggItem(ModEntities.CERVO_REAL, 0x62421F, 0xCBC29E, new Item.Properties()));
+
+    public static final RegistryObject<Item> OVO_CORCEL_OSSUDO = ITEMS.register("ovo_corcel_ossudo",
+            () -> new ForgeSpawnEggItem(ModEntities.CORCEL_OSSUDO, 0xCBC29E, 0x1F9684, new Item.Properties()));
+
     private static RegistryObject<Item> sword(String name, ModTiers tier, int damage, float speed) {
         return ITEMS.register(name, () -> new SwordItem(tier, damage, speed, new Item.Properties()));
     }

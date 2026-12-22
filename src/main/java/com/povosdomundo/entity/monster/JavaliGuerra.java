@@ -2,65 +2,111 @@ package com.povosdomundo.entity.monster;
 
 import com.povosdomundo.entity.PatrulhaOrc;
 import com.povosdomundo.entity.RaceWarrior;
-import com.povosdomundo.entity.anim.Golpeador;
-import com.povosdomundo.entity.anim.Movimento;
+import com.povosdomundo.entity.montaria.Montaria;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Javali de Guerra: montaria dos orcs. Nao e um monstro: so ataca quem o fere, e por isso os guerreiros nao o cacam.
  * Montado, quem guia e o orc (o jogo passa os caminhos do montador para a montaria) e o alvo do orc vira o alvo da INVESTIDA.
+ * Solto ou sem dono, um jogador pode doma-lo; montado por ele, a tecla de pulo faz a INVESTIDA.
  */
-public class JavaliGuerra extends PathfinderMob implements Golpeador {
+public class JavaliGuerra extends Montaria {
 
     /** Altura da sela, de acordo com o modelo em tools/arte/criaturas.py. */
     private static final double SELA = 1.42D;
 
     private final Investida investida = new Investida(this, 9.0F);
     private boolean patrulha = false;
+    /** Investida mandada pelo jogador: ticks que faltam e quem ja levou a trombada. */
+    private static final int CORRIDA = 14;
+    private static final float TROMBADA = 10.0F;
+    private int correndo = 0;
+    private final Set<Integer> atingidos = new HashSet<>();
 
     public JavaliGuerra(EntityType<? extends JavaliGuerra> type, Level level) {
         super(type, level);
         this.xpReward = 8;
-        this.setMaxUpStep(1.0F);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 50.0D).add(Attributes.ATTACK_DAMAGE, 6.0D)
-                .add(Attributes.MOVEMENT_SPEED, 0.32D).add(Attributes.KNOCKBACK_RESISTANCE, 0.7D)
-                .add(Attributes.FOLLOW_RANGE, 24.0D).add(Attributes.ARMOR, 7.0D);
+        return atributos(50.0D, 0.32D, 0.6D)
+                .add(Attributes.ATTACK_DAMAGE, 6.0D).add(Attributes.KNOCKBACK_RESISTANCE, 0.7D).add(Attributes.ARMOR, 7.0D);
     }
 
     @Override
-    protected void registerGoals() {
-        this.goalSelector.addGoal(0, new FloatGoal(this));
+    protected void instintos() {
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2D, false));
-        this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.7D));
-        this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
     }
 
+    @Override public int cores() { return 3; }
+    @Override protected int descanso() { return 70; }
+
     @Override
-    public double getPassengersRidingOffset() {
+    protected Ingredient comida() {
+        return Ingredient.of(Items.CARROT, Items.POTATO, Items.BEETROOT);
+    }
+
+    /** Criado pelos orcs, ja anda de sela; o jogador precisa por a dele. */
+    @Override
+    public boolean mostraSela() {
+        return !this.isTamed() && !this.isBaby() || super.mostraSela();
+    }
+
+    /** Pesado: com o jogador em cima nao acompanha o lobo nem o cervo. */
+    @Override
+    protected float getRiddenSpeed(Player p) {
+        return super.getRiddenSpeed(p) * 0.75F;
+    }
+
+    @Override
+    protected void executeRidersJump(float forca, Vec3 rumo) {
+        arrancar(forca, 1.25D);
+    }
+
+    @Override
+    protected void habilidade(ServerLevel mundo) {
+        correndo = CORRIDA;
+        atingidos.clear();
+        mundo.broadcastEntityEvent(this, EVENTO_ESPECIAL);
+        this.playSound(SoundEvents.RAVAGER_ROAR, 0.8F, 1.6F);
+    }
+
+    private void atropelar(ServerLevel mundo) {
+        correndo--;
+        LivingEntity guia = this.getControllingPassenger();
+        Vec3 frente = Vec3.directionFromRotation(0.0F, this.getYRot());
+        for (LivingEntity e : mundo.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.5D, 0.2D, 0.5D).move(frente.scale(0.8D)))) {
+            if (e == this || e == guia || !this.canAttack(e) || e.isAlliedTo(this) || e instanceof Montaria m && m.isTamed()) continue;
+            if (guia instanceof Player p && e instanceof Player outro && !p.canHarmPlayer(outro) || !atingidos.add(e.getId())) continue;
+            e.hurt(guia == null ? this.damageSources().mobAttack(this) : this.damageSources().mobAttack(guia), TROMBADA);
+            e.push(frente.x * 1.4D, 0.45D, frente.z * 1.4D);
+            e.hurtMarked = true;
+        }
+        if (correndo % 2 == 0) mundo.sendParticles(ParticleTypes.CLOUD, this.getX(), this.getY() + 0.1D, this.getZ(), 3, 0.4D, 0.0D, 0.4D, 0.0D);
+    }
+
+    @Override
+    protected double assento() {
         return SELA;
     }
 
@@ -69,7 +115,8 @@ public class JavaliGuerra extends PathfinderMob implements Golpeador {
         super.aiStep();
         if (this.level().isClientSide) return;
         if (this.getFirstPassenger() instanceof RaceWarrior orc) this.setTarget(orc.getTarget());
-        investida.tick();
+        if (this.level() instanceof ServerLevel mundo && correndo > 0) atropelar(mundo);
+        if (!(this.getControllingPassenger() instanceof Player)) investida.tick();
     }
 
     /** Ferir a montaria e comprar briga com o montador. */
@@ -89,6 +136,11 @@ public class JavaliGuerra extends PathfinderMob implements Golpeador {
     }
 
     @Override
+    protected void aoDomar() {
+        patrulha = false;
+    }
+
+    @Override
     public boolean removeWhenFarAway(double distanciaAoQuadrado) {
         return patrulha && distanciaAoQuadrado > PatrulhaOrc.LONGE * PatrulhaOrc.LONGE;
     }
@@ -105,28 +157,9 @@ public class JavaliGuerra extends PathfinderMob implements Golpeador {
         patrulha = tag.getBoolean("Patrulha");
     }
 
+    @Override protected SoundEvent passo() { return SoundEvents.HOGLIN_STEP; }
     @Override protected SoundEvent getAmbientSound() { return SoundEvents.HOGLIN_AMBIENT; }
     @Override protected SoundEvent getHurtSound(DamageSource s) { return SoundEvents.HOGLIN_HURT; }
     @Override protected SoundEvent getDeathSound() { return SoundEvents.HOGLIN_DEATH; }
     @Override public float getVoicePitch() { return super.getVoicePitch() * 0.8F; }
-
-    // ------------------------------------------------------------------ animacao
-    private final Movimento movimento = new Movimento();
-
-    @Override
-    public Movimento movimento() {
-        return movimento;
-    }
-
-    @Override
-    public void swing(InteractionHand mao, boolean avisar) {
-        super.swing(mao, avisar);
-        if (this.level().isClientSide) movimento.golpear(this.tickCount);
-    }
-
-    @Override
-    public void handleEntityEvent(byte evento) {
-        if (evento == EVENTO_ESPECIAL) movimento.especial(this.tickCount);
-        else super.handleEntityEvent(evento);
-    }
 }

@@ -97,7 +97,19 @@ public final class GuiaConteudo {
                 texto("cartas_boss", MOD + Cartas.nome(TipoCarta.PUDGE, NivelCarta.BOSS)))));
         livro.add(new Capitulo("fim", MOD + "orbe_wex", List.of(
                 texto("testemunho", MOD + "testemunho_lich"), texto("altar", MOD + "altar_povos"), criatura("invocador"), texto("magias", MOD + "orbe_exort"))));
+        livro.add(new Capitulo("montarias", "minecraft:saddle", List.of(
+                texto("montarias", "minecraft:saddle"), criatura("lobo_gigante"), criatura("cervo_real"), criatura("corcel_ossudo"))));
         return livro;
+    }
+
+    /** Pintura de fundo das criaturas sem carta: moradores e montarias usam a do proprio povo. */
+    public static String cenario(String id) {
+        return switch (id) {
+            case "lobo_gigante" -> "goblin";
+            case "cervo_real" -> "elfo";
+            case "corcel_ossudo" -> "morto";
+            default -> id;
+        };
     }
 
     private static Pagina texto(String id, String icone) {

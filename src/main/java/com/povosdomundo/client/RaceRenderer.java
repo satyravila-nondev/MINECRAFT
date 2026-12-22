@@ -90,7 +90,10 @@ public class RaceRenderer<T extends Mob> extends MobRenderer<T, RaceModel<T>> {
         event.registerEntityRenderer(ModEntities.JAVALI.get(), ctx -> new CreatureRenderer<>(ctx, "javali", 2, 1.0F, 0.7F));
         event.registerEntityRenderer(ModEntities.ARANHA_CRISTAL.get(), ctx -> new CreatureRenderer<>(ctx, "aranha_cristal", 2, 1.0F, 0.8F));
         event.registerEntityRenderer(ModEntities.CROCODILO.get(), ctx -> new CreatureRenderer<>(ctx, "crocodilo", 2, 1.1F, 0.8F));
-        event.registerEntityRenderer(ModEntities.JAVALI_GUERRA.get(), ctx -> new CreatureRenderer<>(ctx, "javali_guerra", 2, 1.25F, 0.9F));
+        event.registerEntityRenderer(ModEntities.JAVALI_GUERRA.get(), ctx -> new CreatureRenderer<>(ctx, "javali_guerra", 3, 1.25F, 0.9F));
+        event.registerEntityRenderer(ModEntities.LOBO_GIGANTE.get(), ctx -> new CreatureRenderer<>(ctx, "lobo_gigante", 4, 1.25F, 0.8F));
+        event.registerEntityRenderer(ModEntities.CERVO_REAL.get(), ctx -> new CreatureRenderer<>(ctx, "cervo_real", 3, 1.3F, 0.7F));
+        event.registerEntityRenderer(ModEntities.CORCEL_OSSUDO.get(), ctx -> new CreatureRenderer<>(ctx, "corcel_ossudo", 3, 1.25F, 0.7F));
         event.registerEntityRenderer(ModEntities.TROLL.get(), ctx -> new RaceRenderer<>(ctx, "troll", 2, 1.55F));
         // bosses
         event.registerEntityRenderer(ModEntities.PUDGE.get(), ctx -> new RaceRenderer<>(ctx, "pudge", 1, 1.75F));

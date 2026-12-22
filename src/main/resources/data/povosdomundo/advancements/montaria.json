@@ -1,0 +1,44 @@
+{
+  "criteria": {
+    "lobo_gigante": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": {
+          "type": "povosdomundo:lobo_gigante"
+        }
+      }
+    },
+    "javali_guerra": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": {
+          "type": "povosdomundo:javali_guerra"
+        }
+      }
+    },
+    "cervo_real": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": {
+          "type": "povosdomundo:cervo_real"
+        }
+      }
+    },
+    "corcel_ossudo": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": {
+          "type": "povosdomundo:corcel_ossudo"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "lobo_gigante",
+      "javali_guerra",
+      "cervo_real",
+      "corcel_ossudo"
+    ]
+  ]
+}

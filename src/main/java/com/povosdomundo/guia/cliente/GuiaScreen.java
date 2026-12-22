@@ -220,7 +220,7 @@ public class GuiaScreen extends Screen {
         int x0 = x + DIR, y0 = y + 31;
         g.fill(x0, y0, x0 + 60, y0 + 64, 0xFF5A4028);
         TipoCarta tipo = p.carta();
-        CriaturaNaTela.cenario(g, tipo == null ? p.id() : tipo.cenario(), x0 + 1, y0 + 1, x0 + 59, y0 + 63);   // moradores: id = povo
+        CriaturaNaTela.cenario(g, tipo == null ? GuiaConteudo.cenario(p.id()) : tipo.cenario(), x0 + 1, y0 + 1, x0 + 59, y0 + 63);   // moradores: id = povo
         int cx = x0 + 64, larg = LARG - 64;
         ajustado(g, Component.translatable(GuiaConteudo.TXT + "vida", CriaturaNaTela.atributo(criatura, Attributes.MAX_HEALTH)), cx, y0 + 1, larg, TINTA, LETRA);
         ajustado(g, Component.translatable(GuiaConteudo.TXT + "ataque", CriaturaNaTela.atributo(criatura, Attributes.ATTACK_DAMAGE)), cx, y0 + 10, larg, TINTA, LETRA);

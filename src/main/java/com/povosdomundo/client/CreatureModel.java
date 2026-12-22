@@ -3,6 +3,7 @@ package com.povosdomundo.client;
 import com.povosdomundo.entity.anim.Golpe;
 import com.povosdomundo.entity.anim.Golpeador;
 import com.povosdomundo.entity.anim.Movimento;
+import com.povosdomundo.entity.montaria.Montaria;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
@@ -94,6 +95,14 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
                 inclinar(-ergue * 0.62F + patada * 0.10F + corrida * 0.05F, 0.0F, patada * 0.06F);
                 root.y -= 11.0F * Mth.sin(ergue * 0.62F);      // apoiado nas patas de tras, que ficam atras do centro
             }
+            case "lobo_gigante" -> {      // bote: abaixa, avanca de boca aberta; na arrancada, corre esticado
+                cabeca = bote * 0.30F - golpe * 0.40F + corrida * 0.25F;
+                inclinar(bote * 0.08F - golpe * 0.10F, 0.0F, 0.0F);
+            }
+            case "cervo_real", "corcel_ossudo" -> {
+                cabeca = bote * 0.35F - golpe * 0.45F;
+                inclinar(-bote * 0.12F + golpe * 0.08F, 0.0F, 0.0F);
+            }
             case "felino" -> cabeca = abaixa * 0.25F - estica * 0.15F;
             default -> {
                 boca = bote * 0.70F;
@@ -117,6 +126,7 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
                     p.xRot += (a.dianteira ? -1.15F : 1.05F) * estica + (a.dianteira ? -0.45F : 0.45F) * abaixa;
                     if (urso) p.xRot += a.dianteira ? -ergue * 0.55F - (a.phase == 0.0F ? patada * 0.9F : 0.0F) : ergue * 0.62F;
                 }
+                case "sela" -> p.visible = !(entity instanceof Montaria m) || m.mostraSela();
                 case "spider" -> {
                     p.yRot += Mth.cos(step * 2.0F + a.phase) * 0.4F * walk;
                     p.zRot += Math.abs(Mth.sin(step + a.phase)) * 0.3F * walk * Math.signum(p.zRot);

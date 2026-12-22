@@ -26,6 +26,7 @@ import estruturas as ES                                   # noqa: E402
 import mobs as MB                                         # noqa: E402
 import classes as CL
 import criaturas as CK
+import montarias as MO
 import bosses as BO
 import jakiro as JK
 import forja as FO
@@ -187,7 +188,7 @@ def gerar():
         warriors.append(mob)
     write_warriors(warriors)
     monstros = []
-    for fn in CK.CRIATURAS + CK.HUMANOIDES + BO.BOSSES + [JK.jakiro]:
+    for fn in CK.CRIATURAS + MO.MONTARIAS + CK.HUMANOIDES + BO.BOSSES + [JK.jakiro]:
         mob = fn()
         mob.allocate()
         mob.texs = []
@@ -261,6 +262,16 @@ MONSTROS = {
             ['minecraft:forest', 'minecraft:birch_forest', 'minecraft:dark_forest', 'minecraft:old_growth_birch_forest',
              'minecraft:flower_forest'], 10, 1, 1,
             [('minecraft:oak_log', 2, 5), ('minecraft:stick', 2, 6), ('minecraft:glow_berries', 1, 3)]),
+    # montarias; sem biomas = so em estruturas (catacumbas)
+    'lobo_gigante': ('Lobo Gigante', 'Giant Wolf', 'Montaria dos goblins. Dome com carne crua.',
+                     ['minecraft:taiga', 'minecraft:old_growth_pine_taiga', 'minecraft:old_growth_spruce_taiga', 'minecraft:snowy_taiga',
+                      'minecraft:dark_forest'], 8, 1, 3,
+                     [('minecraft:leather', 1, 2), ('minecraft:bone', 0, 2)]),
+    'cervo_real': ('Cervo Real', 'Royal Stag', 'Montaria dos elfos. Dome com maçã ou frutinhas.',
+                   ['minecraft:forest', 'minecraft:birch_forest', 'minecraft:old_growth_birch_forest', 'minecraft:flower_forest', 'minecraft:meadow'], 8, 1, 3,
+                   [('minecraft:leather', 1, 3), ('minecraft:bone', 0, 1)]),
+    'corcel_ossudo': ('Corcel Ossudo', 'Bony Steed', 'Montaria dos mortos-vivos. Dome com ossos.', None, 0, 0, 0,
+                      [('minecraft:bone', 2, 4), ('minecraft:soul_sand', 0, 1)]),
 }
 
 
@@ -290,6 +301,15 @@ def write_monstros(data_root):
             {"rolls": 1, "entries": [{"type": "minecraft:item", "name": item, "functions": [
                 {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": a, "max": b}}]}]} for item, a, b in drops]})
         TX.ENTIDADES[bid] = (pt, en, desc)
+    write_json(os.path.join(data_root, 'povosdomundo/recipes/sela.json'), {
+        "type": "minecraft:crafting_shaped", "category": "equipment", "pattern": ["LLL", "LFL", "C C"],
+        "key": {"L": {"item": "minecraft:leather"}, "F": {"item": "minecraft:string"}, "C": {"item": "minecraft:copper_ingot"}},
+        "result": {"item": "minecraft:saddle"}})
+    # conquista escondida, usada pela missao do FTB Quests: domar qualquer montaria
+    montarias = ('lobo_gigante', 'javali_guerra', 'cervo_real', 'corcel_ossudo')
+    write_json(os.path.join(data_root, 'povosdomundo/advancements/montaria.json'), {
+        "criteria": {m: {"trigger": "minecraft:tame_animal", "conditions": {"entity": {"type": "povosdomundo:" + m}}} for m in montarias},
+        "requirements": [list(montarias)]})
     # monstros selvagens: loot tables, biome modifiers (spawn) e textos
     for mid, (pt, en, desc, biomes, weight, mn, mx, drops) in MONSTROS.items():
         pools = [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": item, "functions": [
@@ -298,9 +318,10 @@ def write_monstros(data_root):
             for item, a, b in drops]
         write_json(os.path.join(data_root, 'povosdomundo/loot_tables/entities', mid + '.json'),
                    {"type": "minecraft:entity", "pools": pools})
-        write_json(os.path.join(data_root, 'povosdomundo/forge/biome_modifier', 'spawn_' + mid + '.json'),
-                   {"type": "forge:add_spawns", "biomes": biomes,
-                    "spawners": {"type": f"povosdomundo:{mid}", "weight": weight, "minCount": mn, "maxCount": mx}})
+        if biomes:
+            write_json(os.path.join(data_root, 'povosdomundo/forge/biome_modifier', 'spawn_' + mid + '.json'),
+                       {"type": "forge:add_spawns", "biomes": biomes,
+                        "spawners": {"type": f"povosdomundo:{mid}", "weight": weight, "minCount": mn, "maxCount": mx}})
         TX.ENTIDADES[mid] = (pt, en, desc)
 
 

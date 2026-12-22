@@ -285,6 +285,32 @@ public final class CapturasCliente {
             new Tela("invoker_explosao_d", () -> { }),
             new Tela("invoker_cajado", () -> servidor(CenaInvoker::cajado)),
             new Tela("invoker_fim", () -> servidor(CenaInvoker::fim)),
+            new Tela("livro_indice_montarias", () -> GuiaScreen.abrir(-1, 0)),
+            new Tela("livro_montarias", () -> GuiaScreen.abrir(12, 0)),
+            new Tela("livro_lobo", () -> GuiaScreen.abrir(12, 1)),
+            new Tela("livro_cervo", () -> GuiaScreen.abrir(12, 2)),
+            new Tela("livro_corcel", () -> GuiaScreen.abrir(12, 3)),
+            new Tela("montaria_familia_0", () -> {
+                Minecraft.getInstance().setScreen(null);
+                servidor(CenaMontaria::familia);
+            }),
+            new Tela("montaria_familia", () -> { }),
+            new Tela("montaria_cores_0", () -> servidor(CenaMontaria::cores)),
+            new Tela("montaria_cores", () -> { }),
+            new Tela("montaria_lobo_0", () -> {
+                CenaMontaria.camera(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+                servidor(p -> CenaMontaria.montar(p, 0));
+            }),
+            new Tela("montaria_lobo", () -> { }),
+            new Tela("montaria_javali_0", () -> servidor(p -> CenaMontaria.montar(p, 1))),
+            new Tela("montaria_javali", () -> { }),
+            new Tela("montaria_cervo_0", () -> servidor(p -> CenaMontaria.montar(p, 2))),
+            new Tela("montaria_cervo", () -> { }),
+            new Tela("montaria_corcel_0", () -> servidor(p -> CenaMontaria.montar(p, 3))),
+            new Tela("montaria_corcel", () -> CenaMontaria.camera(net.minecraft.client.CameraType.FIRST_PERSON)),
+            new Tela("montaria_primeira_pessoa", () -> { }),
+            new Tela("montaria_bagagem", () -> servidor(CenaMontaria::bagagem)),
+            new Tela("montaria_fim", () -> servidor(CenaMontaria::fim)),
             new Tela("portal_apagado", () -> {
                 Minecraft.getInstance().setScreen(null);
                 servidor(p -> portal(p, false));

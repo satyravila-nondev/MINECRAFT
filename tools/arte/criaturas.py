@@ -116,10 +116,10 @@ def javali_guerra():
     marca = (["R...R", ".R.R.", "..R..", ".R.R."], {'R': ('feather', 2)})
     cubes += [C('body', 'crina_frente', (-1, -8, -8), (2, 3, 5), 'mane'),
               C('body', 'crina_tras', (-1, -5.5, 5), (2, 2, 3), 'mane'),
-              C('body', 'manta', (-5.5, -4.5, -2), (11, 7, 7), 'cloth'),
-              C('body', 'sela', (-3, -7, -2), (6, 2, 7), 'brownleather'),
-              C('body', 'sela_encosto', (-3, -9, 4), (6, 3, 1), 'leather'),
-              C('body', 'sela_pomo', (-1, -8.5, -2.5), (2, 2, 1), 'bone'),
+              C('sela', 'manta', (-5.5, -4.5, -2), (11, 7, 7), 'cloth'),
+              C('sela', 'sela', (-3, -7, -2), (6, 2, 7), 'brownleather'),
+              C('sela', 'sela_encosto', (-3, -9, 4), (6, 3, 1), 'leather'),
+              C('sela', 'sela_pomo', (-1, -8.5, -2.5), (2, 2, 1), 'bone'),
               C('body', 'peitoral', (-5.5, -3, -8.5), (11, 6, 2), 'metal'),
               C('head', 'testeira', (-3.5, -3.5, -6.75), (7, 3, 1), 'metal'),
               C('head', 'espinho_testa', (-0.5, -5, -7.5), (1, 2, 1), 'bone'),
@@ -127,9 +127,11 @@ def javali_guerra():
               C('head', 'presa_grande_d', (3, -3.5, -9.5), (1, 5, 1), 'bone', pose=(0, 0, 0, -0.35, 0, 0)),
               C('body', 'pintura_e', (-5.25, -2, -7), (1, 4, 5), 'fur', face={'west': marca, 'east': marca}),
               C('body', 'pintura_d', (4.25, -2, -7), (1, 4, 5), 'fur', face={'west': marca, 'east': marca})]
+    partes = list(base.parts.values()) + [Part('sela', (0, 13, 0), kind='sela')]
     pal = [dict(fur='elfhairdark', mane='black', snout='dwarfskin', cloth='redcloth', metal='ferrugem'),
-           dict(fur='beardbrown', mane='beardgrey', snout='dwarfskin', cloth='leather', metal='dsteel')]
-    return Creature('javali_guerra', 'javaliGuerra', list(base.parts.values()), cubes, pal, scale=(1.25, 1.25, 1.25), hitbox=(1.4, 1.4))
+           dict(fur='beardbrown', mane='beardgrey', snout='dwarfskin', cloth='leather', metal='dsteel'),
+           dict(fur='beardgrey', mane='elfhairdark', snout='dwarfskin', cloth='redcloth', metal='steel')]
+    return Creature('javali_guerra', 'javaliGuerra', partes, cubes, pal, scale=(1.25, 1.25, 1.25), hitbox=(1.4, 1.4))
 
 
 # ==================================================================================
