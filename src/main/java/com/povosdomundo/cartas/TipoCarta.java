@@ -56,6 +56,18 @@ public enum TipoCarta {
         return campeao() ? id : atributo.name();
     }
 
+    /** Cenario atras da criatura (textures/gui/carta/cenario_*.png): o do povo dela ou do povo de quem e inimiga. */
+    public String cenario() {
+        return switch (this) {
+            case JAVALI -> "goblin";
+            case ARANHA_CRISTAL -> "kobold";
+            case CROCODILO -> "lizardfolk";
+            case TROLL -> "anao";
+            case ENT -> "elfo";
+            default -> campeao() ? id : id.substring(0, id.indexOf('_'));
+        };
+    }
+
     @Nullable
     public static TipoCarta daEntidade(String id) {
         for (TipoCarta t : values()) {

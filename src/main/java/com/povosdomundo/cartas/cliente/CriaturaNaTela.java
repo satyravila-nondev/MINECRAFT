@@ -43,6 +43,16 @@ public final class CriaturaNaTela {
         g.disableScissor();
     }
 
+    public static ResourceLocation textura(String nome) {
+        return new ResourceLocation(PovosDoMundo.MOD_ID, "textures/gui/carta/" + nome + ".png");
+    }
+
+    /** Pinta o cenario na janela, cortando os lados se ela for mais estreita que a pintura (256x172). */
+    public static void cenario(GuiGraphics g, String nome, int x0, int y0, int x1, int y1) {
+        int larg = Math.min(256, Math.round(172.0F * (x1 - x0) / (y1 - y0)));
+        g.blit(textura("cenario_" + nome), x0, y0, x1 - x0, y1 - y0, (256 - larg) / 2.0F, 0, larg, 172, 256, 172);
+    }
+
     public static String atributo(@Nullable LivingEntity criatura, Attribute a) {
         if (criatura == null || criatura.getAttribute(a) == null) return "0";
         double v = criatura.getAttributeBaseValue(a);

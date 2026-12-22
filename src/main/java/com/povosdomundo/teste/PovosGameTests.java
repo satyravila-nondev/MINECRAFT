@@ -320,6 +320,9 @@ public class PovosGameTests {
                 if (pag.criatura() != null) criaturas.add(pag.criatura());
             }
         }
+        for (TipoCarta t : TipoCarta.values()) {
+            igual(h, PovosDoMundo.class.getResource("/assets/povosdomundo/textures/gui/carta/cenario_" + t.cenario() + ".png") != null, true, "cenario de " + t);
+        }
         for (TipoCarta t : TipoCarta.values()) igual(h, criaturas.contains(t.id), true, "criatura no livro: " + t);
         Player p = h.makeMockPlayer();
         com.povosdomundo.guia.GuiaEventos.entregar(p);

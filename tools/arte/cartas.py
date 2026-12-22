@@ -14,6 +14,7 @@ from PIL import Image, ImageDraw
 
 import classes as CL
 import criaturas as CK
+import cartas_fundo
 from arte_base import raycast, view
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -186,6 +187,18 @@ def moldura(nivel):
             else:
                 t = (y - y0) / (y1 - y0)
                 p[x, y] = tuple(int(a * (1 - t) + b * t) for a, b in zip(f0, f1))
+    rnd = np.random.default_rng(5)                    # desgaste: grao, ranhuras e lascas na borda
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if p[x, y][3]:
+                k = 1 + 0.10 * rnd.normal()
+                p[x, y] = tuple(int(max(0, min(255, v * k))) for v in p[x, y][:3]) + (255,)
+    for (x, y, n) in ((x0 + 1, 9, 3), (x1 - 1, 16, 4), (x0 + 1, 25, 2), (x0 + 13, y0 + 1, 3), (x0 + 6, y1 - 1, 4)):
+        for i in range(n):
+            q = (x, y + i) if x in (x0 + 1, x1 - 1) else (x + i, y)
+            p[q] = tuple(int(v * 0.55) for v in p[q][:3]) + (255,)
+    for (x, y) in ((x0, 12), (x1, 6), (x1, 22), (x0 + 9, y1), (x0 + 16, y0)):
+        p[x, y] = (0, 0, 0, 0)
     for x in range(x0 + 2, x1 - 1):                 # faixa do atributo
         p[x, 23] = escuro
         for y in range(24, y1 - 2):
@@ -217,8 +230,17 @@ def cabeca(mob):
     return Image.fromarray(a, 'RGBA')
 
 
-def retrato(mob, atributo):
+def povo(cid):
+    """Cenario da criatura: o do povo dela ou, nos monstros, o do povo de quem sao inimigos."""
+    return {'javali': 'goblin', 'aranha_cristal': 'kobold', 'crocodilo': 'lizardfolk', 'troll': 'anao', 'ent': 'elfo'}.get(cid) \
+        or (cid if cid.startswith('campeao_') else cid.split('_')[0])
+
+
+def retrato(mob, atributo, cenario):
     img = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
+    mini = cenario.crop((38, 0, 210, 163)).resize((18, 19), Image.BOX)               # cenario reduzido atras da cabeca
+    mini = Image.fromarray(np.clip(np.asarray(mini, float) * 0.62 + 22, 0, 255).astype(np.uint8)).convert('RGBA')
+    img.paste(mini, (7, 4))
     c = cabeca(mob)
     x, y = 16 - c.width // 2, 13 - c.height // 2
     sombra = Image.new('RGBA', c.size, (20, 16, 24, 255))
@@ -306,9 +328,10 @@ def gerar():
     for n, im in molduras.items():
         im.save(os.path.join(tex, f'moldura_{n}.png'))
     retratos = {}
+    _, cenarios = cartas_fundo.gerar(ASSETS)
     for cid, atributo in tipos():
         origem = CHEFE[cid[len('campeao_'):]] if atributo == 'CAMPEAO' else cid
-        retratos[cid] = retrato(mobs[origem](), atributo)
+        retratos[cid] = retrato(mobs[origem](), atributo, cenarios[povo(cid)])
         retratos[cid].save(os.path.join(tex, f'retrato_{cid}.png'))
         for k, n in enumerate(['campeao'] if atributo == 'CAMPEAO' else NIVEIS):
             item = f'carta_{cid}' if atributo == 'CAMPEAO' else f'carta_{cid}_{n}'
