@@ -19,13 +19,13 @@ TEXTOS = {
     'pt_br': {
         'block.povosdomundo.forja_povos': 'Forja dos Povos',
         'tooltip.povosdomundo.forja_povos': 'Melhora armas, armaduras e escudos do mod com minérios, até o nível 5.',
-        'forja.povosdomundo.vazia': 'Coloque uma arma ou peça do mod', 'forja.povosdomundo.nivel': 'Nv. %s', 'forja.povosdomundo.maximo': 'Nível máximo',
+        'forja.povosdomundo.vazia': 'Coloque uma arma ou peça', 'forja.povosdomundo.nivel': 'Nv. %s', 'forja.povosdomundo.maximo': 'Nível máximo',
         'forja.povosdomundo.dano': '+%s%% de dano', 'forja.povosdomundo.armadura': '+%s de armadura', 'forja.povosdomundo.escudo': '+%s%% de durabilidade',
     },
     'en_us': {
         'block.povosdomundo.forja_povos': 'Forge of the Peoples',
         'tooltip.povosdomundo.forja_povos': "Upgrades the mod's weapons, armor and shields with ores, up to level 5.",
-        'forja.povosdomundo.vazia': 'Place a weapon or piece of the mod', 'forja.povosdomundo.nivel': 'Lv. %s', 'forja.povosdomundo.maximo': 'Highest level',
+        'forja.povosdomundo.vazia': 'Place a weapon or piece', 'forja.povosdomundo.nivel': 'Lv. %s', 'forja.povosdomundo.maximo': 'Highest level',
         'forja.povosdomundo.dano': '+%s%% damage', 'forja.povosdomundo.armadura': '+%s armor', 'forja.povosdomundo.escudo': '+%s%% durability',
     },
 }
