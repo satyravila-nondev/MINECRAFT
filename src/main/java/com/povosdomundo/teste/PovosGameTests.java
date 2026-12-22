@@ -991,8 +991,10 @@ public class PovosGameTests {
 
         var p = aventureiro(level);
         p.moveTo(dentro.getX() + 0.5D, dentro.getY(), dentro.getZ() + 0.5D, 0.0F, 0.0F);
+        String diz = "area " + area + " dentro " + dentro + " jogador " + p.getX() + "," + p.getY() + "," + p.getZ() + " carregado " + level.isLoaded(dentro) + " mundo " + (p.serverLevel() == level)
+                + " direto " + Lugar.em(level, dentro) + " inicios " + level.structureManager().startsForStructure(net.minecraft.core.SectionPos.of(dentro), estrutura).size();
         Lugar chegou = Chegada.conferir(p);
-        igual(h, chegou != null && chegou.tipo() == Lugar.Tipo.ORC && chegou.nome() == Lugar.nome(level.getSeed(), origem), true, "chegou ao acampamento: " + chegou);
+        igual(h, chegou != null && chegou.tipo() == Lugar.Tipo.ORC && chegou.nome() == Lugar.nome(level.getSeed(), origem), true, "chegou ao acampamento: " + chegou + " " + diz);
         igual(h, Chegada.conferir(p) == null, true, "nao repete enquanto esta la");
         p.moveTo(area.maxX() + 10.0D, dentro.getY(), cz, 0.0F, 0.0F);
         igual(h, Chegada.conferir(p) == null, true, "na beirada nada muda");
