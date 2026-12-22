@@ -1,6 +1,16 @@
-# Povos do Mundo – v0.4.0 (Forge 1.20.1)
+# Povos do Mundo – v0.5.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.5.0:
+- 16 armas das classes (3D e 2D); guerreiros nascem armados, arqueiros atiram flechas, xamãs/magos lançam poções.
+- 5 monstros selvagens, inimigos naturais de cada povo (atacam moradores, guerreiros e jogadores; moradores fogem deles):
+  Javali Presa-de-Ferro (goblins, investida), Aranha de Cristal (kobolds, veneno + estilhaço), Crocodilo do Pântano
+  (lizardfolk, anfíbio, mordida que prende), Troll da Montanha (anões, regenera no escuro, fraco ao sol, terremoto),
+  Ent Corrompido (elfos, raízes que prendem, dano dobrado de fogo).
+- 5 Campeões (chefes): barra de boss, golpe sísmico, fúria abaixo de 50% de vida, drop garantido do Emblema da raça.
+- 5 Cidades muradas (uma por raça): grade 3x3 de construções, ruas, postes, torres, 4 portões, guardas e o Campeão.
+  Testar: `/place structure povosdomundo:cidade_goblin` (kobold, lizardfolk, anao, elfos).
+
 Novidades da v0.4.0:
 - 20 guerreiros (4 classes por raça), neutros: defendem a vila de monstros e revidam ataques
   (opção `guerreiros_atacam_jogador` na config para deixá-los hostis)
@@ -45,5 +55,5 @@ Os valores de bônus e habilidades são ajustáveis em `config/povosdomundo-comm
 1. Instalar o JDK 17 (Temurin 17, em adoptium.net).
 2. Abrir esta pasta no IntelliJ IDEA e esperar o Gradle sincronizar.
 3. Testar: `gradlew runClient`
-4. Gerar o mod: `gradlew build`. O arquivo sai em `build/libs/povosdomundo-0.4.0.jar`.
+4. Gerar o mod: `gradlew build`. O arquivo sai em `build/libs/povosdomundo-0.5.0.jar`.
 5. Copiar o `.jar` para a pasta `mods` do modpack (Forge 1.20.1).
