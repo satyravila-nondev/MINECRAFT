@@ -26,6 +26,9 @@ public final class ModItems {
 
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, PovosDoMundo.MOD_ID);
 
+    // ---------- Livro guia ----------
+    public static final RegistryObject<Item> LIVRO_DOS_POVOS = ITEMS.register("livro_dos_povos", com.povosdomundo.guia.GuiaItem::new);
+
     // ---------- Emblemas (dropados pelos bosses; receita provisoria nesta versao) ----------
     public static final RegistryObject<Item> EMBLEMA_GOBLIN = emblem("emblema_goblin");
     public static final RegistryObject<Item> EMBLEMA_KOBOLD = emblem("emblema_kobold");

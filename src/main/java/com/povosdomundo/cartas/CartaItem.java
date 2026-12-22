@@ -20,7 +20,7 @@ import net.minecraftforge.fml.DistExecutor;
 import javax.annotation.Nullable;
 import java.util.List;
 
-/** Carta de criatura. No inventario, segure a carta e clique com o botao direito na arma para encaixar. */
+/** Carta de criatura. No inventario, segure a carta e clique com o botao direito na arma ou armadura para encaixar. */
 public class CartaItem extends Item {
 
     private static final String TXT = "carta." + PovosDoMundo.MOD_ID + ".";
@@ -42,8 +42,18 @@ public class CartaItem extends Item {
         return nivel;
     }
 
+    /** Valor como aparece na carta: 6 = 6% nos atributos em porcentagem. */
     public double valor() {
         return tipo.campeao() ? 0.0D : tipo.atributo.valor(nivel);
+    }
+
+    /** Efeitos dos Campeoes so valem em armas. */
+    public Atributo.Local local() {
+        return tipo.campeao() ? Atributo.Local.ARMA : tipo.atributo.local;
+    }
+
+    public MutableComponent textoDoLocal() {
+        return Component.translatable(TXT + "local." + local().name().toLowerCase(java.util.Locale.ROOT));
     }
 
     /** Texto do efeito, por exemplo "+1.5 de dano" ou "+3% de velocidade". */
@@ -51,9 +61,7 @@ public class CartaItem extends Item {
         if (tipo.campeao()) {
             return Component.translatable(TXT + "efeito." + tipo.id);
         }
-        double v = tipo.atributo == Atributo.VELOCIDADE ? valor() * 100.0D : valor();
-        String numero = Math.abs(v - Math.rint(v)) < 1.0E-6D ? String.valueOf(Math.round(v)) : String.valueOf(v);
-        return Component.translatable(TXT + "atributo." + tipo.atributo.name().toLowerCase(java.util.Locale.ROOT), numero);
+        return Component.translatable(TXT + "atributo." + tipo.atributo.id(), tipo.atributo.numero(nivel));
     }
 
     @Override
@@ -70,6 +78,7 @@ public class CartaItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> linhas, TooltipFlag flag) {
         linhas.add(efeito().withStyle(ChatFormatting.BLUE));
+        linhas.add(textoDoLocal().withStyle(ChatFormatting.GRAY));
         linhas.add(Component.translatable(TXT + "como_encaixar").withStyle(ChatFormatting.GRAY));
         linhas.add(Component.translatable(TXT + "como_ver").withStyle(ChatFormatting.GRAY));
         if (nivel.ordinal() < NivelCarta.LENDARIA.ordinal()) {

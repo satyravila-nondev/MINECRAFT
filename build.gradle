@@ -25,6 +25,10 @@ minecraft {
             workingDirectory project.file('run')
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
+            if (project.hasProperty('ftb')) {       // os mods do FTB usam mixin e precisam do mapa de nomes
+                property 'mixin.env.remapRefMap', 'true'
+                property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+            }
             mods {
                 "${mod_id}" {
                     source sourceSets.main
@@ -35,6 +39,7 @@ minecraft {
             // fotos automaticas das telas: gradlew runClient -Pcapturas (mundo em run/saves/teste)
             if (project.hasProperty('capturas')) {
                 property 'povos.capturas', 'true'
+                property 'povos.capturas.tela', project.property('capturas').toString()
                 args '--quickPlaySingleplayer', 'teste', '--width', '1280', '--height', '720'
             }
         }
@@ -48,11 +53,22 @@ minecraft {
     }
 }
 
+// -Pftb: abre o jogo com o FTB Quests instalado, para testar o capitulo de missoes. O mod nao depende dele.
 repositories {
+    if (project.hasProperty('ftb')) {
+        maven { url = 'https://maven.ftb.dev/releases' }
+        maven { url = 'https://maven.architectury.dev/' }
+    }
 }
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    if (project.hasProperty('ftb')) {
+        runtimeOnly fg.deobf("dev.architectury:architectury-forge:9.1.12")
+        runtimeOnly(fg.deobf("dev.ftb.mods:ftb-library-forge:2001.2.9")) { transitive = false }
+        runtimeOnly(fg.deobf("dev.ftb.mods:ftb-teams-forge:2001.3.0")) { transitive = false }
+        runtimeOnly(fg.deobf("dev.ftb.mods:ftb-quests-forge:2001.4.11")) { transitive = false }
+    }
 }
 
 tasks.named('processResources', ProcessResources).configure {

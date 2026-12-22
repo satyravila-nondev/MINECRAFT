@@ -9,6 +9,7 @@ import com.povosdomundo.cartas.NivelCarta;
 import com.povosdomundo.cartas.RaridadeArma;
 import com.povosdomundo.cartas.TipoCarta;
 import com.povosdomundo.cartas.cliente.CartaScreen;
+import com.povosdomundo.guia.cliente.GuiaScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
@@ -27,6 +28,8 @@ import net.minecraftforge.fml.common.Mod;
 public final class CapturasCliente {
 
     private static final boolean LIGADO = Boolean.getBoolean("povos.capturas");
+    /** gradlew runClient -Pcapturas=missoes -Pftb: fotografa so a tela do FTB Quests. */
+    private static final boolean MISSOES = "missoes".equals(System.getProperty("povos.capturas.tela"));
     private static int t = 0;
 
     @SubscribeEvent
@@ -35,17 +38,47 @@ public final class CapturasCliente {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) return;
         t++;
-        switch (t) {
-            case 60 -> servidor(CapturasCliente::abrirBancada);
-            case 90 -> foto("bancada");
-            case 95 -> CartaScreen.abrir(Cartas.item(TipoCarta.TROLL, NivelCarta.RARA));
-            case 115 -> foto("carta_troll");
-            case 120 -> CartaScreen.abrir(Cartas.item(TipoCarta.CAMPEAO_ANAO, NivelCarta.CAMPEAO));
-            case 140 -> foto("carta_campeao");
-            case 145 -> CartaScreen.abrir(Cartas.item(TipoCarta.GOBLIN_SAQUEADOR, NivelCarta.LENDARIA));
-            case 165 -> foto("carta_goblin");
-            case 180 -> mc.stop();
-            default -> { }
+        if (MISSOES) {
+            switch (t) {
+                case 100 -> abrirMissoes();
+                case 150 -> foto("missoes");
+                case 170 -> mc.stop();
+                default -> { }
+            }
+            return;
+        }
+        if (t == 60) servidor(CapturasCliente::abrirBancada);
+        if (t == 90) foto("bancada");
+        int passo = (t - 95) / 25, resto = (t - 95) % 25;
+        if (t < 95 || passo > TELAS.size()) return;
+        if (passo == TELAS.size()) {
+            mc.stop();
+        } else if (resto == 0) {
+            TELAS.get(passo).abrir().run();
+        } else if (resto == 20) {
+            foto(TELAS.get(passo).nome());
+        }
+    }
+
+    private record Tela(String nome, Runnable abrir) {}
+
+    private static final java.util.List<Tela> TELAS = java.util.List.of(
+            new Tela("carta_troll", () -> CartaScreen.abrir(Cartas.item(TipoCarta.TROLL, NivelCarta.RARA))),
+            new Tela("carta_campeao", () -> CartaScreen.abrir(Cartas.item(TipoCarta.CAMPEAO_ANAO, NivelCarta.CAMPEAO))),
+            new Tela("carta_rapto", () -> CartaScreen.abrir(Cartas.item(TipoCarta.GOBLIN_XAMA, NivelCarta.LENDARIA))),
+            new Tela("livro_indice", () -> GuiaScreen.abrir(-1, 0)),
+            new Tela("livro_pacto", () -> GuiaScreen.abrir(0, 0)),
+            new Tela("livro_cidades", () -> GuiaScreen.abrir(0, 2)),
+            new Tela("livro_kobold", () -> GuiaScreen.abrir(2, 5)),
+            new Tela("livro_campeao", () -> GuiaScreen.abrir(4, 6)),
+            new Tela("livro_atributos", () -> GuiaScreen.abrir(6, 3)));
+
+    /** Tela do FTB Quests, sem depender dele para compilar. */
+    private static void abrirMissoes() {
+        try {
+            Class.forName("dev.ftb.mods.ftbquests.client.ClientQuestFile").getMethod("openGui").invoke(null);
+        } catch (ReflectiveOperationException e) {
+            com.mojang.logging.LogUtils.getLogger().error("FTB Quests nao abriu", e);
         }
     }
 
@@ -61,8 +94,8 @@ public final class CapturasCliente {
         p.openMenu(Cartas.BANCADA.get().defaultBlockState().getMenuProvider(p.level(), pos));
         if (!(p.containerMenu instanceof BancadaCartasMenu m)) return;
         for (int i = 0; i < 5; i++) m.getSlot(i).set(new ItemStack(Cartas.item(TipoCarta.TROLL, NivelCarta.COMUM)));
-        ItemStack arma = Encaixes.comRaridade(new ItemStack(ModItems.ESPADA_ELFICA.get()), RaridadeArma.LENDARIA);
-        Encaixes.encaixar(arma, Cartas.item(TipoCarta.JAVALI, NivelCarta.RARA));
+        ItemStack arma = Encaixes.comRaridade(new ItemStack(ModItems.PEITORAL_ANAO.get()), RaridadeArma.LENDARIA);
+        Encaixes.encaixar(arma, Cartas.item(TipoCarta.GOBLIN_BRUTO, NivelCarta.RARA));
         m.getSlot(BancadaCartasMenu.SLOT_ARMA).set(arma);
         int k = 9;
         for (TipoCarta tipo : TipoCarta.values()) {

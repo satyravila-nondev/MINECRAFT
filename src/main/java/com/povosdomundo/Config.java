@@ -35,6 +35,10 @@ public final class Config {
     // Guerreiros
     public static final ForgeConfigSpec.BooleanValue WARRIORS_ATTACK_PLAYERS;
 
+    // Guia e missoes
+    public static final ForgeConfigSpec.BooleanValue GUIDE_ON_FIRST_JOIN;
+    public static final ForgeConfigSpec.BooleanValue FTB_QUESTS_CHAPTER;
+
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
 
@@ -82,6 +86,13 @@ public final class Config {
         b.push("guerreiros");
         WARRIORS_ATTACK_PLAYERS = b.comment("Se true, os guerreiros das racas atacam jogadores. Padrao: so defendem e revidam")
                 .define("guerreiros_atacam_jogador", false);
+        b.pop();
+
+        b.push("guia");
+        GUIDE_ON_FIRST_JOIN = b.comment("Entregar o Livro dos Povos na primeira vez que o jogador entra no mundo")
+                .define("entregar_livro_ao_entrar", true);
+        FTB_QUESTS_CHAPTER = b.comment("Se o FTB Quests estiver instalado, adicionar o capitulo de missoes do mod (uma unica vez)")
+                .define("adicionar_missoes_ftb_quests", true);
         b.pop();
 
         SPEC = b.build();

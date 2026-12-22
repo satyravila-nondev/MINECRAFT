@@ -8,18 +8,25 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** Le e grava, no NBT da arma, a raridade e as cartas encaixadas. */
+/** Le e grava, no NBT da arma ou da armadura, a raridade e as cartas encaixadas. */
 public final class Encaixes {
 
     /** Armas que aceitam cartas (data/povosdomundo/tags/items/armas_com_encaixe.json). */
     public static final TagKey<Item> ARMAS = ItemTags.create(new ResourceLocation(PovosDoMundo.MOD_ID, "armas_com_encaixe"));
+
+    /** Armaduras e escudos que aceitam cartas (data/povosdomundo/tags/items/pecas_com_encaixe.json). */
+    public static final TagKey<Item> PECAS = ItemTags.create(new ResourceLocation(PovosDoMundo.MOD_ID, "pecas_com_encaixe"));
 
     static final String NBT_RARIDADE = "PovosRaridade";
     static final String NBT_CARTAS = "PovosCartas";
@@ -30,7 +37,41 @@ public final class Encaixes {
     }
 
     public static boolean aceitaCartas(ItemStack arma) {
-        return !arma.isEmpty() && arma.is(ARMAS);
+        return !arma.isEmpty() && (arma.is(ARMAS) || arma.is(PECAS));
+    }
+
+    public static boolean ehPeca(ItemStack item) {
+        return item.is(PECAS);
+    }
+
+    /** A carta serve neste tipo de equipamento? Nao olha encaixes livres. */
+    public static boolean serve(ItemStack item, CartaItem carta) {
+        if (!aceitaCartas(item)) return false;
+        return switch (carta.local()) {
+            case AMBOS -> true;
+            case PECA -> ehPeca(item);
+            case ARMA -> !ehPeca(item);
+            case CORPO_A_CORPO -> !ehPeca(item) && !(item.getItem() instanceof ProjectileWeaponItem);
+        };
+    }
+
+    /** Espaco do corpo em que as cartas deste item valem. */
+    public static EquipmentSlot espaco(ItemStack item) {
+        if (!ehPeca(item)) return EquipmentSlot.MAINHAND;
+        return item.getItem() instanceof ArmorItem armadura ? armadura.getEquipmentSlot() : EquipmentSlot.OFFHAND;
+    }
+
+    /** Soma de um atributo nas armaduras vestidas e no escudo da mao secundaria. */
+    public static double somaVestida(LivingEntity quem, Atributo atributo) {
+        double soma = 0.0D;
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            ItemStack item = quem.getItemBySlot(slot);
+            if (item.isEmpty() || !item.hasTag() || !ehPeca(item) || espaco(item) != slot) continue;
+            for (CartaItem c : cartas(item)) {
+                if (c.tipo().atributo == atributo) soma += c.valor();
+            }
+        }
+        return soma;
     }
 
     public static RaridadeArma raridade(ItemStack arma) {
@@ -75,7 +116,7 @@ public final class Encaixes {
      * e devolve a antiga; caso contrario precisa de um encaixe vazio.
      */
     public static Resultado encaixar(ItemStack arma, CartaItem nova) {
-        if (!aceitaCartas(arma)) return Resultado.RECUSADA;
+        if (!serve(arma, nova)) return Resultado.RECUSADA;
         List<CartaItem> cartas = new ArrayList<>(cartas(arma));
         for (int i = 0; i < cartas.size(); i++) {
             CartaItem atual = cartas.get(i);

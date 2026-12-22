@@ -36,6 +36,16 @@ ICONE = {
     'DANO': ('D83A32', ['....#', '...#.', '#.#..', '.#...', '#.#..']),
     'ARMADURA': ('4C8CE0', ['#####', '#####', '#####', '.###.', '..#..']),
     'VELOCIDADE': ('F0D040', ['..##.', '.##..', '####.', '..##.', '.##..']),
+    'PERFURACAO': ('E8E8F0', ['##...', '###..', '.###.', '..#.#', '...#.']),
+    'VELOCIDADE_ATAQUE': ('FF9A3C', ['#.#..', '.#.#.', '..#.#', '.#.#.', '#.#..']),
+    'CRITICO': ('FFE94A', ['#...#', '.#.#.', '..#..', '.#.#.', '#...#']),
+    'ROUBO_VIDA': ('C81E3A', ['..#..', '..#..', '.###.', '#####', '.###.']),
+    'PILHAGEM': ('F0C030', ['.###.', '#.#.#', '##.##', '#.#.#', '.###.']),
+    'RAPTO': ('E8DCC0', ['..#..', '.###.', '#####', '#####', '.###.']),
+    'VIDA': ('F04A5A', ['.#.#.', '#####', '#####', '.###.', '..#..']),
+    'REGENERACAO': ('6EE07A', ['..#..', '..#..', '#####', '..#..', '..#..']),
+    'ESPINHOS': ('7FC24A', ['#.#.#', '.###.', '#####', '.###.', '#.#.#']),
+    'RESPIRACAO': ('8AD8FF', ['.##..', '#..#.', '.##..', '...##', '...##']),
     'CAMPEAO': ('FFD850', ['#.#.#', '#####', '#####', '.....', '#####']),
 }
 TEXTOS = {
@@ -47,22 +57,42 @@ TEXTOS = {
         'carta.povosdomundo.nivel.campeao': 'Campeão',
         'carta.povosdomundo.atributo.dano': '+%s de dano', 'carta.povosdomundo.atributo.armadura': '+%s de armadura',
         'carta.povosdomundo.atributo.velocidade': '+%s%% de velocidade',
+        'carta.povosdomundo.atributo.perfuracao': 'Ignora %s%% da armadura',
+        'carta.povosdomundo.atributo.velocidade_ataque': '+%s%% de velocidade de ataque',
+        'carta.povosdomundo.atributo.critico': '%s%% de chance de crítico',
+        'carta.povosdomundo.atributo.roubo_vida': 'Rouba %s%% do dano em vida',
+        'carta.povosdomundo.atributo.pilhagem': '%s%% de chance de saque maior',
+        'carta.povosdomundo.atributo.rapto': '%s%% de chance de cair o ovo',
+        'carta.povosdomundo.atributo.vida': '+%s de vida',
+        'carta.povosdomundo.atributo.regeneracao': '+%s de vida por minuto',
+        'carta.povosdomundo.atributo.espinhos': 'Devolve %s%% do dano',
+        'carta.povosdomundo.atributo.respiracao': '+%s s de fôlego',
+        **{f'carta.povosdomundo.nome_atributo.{k}': v for k, v in {
+            'dano': 'Dano', 'armadura': 'Armadura', 'velocidade': 'Velocidade', 'perfuracao': 'Perfuração',
+            'velocidade_ataque': 'Velocidade de ataque', 'critico': 'Crítico', 'roubo_vida': 'Roubo de vida',
+            'pilhagem': 'Pilhagem', 'rapto': 'Rapto', 'vida': 'Vida', 'regeneracao': 'Regeneração',
+            'espinhos': 'Espinhos', 'respiracao': 'Respiração aquática'}.items()},
+        'carta.povosdomundo.local.arma': 'Encaixa em: armas', 'carta.povosdomundo.local.corpo_a_corpo': 'Encaixa em: armas corpo a corpo',
+        'carta.povosdomundo.local.peca': 'Encaixa em: armaduras e escudo', 'carta.povosdomundo.local.ambos': 'Encaixa em: armas, armaduras e escudo',
         'carta.povosdomundo.efeito.campeao_goblin': '+25% de dano pelas costas',
         'carta.povosdomundo.efeito.campeao_kobold': '10% de chance de atordoar',
         'carta.povosdomundo.efeito.campeao_lizardfolk': '20% de chance de envenenar',
         'carta.povosdomundo.efeito.campeao_anao': 'Fura parte da armadura do alvo',
         'carta.povosdomundo.efeito.campeao_elfo': '15% de chance de curar meio coração ao acertar',
-        'carta.povosdomundo.como_encaixar': 'Segure a carta e clique com o botão direito na arma',
+        'carta.povosdomundo.como_encaixar': 'Segure a carta e clique com o botão direito na arma ou armadura',
         'carta.povosdomundo.como_fundir': 'Junte 5 iguais na Bancada de Cartas para subir de nível',
         'carta.povosdomundo.como_ver': 'Botão direito com a carta na mão: ver a carta',
         'block.povosdomundo.bancada_cartas': 'Bancada de Cartas',
-        'tooltip.povosdomundo.bancada_cartas': 'Funde cartas iguais e retira cartas das armas.',
+        'tooltip.povosdomundo.bancada_cartas': 'Funde cartas iguais e retira cartas de armas e armaduras.',
         'carta.povosdomundo.bancada.retirar': 'Retirar',
         'carta.povosdomundo.tela.vida': 'PV %s', 'carta.povosdomundo.tela.criatura': 'Ataque %s   Defesa %s',
-        'carta.povosdomundo.tela.efeito': 'Na arma:',
+        'carta.povosdomundo.tela.arma': 'Arma:', 'carta.povosdomundo.tela.corpo_a_corpo': 'Arma:',
+        'carta.povosdomundo.tela.peca': 'Armadura:', 'carta.povosdomundo.tela.ambos': 'Arma ou armadura:',
         'carta.povosdomundo.vazio': 'Encaixe vazio',
         'carta.povosdomundo.raridade.comum': 'Arma comum', 'carta.povosdomundo.raridade.rara': 'Arma rara',
         'carta.povosdomundo.raridade.epica': 'Arma épica', 'carta.povosdomundo.raridade.lendaria': 'Arma lendária',
+        'carta.povosdomundo.raridade.comum.peca': 'Peça comum', 'carta.povosdomundo.raridade.rara.peca': 'Peça rara',
+        'carta.povosdomundo.raridade.epica.peca': 'Peça épica', 'carta.povosdomundo.raridade.lendaria.peca': 'Peça lendária',
     },
     'en_us': {
         'itemGroup.povosdomundo.cartas': 'Peoples of the World: Cards',
@@ -72,22 +102,42 @@ TEXTOS = {
         'carta.povosdomundo.nivel.campeao': 'Champion',
         'carta.povosdomundo.atributo.dano': '+%s damage', 'carta.povosdomundo.atributo.armadura': '+%s armor',
         'carta.povosdomundo.atributo.velocidade': '+%s%% speed',
+        'carta.povosdomundo.atributo.perfuracao': 'Ignores %s%% of armor',
+        'carta.povosdomundo.atributo.velocidade_ataque': '+%s%% attack speed',
+        'carta.povosdomundo.atributo.critico': '%s%% critical chance',
+        'carta.povosdomundo.atributo.roubo_vida': 'Steals %s%% of damage as health',
+        'carta.povosdomundo.atributo.pilhagem': '%s%% chance of better loot',
+        'carta.povosdomundo.atributo.rapto': '%s%% chance to drop the egg',
+        'carta.povosdomundo.atributo.vida': '+%s health',
+        'carta.povosdomundo.atributo.regeneracao': '+%s health per minute',
+        'carta.povosdomundo.atributo.espinhos': 'Returns %s%% of damage',
+        'carta.povosdomundo.atributo.respiracao': '+%s s of breath',
+        **{f'carta.povosdomundo.nome_atributo.{k}': v for k, v in {
+            'dano': 'Damage', 'armadura': 'Armor', 'velocidade': 'Speed', 'perfuracao': 'Piercing',
+            'velocidade_ataque': 'Attack speed', 'critico': 'Critical', 'roubo_vida': 'Life steal',
+            'pilhagem': 'Looting', 'rapto': 'Abduction', 'vida': 'Health', 'regeneracao': 'Regeneration',
+            'espinhos': 'Thorns', 'respiracao': 'Water breathing'}.items()},
+        'carta.povosdomundo.local.arma': 'Fits: weapons', 'carta.povosdomundo.local.corpo_a_corpo': 'Fits: melee weapons',
+        'carta.povosdomundo.local.peca': 'Fits: armor and shield', 'carta.povosdomundo.local.ambos': 'Fits: weapons, armor and shield',
         'carta.povosdomundo.efeito.campeao_goblin': '+25% damage from behind',
         'carta.povosdomundo.efeito.campeao_kobold': '10% chance to stun',
         'carta.povosdomundo.efeito.campeao_lizardfolk': '20% chance to poison',
         'carta.povosdomundo.efeito.campeao_anao': "Pierces part of the target's armor",
         'carta.povosdomundo.efeito.campeao_elfo': '15% chance to heal half a heart on hit',
-        'carta.povosdomundo.como_encaixar': 'Hold the card and right-click the weapon',
+        'carta.povosdomundo.como_encaixar': 'Hold the card and right-click the weapon or armor',
         'carta.povosdomundo.como_fundir': 'Combine 5 of the same at the Card Bench to level up',
         'carta.povosdomundo.como_ver': 'Right-click with the card in hand to view it',
         'block.povosdomundo.bancada_cartas': 'Card Bench',
-        'tooltip.povosdomundo.bancada_cartas': 'Fuses equal cards and removes cards from weapons.',
+        'tooltip.povosdomundo.bancada_cartas': 'Fuses equal cards and removes cards from weapons and armor.',
         'carta.povosdomundo.bancada.retirar': 'Remove',
         'carta.povosdomundo.tela.vida': 'HP %s', 'carta.povosdomundo.tela.criatura': 'Attack %s   Defense %s',
-        'carta.povosdomundo.tela.efeito': 'On weapon:',
+        'carta.povosdomundo.tela.arma': 'Weapon:', 'carta.povosdomundo.tela.corpo_a_corpo': 'Weapon:',
+        'carta.povosdomundo.tela.peca': 'Armor:', 'carta.povosdomundo.tela.ambos': 'Weapon or armor:',
         'carta.povosdomundo.vazio': 'Empty socket',
         'carta.povosdomundo.raridade.comum': 'Common weapon', 'carta.povosdomundo.raridade.rara': 'Rare weapon',
         'carta.povosdomundo.raridade.epica': 'Epic weapon', 'carta.povosdomundo.raridade.lendaria': 'Legendary weapon',
+        'carta.povosdomundo.raridade.comum.peca': 'Common piece', 'carta.povosdomundo.raridade.rara.peca': 'Rare piece',
+        'carta.povosdomundo.raridade.epica.peca': 'Epic piece', 'carta.povosdomundo.raridade.lendaria.peca': 'Legendary piece',
     },
 }
 
@@ -99,7 +149,7 @@ def hx(s):
 def tipos():
     """[(id, atributo ou CAMPEAO)] lidos do enum Java, para os dois lados nunca divergirem."""
     src = open(os.path.join(JAVA, 'cartas/TipoCarta.java'), encoding='utf-8').read()
-    achados = re.findall(r'^    ([A-Z_]+)\((?:Atributo\.([A-Z]+)|null)\)[,;]', src, re.M)
+    achados = re.findall(r'^    ([A-Z_]+)\((?:Atributo\.([A-Z_]+)|null)\)[,;]', src, re.M)
     return [(n.lower(), a or 'CAMPEAO') for n, a in achados]
 
 
@@ -109,6 +159,12 @@ def armas():
     nomes = re.findall(r'= (?:sword|bow)\("(\w+)"', src)
     nomes += re.findall(r'register\("(\w+)",\s*\(\) -> new (?:SwordItem|PickaxeItem|AxeItem|LizardSpearItem|ElvenBowItem)\(', src)
     return sorted(set(nomes))
+
+
+def pecas():
+    """Armaduras e escudo registrados em ModItems."""
+    src = open(os.path.join(JAVA, 'ModItems.java'), encoding='utf-8').read()
+    return sorted(set(re.findall(r'register\("(\w+)",\s*\(\) -> new (?:RaceArmorItem|GoblinShieldItem)\(', src)))
 
 
 def moldura(nivel):
@@ -261,9 +317,12 @@ def gerar():
     bancada()
     gravar(os.path.join(DATA, 'tags/items/armas_com_encaixe.json'),
            {"replace": False, "values": [f'povosdomundo:{a}' for a in armas()]})
+    gravar(os.path.join(DATA, 'tags/items/pecas_com_encaixe.json'),
+           {"replace": False, "values": [f'povosdomundo:{a}' for a in pecas()]})
     for lang, textos in TEXTOS.items():
         p = os.path.join(ASSETS, 'lang', lang + '.json')
         d = json.load(open(p, encoding='utf-8'))
+        d.pop('carta.povosdomundo.tela.efeito', None)
         d.update(textos)
         gravar(p, d)
     return molduras, retratos
@@ -292,4 +351,4 @@ if __name__ == '__main__':
     m, r = gerar()
     if a.previa:
         previa(m, r, a.previa)
-    print(len(r), 'cartas;', len(armas()), 'armas com encaixe')
+    print(len(r), 'cartas;', len(armas()), 'armas e', len(pecas()), 'pecas com encaixe')

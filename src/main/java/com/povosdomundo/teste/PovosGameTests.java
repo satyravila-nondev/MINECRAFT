@@ -60,7 +60,7 @@ public class PovosGameTests {
 
     @GameTest(template = VAZIO)
     public static void encaixesPorRaridade(GameTestHelper h) {
-        TipoCarta[] tres = {TipoCarta.JAVALI, TipoCarta.TROLL, TipoCarta.ELFO_DUELISTA, TipoCarta.CAMPEAO_ANAO};
+        TipoCarta[] tres = {TipoCarta.JAVALI, TipoCarta.ANAO_GUARDA, TipoCarta.ELFO_DUELISTA, TipoCarta.CAMPEAO_ANAO};
         for (RaridadeArma r : RaridadeArma.values()) {
             ItemStack arma = espada(r);
             int entraram = 0;
@@ -79,12 +79,12 @@ public class PovosGameTests {
         double base = soma(arma, Attributes.ATTACK_DAMAGE);
         Encaixes.encaixar(arma, carta(TipoCarta.JAVALI, NivelCarta.MEDIA));
         igual(h, soma(arma, Attributes.ATTACK_DAMAGE) - base, 1.5D, "bonus da carta media");
-        igual(h, Encaixes.encaixar(arma, carta(TipoCarta.CROCODILO, NivelCarta.MEDIA)).aceita(), false, "segunda carta de dano igual");
-        Encaixes.Resultado troca = Encaixes.encaixar(arma, carta(TipoCarta.CROCODILO, NivelCarta.LENDARIA));
+        igual(h, Encaixes.encaixar(arma, carta(TipoCarta.ANAO_GUERREIRO, NivelCarta.MEDIA)).aceita(), false, "segunda carta de dano igual");
+        Encaixes.Resultado troca = Encaixes.encaixar(arma, carta(TipoCarta.ANAO_GUERREIRO, NivelCarta.LENDARIA));
         igual(h, troca.aceita(), true, "troca por carta melhor");
         igual(h, troca.devolvida().getItem(), carta(TipoCarta.JAVALI, NivelCarta.MEDIA), "carta devolvida");
         igual(h, soma(arma, Attributes.ATTACK_DAMAGE) - base, 3.0D, "bonus da carta lendaria");
-        Encaixes.encaixar(arma, carta(TipoCarta.TROLL, NivelCarta.RARA));
+        Encaixes.encaixar(arma, carta(TipoCarta.ANAO_GUARDA, NivelCarta.RARA));
         igual(h, soma(arma, Attributes.ARMOR), 2.0D, "armadura da carta rara");
         h.succeed();
     }
@@ -128,12 +128,12 @@ public class PovosGameTests {
     public static void retirarCarta(GameTestHelper h) {
         ItemStack arma = espada(RaridadeArma.EPICA);
         Encaixes.encaixar(arma, carta(TipoCarta.JAVALI, NivelCarta.COMUM));
-        Encaixes.encaixar(arma, carta(TipoCarta.TROLL, NivelCarta.RARA));
+        Encaixes.encaixar(arma, carta(TipoCarta.ANAO_GUARDA, NivelCarta.RARA));
         Player p = h.makeMockPlayer();
         BancadaCartasMenu m = new BancadaCartasMenu(1, p.getInventory());
         m.getSlot(BancadaCartasMenu.SLOT_ARMA).set(arma);
         m.quickMoveStack(p, BancadaCartasMenu.SLOT_RETIRADA);
-        igual(h, p.getInventory().countItem(carta(TipoCarta.TROLL, NivelCarta.RARA)), 1, "carta retirada");
+        igual(h, p.getInventory().countItem(carta(TipoCarta.ANAO_GUARDA, NivelCarta.RARA)), 1, "carta retirada");
         igual(h, m.getSlot(BancadaCartasMenu.SLOT_RETIRADA).getItem().getItem(), carta(TipoCarta.JAVALI, NivelCarta.COMUM), "proxima carta");
         ItemStack sobra = m.getSlot(BancadaCartasMenu.SLOT_ARMA).getItem();
         igual(h, Encaixes.cartas(sobra).size(), 1, "cartas que ficaram na arma");
@@ -162,7 +162,7 @@ public class PovosGameTests {
     public static void flechaUsaCartaDoArco(GameTestHelper h) {
         Player p = h.makeMockPlayer();
         ItemStack arco = Encaixes.comRaridade(new ItemStack(ModItems.ARCO_ELFO.get()), RaridadeArma.RARA);
-        Encaixes.encaixar(arco, carta(TipoCarta.ELFO_ARQUEIRO, NivelCarta.LENDARIA));
+        Encaixes.encaixar(arco, carta(TipoCarta.GOBLIN_ARQUEIRO, NivelCarta.LENDARIA));
         p.setItemSlot(EquipmentSlot.MAINHAND, arco);
         Arrow f = new Arrow(h.getLevel(), p);
         Vec3 pos = h.absoluteVec(new Vec3(2.5D, 3.0D, 2.5D));
@@ -185,6 +185,200 @@ public class PovosGameTests {
             igual(h, Encaixes.raridade(c.getMainHandItem()).encaixes() >= 1, true, "arma do campeao tem encaixe");
             h.succeed();
         });
+    }
+
+    // ------------------------------------------------------------------ armaduras e atributos novos
+    private static ItemStack lendaria(net.minecraft.world.item.Item item, TipoCarta... cartas) {
+        ItemStack s = Encaixes.comRaridade(new ItemStack(item), RaridadeArma.LENDARIA);
+        for (TipoCarta t : cartas) Encaixes.encaixar(s, carta(t, t.campeao() ? NivelCarta.CAMPEAO : NivelCarta.LENDARIA));
+        return s;
+    }
+
+    private static boolean perto(double a, double b) {
+        return Math.abs(a - b) < 0.02D;
+    }
+
+    /** Javali parado e sem armadura propria, para medir dano. */
+    private static Javali alvo(GameTestHelper h, double armadura) {
+        Javali j = h.spawnWithNoFreeWill(ModEntities.JAVALI.get(), new BlockPos(2, 2, 2));
+        j.getAttribute(Attributes.ARMOR).setBaseValue(armadura);
+        return j;
+    }
+
+    @GameTest(template = VAZIO)
+    public static void cadaCartaNoSeuLugar(GameTestHelper h) {
+        ItemStack espada = espada(RaridadeArma.LENDARIA), peitoral = lendaria(ModItems.PEITORAL_ANAO.get());
+        ItemStack arco = lendaria(ModItems.ARCO_ELFO.get()), escudo = lendaria(ModItems.ESCUDO_GOBLIN.get());
+        igual(h, Encaixes.serve(espada, carta(TipoCarta.GOBLIN_BRUTO, NivelCarta.COMUM)), false, "vida em espada");
+        igual(h, Encaixes.serve(peitoral, carta(TipoCarta.GOBLIN_BRUTO, NivelCarta.COMUM)), true, "vida em peitoral");
+        igual(h, Encaixes.serve(escudo, carta(TipoCarta.ENT, NivelCarta.COMUM)), true, "espinhos em escudo");
+        igual(h, Encaixes.serve(peitoral, carta(TipoCarta.JAVALI, NivelCarta.COMUM)), false, "dano em peitoral");
+        igual(h, Encaixes.serve(peitoral, carta(TipoCarta.CAMPEAO_ANAO, NivelCarta.CAMPEAO)), false, "Campeao em peitoral");
+        igual(h, Encaixes.serve(arco, carta(TipoCarta.ELFO_DUELISTA, NivelCarta.COMUM)), false, "velocidade de ataque em arco");
+        igual(h, Encaixes.serve(espada, carta(TipoCarta.ANAO_GUARDA, NivelCarta.COMUM))
+                && Encaixes.serve(peitoral, carta(TipoCarta.ANAO_GUARDA, NivelCarta.COMUM)), true, "armadura nos dois");
+        igual(h, Encaixes.encaixar(new ItemStack(ModItems.PEITORAL_ANAO.get()), carta(TipoCarta.GOBLIN_BRUTO, NivelCarta.COMUM)).aceita(), false, "peca comum nao tem encaixe");
+        for (TipoCarta t : TipoCarta.values()) {
+            CartaItem c = carta(t, t.campeao() ? NivelCarta.CAMPEAO : NivelCarta.COMUM);
+            igual(h, Encaixes.serve(espada, c) || Encaixes.serve(peitoral, c), true, "algum lugar para " + t);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = VAZIO)
+    public static void armadurasSomam(GameTestHelper h) {
+        ItemStack peitoral = lendaria(ModItems.PEITORAL_ANAO.get(), TipoCarta.GOBLIN_BRUTO, TipoCarta.ANAO_GUARDA);
+        ItemStack capacete = lendaria(ModItems.CAPACETE_ELFO.get(), TipoCarta.ELFO_GUARDIAO, TipoCarta.KOBOLD_LANCEIRO);
+        Player p = h.makeMockPlayer();
+        double vida = p.getMaxHealth();
+        p.getAttributes().addTransientAttributeModifiers(peitoral.getAttributeModifiers(EquipmentSlot.CHEST));
+        p.getAttributes().addTransientAttributeModifiers(capacete.getAttributeModifiers(EquipmentSlot.HEAD));
+        igual(h, p.getMaxHealth() - vida, 8.0D, "vida de duas pecas lendarias");
+        igual(h, peitoral.getAttributeModifiers(EquipmentSlot.MAINHAND).isEmpty(), true, "peitoral na mao nao da bonus");
+        ItemStack escudo = lendaria(ModItems.ESCUDO_GOBLIN.get(), TipoCarta.GOBLIN_BRUTO);
+        igual(h, escudo.getAttributeModifiers(EquipmentSlot.OFFHAND).containsKey(Attributes.MAX_HEALTH), true, "escudo na mao secundaria");
+        h.succeed();
+    }
+
+    @GameTest(template = VAZIO, batch = "perfuracao")
+    public static void perfuracaoIgnoraArmadura(GameTestHelper h) {
+        Player p = h.makeMockPlayer();
+        var fonte = h.getLevel().damageSources().playerAttack(p);
+        Javali j = alvo(h, 20.0D);
+        float vida = j.getHealth();
+        p.setItemSlot(EquipmentSlot.MAINHAND, lendaria(ModItems.ESPADA_ELFICA.get(), TipoCarta.LIZARDFOLK_LANCEIRO));
+        j.hurt(fonte, 10.0F);
+        float esperado = net.minecraft.world.damagesource.CombatRules.getDamageAfterAbsorb(10.0F, 20.0F * 0.86F, 0.0F);
+        igual(h, perto(vida - j.getHealth(), esperado), true, "dano com 14% de perfuracao: esperado " + esperado + ", veio " + (vida - j.getHealth()));
+        h.succeed();
+    }
+
+    @GameTest(template = VAZIO, batch = "roubo")
+    public static void rouboDeVida(GameTestHelper h) {
+        Player p = h.makeMockPlayer();
+        p.setHealth(10.0F);
+        p.setItemSlot(EquipmentSlot.MAINHAND, lendaria(ModItems.ESPADA_ELFICA.get(), TipoCarta.LIZARDFOLK_XAMA));
+        alvo(h, 0.0D).hurt(h.getLevel().damageSources().playerAttack(p), 10.0F);
+        igual(h, perto(p.getHealth(), 10.5D), true, "vida depois de roubar 5% de 10: " + p.getHealth());
+        h.succeed();
+    }
+
+    @GameTest(template = VAZIO, batch = "espinhos")
+    public static void espinhosDevolvem(GameTestHelper h) {
+        Javali vitima = alvo(h, 0.0D), atacante = alvo(h, 0.0D);
+        vitima.setItemSlot(EquipmentSlot.CHEST, lendaria(ModItems.PEITORAL_ANAO.get(), TipoCarta.ENT));
+        float vida = atacante.getHealth();
+        vitima.hurt(h.getLevel().damageSources().mobAttack(atacante), 10.0F);
+        igual(h, perto(vida - atacante.getHealth(), 1.2D), true, "12% de 10 devolvidos: " + (vida - atacante.getHealth()));
+        h.succeed();
+    }
+
+    @GameTest(template = VAZIO, batch = "rapto")
+    public static void raptoDeixaOvo(GameTestHelper h) {
+        int ovos = 0;
+        Player p = h.makeMockPlayer();
+        p.setItemSlot(EquipmentSlot.MAINHAND, lendaria(ModItems.ESPADA_ELFICA.get(), TipoCarta.GOBLIN_XAMA));
+        var fonte = h.getLevel().damageSources().playerAttack(p);
+        for (int i = 0; i < 4000; i++) {                 // 0,5%: esperado 20 em 4000
+            var pig = new net.minecraft.world.entity.animal.Pig(net.minecraft.world.entity.EntityType.PIG, h.getLevel());
+            var caidos = new java.util.ArrayList<ItemEntity>();
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(
+                    new net.minecraftforge.event.entity.living.LivingDropsEvent(pig, fonte, caidos, 0, true));
+            ovos += (int) caidos.stream().filter(e -> e.getItem().is(Items.PIG_SPAWN_EGG)).count();
+        }
+        igual(h, ovos >= 4 && ovos <= 45, true, "ovos em 4000 porcos: " + ovos);
+        h.succeed();
+    }
+
+    @GameTest(template = VAZIO, batch = "critico")
+    public static void criticoSemPular(GameTestHelper h) {
+        Player p = h.makeMockPlayer();
+        p.setItemSlot(EquipmentSlot.MAINHAND, lendaria(ModItems.ESPADA_ELFICA.get(), TipoCarta.ELFO_ARQUEIRO));
+        Javali j = alvo(h, 0.0D);
+        int n = 0;
+        for (int i = 0; i < 2000; i++) {
+            var r = net.minecraftforge.common.ForgeHooks.getCriticalHit(p, j, false, 1.0F);
+            if (r != null && r.getDamageModifier() == 1.5F) n++;
+        }
+        igual(h, n > 130 && n < 280, true, "criticos em 2000 golpes com 10%: " + n);
+        h.succeed();
+    }
+
+    // ------------------------------------------------------------------ guia e missoes
+    @GameTest(template = VAZIO)
+    public static void livroCompleto(GameTestHelper h) throws Exception {
+        java.util.Map<?, ?> pt;
+        try (var in = PovosDoMundo.class.getResourceAsStream("/assets/povosdomundo/lang/pt_br.json")) {
+            pt = new com.google.gson.Gson().fromJson(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8), java.util.Map.class);
+        }
+        java.util.Set<String> criaturas = new java.util.HashSet<>();
+        for (var c : com.povosdomundo.guia.GuiaConteudo.capitulos()) {
+            igual(h, pt.containsKey(c.titulo()), true, "titulo do capitulo " + c.id());
+            for (var pag : c.paginas()) {
+                igual(h, pt.containsKey(pag.titulo()) && pt.containsKey(pag.texto()), true, "textos da pagina " + pag.id());
+                igual(h, pag.itemDoIcone().isEmpty(), false, "icone da pagina " + pag.id());
+                if (pag.criatura() != null) criaturas.add(pag.criatura());
+            }
+        }
+        for (TipoCarta t : TipoCarta.values()) igual(h, criaturas.contains(t.id), true, "criatura no livro: " + t);
+        Player p = h.makeMockPlayer();
+        com.povosdomundo.guia.GuiaEventos.entregar(p);
+        com.povosdomundo.guia.GuiaEventos.entregar(p);
+        igual(h, p.getInventory().countItem(ModItems.LIVRO_DOS_POVOS.get()), 1, "livros recebidos");
+        h.succeed();
+    }
+
+    @GameTest(template = VAZIO)
+    public static void missoesInstalamUmaVez(GameTestHelper h) throws Exception {
+        java.nio.file.Path pasta = java.nio.file.Files.createTempDirectory("povos");
+        java.nio.file.Path arquivo = pasta.resolve("ftbquests/quests/chapters/povosdomundo.snbt");
+        igual(h, com.povosdomundo.integracao.MissoesFtb.instalar(pasta), true, "primeira copia");
+        igual(h, java.nio.file.Files.size(arquivo) > 1000, true, "arquivo de missoes");
+        java.nio.file.Files.delete(arquivo);
+        igual(h, com.povosdomundo.integracao.MissoesFtb.instalar(pasta), false, "nao recria o que o jogador apagou");
+        // todo item e criatura citados nas missoes precisam existir
+        String texto;
+        try (var in = PovosDoMundo.class.getResourceAsStream("/ftbquests/povosdomundo.snbt")) {
+            texto = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        }
+        var m = java.util.regex.Pattern.compile("(item|icon|entity|structure): \"([a-z_]+:[a-z_]+)\"").matcher(texto);
+        int n = 0;
+        while (m.find()) {
+            var id = new net.minecraft.resources.ResourceLocation(m.group(2));
+            boolean existe = switch (m.group(1)) {
+                case "entity" -> net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.containsKey(id);
+                case "structure" -> h.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).containsKey(id);
+                default -> net.minecraftforge.registries.ForgeRegistries.ITEMS.containsKey(id);
+            };
+            igual(h, existe, true, "existe " + id);
+            n++;
+        }
+        igual(h, n > 60, true, "referencias conferidas: " + n);
+        h.succeed();
+    }
+
+    /** So confere de verdade quando o FTB Quests esta instalado (gradlew runGameTestServer -Pftb). */
+    @GameTest(template = VAZIO)
+    public static void ftbQuestsLeOCapitulo(GameTestHelper h) throws Exception {
+        if (net.minecraftforge.fml.ModList.get().isLoaded("ftbquests")) {
+            Class<?> arquivo = Class.forName("dev.ftb.mods.ftbquests.quest.ServerQuestFile");
+            Object missoes = arquivo.getField("INSTANCE").get(null);
+            Object capitulo = null;
+            for (Object c : (java.util.List<?>) arquivo.getMethod("getAllChapters").invoke(missoes)) {
+                if ("povosdomundo".equals(c.getClass().getMethod("getFilename").invoke(c))) capitulo = c;
+            }
+            igual(h, capitulo != null, true, "capitulo carregado pelo FTB Quests");
+            var lista = (java.util.List<?>) capitulo.getClass().getMethod("getQuests").invoke(capitulo);
+            igual(h, lista.size(), 19, "missoes carregadas");
+            int comDependencia = 0;
+            for (Object q : lista) {
+                igual(h, ((java.util.Collection<?>) q.getClass().getMethod("getTasks").invoke(q)).isEmpty(), false, "tarefas da missao");
+                if ((boolean) q.getClass().getMethod("hasDependencies").invoke(q)) comDependencia++;
+            }
+            igual(h, comDependencia, 18, "missoes ligadas a uma anterior");
+            com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
+        }
+        h.succeed();
     }
 
     // ------------------------------------------------------------------ cidades (uma por vez)

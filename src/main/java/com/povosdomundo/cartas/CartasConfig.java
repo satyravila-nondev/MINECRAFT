@@ -19,6 +19,9 @@ public final class CartasConfig {
     public static final ForgeConfigSpec.DoubleValue CAMPEAO_EPICA;
     public static final ForgeConfigSpec.DoubleValue CAMPEAO_LENDARIA;
 
+    public static final ForgeConfigSpec.DoubleValue PECA_GUERREIRO;
+    public static final ForgeConfigSpec.DoubleValue PECA_CAMPEAO;
+
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         b.comment("Chance de cair uma carta ao derrotar a criatura").push("drop_de_cartas");
@@ -36,6 +39,10 @@ public final class CartasConfig {
         b.comment("Raridade da arma dos Campeoes. O que sobrar e rara").push("arma_do_campeao");
         CAMPEAO_EPICA = chance(b, "epica", 0.35D);
         CAMPEAO_LENDARIA = chance(b, "lendaria", 0.15D);
+        b.pop();
+        b.comment("Chance de cair a armadura (ou o escudo) do povo. A raridade segue as tabelas acima").push("peca_do_povo");
+        PECA_GUERREIRO = chance(b, "guerreiro", 0.03D);
+        PECA_CAMPEAO = chance(b, "campeao", 0.35D);
         b.pop();
         SPEC = b.build();
     }

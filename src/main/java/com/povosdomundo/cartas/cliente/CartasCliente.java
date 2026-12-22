@@ -32,7 +32,7 @@ public final class CartasCliente {
         RaridadeArma raridade = Encaixes.raridade(arma);
         List<CartaItem> cartas = Encaixes.cartas(arma);
         List<Component> novas = new ArrayList<>();
-        novas.add(Component.translatable("carta.povosdomundo.raridade." + raridade.id).withStyle(raridade.cor));
+        novas.add(Component.translatable("carta.povosdomundo.raridade." + raridade.id + (Encaixes.ehPeca(arma) ? ".peca" : "")).withStyle(raridade.cor));
         for (CartaItem c : cartas) {
             novas.add(Component.literal("\u25C6 ").append(c.getName(ItemStack.EMPTY)).withStyle(c.nivel().cor)
                     .append(Component.literal(" ").append(c.efeito()).withStyle(ChatFormatting.BLUE)));

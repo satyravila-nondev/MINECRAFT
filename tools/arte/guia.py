@@ -1,0 +1,358 @@
+"""
+Livro dos Povos: textos, textura do livro aberto, icone, receita e o capitulo de missoes do FTB Quests.
+
+Rodar: python tools/arte/guia.py
+O indice (capitulos e paginas) fica em src/main/java/com/povosdomundo/guia/GuiaConteudo.java.
+"""
+import os
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+from cartas import ASSETS, DATA, RES, ROOT, gravar, hx
+import json
+
+T = 'guia.povosdomundo.'
+
+INTERFACE = {
+    'pt_br': {'item.povosdomundo.livro_dos_povos': 'Livro dos Povos',
+              'tooltip.povosdomundo.livro_dos_povos': 'Tudo sobre os povos, as criaturas e as cartas.',
+              T + 'indice': 'Índice', T + 'vida': 'Vida %s', T + 'ataque': 'Ataque %s', T + 'defesa': 'Defesa %s',
+              T + 'carta_unica': 'Efeito único',
+              T + 'capitulo.comeco': 'O começo', T + 'capitulo.goblin': 'Goblins', T + 'capitulo.kobold': 'Kobolds',
+              T + 'capitulo.lizardfolk': 'Lizardfolk', T + 'capitulo.anao': 'Anões', T + 'capitulo.elfo': 'Elfos',
+              T + 'capitulo.cartas': 'Cartas'},
+    'en_us': {'item.povosdomundo.livro_dos_povos': 'Book of the Peoples',
+              'tooltip.povosdomundo.livro_dos_povos': 'All about the peoples, the creatures and the cards.',
+              T + 'indice': 'Contents', T + 'vida': 'Health %s', T + 'ataque': 'Attack %s', T + 'defesa': 'Defense %s',
+              T + 'carta_unica': 'Unique effect',
+              T + 'capitulo.comeco': 'The beginning', T + 'capitulo.goblin': 'Goblins', T + 'capitulo.kobold': 'Kobolds',
+              T + 'capitulo.lizardfolk': 'Lizardfolk', T + 'capitulo.anao': 'Dwarves', T + 'capitulo.elfo': 'Elves',
+              T + 'capitulo.cartas': 'Cards'},
+}
+
+ABERTURA = ('Cinco povos dividem este mundo. Já foram aliados. Hoje, cada um vive atrás da própria muralha.\n\n'
+            'Este livro reúne o que os viajantes aprenderam sobre eles: onde moram, o que temem e como vencer seus Campeões.\n\n'
+            'Escolha um capítulo ao lado.')
+
+# id -> (titulo, texto)
+PAGINAS = {
+    'pacto': ('O Pacto Quebrado',
+              'Há muito tempo, os cinco povos assinaram um pacto e construíram juntos um portal. Cada um gravou nele a sua marca.\n\n'
+              'Do outro lado havia algo que ninguém esperava. O portal foi desfeito, as marcas foram divididas e os povos passaram a culpar uns aos outros.\n\n'
+              'Hoje cada Campeão guarda um Emblema, a parte do pacto que coube ao seu povo. Quem reunir os cinco poderá mexer no que foi enterrado.'),
+    'jornada': ('A jornada',
+                'Os povos ficam mais fortes nesta ordem:\n\n1. Goblins\n2. Kobolds\n3. Lizardfolk\n4. Anões\n5. Elfos\n\n'
+                'O Emblema de um povo libera as receitas do seguinte. Vença o Campeão goblin para forjar as peças kobold, e assim por diante.\n\n'
+                'Guerreiros não atacam quem os respeita, mas revidam em grupo. Leve comida, escudo e um plano de fuga.'),
+    'cidades': ('Cidades',
+                'Cada povo tem uma cidade murada no seu ambiente. Lá dentro há guardas, casas, um mercador visitante de outro povo e o Campeão.\n\n'
+                'Procure também a prisão: moradores de povos rivais ficam presos nela. Nas de pedra, a alavanca ao lado da porta solta o preso.\n\n'
+                'Onde procurar:\n- Goblins: florestas escuras e taigas\n- Kobolds: colinas de vento\n- Lizardfolk: pântanos e manguezais\n'
+                '- Anões: prados e bosques de altitude\n- Elfos: florestas claras'),
+    'set': ('O set dos Povos',
+            'Cada povo faz uma peça: escudo goblin, botas kobold, calças lizardfolk, peitoral anão e capacete élfico. Usar peças de povos diferentes dá bônus:\n\n'
+            '2 povos: a vida volta aos poucos fora de combate\n3 povos: +2 corações\n4 povos: armadura mais resistente\n'
+            '5 povos: Bênção dos Povos, com chance de aplicar um efeito a cada golpe\n\n'
+            'As peças podem ser fabricadas ou caem dos guerreiros e Campeões. As que caem podem ter encaixes para cartas.'),
+    'portal': ('O portal adormecido',
+               'As ruínas falam de uma moldura em pé, feita de blocos misturados, com a marca de cada povo.\n\n'
+               'O resto da página foi arrancado.\n\n'
+               'Guarde os Emblemas. Quando a moldura for decifrada, você vai precisar deles.'),
+
+    'goblin': (None, 'Pequenos, barulhentos e donos de um faro incrível para o lixo dos outros. Um goblin nunca joga nada fora: troca, remenda ou transforma em armadilha.\n\n'
+               'Compram carne podre e vendem flechas e couro.'),
+    'goblin_saqueador': (None, 'Vive de passar a mão no que não é dele. Ataca rápido, com adagas serrilhadas, e some no mato.\n\nMantenha distância e use o escudo: ele tem pouca vida.'),
+    'goblin_arqueiro': (None, 'Passa horas imóvel entre as folhas. O arco é torto, a mira não.\n\nFaça zigue-zague e chegue perto: de perto ele fica perdido.'),
+    'goblin_xama': (None, 'Conversa com ossos e jura que eles respondem. Lança poções de veneno e sabe prender espíritos de criaturas, de onde vem o poder do Rapto.\n\nLeite cura o veneno.'),
+    'goblin_bruto': (None, 'O maior da ninhada, vestido de sucata. É lento, mas a clava dele abre portões.\n\nAtaque e recue: ele demora para acertar.'),
+    'javali': (None, 'O Presa-de-Ferro destrói hortas e tocas goblins desde sempre. Abaixa a cabeça e investe em linha reta.\n\nSaia da frente na hora da investida e ataque pelo lado.'),
+    'campeao_goblin': (None, 'O chefe não foi eleito: sobreviveu a todos os outros. Usa golpe sísmico, que atinge tudo em volta, e entra em fúria com metade da vida.\n\n'
+                       'Afaste-se quando ele erguer a arma. Deixa o Emblema Goblin, que libera as receitas kobold.'),
+
+    'kobold': (None, 'Mineiros que juram descender de dragões. Moram em túneis iluminados por cristais e conhecem cada veio da montanha.\n\n'
+               'Compram carvão e vendem ametista e cobre.'),
+    'kobold_lanceiro': (None, 'Guarda a entrada das minas em formação cerrada. A lança de cobre alcança mais longe que uma espada.\n\nEntre no alcance dele depois da estocada.'),
+    'kobold_sapador': (None, 'Mistura explosivos melhor do que explica como faz. Arremessa frascos que ferem quem estiver em volta.\n\nLute em espaço aberto e fique em movimento.'),
+    'kobold_xama': (None, 'Ouve o canto dos cristais e tira deles a fraqueza que joga nos inimigos.\n\nDerrube primeiro: com fraqueza, seus golpes quase não ferem.'),
+    'kobold_batedor': (None, 'O mais veloz da tribo. Quando ele corre, a mina inteira já sabe que você chegou.\n\nTem a menor vida entre os guerreiros. Um golpe certeiro resolve.'),
+    'aranha_cristal': (None, 'Tece nos túneis e cobre o corpo com lascas de cristal. A mordida envenena e, ao morrer, ela estilhaça.\n\nAcabe com ela de longe ou recue no último golpe.'),
+    'campeao_kobold': (None, 'Carrega nas costas o nome de todos os que cavaram antes dele. Usa golpe sísmico e entra em fúria com metade da vida.\n\n'
+                       'Lute longe das paredes. Deixa o Emblema Kobold, que libera as receitas lizardfolk.'),
+
+    'lizardfolk': (None, 'O povo do pântano fala pouco e observa muito. Mede o tempo pelas cheias e nunca esquece um favor.\n\n'
+                   'Compram bacalhau e vendem bolas de slime e vitórias-régias.'),
+    'lizardfolk_lanceiro': (None, 'Pesca, caça e guerreia com a mesma lança. A ponta procura a falha da armadura.\n\nNão confie só na defesa: esquive.'),
+    'lizardfolk_cacador': (None, 'Segue a presa por dias sem quebrar um galho. Atira dardos com a zarabatana.\n\nUse árvores como cobertura.'),
+    'lizardfolk_xama': (None, 'Guarda os espíritos do pântano no cajado-totem. O que ele tira dos feridos, devolve aos seus.\n\nLança veneno. Mantenha leite por perto.'),
+    'lizardfolk_escudeiro': (None, 'Carrega o casco de uma tartaruga ancestral. É o guerreiro mais resistente do pântano.\n\nTenha paciência ou use uma arma que perfura armadura.'),
+    'crocodilo': (None, 'Um tronco boiando no pântano nem sempre é um tronco. Vive na água e na terra, e a mordida prende a vítima.\n\nLute em terra firme.'),
+    'campeao_lizardfolk': (None, 'Diz a lenda que nunca deu um passo para trás. Usa golpe sísmico e entra em fúria com metade da vida.\n\n'
+                           'Não lute dentro da água. Deixa o Emblema Lizardfolk, que libera as receitas anãs.'),
+
+    'anao': (None, 'Para um anão, toda pedra tem nome e toda dívida tem prazo. Suas forjas não se apagam há gerações.\n\n'
+             'Compram ferro e vendem ouro e diamante.'),
+    'anao_guerreiro': (None, 'Machado em punho e muita armadura. Não corre porque não precisa.\n\nUse a velocidade: ele é lento para virar.'),
+    'anao_besteiro': (None, 'Do alto da muralha, escolhe o alvo e o ponto fraco. O virote procura a junta da armadura.\n\nQuebre a linha de visão antes de subir.'),
+    'anao_ferreiro': (None, 'Faz armaduras com espinhos porque acha que bater em anão deve doer. Luta com o martelo da forja.\n\nRespeite o alcance do martelo.'),
+    'anao_guarda': (None, 'Vigia os portões e decora o rosto de quem passa. O martelo de guerra é a arma mais pesada dos povos.\n\nNunca enfrente dois ao mesmo tempo.'),
+    'troll': (None, 'Dorme em cavernas e acorda com fome. No escuro, as feridas dele se fecham sozinhas. Bate no chão e derruba quem está perto.\n\nLute de dia: o sol o enfraquece.'),
+    'campeao_anao': (None, 'O Senhor da Forja veste a própria obra: é o Campeão com mais armadura. Usa golpe sísmico e entra em fúria com metade da vida.\n\n'
+                     'Leve perfuração. Deixa o Emblema Anão, que libera as receitas élficas.'),
+
+    'elfo': (None, 'Plantaram a floresta em que moram e ainda chamam as árvores mais velhas pelo nome. São educados até a primeira flecha.\n\n'
+             'Compram maçãs e vendem flechas e penas.'),
+    'elfo_arqueiro': (None, 'Treina acertando folhas que caem. O arco élfico que carrega é cobiçado: na mão do jogador, a flecha atravessa vários inimigos.\n\nCorte a linha de visão e chegue perto.'),
+    'elfo_duelista': (None, 'Duas adagas e nenhuma paciência. Golpeia mais rápido do que os olhos acompanham.\n\nBloqueie a primeira sequência e responda.'),
+    'elfo_guardiao': (None, 'Jurou proteger a floresta e fez disso a vida inteira. Equilibra defesa, força e fôlego.\n\nAtaque de longe antes do duelo.'),
+    'elfo_mago': (None, 'Estuda a magia que faz a floresta se curar. Lança poções que deixam o alvo lento.\n\nDerrube antes dos arqueiros: lento, você vira alvo.'),
+    'ent': (None, 'Já foi guardião da floresta. A corrupção trocou a memória dele por raiva. Suas raízes prendem os pés de quem chega perto.\n\nTeme o fogo, que causa o dobro de dano.'),
+    'campeao_elfo': (None, 'O mais antigo dos Campeões estava presente quando o pacto foi quebrado. Usa golpe sísmico e entra em fúria com metade da vida.\n\n'
+                     'É o Campeão com mais vida. Deixa o Emblema Élfico, o último dos cinco.'),
+
+    'cartas': ('Como conseguir',
+               'Toda criatura dos povos pode deixar a sua carta ao ser derrotada. É raro, e quanto maior o nível, mais raro.\n\n'
+               'Níveis: Comum, Média, Rara e Lendária.\n\nSegure a carta e clique com o botão direito para vê-la de perto.'),
+    'encaixes': ('Encaixes',
+                 'A raridade da arma ou da peça diz quantas cartas cabem:\n\nComum: nenhuma\nRara: 1\nÉpica: 2\nLendária: 3\n\n'
+                 'O que você fabrica sai comum. As melhores são carregadas por guerreiros e, principalmente, Campeões.\n\n'
+                 'Para encaixar, segure a carta no inventário e clique com o botão direito no item.\n\n'
+                 'Duas cartas do mesmo atributo não ficam no mesmo item. Uma de nível maior toma o lugar da antiga, que volta para você. '
+                 'Em peças diferentes, os efeitos somam.'),
+    'bancada': ('Bancada de Cartas',
+                'Receita: 3 papéis em cima; ametista, ouro e ametista no meio; 3 tábuas embaixo.\n\n'
+                'Do lado esquerdo, 5 cartas iguais viram 1 do nível seguinte.\n\n'
+                'Do lado direito, coloque uma arma ou peça e pegue de volta a última carta encaixada. Nada se perde.'),
+    'atributos_arma': ('Atributos de arma', None),
+    'atributos_peca': ('Atributos de armadura', None),
+    'cartas_campeao': ('Cartas de Campeão',
+                       'Só os Campeões deixam estas cartas, e elas não podem ser fundidas. Encaixam em armas.\n\n'
+                       'Goblin: +25% de dano pelas costas\nKobold: 10% de chance de atordoar\nLizardfolk: 20% de chance de envenenar\n'
+                       'Anão: fura parte da armadura\nElfo: 15% de chance de curar meio coração'),
+}
+DESCRICAO = {
+    'DANO': 'mais dano por golpe ou flecha', 'PERFURACAO': 'ignora parte da armadura', 'VELOCIDADE_ATAQUE': 'golpes mais rápidos, só corpo a corpo',
+    'CRITICO': 'chance de causar 50% a mais', 'ROUBO_VIDA': 'cura parte do dano', 'PILHAGEM': 'chance de saque maior',
+    'RAPTO': 'chance de cair o ovo da criatura', 'ARMADURA': 'mais armadura', 'VELOCIDADE': 'anda mais rápido',
+    'VIDA': 'mais vida (2 = 1 coração)', 'REGENERACAO': 'vida por minuto fora de combate',
+    'ESPINHOS': 'devolve parte do dano', 'RESPIRACAO': 'segundos a mais de fôlego',
+}
+NOMES = {'DANO': 'Dano', 'PERFURACAO': 'Perfuração', 'VELOCIDADE_ATAQUE': 'Velocidade de ataque', 'CRITICO': 'Crítico', 'ROUBO_VIDA': 'Roubo de vida',
+         'PILHAGEM': 'Pilhagem', 'RAPTO': 'Rapto', 'ARMADURA': 'Armadura', 'VELOCIDADE': 'Velocidade', 'VIDA': 'Vida',
+         'REGENERACAO': 'Regeneração', 'ESPINHOS': 'Espinhos', 'RESPIRACAO': 'Respiração aquática'}
+
+
+def atributos():
+    """{nome: (local, unidade, [valores])} lido de Atributo.java, para o livro nunca mentir."""
+    import re
+    src = open(os.path.join(ROOT, 'src/main/java/com/povosdomundo/cartas/Atributo.java'), encoding='utf-8').read()
+    return {n: (loc, un, [float(v) for v in re.findall(r'[\d.]+(?=D)', vs)])
+            for n, loc, un, vs in re.findall(r'^    ([A-Z_]+)\(Local\.([A-Z_]+), "(.*?)", (.+?)\)[,;]', src, re.M)}
+
+
+def tabela(locais):
+    linhas = []
+    for n, (loc, un, vs) in atributos().items():
+        if loc in locais:
+            f = lambda v: f'{v:g}'.replace('.', ',')
+            linhas.append(f'{NOMES[n]}: {DESCRICAO[n]} ({f(vs[0])} a {f(vs[-1])}{' s' if un == 's' else un})')
+    return 'Do nível Comum ao Lendário:\n\n' + '\n'.join(linhas)
+
+
+def textos():
+    d = {T + 'abertura': ABERTURA}
+    for k, (titulo, texto) in PAGINAS.items():
+        if titulo:
+            d[f'{T}{k}.titulo'] = titulo
+        if k == 'atributos_arma':
+            texto = tabela(('ARMA', 'CORPO_A_CORPO', 'AMBOS'))
+        elif k == 'atributos_peca':
+            texto = tabela(('PECA', 'AMBOS'))
+        d[f'{T}{k}.texto'] = texto.replace('%', '%%')          # % e especial nos textos do jogo
+    return d
+
+
+# ------------------------------------------------------------------ arte
+def livro():
+    """Livro aberto 292x190 em uma folha de 512x256."""
+    rnd = np.random.default_rng(3)
+    g = Image.new('RGBA', (512, 256), (0, 0, 0, 0))
+    d = ImageDraw.Draw(g)
+    d.rectangle((2, 0, 289, 189), fill=hx('2A1408')); d.rectangle((0, 2, 291, 187), fill=hx('2A1408'))
+    d.rectangle((2, 2, 289, 187), fill=hx('6E2A1C')); d.rectangle((3, 3, 288, 4), fill=hx('9A4630'))
+    for x, y in ((2, 2), (278, 2), (2, 176), (278, 176)):                                    # cantoneiras douradas
+        d.rectangle((x, y, x + 11, y + 11), fill=hx('8A6018')); d.rectangle((x + 1, y + 1, x + 10, y + 10), fill=hx('E0A83A'))
+    d.rectangle((7, 7, 284, 182), fill=hx('B89A6C'))
+    for k, c in enumerate(('CDB184', 'D8BE92', 'E2CB9F')):                                   # folhas empilhadas
+        d.rectangle((8 + k, 7, 283 - k, 181 - k), fill=hx(c))
+    a = np.array(g).astype(float)
+    papel = np.array(hx('F0E0BC')[:3], float)
+    yy, xx = np.mgrid[8:178, 11:281]
+    meio = np.abs(xx - 145.5)
+    luz = 1 - 0.30 * np.exp(-meio / 5.0) - 0.05 * (np.abs(yy - 93) / 85) ** 3 + 0.012 * (rnd.random(xx.shape) - 0.5)
+    a[8:178, 11:281, :3] = papel * luz[..., None]
+    a[8:178, 145:147, :3] = np.array(hx('8A6A42')[:3])
+    g = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
+    d = ImageDraw.Draw(g)
+    d.polygon([(262, 4), (270, 4), (270, 24), (266, 20), (262, 24)], fill=hx('A02828'))      # fita
+    g.save(os.path.join(ASSETS, 'textures/gui/livro_dos_povos.png'))
+
+
+ICONE = """
+................
+..kkkkkkkkkkk...
+.krrrrrrrrrrRk..
+.krgrrrrrrrgRk..
+.krrrrrgrrrrRk..
+.krrrrgbgrrrRk..
+.krrrgbwbgrrRk..
+.krrgbwywbgrRk..
+.krrrgbwbgrrRk..
+.krrrrgbgrrrRk..
+.krrrrrgrrrrRk..
+.krgrrrrrrrgRk..
+.krrrrrrrrrrRk..
+.kppppppppppRk..
+..kkkkkkkkkkk...
+................
+"""
+CORES = {'k': '2A1408', 'r': '7A2E1E', 'R': '4E1C12', 'g': 'E0A83A', 'b': '1E5A8C', 'w': '7CC4E8', 'y': 'FFFFFF', 'p': 'F0E0BC'}
+
+
+def icone():
+    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    for y, linha in enumerate(ICONE.strip('\n').split('\n')):
+        for x, c in enumerate(linha):
+            if c in CORES:
+                im.putpixel((x, y), hx(CORES[c]))
+    im.save(os.path.join(ASSETS, 'textures/item/livro_dos_povos.png'))
+    gravar(os.path.join(ASSETS, 'models/item/livro_dos_povos.json'),
+           {"parent": "item/generated", "textures": {"layer0": "povosdomundo:item/livro_dos_povos"}})
+    gravar(os.path.join(DATA, 'recipes/livro_dos_povos.json'), {"type": "minecraft:crafting_shapeless", "category": "misc",
+           "ingredients": [{"item": "minecraft:book"}, {"item": "minecraft:emerald"}], "result": {"item": "povosdomundo:livro_dos_povos"}})
+
+
+# ------------------------------------------------------------------ FTB Quests
+MOD = 'povosdomundo:'
+POVOS = [   # id, cidade, nome no plural, inimigo, nome do inimigo, chegada, sobre o inimigo, sobre o Campeao
+    ('goblin', 'goblin', 'Goblins', 'javali', 'Javalis Presa-de-Ferro',
+     'Os goblins guardam a primeira parte do pacto. A cidade deles fica entre florestas escuras e taigas. Entre com calma: eles só revidam.',
+     'Os javalis destroem as hortas goblins todas as noites. Ajude e talvez parem de olhar torto para você.',
+     'O chefe goblin não entrega o Emblema por bem. Quando ele erguer a clava, afaste-se: o golpe atinge tudo em volta.'),
+    ('kobold', 'kobold', 'Kobolds', 'aranha_cristal', 'Aranhas de Cristal',
+     'O Emblema goblin tem riscos na borda. São mapas de túneis. Procure os kobolds nas colinas de vento.',
+     'As aranhas tomaram as galerias mais antigas. Cuidado: elas estilhaçam ao morrer.',
+     'O Campeão kobold jura que o pacto foi traído pelos povos da superfície. Ele não quer conversa.'),
+    ('lizardfolk', 'lizardfolk', 'Lizardfolk', 'crocodilo', 'Crocodilos do Pântano',
+     'Nos cristais kobolds há o reflexo de um pântano. Os lizardfolk lembram de tudo, até do que preferiam esquecer.',
+     'Os crocodilos cercaram a aldeia. Lute em terra firme.',
+     'O Campeão lizardfolk viu o portal ser desmontado, pedra por pedra. Vença e ele contará o que viu.'),
+    ('anao', 'anao', 'Anões', 'troll', 'Trolls da Montanha',
+     '"Foram os anões que cortaram as pedras", disse o Campeão lizardfolk. A cidade deles fica nos prados de altitude.',
+     'Os trolls quebram o que os anões constroem. De dia eles ficam fracos.',
+     'O Senhor da Forja fez a moldura do portal com as próprias mãos. Leve uma arma que perfure armadura.'),
+    ('elfo', 'elfos', 'Elfos', 'ent', 'Ents Corrompidos',
+     'Falta uma marca. Os elfos foram os últimos a assinar o pacto e os primeiros a rompê-lo. Procure nas florestas claras.',
+     'A corrupção que saiu do portal tomou os guardiões da floresta. O fogo dá descanso a eles.',
+     'O Campeão élfico fechou o portal. Ele sabe o que existe do outro lado e não quer que você descubra.'),
+]
+
+
+def snbt(v, n=0):
+    t = '\t' * n
+    if isinstance(v, dict):
+        return '{\n' + ''.join(f'{t}\t{k}: {snbt(x, n + 1)}\n' for k, x in v.items()) + t + '}'
+    if isinstance(v, list):
+        return '[]' if not v else '[\n' + ''.join(f'{t}\t{snbt(x, n + 1)}\n' for x in v) + t + ']'
+    if isinstance(v, bool):
+        return 'true' if v else 'false'
+    if isinstance(v, float):
+        return f'{v}d'
+    if isinstance(v, int):
+        return str(v)
+    if isinstance(v, Longo):
+        return f'{v.v}L'
+    return json.dumps(v, ensure_ascii=False)
+
+
+class Longo:
+    def __init__(self, v):
+        self.v = v
+
+
+def missoes():
+    contador = [0]
+
+    def novo():
+        contador[0] += 1
+        return f'{0x50564D0000000000 + contador[0]:016X}'          # "PVM": nao bate com os ids aleatorios de outros capitulos
+
+    def item(nome, n=1):
+        return {'id': novo(), 'type': 'item', 'item': nome, **({'count': n} if n > 1 else {})}
+
+    def item_tarefa(nome, n=1):
+        return {'id': novo(), 'type': 'item', 'item': nome, **({'count': Longo(n)} if n > 1 else {})}
+
+    def matar(quem, n):
+        return {'id': novo(), 'type': 'kill', 'entity': MOD + quem, 'value': Longo(n)}
+
+    def xp(n):
+        return {'id': novo(), 'type': 'xp', 'xp': n}
+
+    quests = []
+
+    def quest(titulo, x, y, texto, tarefas, premios, antes=(), icone=None, forma=None, tamanho=None):
+        q = {'id': novo(), 'title': titulo, 'x': float(x), 'y': float(y)}
+        if icone:
+            q['icon'] = icone
+        if forma:
+            q['shape'] = forma
+        if tamanho:
+            q['size'] = float(tamanho)
+        q['description'] = texto
+        if antes:
+            q['dependencies'] = list(antes)
+        q['tasks'], q['rewards'] = tarefas, premios
+        quests.append(q)
+        return q['id']
+
+    inicio = quest('O Livro dos Povos', 0, 0, ['Um livro velho, com páginas arrancadas, fala de cinco povos e de um pacto quebrado.', '',
+                   'Leia com atenção. Ele diz quem você vai encontrar e como sobreviver.'],
+                   [item_tarefa(MOD + 'livro_dos_povos')], [item('minecraft:bread', 16), xp(50)], forma='gear', tamanho=1.5)
+    antes = inicio
+    for i, (povo, cidade, nome, ini, nome_ini, chegada, sobre_ini, sobre_chefe) in enumerate(POVOS):
+        x = 3 + i * 4
+        visita = quest(f'A cidade dos {nome}', x, 0, [chegada], [{'id': novo(), 'type': 'structure', 'structure': f'{MOD}cidade_{cidade}'}],
+                       [item('minecraft:emerald', 4 + 2 * i), xp(100 + 50 * i)], [antes], 'minecraft:filled_map')
+        quest(f'Inimigo natural: {nome_ini}', x, 2, [sobre_ini], [matar(ini, 5)],
+              [item(f'{MOD}carta_{ini}_comum', 2), item('minecraft:emerald', 6 + 2 * i), xp(100 + 50 * i)], [visita], f'{MOD}ovo_{ini}')
+        antes = quest(f'O Campeão dos {nome}', x + 2, 0, [sobre_chefe], [matar('campeao_' + povo, 1), item_tarefa(f'{MOD}emblema_{povo}')],
+                      [item('minecraft:diamond', 2 + i), xp(300 + 150 * i)], [visita], f'{MOD}emblema_{povo}', 'diamond', 1.5)
+    quest('Os cinco Emblemas', 24, 0, ['Lado a lado, os Emblemas vibram. As bordas se encaixam como peças de uma moldura.', '',
+          'O que foi fechado pode ser aberto. Falta descobrir como.'], [item_tarefa(f'{MOD}emblema_{p[0]}') for p in POVOS],
+          [item(MOD + 'carta_campeao_elfo'), xp(1500)], [antes], 'minecraft:crying_obsidian', 'gear', 2)
+    banca = quest('Bancada de Cartas', 0, -2, ['Criaturas dos povos podem deixar cartas. Na bancada, 5 cartas iguais viram 1 mais forte.'],
+                  [item_tarefa(MOD + 'bancada_cartas')], [item(MOD + 'carta_troll_comum', 5), xp(50)], [inicio])
+    quest('Primeira fusão', 2, -2, ['Use as 5 cartas de Troll que você ganhou e faça uma de nível Médio.', '',
+          'Ela encaixa em armaduras e escudos de raridade Rara ou melhor.'], [item_tarefa(MOD + 'carta_troll_media')],
+          [item('minecraft:amethyst_shard', 8), xp(100)], [banca])
+    capitulo = {'id': novo(), 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Povos do Mundo', 'icon': MOD + 'emblema_elfo',
+                'subtitle': ['O Pacto Quebrado'], 'default_quest_shape': '', 'default_hide_dependency_lines': False, 'quests': quests, 'quest_links': []}
+    p = os.path.join(RES, 'ftbquests/povosdomundo.snbt')
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, 'w', encoding='utf-8').write(snbt(capitulo) + '\n')
+    return len(quests)
+
+
+if __name__ == '__main__':
+    livro()
+    icone()
+    comuns = textos()
+    for lang, inter in INTERFACE.items():              # as historias existem so em portugues, nos dois idiomas
+        p = os.path.join(ASSETS, 'lang', lang + '.json')
+        d = json.load(open(p, encoding='utf-8'))
+        d = {k: v for k, v in d.items() if not k.startswith(T)}
+        d.update(inter)
+        d.update(comuns)
+        gravar(p, d)
+    print(len(comuns), 'textos;', missoes(), 'missoes')

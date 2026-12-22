@@ -6,31 +6,31 @@ import javax.annotation.Nullable;
 public enum TipoCarta {
     // monstros selvagens
     JAVALI(Atributo.DANO),
-    ARANHA_CRISTAL(Atributo.VELOCIDADE),
-    CROCODILO(Atributo.DANO),
-    TROLL(Atributo.ARMADURA),
-    ENT(Atributo.ARMADURA),
+    ARANHA_CRISTAL(Atributo.CRITICO),
+    CROCODILO(Atributo.RESPIRACAO),
+    TROLL(Atributo.REGENERACAO),
+    ENT(Atributo.ESPINHOS),
     // guerreiros
-    GOBLIN_SAQUEADOR(Atributo.VELOCIDADE),
+    GOBLIN_SAQUEADOR(Atributo.PILHAGEM),
     GOBLIN_ARQUEIRO(Atributo.DANO),
-    GOBLIN_XAMA(Atributo.DANO),
-    GOBLIN_BRUTO(Atributo.ARMADURA),
+    GOBLIN_XAMA(Atributo.RAPTO),
+    GOBLIN_BRUTO(Atributo.VIDA),
     KOBOLD_LANCEIRO(Atributo.ARMADURA),
     KOBOLD_SAPADOR(Atributo.DANO),
-    KOBOLD_XAMA(Atributo.VELOCIDADE),
+    KOBOLD_XAMA(Atributo.PILHAGEM),
     KOBOLD_BATEDOR(Atributo.VELOCIDADE),
-    LIZARDFOLK_LANCEIRO(Atributo.DANO),
+    LIZARDFOLK_LANCEIRO(Atributo.PERFURACAO),
     LIZARDFOLK_CACADOR(Atributo.VELOCIDADE),
-    LIZARDFOLK_XAMA(Atributo.DANO),
+    LIZARDFOLK_XAMA(Atributo.ROUBO_VIDA),
     LIZARDFOLK_ESCUDEIRO(Atributo.ARMADURA),
     ANAO_GUERREIRO(Atributo.DANO),
-    ANAO_BESTEIRO(Atributo.DANO),
-    ANAO_FERREIRO(Atributo.ARMADURA),
+    ANAO_BESTEIRO(Atributo.PERFURACAO),
+    ANAO_FERREIRO(Atributo.ESPINHOS),
     ANAO_GUARDA(Atributo.ARMADURA),
-    ELFO_ARQUEIRO(Atributo.DANO),
-    ELFO_DUELISTA(Atributo.VELOCIDADE),
-    ELFO_GUARDIAO(Atributo.ARMADURA),
-    ELFO_MAGO(Atributo.VELOCIDADE),
+    ELFO_ARQUEIRO(Atributo.CRITICO),
+    ELFO_DUELISTA(Atributo.VELOCIDADE_ATAQUE),
+    ELFO_GUARDIAO(Atributo.VIDA),
+    ELFO_MAGO(Atributo.REGENERACAO),
     // campeoes (atributo nulo = efeito unico)
     CAMPEAO_GOBLIN(null),
     CAMPEAO_KOBOLD(null),
@@ -51,7 +51,7 @@ public enum TipoCarta {
         return atributo == null;
     }
 
-    /** Duas cartas com a mesma chave nao ficam juntas na mesma arma. */
+    /** Duas cartas com a mesma chave nao ficam juntas no mesmo equipamento. */
     public String chave() {
         return campeao() ? id : atributo.name();
     }

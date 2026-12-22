@@ -1,0 +1,741 @@
+{
+	id: "50564D000000005B"
+	group: ""
+	order_index: 50
+	filename: "povosdomundo"
+	title: "Povos do Mundo"
+	icon: "povosdomundo:emblema_elfo"
+	subtitle: [
+		"O Pacto Quebrado"
+	]
+	default_quest_shape: ""
+	default_hide_dependency_lines: false
+	quests: [
+		{
+			id: "50564D0000000004"
+			title: "O Livro dos Povos"
+			x: 0.0d
+			y: 0.0d
+			shape: "gear"
+			size: 1.5d
+			description: [
+				"Um livro velho, com páginas arrancadas, fala de cinco povos e de um pacto quebrado."
+				""
+				"Leia com atenção. Ele diz quem você vai encontrar e como sobreviver."
+			]
+			tasks: [
+				{
+					id: "50564D0000000001"
+					type: "item"
+					item: "povosdomundo:livro_dos_povos"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000002"
+					type: "item"
+					item: "minecraft:bread"
+					count: 16
+				}
+				{
+					id: "50564D0000000003"
+					type: "xp"
+					xp: 50
+				}
+			]
+		}
+		{
+			id: "50564D0000000008"
+			title: "A cidade dos Goblins"
+			x: 3.0d
+			y: 0.0d
+			icon: "minecraft:filled_map"
+			description: [
+				"Os goblins guardam a primeira parte do pacto. A cidade deles fica entre florestas escuras e taigas. Entre com calma: eles só revidam."
+			]
+			dependencies: [
+				"50564D0000000004"
+			]
+			tasks: [
+				{
+					id: "50564D0000000005"
+					type: "structure"
+					structure: "povosdomundo:cidade_goblin"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000006"
+					type: "item"
+					item: "minecraft:emerald"
+					count: 4
+				}
+				{
+					id: "50564D0000000007"
+					type: "xp"
+					xp: 100
+				}
+			]
+		}
+		{
+			id: "50564D000000000D"
+			title: "Inimigo natural: Javalis Presa-de-Ferro"
+			x: 3.0d
+			y: 2.0d
+			icon: "povosdomundo:ovo_javali"
+			description: [
+				"Os javalis destroem as hortas goblins todas as noites. Ajude e talvez parem de olhar torto para você."
+			]
+			dependencies: [
+				"50564D0000000008"
+			]
+			tasks: [
+				{
+					id: "50564D0000000009"
+					type: "kill"
+					entity: "povosdomundo:javali"
+					value: 5L
+				}
+			]
+			rewards: [
+				{
+					id: "50564D000000000A"
+					type: "item"
+					item: "povosdomundo:carta_javali_comum"
+					count: 2
+				}
+				{
+					id: "50564D000000000B"
+					type: "item"
+					item: "minecraft:emerald"
+					count: 6
+				}
+				{
+					id: "50564D000000000C"
+					type: "xp"
+					xp: 100
+				}
+			]
+		}
+		{
+			id: "50564D0000000012"
+			title: "O Campeão dos Goblins"
+			x: 5.0d
+			y: 0.0d
+			icon: "povosdomundo:emblema_goblin"
+			shape: "diamond"
+			size: 1.5d
+			description: [
+				"O chefe goblin não entrega o Emblema por bem. Quando ele erguer a clava, afaste-se: o golpe atinge tudo em volta."
+			]
+			dependencies: [
+				"50564D0000000008"
+			]
+			tasks: [
+				{
+					id: "50564D000000000E"
+					type: "kill"
+					entity: "povosdomundo:campeao_goblin"
+					value: 1L
+				}
+				{
+					id: "50564D000000000F"
+					type: "item"
+					item: "povosdomundo:emblema_goblin"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000010"
+					type: "item"
+					item: "minecraft:diamond"
+					count: 2
+				}
+				{
+					id: "50564D0000000011"
+					type: "xp"
+					xp: 300
+				}
+			]
+		}
+		{
+			id: "50564D0000000016"
+			title: "A cidade dos Kobolds"
+			x: 7.0d
+			y: 0.0d
+			icon: "minecraft:filled_map"
+			description: [
+				"O Emblema goblin tem riscos na borda. São mapas de túneis. Procure os kobolds nas colinas de vento."
+			]
+			dependencies: [
+				"50564D0000000012"
+			]
+			tasks: [
+				{
+					id: "50564D0000000013"
+					type: "structure"
+					structure: "povosdomundo:cidade_kobold"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000014"
+					type: "item"
+					item: "minecraft:emerald"
+					count: 6
+				}
+				{
+					id: "50564D0000000015"
+					type: "xp"
+					xp: 150
+				}
+			]
+		}
+		{
+			id: "50564D000000001B"
+			title: "Inimigo natural: Aranhas de Cristal"
+			x: 7.0d
+			y: 2.0d
+			icon: "povosdomundo:ovo_aranha_cristal"
+			description: [
+				"As aranhas tomaram as galerias mais antigas. Cuidado: elas estilhaçam ao morrer."
+			]
+			dependencies: [
+				"50564D0000000016"
+			]
+			tasks: [
+				{
+					id: "50564D0000000017"
+					type: "kill"
+					entity: "povosdomundo:aranha_cristal"
+					value: 5L
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000018"
+					type: "item"
+					item: "povosdomundo:carta_aranha_cristal_comum"
+					count: 2
+				}
+				{
+					id: "50564D0000000019"
+					type: "item"
+					item: "minecraft:emerald"
+					count: 8
+				}
+				{
+					id: "50564D000000001A"
+					type: "xp"
+					xp: 150
+				}
+			]
+		}
+		{
+			id: "50564D0000000020"
+			title: "O Campeão dos Kobolds"
+			x: 9.0d
+			y: 0.0d
+			icon: "povosdomundo:emblema_kobold"
+			shape: "diamond"
+			size: 1.5d
+			description: [
+				"O Campeão kobold jura que o pacto foi traído pelos povos da superfície. Ele não quer conversa."
+			]
+			dependencies: [
+				"50564D0000000016"
+			]
+			tasks: [
+				{
+					id: "50564D000000001C"
+					type: "kill"
+					entity: "povosdomundo:campeao_kobold"
+					value: 1L
+				}
+				{
+					id: "50564D000000001D"
+					type: "item"
+					item: "povosdomundo:emblema_kobold"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D000000001E"
+					type: "item"
+					item: "minecraft:diamond"
+					count: 3
+				}
+				{
+					id: "50564D000000001F"
+					type: "xp"
+					xp: 450
+				}
+			]
+		}
+		{
+			id: "50564D0000000024"
+			title: "A cidade dos Lizardfolk"
+			x: 11.0d
+			y: 0.0d
+			icon: "minecraft:filled_map"
+			description: [
+				"Nos cristais kobolds há o reflexo de um pântano. Os lizardfolk lembram de tudo, até do que preferiam esquecer."
+			]
+			dependencies: [
+				"50564D0000000020"
+			]
+			tasks: [
+				{
+					id: "50564D0000000021"
+					type: "structure"
+					structure: "povosdomundo:cidade_lizardfolk"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000022"
+					type: "item"
+					item: "minecraft:emerald"
+					count: 8
+				}
+				{
+					id: "50564D0000000023"
+					type: "xp"
+					xp: 200
+				}
+			]
+		}
+		{
+			id: "50564D0000000029"
+			title: "Inimigo natural: Crocodilos do Pântano"
+			x: 11.0d
+			y: 2.0d
+			icon: "povosdomundo:ovo_crocodilo"
+			description: [
+				"Os crocodilos cercaram a aldeia. Lute em terra firme."
+			]
+			dependencies: [
+				"50564D0000000024"
+			]
+			tasks: [
+				{
+					id: "50564D0000000025"
+					type: "kill"
+					entity: "povosdomundo:crocodilo"
+					value: 5L
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000026"
+					type: "item"
+					item: "povosdomundo:carta_crocodilo_comum"
+					count: 2
+				}
+				{
+					id: "50564D0000000027"
+					type: "item"
+					item: "minecraft:emerald"
+					count: 10
+				}
+				{
+					id: "50564D0000000028"
+					type: "xp"
+					xp: 200
+				}
+			]
+		}
+		{
+			id: "50564D000000002E"
+			title: "O Campeão dos Lizardfolk"
+			x: 13.0d
+			y: 0.0d
+			icon: "povosdomundo:emblema_lizardfolk"
+			shape: "diamond"
+			size: 1.5d
+			description: [
+				"O Campeão lizardfolk viu o portal ser desmontado, pedra por pedra. Vença e ele contará o que viu."
+			]
+			dependencies: [
+				"50564D0000000024"
+			]
+			tasks: [
+				{
+					id: "50564D000000002A"
+					type: "kill"
+					entity: "povosdomundo:campeao_lizardfolk"
+					value: 1L
+				}
+				{
+					id: "50564D000000002B"
+					type: "item"
+					item: "povosdomundo:emblema_lizardfolk"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D000000002C"
+					type: "item"
+					item: "minecraft:diamond"
+					count: 4
+				}
+				{
+					id: "50564D000000002D"
+					type: "xp"
+					xp: 600
+				}
+			]
+		}
+		{
+			id: "50564D0000000032"
+			title: "A cidade dos Anões"
+			x: 15.0d
+			y: 0.0d
+			icon: "minecraft:filled_map"
+			description: [
+				"\"Foram os anões que cortaram as pedras\", disse o Campeão lizardfolk. A cidade deles fica nos prados de altitude."
+			]
+			dependencies: [
+				"50564D000000002E"
+			]
+			tasks: [
+				{
+					id: "50564D000000002F"
+					type: "structure"
+					structure: "povosdomundo:cidade_anao"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000030"
+					type: "item"
+					item: "minecraft:emerald"
+					count: 10
+				}
+				{
+					id: "50564D0000000031"
+					type: "xp"
+					xp: 250
+				}
+			]
+		}
+		{
+			id: "50564D0000000037"
+			title: "Inimigo natural: Trolls da Montanha"
+			x: 15.0d
+			y: 2.0d
+			icon: "povosdomundo:ovo_troll"
+			description: [
+				"Os trolls quebram o que os anões constroem. De dia eles ficam fracos."
+			]
+			dependencies: [
+				"50564D0000000032"
+			]
+			tasks: [
+				{
+					id: "50564D0000000033"
+					type: "kill"
+					entity: "povosdomundo:troll"
+					value: 5L
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000034"
+					type: "item"
+					item: "povosdomundo:carta_troll_comum"
+					count: 2
+				}
+				{
+					id: "50564D0000000035"
+					type: "item"
+					item: "minecraft:emerald"
+					count: 12
+				}
+				{
+					id: "50564D0000000036"
+					type: "xp"
+					xp: 250
+				}
+			]
+		}
+		{
+			id: "50564D000000003C"
+			title: "O Campeão dos Anões"
+			x: 17.0d
+			y: 0.0d
+			icon: "povosdomundo:emblema_anao"
+			shape: "diamond"
+			size: 1.5d
+			description: [
+				"O Senhor da Forja fez a moldura do portal com as próprias mãos. Leve uma arma que perfure armadura."
+			]
+			dependencies: [
+				"50564D0000000032"
+			]
+			tasks: [
+				{
+					id: "50564D0000000038"
+					type: "kill"
+					entity: "povosdomundo:campeao_anao"
+					value: 1L
+				}
+				{
+					id: "50564D0000000039"
+					type: "item"
+					item: "povosdomundo:emblema_anao"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D000000003A"
+					type: "item"
+					item: "minecraft:diamond"
+					count: 5
+				}
+				{
+					id: "50564D000000003B"
+					type: "xp"
+					xp: 750
+				}
+			]
+		}
+		{
+			id: "50564D0000000040"
+			title: "A cidade dos Elfos"
+			x: 19.0d
+			y: 0.0d
+			icon: "minecraft:filled_map"
+			description: [
+				"Falta uma marca. Os elfos foram os últimos a assinar o pacto e os primeiros a rompê-lo. Procure nas florestas claras."
+			]
+			dependencies: [
+				"50564D000000003C"
+			]
+			tasks: [
+				{
+					id: "50564D000000003D"
+					type: "structure"
+					structure: "povosdomundo:cidade_elfos"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D000000003E"
+					type: "item"
+					item: "minecraft:emerald"
+					count: 12
+				}
+				{
+					id: "50564D000000003F"
+					type: "xp"
+					xp: 300
+				}
+			]
+		}
+		{
+			id: "50564D0000000045"
+			title: "Inimigo natural: Ents Corrompidos"
+			x: 19.0d
+			y: 2.0d
+			icon: "povosdomundo:ovo_ent"
+			description: [
+				"A corrupção que saiu do portal tomou os guardiões da floresta. O fogo dá descanso a eles."
+			]
+			dependencies: [
+				"50564D0000000040"
+			]
+			tasks: [
+				{
+					id: "50564D0000000041"
+					type: "kill"
+					entity: "povosdomundo:ent"
+					value: 5L
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000042"
+					type: "item"
+					item: "povosdomundo:carta_ent_comum"
+					count: 2
+				}
+				{
+					id: "50564D0000000043"
+					type: "item"
+					item: "minecraft:emerald"
+					count: 14
+				}
+				{
+					id: "50564D0000000044"
+					type: "xp"
+					xp: 300
+				}
+			]
+		}
+		{
+			id: "50564D000000004A"
+			title: "O Campeão dos Elfos"
+			x: 21.0d
+			y: 0.0d
+			icon: "povosdomundo:emblema_elfo"
+			shape: "diamond"
+			size: 1.5d
+			description: [
+				"O Campeão élfico fechou o portal. Ele sabe o que existe do outro lado e não quer que você descubra."
+			]
+			dependencies: [
+				"50564D0000000040"
+			]
+			tasks: [
+				{
+					id: "50564D0000000046"
+					type: "kill"
+					entity: "povosdomundo:campeao_elfo"
+					value: 1L
+				}
+				{
+					id: "50564D0000000047"
+					type: "item"
+					item: "povosdomundo:emblema_elfo"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000048"
+					type: "item"
+					item: "minecraft:diamond"
+					count: 6
+				}
+				{
+					id: "50564D0000000049"
+					type: "xp"
+					xp: 900
+				}
+			]
+		}
+		{
+			id: "50564D0000000052"
+			title: "Os cinco Emblemas"
+			x: 24.0d
+			y: 0.0d
+			icon: "minecraft:crying_obsidian"
+			shape: "gear"
+			size: 2.0d
+			description: [
+				"Lado a lado, os Emblemas vibram. As bordas se encaixam como peças de uma moldura."
+				""
+				"O que foi fechado pode ser aberto. Falta descobrir como."
+			]
+			dependencies: [
+				"50564D000000004A"
+			]
+			tasks: [
+				{
+					id: "50564D000000004B"
+					type: "item"
+					item: "povosdomundo:emblema_goblin"
+				}
+				{
+					id: "50564D000000004C"
+					type: "item"
+					item: "povosdomundo:emblema_kobold"
+				}
+				{
+					id: "50564D000000004D"
+					type: "item"
+					item: "povosdomundo:emblema_lizardfolk"
+				}
+				{
+					id: "50564D000000004E"
+					type: "item"
+					item: "povosdomundo:emblema_anao"
+				}
+				{
+					id: "50564D000000004F"
+					type: "item"
+					item: "povosdomundo:emblema_elfo"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000050"
+					type: "item"
+					item: "povosdomundo:carta_campeao_elfo"
+				}
+				{
+					id: "50564D0000000051"
+					type: "xp"
+					xp: 1500
+				}
+			]
+		}
+		{
+			id: "50564D0000000056"
+			title: "Bancada de Cartas"
+			x: 0.0d
+			y: -2.0d
+			description: [
+				"Criaturas dos povos podem deixar cartas. Na bancada, 5 cartas iguais viram 1 mais forte."
+			]
+			dependencies: [
+				"50564D0000000004"
+			]
+			tasks: [
+				{
+					id: "50564D0000000053"
+					type: "item"
+					item: "povosdomundo:bancada_cartas"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000054"
+					type: "item"
+					item: "povosdomundo:carta_troll_comum"
+					count: 5
+				}
+				{
+					id: "50564D0000000055"
+					type: "xp"
+					xp: 50
+				}
+			]
+		}
+		{
+			id: "50564D000000005A"
+			title: "Primeira fusão"
+			x: 2.0d
+			y: -2.0d
+			description: [
+				"Use as 5 cartas de Troll que você ganhou e faça uma de nível Médio."
+				""
+				"Ela encaixa em armaduras e escudos de raridade Rara ou melhor."
+			]
+			dependencies: [
+				"50564D0000000056"
+			]
+			tasks: [
+				{
+					id: "50564D0000000057"
+					type: "item"
+					item: "povosdomundo:carta_troll_media"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000058"
+					type: "item"
+					item: "minecraft:amethyst_shard"
+					count: 8
+				}
+				{
+					id: "50564D0000000059"
+					type: "xp"
+					xp: 100
+				}
+			]
+		}
+	]
+	quest_links: []
+}

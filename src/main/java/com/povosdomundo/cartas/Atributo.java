@@ -1,18 +1,57 @@
 package com.povosdomundo.cartas;
 
-/** O que uma carta comum melhora. Valores por nivel: comum, media, rara, lendaria. */
-public enum Atributo {
-    DANO(1.0D, 1.5D, 2.0D, 3.0D),
-    ARMADURA(1.0D, 1.5D, 2.0D, 3.0D),
-    VELOCIDADE(0.02D, 0.03D, 0.04D, 0.06D);
+import java.util.Locale;
 
+/**
+ * O que uma carta comum melhora e em que tipo de equipamento ela entra.
+ * Valores por nivel: comum, media, rara, lendaria. A conta de cada um fica em CartasEventos.
+ */
+public enum Atributo {
+    DANO(Local.ARMA, "", 1.0D, 1.5D, 2.0D, 3.0D),
+    ARMADURA(Local.AMBOS, "", 1.0D, 1.5D, 2.0D, 3.0D),
+    VELOCIDADE(Local.AMBOS, "%", 2.0D, 3.0D, 4.0D, 6.0D),
+    /** Parte da armadura do alvo que o golpe ignora. */
+    PERFURACAO(Local.ARMA, "%", 4.0D, 6.0D, 9.0D, 14.0D),
+    /** So em armas corpo a corpo. */
+    VELOCIDADE_ATAQUE(Local.CORPO_A_CORPO, "%", 3.0D, 5.0D, 7.0D, 10.0D),
+    CRITICO(Local.ARMA, "%", 3.0D, 5.0D, 7.0D, 10.0D),
+    ROUBO_VIDA(Local.ARMA, "%", 1.0D, 2.0D, 3.0D, 5.0D),
+    /** Chance de o saque contar como dois niveis a mais de Pilhagem. */
+    PILHAGEM(Local.ARMA, "%", 3.0D, 5.0D, 8.0D, 12.0D),
+    /** Chance de cair o ovo gerador da criatura derrotada. */
+    RAPTO(Local.ARMA, "%", 0.05D, 0.1D, 0.2D, 0.5D),
+    /** Vida maxima: 2 = 1 coracao. */
+    VIDA(Local.PECA, "", 1.0D, 2.0D, 3.0D, 4.0D),
+    /** Vida por minuto fora de combate. */
+    REGENERACAO(Local.PECA, "", 5.0D, 7.0D, 10.0D, 15.0D),
+    ESPINHOS(Local.PECA, "%", 3.0D, 5.0D, 8.0D, 12.0D),
+    /** Segundos a mais de folego. */
+    RESPIRACAO(Local.PECA, "s", 10.0D, 20.0D, 40.0D, 90.0D);
+
+    /** Onde a carta entra. PECA = armadura ou escudo. */
+    public enum Local { ARMA, CORPO_A_CORPO, PECA, AMBOS }
+
+    public final Local local;
+    public final String unidade;
     private final double[] valores;
 
-    Atributo(double... valores) {
+    Atributo(Local local, String unidade, double... valores) {
+        this.local = local;
+        this.unidade = unidade;
         this.valores = valores;
     }
 
+    public String id() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+
+    /** Valor como aparece na carta (porcentagem ja em pontos: 6 = 6%). */
     public double valor(NivelCarta nivel) {
         return nivel == NivelCarta.CAMPEAO ? 0.0D : valores[nivel.ordinal()];
+    }
+
+    public String numero(NivelCarta nivel) {
+        double v = valor(nivel);
+        return Math.abs(v - Math.rint(v)) < 1.0E-6D ? String.valueOf(Math.round(v)) : String.valueOf(v);
     }
 }

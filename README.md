@@ -1,6 +1,15 @@
-# Povos do Mundo – v0.8.0 (Forge 1.20.1)
+# Povos do Mundo – v0.9.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.9.0:
+- Cartas também em armaduras e no escudo. As peças têm raridade e encaixes, como as armas, e podem cair de guerreiros (3%) e Campeões (35%).
+- 10 atributos novos: perfuração, velocidade de ataque, crítico, roubo de vida, pilhagem, rapto, vida, regeneração, espinhos e respiração aquática.
+  Várias criaturas mudaram de atributo; cartas já obtidas passam a valer o novo efeito.
+- Livro dos Povos: enciclopédia com história, criaturas em 3D, cidades e cartas. O jogador recebe um ao entrar no mundo (ou livro + esmeralda).
+  Textos em `tools/arte/guia.py`; índice em `com.povosdomundo.guia.GuiaConteudo`. As histórias existem só em português.
+- Capítulo de 19 missões para o FTB Quests (opcional). É copiado uma vez para `config/ftbquests/quests/chapters/povosdomundo.snbt` e pode ser editado no jogo.
+- Testar com o FTB Quests: `gradlew runClient -Pftb`.
+
 Novidades da v0.8.0:
 - Bancada de Cartas (papel, ametista, ouro e tábuas): funde 5 cartas iguais e retira cartas das armas. A bancada comum não faz mais isso.
 - Botão direito com a carta na mão abre a carta em tela cheia, com a criatura em 3D.
@@ -76,5 +85,5 @@ Os valores de bônus e habilidades são ajustáveis em `config/povosdomundo-comm
 1. Instalar o JDK 17 (Temurin 17, em adoptium.net).
 2. Abrir esta pasta no IntelliJ IDEA e esperar o Gradle sincronizar.
 3. Testar: `gradlew runClient`
-4. Gerar o mod: `gradlew build`. O arquivo sai em `build/libs/povosdomundo-0.8.0.jar`.
+4. Gerar o mod: `gradlew build`. O arquivo sai em `build/libs/povosdomundo-0.9.0.jar`.
 5. Copiar o `.jar` para a pasta `mods` do modpack (Forge 1.20.1).

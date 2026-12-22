@@ -4,24 +4,18 @@ import com.povosdomundo.PovosDoMundo;
 import com.povosdomundo.cartas.CartaItem;
 import com.povosdomundo.cartas.NivelCarta;
 import com.povosdomundo.cartas.TipoCarta;
-import com.povosdomundo.entity.RaceWarrior;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
 
 import javax.annotation.Nullable;
+import java.util.Locale;
 
 /** Carta em tela cheia, no estilo dos jogos de cartas: criatura viva em 3D, atributos, efeito e nivel. */
 public class CartaScreen extends Screen {
@@ -52,15 +46,7 @@ public class CartaScreen extends Screen {
 
     @Override
     protected void init() {
-        if (criatura != null || minecraft == null || minecraft.level == null) return;
-        var tipo = ForgeRegistries.ENTITY_TYPES.getValue(new ResourceLocation(PovosDoMundo.MOD_ID, carta.tipo().id));
-        if (tipo != null && tipo.create(minecraft.level) instanceof LivingEntity viva) {
-            criatura = viva;
-            if (viva instanceof RaceWarrior w && w.warrior() != null) {
-                var arma = ForgeRegistries.ITEMS.getValue(new ResourceLocation(w.warrior().weapon));
-                if (arma != null) viva.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(arma));
-            }
-        }
+        if (criatura == null) criatura = CriaturaNaTela.criar(carta.tipo().id);
     }
 
     @Override
@@ -90,7 +76,7 @@ public class CartaScreen extends Screen {
 
         // cabecalho: nome e vida
         Component nome = Component.translatable("entity." + PovosDoMundo.MOD_ID + "." + carta.tipo().id);
-        Component vida = Component.translatable(TXT + "tela.vida", atributo(Attributes.MAX_HEALTH));
+        Component vida = Component.translatable(TXT + "tela.vida", CriaturaNaTela.atributo(criatura, Attributes.MAX_HEALTH));
         ajustado(g, nome, x + 11, y + 11, L - 28 - font.width(vida), TEXTO);
         g.drawString(font, vida, x + L - 11 - font.width(vida), y + 11, 0xFFB02A22, false);
 
@@ -108,12 +94,12 @@ public class CartaScreen extends Screen {
         g.drawString(font, estrelas, x + L - 14 - font.width(estrelas), y + 115, 0xFFFFE070, true);
 
         // atributos da criatura
-        MutableComponent linha = Component.translatable(TXT + "tela.criatura", atributo(Attributes.ATTACK_DAMAGE), atributo(Attributes.ARMOR));
+        MutableComponent linha = Component.translatable(TXT + "tela.criatura", CriaturaNaTela.atributo(criatura, Attributes.ATTACK_DAMAGE), CriaturaNaTela.atributo(criatura, Attributes.ARMOR));
         ajustado(g, linha, x + 12, y + 128, L - 24, FRACO);
 
         // efeito e tabela de niveis
         g.fill(x + 11, y + 139, x + L - 11, y + 140, cor[0]);
-        ajustado(g, Component.translatable(TXT + "tela.efeito").append(" ").append(carta.efeito()), x + 12, y + 144, L - 24, 0xFF1E4E9A);
+        ajustado(g, Component.translatable(TXT + "tela." + carta.local().name().toLowerCase(Locale.ROOT)).append(" ").append(carta.efeito()), x + 12, y + 144, L - 24, 0xFF1E4E9A);
         if (!carta.tipo().campeao()) {
             int larg = (L - 24) / 4;
             for (int n = 0; n < 4; n++) {
@@ -121,9 +107,9 @@ public class CartaScreen extends Screen {
                 boolean atual = nivel == carta.nivel();
                 int cx = x + 12 + n * larg;
                 g.fill(cx, y + 156, cx + larg - 2, y + 169, atual ? cor[0] : 0x30000000);
-                String v = numero(carta.tipo().atributo.valor(nivel) * (carta.tipo().atributo == com.povosdomundo.cartas.Atributo.VELOCIDADE ? 100 : 1));
-                String t = "+" + v + (carta.tipo().atributo == com.povosdomundo.cartas.Atributo.VELOCIDADE ? "%" : "");
-                g.drawString(font, t, cx + (larg - 2 - font.width(t)) / 2, y + 159, atual ? 0xFFFFFFFF : FRACO, false);
+                Component t = Component.literal("+" + carta.tipo().atributo.numero(nivel) + carta.tipo().atributo.unidade);
+                int lt = Math.min(font.width(t), larg - 4);
+                ajustado(g, t, cx + (larg - 2 - lt) / 2, y + 159, larg - 4, atual ? 0xFFFFFFFF : FRACO);
             }
         }
 
@@ -146,13 +132,7 @@ public class CartaScreen extends Screen {
 
         // criatura viva, recortada pela janela da ilustracao
         if (criatura != null) {
-            float alt = Math.max(criatura.getBbHeight(), criatura.getBbWidth() * 1.15F);
-            int tam = Math.round(66 * escala / Math.max(0.6F, alt));
-            int cx = Math.round((ix0 + ix1) / 2.0F * escala), pe = Math.round((iy1 - 6) * escala);
-            g.enableScissor(Math.round(ix0 * escala), Math.round(iy0 * escala), Math.round(ix1 * escala), Math.round(iy1 * escala));
-            InventoryScreen.renderEntityInInventoryFollowsMouse(g, cx, pe, tam, Mth.clamp(cx - mouseX, -60, 60),
-                    Mth.clamp(pe - 40 * escala - mouseY, -25, 25), criatura);
-            g.disableScissor();
+            CriaturaNaTela.desenhar(g, criatura, ix0, iy0, ix1, iy1, escala, mouseX, mouseY);
         }
         super.render(g, mouseX, mouseY, parcial);
     }
@@ -165,13 +145,5 @@ public class CartaScreen extends Screen {
         g.pose().scale(k, k, 1.0F);
         g.drawString(font, texto, 0, 0, cor, false);
         g.pose().popPose();
-    }
-
-    private String atributo(Attribute a) {
-        return criatura == null || criatura.getAttribute(a) == null ? "0" : numero(criatura.getAttributeBaseValue(a));
-    }
-
-    private static String numero(double v) {
-        return Math.abs(v - Math.rint(v)) < 1.0E-6D ? String.valueOf(Math.round(v)) : String.valueOf(v);
     }
 }

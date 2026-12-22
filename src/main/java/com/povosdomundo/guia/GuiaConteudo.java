@@ -1,0 +1,103 @@
+package com.povosdomundo.guia;
+
+import com.povosdomundo.PovosDoMundo;
+import com.povosdomundo.cartas.NivelCarta;
+import com.povosdomundo.cartas.TipoCarta;
+import com.povosdomundo.cartas.Cartas;
+import com.povosdomundo.entity.Race;
+import com.povosdomundo.entity.WarriorType;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Indice do livro guia. Os textos ficam no idioma (guia.povosdomundo.<id>.titulo e .texto), escritos em tools/arte/guia.py.
+ * Povo novo: basta entrar em Race, WarriorType e TipoCarta e ganhar os textos.
+ */
+public final class GuiaConteudo {
+
+    /** criatura: id da entidade mostrada em 3D com vida, ataque, defesa e carta; nulo para paginas so de texto. */
+    public record Pagina(String id, String icone, @Nullable String criatura) {
+        public ItemStack itemDoIcone() {
+            var item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(icone));
+            return item == null ? ItemStack.EMPTY : new ItemStack(item);
+        }
+
+        /** Criaturas usam o proprio nome como titulo. */
+        public String titulo() {
+            return criatura != null ? "entity." + PovosDoMundo.MOD_ID + "." + criatura : TXT + id + ".titulo";
+        }
+
+        public String texto() {
+            return TXT + id + ".texto";
+        }
+
+        @Nullable
+        public TipoCarta carta() {
+            return criatura == null ? null : TipoCarta.daEntidade(criatura);
+        }
+    }
+
+    public record Capitulo(String id, String icone, List<Pagina> paginas) {
+        public String titulo() {
+            return TXT + "capitulo." + id;
+        }
+
+        public ItemStack itemDoIcone() {
+            return new Pagina(id, icone, null).itemDoIcone();
+        }
+    }
+
+    public static final String TXT = "guia." + PovosDoMundo.MOD_ID + ".";
+    private static final String MOD = PovosDoMundo.MOD_ID + ":";
+
+    /** Monstro que e inimigo natural de cada povo. */
+    private static String inimigo(Race r) {
+        return switch (r) {
+            case GOBLIN -> "javali";
+            case KOBOLD -> "aranha_cristal";
+            case LIZARDFOLK -> "crocodilo";
+            case ANAO -> "troll";
+            case ELFO -> "ent";
+        };
+    }
+
+    public static List<Capitulo> capitulos() {
+        List<Capitulo> livro = new ArrayList<>();
+        livro.add(new Capitulo("comeco", "minecraft:writable_book", List.of(
+                texto("pacto", "minecraft:writable_book"), texto("jornada", "minecraft:filled_map"),
+                texto("cidades", "minecraft:bell"), texto("set", MOD + "peitoral_anao"), texto("portal", "minecraft:crying_obsidian"))));
+        for (Race r : Race.values()) {
+            String raca = r.name().toLowerCase(Locale.ROOT);
+            List<Pagina> paginas = new ArrayList<>();
+            paginas.add(criatura(raca));
+            for (WarriorType w : WarriorType.values()) {
+                if (w.race == r) paginas.add(criatura(w.id));
+            }
+            paginas.add(criatura(inimigo(r)));
+            paginas.add(criatura("campeao_" + raca));
+            livro.add(new Capitulo(raca, MOD + "emblema_" + raca, paginas));
+        }
+        String carta = MOD + Cartas.nome(TipoCarta.TROLL, NivelCarta.LENDARIA);
+        livro.add(new Capitulo("cartas", carta, List.of(
+                texto("cartas", carta), texto("encaixes", MOD + "espada_elfica"), texto("bancada", MOD + "bancada_cartas"),
+                texto("atributos_arma", MOD + "machado_anao"), texto("atributos_peca", MOD + "escudo_goblin"),
+                texto("cartas_campeao", MOD + Cartas.nome(TipoCarta.CAMPEAO_ANAO, NivelCarta.CAMPEAO)))));
+        return livro;
+    }
+
+    private static Pagina texto(String id, String icone) {
+        return new Pagina(id, icone, null);
+    }
+
+    private static Pagina criatura(String id) {
+        return new Pagina(id, MOD + "ovo_" + id, id);
+    }
+
+    private GuiaConteudo() {}
+}
