@@ -477,5 +477,10 @@
   "guia.povosdomundo.cartas_campeao.titulo": "Cartas de Campeão",
   "guia.povosdomundo.cartas_campeao.texto": "Só os Campeões deixam estas cartas, e elas não podem ser fundidas. Encaixam em armas.\n\nGoblin: +25%% de dano pelas costas\nKobold: 10%% de chance de atordoar\nLizardfolk: 20%% de chance de envenenar\nAnão: fura parte da armadura\nElfo: 15%% de chance de curar meio coração\nOrc: até +30%% de dano ao perder vida\nMorto-vivo: cura 1 coração por inimigo derrotado\nExilado: -25%% de dano recebido com pouca vida",
   "guia.povosdomundo.cartas_boss.titulo": "Cartas de Boss",
-  "guia.povosdomundo.cartas_boss.texto": "Cada boss da arena deixa sempre a sua carta. Não podem ser fundidas e encaixam em armas.\n\nPudge: 20%% de chance de puxar o alvo e deixá-lo lento. Combina bem com arcos."
+  "guia.povosdomundo.cartas_boss.texto": "Cada boss da arena deixa sempre a sua carta. Não podem ser fundidas e encaixam em armas.\n\nPudge: 20%% de chance de puxar o alvo e deixá-lo lento. Combina bem com arcos.",
+  "arena.povosdomundo.chamar": "Touch seal %s with an Emblem to wake whoever sleeps behind it.",
+  "arena.povosdomundo.ocupada": "Someone is already awake. Deal with that first.",
+  "arena.povosdomundo.pacifico": "Nobody wakes in Peaceful mode.",
+  "arena.povosdomundo.acordou": "%s has awoken!",
+  "arena.povosdomundo.vencido": "Seal %s has yielded to you. The next one is listening."
 }

@@ -26,7 +26,7 @@ public class GanchoItem extends SwordItem {
         ItemStack arma = jogador.getItemInHand(mao);
         if (!mundo.isClientSide) {
             // mira onde o olhar chega, e nao paralelo a ele: a mao fica ao lado do olho
-            var ponto = jogador.getEyePosition().add(jogador.getViewVector(1.0F).scale(ALCANCE));
+            var ponto = jogador.getEyePosition().add(jogador.getLookAngle().scale(ALCANCE));
             Gancho.lancar(jogador, ponto.subtract(Gancho.mao(jogador, 1.0F)), ALCANCE, DANO_LANCADO);
             arma.hurtAndBreak(1, jogador, p -> p.broadcastBreakEvent(mao));
             jogador.awardStat(Stats.ITEM_USED.get(this));

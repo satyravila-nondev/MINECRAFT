@@ -226,6 +226,7 @@ def gerar():
     out['catacumbas'] = CM.gerar(data)
     out['nave'] = NE.gerar(data)
     out['arena'] = PA.gerar()
+    PA.textos()
     return out
 
 

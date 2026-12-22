@@ -422,6 +422,8 @@ public class PovosGameTests {
         try (var in = PovosDoMundo.class.getResourceAsStream("/assets/povosdomundo/lang/pt_br.json")) {
             pt = new com.google.gson.Gson().fromJson(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8), java.util.Map.class);
         }
+        for (String k : new String[]{"adormecido", "trancado", "chamar", "ocupada", "pacifico", "acordou", "vencido"}) igual(h, pt.containsKey("arena.povosdomundo." + k), true, "aviso da arena: " + k);
+        for (NivelCarta n : NivelCarta.values()) igual(h, pt.containsKey("carta.povosdomundo.nivel." + n.id), true, "nome do nivel " + n);
         java.util.Set<String> criaturas = new java.util.HashSet<>();
         for (var c : com.povosdomundo.guia.GuiaConteudo.capitulos()) {
             igual(h, pt.containsKey(c.titulo()), true, "titulo do capitulo " + c.id());

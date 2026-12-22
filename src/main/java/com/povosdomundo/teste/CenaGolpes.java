@@ -91,7 +91,7 @@ final class CenaGolpes extends Screen {
         if (fim) return;
         Cena c = CENAS.get(cena);
         if (mobs.isEmpty()) montar();
-        int larg = width / COLUNAS, linhas = (c.atores.size() + COLUNAS - 1) / COLUNAS, alt = height / linhas;
+        int larg = width / COLUNAS, linhas = (c.atores.size() + COLUNAS - 1) / COLUNAS, alt = Math.min(height / linhas, larg * 5 / 4);
         for (int i = 0; i < mobs.size(); i++) {
             Mob m = mobs.get(i);
             Ator a = c.atores.get(i);

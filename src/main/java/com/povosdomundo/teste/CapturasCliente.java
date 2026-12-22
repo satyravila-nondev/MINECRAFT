@@ -121,6 +121,9 @@ public final class CapturasCliente {
             new Tela("mao_lanca_prisma", () -> naMao(ModItems.LANCA_PRISMA.get())),
             new Tela("mao_arco_prisma", () -> naMao(ModItems.ARCO_PRISMA.get())),
             new Tela("mao_cajado_luz", () -> naMao(ModItems.CAJADO_LUZ.get())),
+            new Tela("mao_cutelo_acougueiro", () -> naMao(ModItems.CUTELO_ACOUGUEIRO.get())),
+            new Tela("mao_gancho_acougueiro", () -> naMao(ModItems.GANCHO_ACOUGUEIRO.get())),
+            new Tela("mao_elo", () -> naMao(ModItems.ELO_MALDITO.get())),
             new Tela("livro_exilado", () -> GuiaScreen.abrir(8, 0)),
             new Tela("livro_curandeiro", () -> GuiaScreen.abrir(8, 4)),
             new Tela("livro_campeao_exilado", () -> GuiaScreen.abrir(8, 5)),
@@ -186,9 +189,6 @@ public final class CapturasCliente {
             new Tela("livro_arena", () -> GuiaScreen.abrir(9, 0)),
             new Tela("livro_pudge", () -> GuiaScreen.abrir(9, 1)),
             new Tela("carta_pudge", () -> CartaScreen.abrir(Cartas.item(TipoCarta.PUDGE, NivelCarta.BOSS))),
-            new Tela("mao_cutelo_acougueiro", () -> naMao(ModItems.CUTELO_ACOUGUEIRO.get())),
-            new Tela("mao_gancho_acougueiro", () -> naMao(ModItems.GANCHO_ACOUGUEIRO.get())),
-            new Tela("mao_elo", () -> naMao(ModItems.ELO_MALDITO.get())),
             new Tela("portal_apagado", () -> {
                 Minecraft.getInstance().setScreen(null);
                 servidor(p -> portal(p, false));
@@ -244,7 +244,7 @@ public final class CapturasCliente {
 
     /** Toca o selo de verdade, com o Emblema na mao. */
     private static void acordarPudge(ServerPlayer p) {
-        naArena(p, 9, 4, -10, 140, 12);
+        naArena(p, 5, 3, -12, 150, 6);
         p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
         p.getInventory().clearContent();
         p.displayClientMessage(com.povosdomundo.portal.Chamado.tocar(p.serverLevel(), 1, p, new ItemStack(ModItems.EMBLEMA_GOBLIN.get())), true);
@@ -256,7 +256,7 @@ public final class CapturasCliente {
         ServerLevel level = p.serverLevel();
         BlockPos c = com.povosdomundo.portal.Arena.CENTRO;
         if (rival == null) {
-            naArena(p, 19, 7, -6, 90, 18);
+            naArena(p, 10, 5, -2, 132, 16);
             rival = ModEntities.WARRIORS.get(com.povosdomundo.entity.WarriorType.ORC_BERSERKER).get().create(level);
             rival.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000.0D);
             rival.setHealth(1000.0F);
@@ -279,7 +279,7 @@ public final class CapturasCliente {
         ItemStack gancho = new ItemStack(ModItems.GANCHO_ACOUGUEIRO.get());
         p.getInventory().selected = 0;
         p.getInventory().setItem(0, gancho);
-        level.getServer().tell(new net.minecraft.server.TickTask(level.getServer().getTickCount() + 8, () -> gancho.use(level, p, net.minecraft.world.InteractionHand.MAIN_HAND)));
+        gancho.use(level, p, net.minecraft.world.InteractionHand.MAIN_HAND);
     }
 
     /** O gancho passa rapido demais para as fotos marcadas: fotografa quando ele aparece. */
@@ -287,7 +287,7 @@ public final class CapturasCliente {
         for (var e : mc.level.entitiesForRendering()) {
             if (!(e instanceof com.povosdomundo.entity.boss.Gancho g) || g.tickCount != 6 && g.tickCount != 14) continue;
             if (g.tickCount == 6) ganchos++;
-            if (ganchos <= 3 || g.getOwner() == mc.player) foto("gancho_" + ganchos + "_" + g.tickCount);
+            if (ganchos <= 4 || g.getOwner() == mc.player) foto("gancho_" + ganchos + "_" + g.tickCount);
         }
     }
 

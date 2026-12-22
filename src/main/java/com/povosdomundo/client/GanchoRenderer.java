@@ -5,6 +5,7 @@ import com.povosdomundo.ModItems;
 import com.povosdomundo.PovosDoMundo;
 import com.povosdomundo.entity.boss.Gancho;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -43,16 +44,17 @@ public class GanchoRenderer extends EntityRenderer<Gancho> {
         boolean grande = !(dono instanceof net.minecraft.world.entity.player.Player);
         Quaternionf direcao = new Quaternionf().rotationTo(new Vector3f(0.0F, 1.0F, 0.0F), linha.normalize().toVector3f());
         Minecraft mc = Minecraft.getInstance();
+        luz = LightTexture.pack(Math.max(LightTexture.block(luz), 11), LightTexture.sky(luz));      // da para ver vindo, mesmo na noite da arena
 
         pose.pushPose();
         pose.mulPose(direcao);
-        float t = grande ? 1.5F : 0.9F;
+        float t = grande ? 2.6F : 1.1F;
         pose.scale(t, t, t);
         pose.translate(0.0F, 0.3F, 0.0F);      // a argola do gancho fica no fim da corrente
         mc.getItemRenderer().render(arma, ItemDisplayContext.NONE, false, pose, buffer, luz, OverlayTexture.NO_OVERLAY, mc.getModelManager().getModel(PONTA));
         pose.popPose();
 
-        float elo = grande ? ELO * 1.5F : ELO;
+        float elo = grande ? ELO * 2.2F : ELO;
         pose.pushPose();
         pose.translate(-linha.x, -linha.y, -linha.z);
         pose.mulPose(direcao);
