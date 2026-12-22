@@ -983,7 +983,7 @@ public class PovosGameTests {
         var inicio = estrutura.generate(level.registryAccess(), gerador, gerador.getBiomeSource(), level.getChunkSource().randomState(), level.getStructureManager(), level.getSeed(), origem, 0, level, b -> true);
         igual(h, inicio.isValid(), true, "acampamento gerado");
         var area = inicio.getBoundingBox();
-        BlockPos dentro = new BlockPos(cx, Math.min(area.maxY(), area.minY() + 5), cz);
+        BlockPos dentro = new BlockPos(cx, Math.max(level.getMinBuildHeight() + 4, area.minY() + 5), cz);      // no mundo plano o acampamento comeca abaixo do fundo
         igual(h, area.isInside(dentro), true, "o centro fica dentro da cidade");
         var chunk = level.getChunk(origem.x, origem.z);
         chunk.setStartForStructure(estrutura, inicio);
@@ -991,10 +991,8 @@ public class PovosGameTests {
 
         var p = aventureiro(level);
         p.moveTo(dentro.getX() + 0.5D, dentro.getY(), dentro.getZ() + 0.5D, 0.0F, 0.0F);
-        String diz = "area " + area + " dentro " + dentro + " jogador " + p.getX() + "," + p.getY() + "," + p.getZ() + " carregado " + level.isLoaded(dentro) + " mundo " + (p.serverLevel() == level)
-                + " direto " + Lugar.em(level, dentro) + " inicios " + level.structureManager().startsForStructure(net.minecraft.core.SectionPos.of(dentro), estrutura).size();
         Lugar chegou = Chegada.conferir(p);
-        igual(h, chegou != null && chegou.tipo() == Lugar.Tipo.ORC && chegou.nome() == Lugar.nome(level.getSeed(), origem), true, "chegou ao acampamento: " + chegou + " " + diz);
+        igual(h, chegou != null && chegou.tipo() == Lugar.Tipo.ORC && chegou.nome() == Lugar.nome(level.getSeed(), origem), true, "chegou ao acampamento: " + chegou);
         igual(h, Chegada.conferir(p) == null, true, "nao repete enquanto esta la");
         p.moveTo(area.maxX() + 10.0D, dentro.getY(), cz, 0.0F, 0.0F);
         igual(h, Chegada.conferir(p) == null, true, "na beirada nada muda");
