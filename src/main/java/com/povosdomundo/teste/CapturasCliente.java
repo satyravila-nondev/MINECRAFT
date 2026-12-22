@@ -316,13 +316,15 @@ public final class CapturasCliente {
         ServerLevel level = p.serverLevel();
         BlockPos c = com.povosdomundo.portal.Arena.CENTRO;
         if (rival == null) {
-            if (boss instanceof com.povosdomundo.entity.boss.Axe) naArena(p, 10, 3, 7, 148, 10);
-            else naArena(p, 10, 5, -2, 132, 16);
+            naArena(p, 10, 5, -2, 132, 16);
             rival = ModEntities.WARRIORS.get(com.povosdomundo.entity.WarriorType.ORC_BERSERKER).get().create(level);
             rival.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000.0D);
             rival.setHealth(1000.0F);
             rival.moveTo(c.getX() + 0.5D, c.getY() + 1.0D, c.getZ() + 1.5D, 180.0F, 0.0F);
             level.addFreshEntity(rival);
+        }
+        if (boss instanceof com.povosdomundo.entity.boss.Axe) {      // a luta anda pela praca: a camera vai junto
+            p.teleportTo(level, boss.getX() - 1.0D, boss.getY() + 2.6D, boss.getZ() + 8.0D, 187.0F, 9.0F);
         }
         rival.setTarget(boss);
         boss.setTarget(rival);
