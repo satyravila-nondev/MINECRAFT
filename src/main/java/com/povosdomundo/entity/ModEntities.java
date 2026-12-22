@@ -10,6 +10,9 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
+import java.util.EnumMap;
+import java.util.Map;
+
 @Mod.EventBusSubscriber(modid = PovosDoMundo.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class ModEntities {
 
@@ -22,6 +25,19 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<RaceVillager>> LIZARDFOLK = register("lizardfolk", Race.LIZARDFOLK, 0.7F, 1.95F);
     public static final RegistryObject<EntityType<RaceVillager>> ANAO = register("anao", Race.ANAO, 0.7F, 1.45F);
     public static final RegistryObject<EntityType<RaceVillager>> ELFO = register("elfo", Race.ELFO, 0.55F, 1.95F);
+
+    // guerreiros: um tipo de entidade por classe (WarriorType, gerado por tools/arte)
+    public static final Map<WarriorType, RegistryObject<EntityType<RaceWarrior>>> WARRIORS = new EnumMap<>(WarriorType.class);
+
+    static {
+        for (WarriorType w : WarriorType.values()) {
+            WARRIORS.put(w, ENTITIES.register(w.id, () -> EntityType.Builder.<RaceWarrior>of(
+                            (type, level) -> new RaceWarrior(type, level, w), MobCategory.CREATURE)
+                    .sized(w.width, w.height)
+                    .clientTrackingRange(10)
+                    .build(w.id)));
+        }
+    }
 
     private static RegistryObject<EntityType<RaceVillager>> register(String name, Race race, float width, float height) {
         return ENTITIES.register(name, () -> EntityType.Builder.<RaceVillager>of(
@@ -38,6 +54,9 @@ public final class ModEntities {
         event.put(LIZARDFOLK.get(), RaceVillager.createAttributes().build());
         event.put(ANAO.get(), RaceVillager.createAttributes().build());
         event.put(ELFO.get(), RaceVillager.createAttributes().build());
+        for (WarriorType w : WarriorType.values()) {
+            event.put(WARRIORS.get(w).get(), RaceWarrior.createAttributes(w).build());
+        }
     }
 
     private ModEntities() {}

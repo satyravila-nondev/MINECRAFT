@@ -24,6 +24,7 @@ import sprites_2d as S2                                   # noqa: E402
 import entidades as EN                                    # noqa: E402
 import estruturas as ES                                   # noqa: E402
 import mobs as MB                                         # noqa: E402
+import classes as CL                                      # noqa: E402
 import casas_elficas as CE                                # noqa: E402
 import blocos_previa as BP                                # noqa: E402
 
@@ -120,9 +121,21 @@ def gerar():
         if os.path.exists(old):
             os.remove(old)
         mobs.append(mob)
+    warriors = []
+    for spec in CL.WARRIORS:
+        mob = spec.build()
+        mob.allocate()
+        mob.texs = []
+        for v in range(len(mob.palettes)):
+            img = mob.texture(v)
+            save_png(img, os.path.join(ENTITY_TEX, f'{mob.name}_{v}.png'))
+            mob.texs.append(img)
+        warriors.append(mob)
+    write_warriors(warriors)
+    mobs = mobs + warriors
     with open(os.path.join(JAVA_MODELS, 'GeneratedModels.java'), 'w') as fp:
         fp.write(EN.java_file(mobs, armors))
-    out['armor3d'], out['mobs'] = armors, mobs
+    out['armor3d'], out['mobs'], out['warriors'] = armors, mobs[:5], warriors
 
     # ---------- Estruturas (casas elficas) ----------
     data = os.path.join(ROOT, 'src/main/resources/data/povosdomundo')
@@ -133,6 +146,61 @@ def gerar():
         out['casas'].append(b)
     ES.worldgen_files(data)
     return out
+
+
+def write_warriors(warriors):
+    """Gera entity/WarriorType.java, nomes (pt/en) e modelos dos ovos."""
+    rows = []
+    for m in warriors:
+        w = m.spec
+        sx = m.scale[0]
+        rows.append(f'    {w.id.upper()}("{w.id}", Race.{w.race.upper()}, {float(w.health)}D, {float(w.damage)}D, {w.speed}D, '
+                    f'{float(w.armor)}D, {m.hitbox[0]}F, {m.hitbox[1]}F, {sx}F, 0x{w.egg[0]:06X}, 0x{w.egg[1]:06X})')
+    java = '''package com.povosdomundo.entity;
+
+// ARQUIVO GERADO por tools/arte/gerar_arte.py (fichas em tools/arte/classes.py)
+
+/** Classes de guerreiros: atributos, tamanho e cores do ovo. */
+public enum WarriorType {
+''' + ',\n'.join(rows) + ''';
+
+    public final String id;
+    public final Race race;
+    public final double health, damage, speed, armor;
+    public final float width, height, scale;
+    public final int eggBase, eggSpots;
+
+    WarriorType(String id, Race race, double health, double damage, double speed, double armor,
+                float width, float height, float scale, int eggBase, int eggSpots) {
+        this.id = id;
+        this.race = race;
+        this.health = health;
+        this.damage = damage;
+        this.speed = speed;
+        this.armor = armor;
+        this.width = width;
+        this.height = height;
+        this.scale = scale;
+        this.eggBase = eggBase;
+        this.eggSpots = eggSpots;
+    }
+}
+'''
+    with open(os.path.join(ROOT, 'src/main/java/com/povosdomundo/entity/WarriorType.java'), 'w') as fp:
+        fp.write(java)
+    for lang, attr in (('pt_br', 'pt'), ('en_us', 'en')):
+        p = os.path.join(ASSETS, 'lang', lang + '.json')
+        d = json.load(open(p, encoding='utf-8'))
+        for m in warriors:
+            w = m.spec
+            name = getattr(w, attr)
+            d[f'entity.povosdomundo.{w.id}'] = name
+            d[f'item.povosdomundo.ovo_{w.id}'] = f'Ovo Gerador de {name}' if lang == 'pt_br' else f'{name} Spawn Egg'
+            d[f'tooltip.povosdomundo.ovo_{w.id}'] = w.desc if lang == 'pt_br' else 'Defends its people.'
+        with open(p, 'w', encoding='utf-8') as fp:
+            json.dump(d, fp, ensure_ascii=False, indent=2)
+    for m in warriors:
+        write_json(os.path.join(MODELS, f'ovo_{m.name}.json'), {"parent": "minecraft:item/template_spawn_egg"})
 
 
 def save_png(img, path):

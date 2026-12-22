@@ -410,7 +410,14 @@ def java_file(mobs, armors):
     for m in mobs:
         if hasattr(m, 'java_variants'):
             out.append(m.java_variants())
+            out.append(m.java_anim())
     out.append('')
+    real = [m for m in mobs if hasattr(m, 'java_variants')]
+    for fn, suffix, typ in (('layer', '', 'ModelLayerLocation'), ('variants', '_VARIANTS', 'String[][]'), ('anim', '_ANIM', 'String[][]')):
+        out += [f'    public static {typ} {fn}(String id) {{', '        return switch (id) {']
+        for m in real:
+            out.append(f'            case "{m.name}" -> {m.name.upper()}{suffix};')
+        out += ['            default -> throw new IllegalArgumentException("Mob sem modelo: " + id);', '        };', '    }', '']
     for m in mobs + armors:
         out.append(m.java_method())
         out.append('')

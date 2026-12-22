@@ -3,6 +3,7 @@ package com.povosdomundo;
 import com.povosdomundo.item.ElvenBowItem;
 import com.povosdomundo.item.GoblinShieldItem;
 import com.povosdomundo.entity.ModEntities;
+import com.povosdomundo.entity.WarriorType;
 import com.povosdomundo.item.LizardSpearItem;
 import com.povosdomundo.item.RaceArmorItem;
 import net.minecraft.world.item.ArmorItem;
@@ -76,6 +77,14 @@ public final class ModItems {
             () -> new ForgeSpawnEggItem(ModEntities.ANAO, 0xA23032, 0xA2441E, new Item.Properties()));
     public static final RegistryObject<Item> OVO_ELFO = ITEMS.register("ovo_elfo",
             () -> new ForgeSpawnEggItem(ModEntities.ELFO, 0x50925E, 0xDCD2A8, new Item.Properties()));
+
+    // Ovos dos guerreiros (um por classe)
+    static {
+        for (WarriorType w : WarriorType.values()) {
+            ITEMS.register("ovo_" + w.id, () -> new ForgeSpawnEggItem(ModEntities.WARRIORS.get(w), w.eggBase, w.eggSpots,
+                    new Item.Properties()));
+        }
+    }
 
     private static RegistryObject<Item> emblem(String name) {
         return ITEMS.register(name, () -> new Item(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));

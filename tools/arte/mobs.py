@@ -113,6 +113,27 @@ class Mob:
         L += [f'        return LayerDefinition.create(mesh, {TEX}, {TEX});', '    }']
         return '\n'.join(L)
 
+    def anim_parts(self):
+        """Partes animadas: cauda balanca, orelhas mexem, capa/cabelo esvoacam."""
+        out = []
+        for c in self.cubes:
+            n = c.name
+            if n.startswith('cauda'):
+                kind = 'tail'
+            elif n.startswith('orelha'):
+                kind = 'ear'
+            elif n.startswith(('capa', 'cabelo_tras', 'manto_costas', 'tanga')):
+                kind = 'cape'
+            else:
+                continue
+            side = -1 if '_esq' in n else 1
+            out.append((c.part, c.java_name, kind, side))
+        return out
+
+    def java_anim(self):
+        items = ', '.join(f'{{"{p}", "{n}", "{k}", "{s}"}}' for p, n, k, s in self.anim_parts())
+        return f'    public static final String[][] {self.name.upper()}_ANIM = {{{items}}};'
+
     def java_variants(self):
         items = ', '.join(f'{{"{c.part}", "{c.java_name}", "{c.variant}"}}' for c in self.cubes if c.variant is not None)
         return f'    public static final String[][] {self.name.upper()}_VARIANTS = {{{items}}};'

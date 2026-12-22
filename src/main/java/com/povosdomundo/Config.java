@@ -32,6 +32,9 @@ public final class Config {
     public static final ForgeConfigSpec.DoubleValue AXE_ARMOR_PIERCE_MAX;
     public static final ForgeConfigSpec.IntValue BOW_PIERCE_LEVEL;
 
+    // Guerreiros
+    public static final ForgeConfigSpec.BooleanValue WARRIORS_ATTACK_PLAYERS;
+
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
 
@@ -74,6 +77,11 @@ public final class Config {
                 .defineInRange("machado_perfuracao_max", 3.0, 0.0, 20.0);
         BOW_PIERCE_LEVEL = b.comment("Arco elfico: quantos inimigos extras a flecha atravessa")
                 .defineInRange("arco_perfuracao", 2, 0, 10);
+        b.pop();
+
+        b.push("guerreiros");
+        WARRIORS_ATTACK_PLAYERS = b.comment("Se true, os guerreiros das racas atacam jogadores. Padrao: so defendem e revidam")
+                .define("guerreiros_atacam_jogador", false);
         b.pop();
 
         SPEC = b.build();
