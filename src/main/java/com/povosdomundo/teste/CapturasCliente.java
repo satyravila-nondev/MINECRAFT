@@ -133,7 +133,10 @@ public final class CapturasCliente {
             new Tela("carta_arqueiro_ossudo", () -> CartaScreen.abrir(Cartas.item(TipoCarta.MORTO_ARQUEIRO, NivelCarta.LENDARIA))),
             new Tela("carta_necromante", () -> CartaScreen.abrir(Cartas.item(TipoCarta.MORTO_NECROMANTE, NivelCarta.LENDARIA))),
             new Tela("carta_campeao_morto", () -> CartaScreen.abrir(Cartas.item(TipoCarta.CAMPEAO_MORTO, NivelCarta.CAMPEAO))),
-            new Tela("cripta_0", () -> servidor(CapturasCliente::cripta)),
+            new Tela("cripta_0", () -> {
+                Minecraft.getInstance().setScreen(null);
+                servidor(CapturasCliente::cripta);
+            }),
             new Tela("cripta_1", () -> { }),
             new Tela("cripta_2", () -> { }),
             new Tela("cripta_fora", () -> servidor(p -> naCripta(p, 36, 9, 8, -10, 22, false))),
@@ -149,7 +152,10 @@ public final class CapturasCliente {
             new Tela("cripta_trono", () -> servidor(p -> naCripta(p, 15, -19, 53, 180, 10, true))),
             new Tela("cripta_trono_real", () -> servidor(p -> naCripta(p, 15, -20, 53, 180, 8, false))),
             new Tela("cripta_rei", () -> servidor(p -> naCripta(p, 15, -21, 40, 180, -4, true))),
-            new Tela("nave_0", () -> servidor(CapturasCliente::nave)),
+            new Tela("nave_0", () -> {
+                Minecraft.getInstance().setScreen(null);
+                servidor(CapturasCliente::nave);
+            }),
             new Tela("nave_1", () -> { }),
             new Tela("nave_2", () -> { }),
             new Tela("nave_frente", () -> servidor(p -> naCripta(p, 30, 4, -8, 0, 4, false))),
