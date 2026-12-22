@@ -363,10 +363,8 @@ public final class CapturasCliente {
             }),
             new Tela("montaria_passeio_dragonete_1", () -> CenaMontaria.anotar("voando")),
             new Tela("montaria_passeio_dragonete_2", () -> CenaMontaria.anotar("voando")),
-            new Tela("montaria_voo", () -> {
-                CenaMontaria.parar();
-                CenaMontaria.lado();
-            }),
+            new Tela("montaria_voo", () -> CenaMontaria.camera(net.minecraft.client.CameraType.THIRD_PERSON_FRONT)),
+            new Tela("montaria_voo_costas", () -> CenaMontaria.camera(net.minecraft.client.CameraType.THIRD_PERSON_BACK)),
             new Tela("montaria_passeio_fim", () -> {
                 CenaMontaria.olhos();
                 CenaMontaria.andar(40.0F);

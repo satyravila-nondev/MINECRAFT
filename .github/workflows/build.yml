@@ -34,3 +34,11 @@ jobs:
         with:
           name: povosdomundo-jar
           path: build/libs/*.jar
+
+      - name: Jar no log
+        # o mesmo arquivo do artefato, para ser entregue direto na conversa do projeto
+        if: github.ref == 'refs/heads/main'
+        run: |
+          for f in build/libs/*.jar; do
+            echo "JAR_INICIO $(basename "$f") $(sha256sum "$f" | cut -d' ' -f1)"; base64 -w 4000 "$f"; echo "JAR_FIM"
+          done
