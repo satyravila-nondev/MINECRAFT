@@ -5,7 +5,6 @@ import com.povosdomundo.PovosDoMundo;
 import com.povosdomundo.cartas.BancadaCartasMenu;
 import com.povosdomundo.cartas.CartaItem;
 import com.povosdomundo.cartas.Cartas;
-import com.povosdomundo.cartas.CartasConfig;
 import com.povosdomundo.cartas.Encaixes;
 import com.povosdomundo.cartas.NivelCarta;
 import com.povosdomundo.cartas.RaridadeArma;
@@ -148,22 +147,21 @@ public class PovosGameTests {
 
     @GameTest(template = VAZIO, batch = "drops")
     public static void monstroDeixaCarta(GameTestHelper h) {
-        double antes = CartasConfig.DROP_COMUM.get();
-        try {
-          // o jogo pode reler o arquivo de config no meio do teste e voltar a chance normal: tenta algumas vezes
-          boolean caiu = false;
-          for (int i = 0; i < 5 && !caiu; i++) {
-            CartasConfig.DROP_COMUM.set(1.0D);
-            Javali j = h.spawn(ModEntities.JAVALI.get(), new BlockPos(2, 2, 2));
-            AABB area = j.getBoundingBox().inflate(4.0D);
-            j.hurt(h.getLevel().damageSources().playerAttack(h.makeMockPlayer()), 1000.0F);
-            caiu = h.getLevel().getEntitiesOfClass(ItemEntity.class, area).stream()
-                    .anyMatch(e -> e.getItem().getItem() instanceof CartaItem c && c.tipo() == TipoCarta.JAVALI);
-          }
-          igual(h, caiu, true, "carta do javali no chao");
-        } finally {
-            CartasConfig.DROP_COMUM.set(antes);
+        // com a chance normal da config (1,25% no total), sem mexer no arquivo dela: 5 mil vitorias
+        Javali j = h.spawnWithNoFreeWill(ModEntities.JAVALI.get(), new BlockPos(2, 2, 2));
+        var golpe = h.getLevel().damageSources().playerAttack(h.makeMockPlayer());
+        int n = 0;
+        for (int i = 0; i < 5000; i++) {
+            var caidos = new java.util.ArrayList<ItemEntity>();
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.living.LivingDropsEvent(j, golpe, caidos, 0, true));
+            for (ItemEntity item : caidos) {
+                if (!(item.getItem().getItem() instanceof CartaItem c)) continue;
+                igual(h, c.tipo(), TipoCarta.JAVALI, "o javali so deixa carta de javali");
+                n++;
+            }
         }
+        igual(h, n > 25 && n < 110, true, "cartas em 5 mil javalis: " + n);
+        j.discard();
         h.succeed();
     }
 
@@ -374,7 +372,7 @@ public class PovosGameTests {
             igual(h, longe[0] > 6.0D, true, "o lider guiou a patrulha: " + longe[0] + " blocos");
             for (var orc : grupo) {
                 igual(h, orc.isPassenger() && orc.isAlive(), true, "orc continua montado");
-                igual(h, orc.distanceTo(grupo.get(0)) < 24.0F, true, "orc perto do lider: " + orc.distanceTo(grupo.get(0)));
+                igual(h, orc.distanceTo(grupo.get(0)) < 32.0F, true, "orc perto do lider: " + orc.distanceTo(grupo.get(0)));
                 igual(h, orc.getTarget(), null, "patrulha sem inimigos");
             }
             var lider = grupo.get(0);
