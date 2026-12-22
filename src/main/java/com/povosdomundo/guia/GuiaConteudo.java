@@ -74,7 +74,7 @@ public final class GuiaConteudo {
         List<Capitulo> livro = new ArrayList<>();
         livro.add(new Capitulo("comeco", "minecraft:writable_book", List.of(
                 texto("pacto", "minecraft:writable_book"), texto("jornada", "minecraft:filled_map"),
-                texto("cidades", "minecraft:bell"), texto("set", MOD + "peitoral_anao"), texto("portal", "minecraft:crying_obsidian"), texto("arena", MOD + "pedra_runica_exilado"))));
+                texto("cidades", "minecraft:bell"), texto("set", MOD + "peitoral_anao"), texto("portal", "minecraft:crying_obsidian"))));
         for (Race r : Race.values()) {
             String raca = r.name().toLowerCase(Locale.ROOT);
             List<Pagina> paginas = new ArrayList<>();
@@ -86,11 +86,13 @@ public final class GuiaConteudo {
             paginas.add(criatura("campeao_" + raca));
             livro.add(new Capitulo(raca, MOD + "emblema_" + raca, paginas));
         }
+        livro.add(new Capitulo("arena", MOD + "pedra_runica_exilado", List.of(texto("arena", MOD + "pedra_runica_exilado"), criatura("pudge"))));
         String carta = MOD + Cartas.nome(TipoCarta.TROLL, NivelCarta.LENDARIA);
         livro.add(new Capitulo("cartas", carta, List.of(
                 texto("cartas", carta), texto("encaixes", MOD + "espada_elfica"), texto("bancada", MOD + "bancada_cartas"),
                 texto("atributos_arma", MOD + "machado_anao"), texto("atributos_peca", MOD + "escudo_goblin"),
-                texto("cartas_campeao", MOD + Cartas.nome(TipoCarta.CAMPEAO_ANAO, NivelCarta.CAMPEAO)))));
+                texto("cartas_campeao", MOD + Cartas.nome(TipoCarta.CAMPEAO_ANAO, NivelCarta.CAMPEAO)),
+                texto("cartas_boss", MOD + Cartas.nome(TipoCarta.PUDGE, NivelCarta.BOSS)))));
         return livro;
     }
 

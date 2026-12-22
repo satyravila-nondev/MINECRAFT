@@ -35,7 +35,7 @@ public class GuiaScreen extends Screen {
     private static final ResourceLocation LIVRO = new ResourceLocation(PovosDoMundo.MOD_ID, "textures/gui/livro_dos_povos.png");
     private static final int L = 292, A = 190;                       // tamanho do livro
     private static final int ESQ = 16, DIR = 156, LARG = 120;        // margens e largura de cada pagina
-    private static final int LISTA_Y = 34, LINHA = 17, LINHA_INDICE = 14;
+    private static final int LISTA_Y = 34, LINHA = 17, LINHA_INDICE = 13;
     private static final int TEXTO_Y1 = 164;
     private static final float LETRA = 0.75F;
     private static final int TINTA = 0xFF3A2A1C, FRACO = 0xFF8A7458, TITULO = 0xFF7A2E1E, REALCE = 0x30A06020;
@@ -215,7 +215,7 @@ public class GuiaScreen extends Screen {
         ajustado(g, Component.translatable(GuiaConteudo.TXT + "ataque", CriaturaNaTela.atributo(criatura, Attributes.ATTACK_DAMAGE)), cx, y0 + 10, larg, TINTA, LETRA);
         ajustado(g, Component.translatable(GuiaConteudo.TXT + "defesa", CriaturaNaTela.atributo(criatura, Attributes.ARMOR)), cx, y0 + 19, larg, TINTA, LETRA);
         if (tipo == null) return;
-        CartaItem carta = Cartas.item(tipo, tipo.campeao() ? NivelCarta.CAMPEAO : NivelCarta.COMUM);
+        CartaItem carta = Cartas.item(tipo, tipo.campeao() ? tipo.nivelUnico() : NivelCarta.COMUM);
         g.renderItem(new ItemStack(carta), cx - 2, y0 + 30);
         Component nome = tipo.campeao() ? Component.translatable(GuiaConteudo.TXT + "carta_unica")
                 : Component.translatable("carta.povosdomundo.nome_atributo." + tipo.atributo.id());

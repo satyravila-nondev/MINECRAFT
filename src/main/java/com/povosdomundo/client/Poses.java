@@ -30,6 +30,9 @@ final class Poses {
     private static final float[] G_ARREMESSO = p(0.05, -0.20, 0, -1.60, 0.10, 0.25, -0.90, 0.10, -0.15, 0, -0.15, 0.15);
     private static final float[] G_MAOS = p(0.20, 0.00, 0, -0.70, -0.25, 0.25, -0.70, 0.25, -0.25, -0.12, 0.12, -0.12);
 
+    /** Cutelo erguido na direita e o gancho pendurado na esquerda. */
+    private static final float[] G_ACOUGUE = p(0.08, 0.20, 0, -1.05, -0.10, 0.25, -0.40, 0.10, -0.25, -0.05, 0.14, -0.14);
+
     // ------------------------------------------------------------------ golpes
     /** Corte de cima para baixo e corte na horizontal, alternados. */
     private static final Movimento[] ESPADA = {
@@ -89,6 +92,24 @@ final class Poses {
                     p(0.40, 0.55, 0, -1.20, 0.10, 0.35, -0.65, 0.20, 0, -0.20, 0.35, -0.40),
                     p(0.36, 0.60, 0, -1.10, 0.10, 0.35, -0.40, 0.30, 0, -0.20, 0.32, -0.36))};
 
+    /** Cutelada de cima para baixo e de lado, com o peso do corpo. */
+    private static final Movimento[] ACOUGUE = {
+            mov(G_ACOUGUE, new float[]{0.26F, 0.46F, 0.66F},
+                    p(-0.22, 0.55, 0, -2.90, 0.05, 0.10, -0.20, 0.10, -0.45, 0.10, 0.22, -0.22),
+                    p(0.48, -0.45, 0, -0.70, -0.30, 0, 0.45, 0.10, -0.35, -0.25, -0.30, 0.30),
+                    p(0.46, -0.52, 0, -0.55, -0.35, 0, 0.45, 0.10, -0.35, -0.25, -0.26, 0.26)),
+            mov(G_ACOUGUE, new float[]{0.28F, 0.52F, 0.70F},
+                    p(0.05, 0.95, 0, -1.40, 0.30, -1.00, -0.30, 0.20, -0.30, 0, 0.28, -0.28),
+                    p(0.20, -0.90, 0, -1.35, -0.30, -0.95, 0.30, 0.00, -0.50, -0.05, -0.28, 0.28),
+                    p(0.20, -1.05, 0, -1.25, -0.35, -0.90, 0.35, 0.00, -0.45, -0.05, -0.26, 0.26))};
+
+    /** Gancho do Pudge: leva o braco esquerdo para tras, gira por cima e lanca na metade do tempo. */
+    private static final Movimento LANCAR_GANCHO = mov(G_ACOUGUE, new float[]{0.18F, 0.40F, 0.52F, 0.80F},
+            p(-0.05, -0.75, 0, -0.85, -0.10, 0.30, 0.95, 0.10, -0.40, 0, -0.25, 0.25),
+            p(-0.22, -0.60, 0, -0.90, -0.10, 0.35, -3.00, 0.10, -0.25, 0.05, -0.20, 0.20),
+            p(0.30, 0.65, 0, -0.40, -0.10, 0.45, -1.45, 0.15, 0, -0.20, 0.35, -0.35),
+            p(0.24, 0.55, 0, -0.45, -0.10, 0.45, -1.50, 0.15, 0, -0.15, 0.32, -0.32));
+
     /** Troll e Ent: gancho de direita e gancho de esquerda. */
     private static final Movimento[] MAOS = {
             mov(G_MAOS, new float[]{0.24F, 0.46F, 0.66F},
@@ -115,6 +136,7 @@ final class Poses {
             case LANCA -> G_LANCA;
             case CAJADO -> G_CAJADO;
             case ARREMESSO -> G_ARREMESSO;
+            case ACOUGUE -> G_ACOUGUE;
             default -> G_MAOS;
         };
     }
@@ -127,12 +149,14 @@ final class Poses {
             case LANCA -> LANCA;
             case CAJADO -> CAJADO;
             case ARREMESSO -> ARREMESSO;
+            case ACOUGUE -> ACOUGUE;
             default -> MAOS;
         };
         return em(opcoes[Math.floorMod(numero, opcoes.length)], fase);
     }
 
     static float[] especial(Golpe g, float[] guarda, float fase) {
+        if (g == Golpe.ACOUGUE) return em(LANCAR_GANCHO, fase);
         float[] impacto = g == Golpe.PESADA ? ARMA_NO_CHAO : NO_CHAO;
         return em(mov(guarda, new float[]{0.28F, 0.42F, 0.50F, 0.74F}, BRACOS_NO_ALTO, BRACOS_NO_ALTO, impacto, impacto), fase);
     }

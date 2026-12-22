@@ -1,7 +1,7 @@
 package com.povosdomundo.portal;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -32,15 +32,10 @@ public class SeloPortaoBlock extends Block {
         b.add(NUMERO, MARCA);
     }
 
-    /** Aviso que o selo da a quem ja venceu esta quantidade de portoes. */
-    public static Component aviso(int numero, int vencidos) {
-        return Component.translatable("arena.povosdomundo." + (numero <= vencidos + 1 ? "adormecido" : "trancado"), numero);
-    }
-
     @Override
     public InteractionResult use(BlockState estado, Level mundo, BlockPos pos, Player jogador, InteractionHand mao, BlockHitResult alvo) {
-        if (!mundo.isClientSide) {
-            jogador.displayClientMessage(aviso(estado.getValue(NUMERO), Arena.vencidos(jogador)), true);
+        if (mundo instanceof ServerLevel arena) {
+            jogador.displayClientMessage(Chamado.tocar(arena, estado.getValue(NUMERO), jogador, jogador.getItemInHand(mao)), true);
             mundo.playSound(null, pos, SoundEvents.RESPAWN_ANCHOR_AMBIENT, SoundSource.BLOCKS, 0.8F, 0.6F + 0.1F * estado.getValue(NUMERO));
         }
         return InteractionResult.sidedSuccess(mundo.isClientSide);

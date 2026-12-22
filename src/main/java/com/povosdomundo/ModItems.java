@@ -1,6 +1,7 @@
 package com.povosdomundo;
 
 import com.povosdomundo.item.ElvenBowItem;
+import com.povosdomundo.item.GanchoItem;
 import com.povosdomundo.item.GoblinShieldItem;
 import com.povosdomundo.entity.ModEntities;
 import com.povosdomundo.entity.WarriorType;
@@ -112,6 +113,15 @@ public final class ModItems {
     public static final RegistryObject<Item> ARCO_PRISMA = bow("arco_prisma", 750);
     public static final RegistryObject<Item> CAJADO_LUZ = sword("cajado_luz", ModTiers.EXILADO, 4, -2.4F);
 
+    // ---------- Bosses da arena: material e armas ----------
+    public static final RegistryObject<Item> ELO_MALDITO = ITEMS.register("elo_maldito",
+            () -> new Item(new Item.Properties().rarity(Rarity.RARE).fireResistant()));
+    // Cutelo: dano 14 | velocidade 1.1. Gancho: dano 10 | velocidade 1.4, e o botao direito puxa o alvo
+    public static final RegistryObject<Item> CUTELO_ACOUGUEIRO = ITEMS.register("cutelo_acougueiro",
+            () -> new SwordItem(ModTiers.BOSS, 13, -2.9F, new Item.Properties().fireResistant()));
+    public static final RegistryObject<Item> GANCHO_ACOUGUEIRO = ITEMS.register("gancho_acougueiro",
+            () -> new GanchoItem(ModTiers.BOSS, 9, -2.6F, new Item.Properties().fireResistant()));
+
     /** Arcos com animacao de puxar (registrados em ClientSetup). */
     public static final java.util.List<RegistryObject<Item>> BOWS = java.util.List.of(ARCO_GOBLIN, ZARABATANA, BESTA_ANA, ARCO_ORC, ARCO_OSSOS, ARCO_PRISMA);
 
@@ -162,6 +172,9 @@ public final class ModItems {
             () -> new ForgeSpawnEggItem(ModEntities.TROLL, 0x3E5A8C, 0x4E8A2E, new Item.Properties()));
     public static final RegistryObject<Item> OVO_ENT = ITEMS.register("ovo_ent",
             () -> new ForgeSpawnEggItem(ModEntities.ENT, 0x4A3220, 0x8E5AC8, new Item.Properties()));
+
+    public static final RegistryObject<Item> OVO_PUDGE = ITEMS.register("ovo_pudge",
+            () -> new ForgeSpawnEggItem(ModEntities.PUDGE, 0x878C62, 0x942A34, new Item.Properties()));
 
     public static final RegistryObject<Item> OVO_JAVALI_GUERRA = ITEMS.register("ovo_javali_guerra",
             () -> new ForgeSpawnEggItem(ModEntities.JAVALI_GUERRA, 0x342822, 0xA23032, new Item.Properties()));

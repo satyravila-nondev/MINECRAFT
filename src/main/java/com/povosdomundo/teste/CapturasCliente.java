@@ -59,6 +59,7 @@ public final class CapturasCliente {
         if (t == 20) servidor(p -> p.setGameMode(net.minecraft.world.level.GameType.CREATIVE));     // sobraram monstros dos testes neste mundo
         if (t == 60) servidor(CapturasCliente::abrirBancada);
         if (t == 90) foto("bancada");
+        fotografarGancho(mc);
         int passo = (t - 95) / 25, resto = (t - 95) % 25;
         if (t < 95) return;
         if (passo >= TELAS.size()) {
@@ -101,7 +102,7 @@ public final class CapturasCliente {
             new Tela("livro_cidades", () -> GuiaScreen.abrir(0, 2)),
             new Tela("livro_kobold", () -> GuiaScreen.abrir(2, 5)),
             new Tela("livro_campeao", () -> GuiaScreen.abrir(4, 6)),
-            new Tela("livro_atributos", () -> GuiaScreen.abrir(9, 3)),
+            new Tela("livro_atributos", () -> GuiaScreen.abrir(10, 3)),
             new Tela("livro_jornada", () -> GuiaScreen.abrir(0, 1)),
             new Tela("livro_orc", () -> GuiaScreen.abrir(6, 0)),
             new Tela("livro_javali_guerra", () -> GuiaScreen.abrir(6, 5)),
@@ -136,8 +137,8 @@ public final class CapturasCliente {
             new Tela("acampamento_alto", () -> servidor(p -> camera(p, 0, 46, -52, 0, 42))),
             new Tela("acampamento_arena", () -> servidor(p -> camera(p, 9, 5, -12, 37, 18))),
             new Tela("acampamento_chao", () -> servidor(p -> camera(p, 0, 4, 16, 200, 8))),
-            new Tela("livro_atributos_peca", () -> GuiaScreen.abrir(9, 4)),
-            new Tela("livro_cartas_campeao", () -> GuiaScreen.abrir(9, 5)),
+            new Tela("livro_atributos_peca", () -> GuiaScreen.abrir(10, 4)),
+            new Tela("livro_cartas_campeao", () -> GuiaScreen.abrir(10, 5)),
             new Tela("livro_morto", () -> GuiaScreen.abrir(7, 0)),
             new Tela("livro_necromante", () -> GuiaScreen.abrir(7, 4)),
             new Tela("livro_campeao_morto", () -> GuiaScreen.abrir(7, 5)),
@@ -182,7 +183,12 @@ public final class CapturasCliente {
             new Tela("nave_prisao", () -> servidor(p -> naCripta(p, 42, 3, 20, -50, 8, false))),
             new Tela("nave_oficina", () -> servidor(p -> naCripta(p, 22, 3, 7, 60, 8, false))),
             new Tela("livro_portal", () -> GuiaScreen.abrir(0, 4)),
-            new Tela("livro_arena", () -> GuiaScreen.abrir(0, 5)),
+            new Tela("livro_arena", () -> GuiaScreen.abrir(9, 0)),
+            new Tela("livro_pudge", () -> GuiaScreen.abrir(9, 1)),
+            new Tela("carta_pudge", () -> CartaScreen.abrir(Cartas.item(TipoCarta.PUDGE, NivelCarta.BOSS))),
+            new Tela("mao_cutelo_acougueiro", () -> naMao(ModItems.CUTELO_ACOUGUEIRO.get())),
+            new Tela("mao_gancho_acougueiro", () -> naMao(ModItems.GANCHO_ACOUGUEIRO.get())),
+            new Tela("mao_elo", () -> naMao(ModItems.ELO_MALDITO.get())),
             new Tela("portal_apagado", () -> {
                 Minecraft.getInstance().setScreen(null);
                 servidor(p -> portal(p, false));
@@ -200,12 +206,90 @@ public final class CapturasCliente {
             new Tela("arena_p5", () -> servidor(p -> naArena(p, -18, 3, -6, 108, -8))),
             new Tela("arena_volta", () -> servidor(p -> naArena(p, 1, 2, 17, 0, -2))),
             new Tela("arena_baixo", () -> servidor(p -> naArena(p, 50, -14, -50, 45, -14))),
+            new Tela("pudge_acorda", () -> servidor(CapturasCliente::acordarPudge)),
+            new Tela("pudge_acordou", () -> { }),
+            new Tela("pudge_perto", () -> servidor(p -> naArena(p, 0, 2, -14, 180, -2))),
+            new Tela("pudge_luta_0", () -> servidor(CapturasCliente::rival)),
+            new Tela("pudge_luta_1", () -> servidor(CapturasCliente::rival)),
+            new Tela("pudge_luta_2", () -> servidor(CapturasCliente::rival)),
+            new Tela("pudge_luta_3", () -> servidor(CapturasCliente::rival)),
+            new Tela("pudge_luta_4", () -> servidor(CapturasCliente::rival)),
+            new Tela("pudge_luta_5", () -> servidor(CapturasCliente::rival)),
+            new Tela("pudge_luta_6", () -> servidor(CapturasCliente::rival)),
+            new Tela("pudge_furia_0", () -> servidor(p -> {
+                pudge.setHealth(200.0F);
+                rival(p);
+            })),
+            new Tela("pudge_furia_1", () -> servidor(CapturasCliente::rival)),
+            new Tela("pudge_furia_2", () -> servidor(CapturasCliente::rival)),
+            new Tela("pudge_vencido", () -> servidor(p -> {
+                p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+                pudge.invulnerableTime = 0;
+                pudge.hurt(p.damageSources().playerAttack(p), 100000.0F);
+            })),
+            new Tela("pudge_premios", () -> { }),
+            new Tela("gancho_na_mao", () -> servidor(CapturasCliente::lancarGancho)),
             new Tela("volta_0", () -> servidor(p -> {
                 p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
                 naArena(p, 1, 1, 24, 0, 0);
             })),
             new Tela("volta_1", () -> { }),
             new Tela("volta_2", () -> { }));
+
+    // ------------------------------------------------------------------ Pudge
+    private static com.povosdomundo.entity.boss.BossDaArena pudge;
+    private static Mob rival;
+    /** Ganchos ja fotografados, para nao repetir a mesma cena a cada lancamento. */
+    private static int ganchos = 0;
+
+    /** Toca o selo de verdade, com o Emblema na mao. */
+    private static void acordarPudge(ServerPlayer p) {
+        naArena(p, 9, 4, -10, 140, 12);
+        p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+        p.getInventory().clearContent();
+        p.displayClientMessage(com.povosdomundo.portal.Chamado.tocar(p.serverLevel(), 1, p, new ItemStack(ModItems.EMBLEMA_GOBLIN.get())), true);
+        pudge = com.povosdomundo.portal.Chamado.acordado(p.serverLevel());
+    }
+
+    /** Um brutamontes com muita vida para apanhar no lugar do jogador; a camera olha de lado. */
+    private static void rival(ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        BlockPos c = com.povosdomundo.portal.Arena.CENTRO;
+        if (rival == null) {
+            naArena(p, 19, 7, -6, 90, 18);
+            rival = ModEntities.WARRIORS.get(com.povosdomundo.entity.WarriorType.ORC_BERSERKER).get().create(level);
+            rival.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000.0D);
+            rival.setHealth(1000.0F);
+            rival.moveTo(c.getX() + 0.5D, c.getY() + 1.0D, c.getZ() + 1.5D, 180.0F, 0.0F);
+            level.addFreshEntity(rival);
+        }
+        rival.setTarget(pudge);
+        pudge.setTarget(rival);
+    }
+
+    /** O jogador lanca o gancho no rival que sobrou. */
+    private static void lancarGancho(ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        BlockPos c = com.povosdomundo.portal.Arena.CENTRO;
+        rival.removeFreeWill();
+        rival.setTarget(null);
+        rival.teleportTo(c.getX() + 0.5D, c.getY() + 1.0D, c.getZ() - 8.0D);
+        p.teleportTo(level, c.getX() + 0.5D, c.getY() + 1.0D, c.getZ() + 4.5D, 180.0F, 2.0F);
+        p.setYBodyRot(180.0F);
+        ItemStack gancho = new ItemStack(ModItems.GANCHO_ACOUGUEIRO.get());
+        p.getInventory().selected = 0;
+        p.getInventory().setItem(0, gancho);
+        level.getServer().tell(new net.minecraft.server.TickTask(level.getServer().getTickCount() + 8, () -> gancho.use(level, p, net.minecraft.world.InteractionHand.MAIN_HAND)));
+    }
+
+    /** O gancho passa rapido demais para as fotos marcadas: fotografa quando ele aparece. */
+    private static void fotografarGancho(Minecraft mc) {
+        for (var e : mc.level.entitiesForRendering()) {
+            if (!(e instanceof com.povosdomundo.entity.boss.Gancho g) || g.tickCount != 6 && g.tickCount != 14) continue;
+            if (g.tickCount == 6) ganchos++;
+            if (ganchos <= 3 || g.getOwner() == mc.player) foto("gancho_" + ganchos + "_" + g.tickCount);
+        }
+    }
 
     private static void naMao(net.minecraft.world.item.Item item) {
         Minecraft.getInstance().setScreen(null);

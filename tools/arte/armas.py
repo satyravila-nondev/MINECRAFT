@@ -232,6 +232,60 @@ def espada_tumba(name, gui=0.66):
     return m, tool_display(gui)
 
 
+def cutelo_acougueiro(name, gui=0.62):
+    """Cutelo de acougue do tamanho de uma porta: folha larga, fio lascado e cabo enfaixado."""
+    m = Model3D(name, rotation=DIAG)
+    m.box('pomo', [6.75, -5, 6.75], [9.25, -3.5, 9.25], 'ferrugem')
+    m.box('cabo', [7.25, -3.5, 7.25], [8.75, 5, 8.75], 'darkwood')
+    m.box('faixa_1', [7, -2.5, 7], [9, -1, 9], 'leather')
+    m.box('faixa_2', [7, 0.5, 7], [9, 2, 9], 'leather')
+    m.box('gola', [6.25, 5, 6.75], [9.75, 6.5, 9.25], 'ferrugem')
+    m.box('costas', [8.25, 6.5, 7.25], [10.25, 21, 8.75], 'ferrugem')
+    m.box('folha', [3.25, 7.5, 7.5], [8.25, 21, 8.5], 'dsteel')
+    m.box('canto', [4.5, 21, 7.5], [9.75, 22, 8.5], 'dsteel')
+    m.box('fio_1', [2, 7.5, 7.75], [3.25, 11.5, 8.25], 'silver')
+    m.box('fio_2', [2.5, 11.5, 7.75], [3.25, 12.5, 8.25], 'silver')
+    m.box('fio_3', [2, 12.5, 7.75], [3.25, 16.5, 8.25], 'silver')
+    m.box('fio_4', [2.4, 17.5, 7.75], [3.25, 21, 8.25], 'silver')
+    for z0, z1, h in ((8.5, 8.65, 'north'), (7.35, 7.5, 'south')):
+        m.box(f'mancha_1_{h}', [3.5, 8, z0], [6.5, 12, z1], 'tripa', hide=(h,))
+        m.box(f'mancha_2_{h}', [3.5, 14, z0], [5, 18, z1], 'tripa', hide=(h,))
+        m.box(f'furo_{h}', [6.25, 18, z0], [7.75, 19.5, z1], 'black', hide=(h,))
+    return m, tool_display(gui)
+
+
+def _anzol(m, y, x=0.0):
+    """Gancho de acougue apontado para cima, com farpa. y: onde comeca a haste."""
+    m.box('olhal', [7 + x, y, 7], [9 + x, y + 1.5, 9], 'ferrugem')
+    m.box('haste', [7.4 + x, y + 1.5, 7.4], [8.6 + x, y + 9, 8.6], 'dsteel')
+    m.box('curva_1', [4.5 + x, y + 9, 7.3], [8.9 + x, y + 10.5, 8.7], 'dsteel')
+    m.box('curva_2', [2.75 + x, y + 7, 7.3], [4.5 + x, y + 10, 8.7], 'dsteel')
+    m.box('ponta', [2.25 + x, y + 3.5, 7.5], [3.75 + x, y + 7, 8.5], 'silver')
+    m.box('ponta_fina', [2.6 + x, y + 2, 7.7], [3.4 + x, y + 3.5, 8.3], 'silver')
+    m.box('farpa', [3.75 + x, y + 4, 7.7], [5 + x, y + 5, 8.3], 'silver')
+    m.box('mancha', [2.5 + x, y + 5.5, 8.5], [3.5 + x, y + 7, 8.6], 'tripa', hide=('north',))
+
+
+def gancho_acougueiro(name, gui=0.62):
+    """Cabo, tres elos de corrente e o gancho."""
+    m = Model3D(name, rotation=DIAG)
+    m.box('pomo', [6.75, -5, 6.75], [9.25, -3.5, 9.25], 'ferrugem')
+    m.box('cabo', [7.2, -3.5, 7.2], [8.8, 3.5, 8.8], 'brownleather')
+    m.box('gola', [6.75, 3.5, 6.75], [9.25, 4.75, 9.25], 'ferrugem')
+    for i in range(3):
+        y, (a, b) = 4.75 + i * 2, ((6.75, 7.6) if i % 2 == 0 else (7.6, 6.75))
+        m.box(f'elo_{i}', [a, y, b], [16 - a, y + 2.4, 16 - b], 'dsteel')
+    _anzol(m, 11)
+    return m, tool_display(gui)
+
+
+def gancho_ponta(name):
+    """So a ponta: o que voa preso na corrente (GanchoRenderer). Nao e um item."""
+    m = Model3D(name)
+    _anzol(m, 1)
+    return m, {}
+
+
 ARMAS_3D = [
     ('adaga_serrilhada', lambda: lamina('adaga_serrilhada', 'leather', 'copper', 'goblinsteel', 6, serrilhada=True, pomo='bone')),
     ('clava_sucata', lambda: clava('clava_sucata', 'darkwood', 'wood', 'goblinsteel')),
@@ -254,6 +308,9 @@ ARMAS_3D = [
     ('martelo_prisma', lambda: martelo_prisma('martelo_prisma')),
     ('lanca_prisma', lambda: lanca_prisma('lanca_prisma')),
     ('cajado_luz', lambda: cajado('cajado_luz', 'silver', 'gold', 'prisma', 'luz')),
+    ('cutelo_acougueiro', lambda: cutelo_acougueiro('cutelo_acougueiro')),
+    ('gancho_acougueiro', lambda: gancho_acougueiro('gancho_acougueiro')),
+    ('gancho_ponta', lambda: gancho_ponta('gancho_ponta')),
     ('cajado_mago', lambda: cajado('cajado_mago', 'wood', 'gold', 'emerald', 'folha')),
 ]
 

@@ -19,7 +19,11 @@ import com.povosdomundo.entity.WarriorType;
 import com.povosdomundo.entity.anim.Golpe;
 import com.povosdomundo.entity.monster.Javali;
 import com.povosdomundo.entity.monster.Troll;
+import com.povosdomundo.entity.boss.BossDaArena;
+import com.povosdomundo.entity.boss.Gancho;
+import com.povosdomundo.entity.boss.Pudge;
 import com.povosdomundo.portal.Arena;
+import com.povosdomundo.portal.Chamado;
 import com.povosdomundo.portal.Moldura;
 import com.povosdomundo.portal.Portal;
 import com.povosdomundo.portal.SeloPortaoBlock;
@@ -74,7 +78,7 @@ public class PovosGameTests {
             ItemStack arma = espada(r);
             int entraram = 0;
             for (TipoCarta t : tres) {
-                if (Encaixes.encaixar(arma, carta(t, t.campeao() ? NivelCarta.CAMPEAO : NivelCarta.COMUM)).aceita()) entraram++;
+                if (Encaixes.encaixar(arma, carta(t, t.campeao() ? t.nivelUnico() : NivelCarta.COMUM)).aceita()) entraram++;
             }
             igual(h, entraram, r.ordinal(), "cartas aceitas em arma " + r);
         }
@@ -203,7 +207,7 @@ public class PovosGameTests {
     // ------------------------------------------------------------------ armaduras e atributos novos
     private static ItemStack lendaria(net.minecraft.world.item.Item item, TipoCarta... cartas) {
         ItemStack s = Encaixes.comRaridade(new ItemStack(item), RaridadeArma.LENDARIA);
-        for (TipoCarta t : cartas) Encaixes.encaixar(s, carta(t, t.campeao() ? NivelCarta.CAMPEAO : NivelCarta.LENDARIA));
+        for (TipoCarta t : cartas) Encaixes.encaixar(s, carta(t, t.campeao() ? t.nivelUnico() : NivelCarta.LENDARIA));
         return s;
     }
 
@@ -234,7 +238,7 @@ public class PovosGameTests {
         igual(h, Encaixes.serve(espada, carta(TipoCarta.ORC_CACADOR, NivelCarta.COMUM)), false, "flecha rapida em espada");
         igual(h, Encaixes.encaixar(new ItemStack(ModItems.PEITORAL_ANAO.get()), carta(TipoCarta.GOBLIN_BRUTO, NivelCarta.COMUM)).aceita(), false, "peca comum nao tem encaixe");
         for (TipoCarta t : TipoCarta.values()) {
-            CartaItem c = carta(t, t.campeao() ? NivelCarta.CAMPEAO : NivelCarta.COMUM);
+            CartaItem c = carta(t, t.campeao() ? t.nivelUnico() : NivelCarta.COMUM);
             igual(h, Encaixes.serve(espada, c) || Encaixes.serve(peitoral, c) || Encaixes.serve(arco, c), true, "algum lugar para " + t);
         }
         h.succeed();
@@ -508,13 +512,13 @@ public class PovosGameTests {
             }
             igual(h, capitulo != null, true, "capitulo carregado pelo FTB Quests");
             var lista = (java.util.List<?>) capitulo.getClass().getMethod("getQuests").invoke(capitulo);
-            igual(h, lista.size(), 30, "missoes carregadas");
+            igual(h, lista.size(), 32, "missoes carregadas");
             int comDependencia = 0;
             for (Object q : lista) {
                 igual(h, ((java.util.Collection<?>) q.getClass().getMethod("getTasks").invoke(q)).isEmpty(), false, "tarefas da missao");
                 if ((boolean) q.getClass().getMethod("hasDependencies").invoke(q)) comDependencia++;
             }
-            igual(h, comDependencia, 29, "missoes ligadas a uma anterior");
+            igual(h, comDependencia, 31, "missoes ligadas a uma anterior");
             com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
         }
         h.succeed();
@@ -901,7 +905,7 @@ public class PovosGameTests {
         arena.setBlockAndUpdate(c, net.minecraft.world.level.block.Blocks.CRYING_OBSIDIAN.defaultBlockState());
         arena.removeBlock(c.above(3), false);
         Player p = h.makeMockPlayer();
-        igual(h, SeloPortaoBlock.aviso(1, Arena.vencidos(p)).toString().contains("adormecido") && SeloPortaoBlock.aviso(2, Arena.vencidos(p)).toString().contains("trancado"), true, "so o primeiro selo responde a quem chega");
+        igual(h, Chamado.aviso(1, Arena.vencidos(p)).toString().contains("chamar") && Chamado.aviso(2, Arena.vencidos(p)).toString().contains("trancado"), true, "so o primeiro selo responde a quem chega");
         boolean preso = net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.level.BlockEvent.BreakEvent(arena, c, arena.getBlockState(c), p));
         igual(h, preso, false, "no criativo, quebra");      // o jogador de mentira do teste e criativo
         var comum = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(arena);
@@ -930,6 +934,213 @@ public class PovosGameTests {
             c.discard();
         }
         h.succeed();
+    }
+
+    // ------------------------------------------------------------------ bosses
+    private static net.minecraftforge.common.util.FakePlayer aventureiro(ServerLevel level) {
+        var p = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(level);
+        p.gameMode.changeGameModeForPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        p.getPersistentData().remove(Player.PERSISTED_NBT_TAG);
+        return p;
+    }
+
+    /** Emblema no selo 1 acorda o Pudge sem gastar, um por vez, e a vitoria libera o selo seguinte. */
+    @GameTest(template = VAZIO, batch = "boss_chamado", timeoutTicks = 400)
+    public static void emblemaAcordaOPudge(GameTestHelper h) {
+        ServerLevel arena = h.getLevel().getServer().getLevel(Arena.DIMENSAO);
+        Arena.montar(arena);
+        chunks(arena, 0, 0, 3, true);
+        var p = aventureiro(arena);
+        ItemStack emblema = new ItemStack(ModItems.EMBLEMA_GOBLIN.get(), 3);
+        h.runAfterDelay(20, () -> {
+            igual(h, Chamado.tocar(arena, 1, p, ItemStack.EMPTY).toString().contains("chamar"), true, "sem Emblema, so explica");
+            igual(h, Chamado.tocar(arena, 2, p, emblema).toString().contains("trancado"), true, "selo 2 trancado");
+            igual(h, Chamado.acordado(arena) == null, true, "ninguem acordou ainda");
+            igual(h, Chamado.tocar(arena, 1, p, emblema).toString().contains("acordou"), true, "Emblema acorda");
+            igual(h, emblema.getCount(), 3, "Emblema nao e gasto");
+        });
+        h.runAfterDelay(30, () -> {
+            BossDaArena boss = Chamado.acordado(arena);
+            igual(h, boss instanceof Pudge, true, "Pudge na arena: " + boss);
+            igual(h, boss.acordado(), false, "ainda despertando");
+            igual(h, boss.hurt(arena.damageSources().playerAttack(p), 50.0F), false, "nao leva dano ao despertar");
+            igual(h, Chamado.tocar(arena, 1, p, emblema).toString().contains("ocupada"), true, "um por vez");
+        });
+        h.runAfterDelay(100, () -> {
+            BossDaArena boss = Chamado.acordado(arena);
+            igual(h, boss != null && boss.acordado(), true, "acordou de vez");
+            igual(h, boss.getY() >= Arena.CENTRO.getY(), true, "de pe na praca: " + boss.position());
+            boss.teleportTo(0.5D, Arena.CENTRO.getY() - 20.0D, 60.5D);
+        });
+        h.runAfterDelay(110, () -> {
+            BossDaArena boss = Chamado.acordado(arena);
+            igual(h, boss != null && boss.getY() >= Arena.CENTRO.getY() - 1.0D, true, "caiu e voltou para o centro");
+            boss.hurt(arena.damageSources().playerAttack(p), 100000.0F);
+            igual(h, boss.isDeadOrDying() && Chamado.acordado(arena) == null, true, "derrotado");
+            igual(h, Arena.vencer(p, 2), false, "fora de ordem nao conta");
+            igual(h, Arena.vencer(p, 1) && !Arena.vencer(p, 1), true, "conta uma vez");
+            igual(h, Chamado.aviso(2, Arena.vencidos(p)).toString().contains("adormecido") && Chamado.aviso(3, Arena.vencidos(p)).toString().contains("trancado"), true, "selo 2 passa a responder");
+            igual(h, Chamado.tocar(arena, 1, p, emblema).toString().contains("acordou"), true, "pode lutar de novo");
+        });
+        h.runAfterDelay(120, () -> {
+            for (Mob m : arena.getEntitiesOfClass(Mob.class, new AABB(Arena.CENTRO).inflate(96.0D))) m.discard();
+            for (ItemEntity i : arena.getEntitiesOfClass(ItemEntity.class, new AABB(Arena.CENTRO).inflate(96.0D))) i.discard();
+            chunks(arena, 0, 0, 3, false);
+            h.succeed();
+        });
+    }
+
+    /** Pista de pedra no alto, longe do que sobrou de outros testes. */
+    private static BlockPos pista(GameTestHelper h) {
+        BlockPos b = h.absolutePos(new BlockPos(2, 40, 2));
+        for (BlockPos p : BlockPos.betweenClosed(b.offset(-4, -1, -4), b.offset(4, -1, 20))) h.getLevel().setBlock(p, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+        return b;
+    }
+
+    private static net.minecraft.world.entity.animal.Pig porco(ServerLevel level, BlockPos pos) {
+        var porco = net.minecraft.world.entity.EntityType.PIG.create(level);
+        porco.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0D);
+        porco.setHealth(1000.0F);
+        porco.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, 0.0F, 0.0F);
+        porco.removeFreeWill();
+        level.addFreshEntity(porco);
+        return porco;
+    }
+
+    /** Gancho puxa de longe, a nuvem envenena de perto, a furia morde e apanhar faz soltar. */
+    @GameTest(template = VAZIO, batch = "boss_pudge", timeoutTicks = 1200)
+    public static void pudgePuxaEnvenenaEMorde(GameTestHelper h) {
+        limpar(h);
+        ServerLevel level = h.getLevel();
+        BlockPos b = pista(h);
+        Pudge pudge = ModEntities.PUDGE.get().create(level);
+        pudge.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+        level.addFreshEntity(pudge);
+        var porco = porco(level, b.offset(0, 0, 14));
+        int[] etapa = {0};
+        float[] vida = {0.0F};
+        h.onEachTick(() -> {
+            if (etapa[0] < 0) return;
+            pudge.setTarget(porco);
+            if (etapa[0] == 0 && !pudge.ganchoNoAr() && porco.distanceTo(pudge) > 12.0F) pudge.getNavigation().stop();
+            switch (etapa[0]) {
+                case 0 -> {
+                    if (porco.getHealth() < 1000.0F) {      // o primeiro que fere e o gancho: ainda esta longe
+                        igual(h, porco.distanceTo(pudge) > 4.0F && pudge.getOffhandItem().isEmpty(), true, "ferido pelo gancho a " + porco.distanceTo(pudge));
+                        etapa[0] = 1;
+                    }
+                }
+                case 1 -> {
+                    if (porco.distanceTo(pudge) < 3.5F && !pudge.ganchoNoAr() && porco.hasEffect(net.minecraft.world.effect.MobEffects.POISON)) {
+                        igual(h, pudge.naNuvem(), true, "nuvem aberta");
+                        igual(h, pudge.hasEffect(net.minecraft.world.effect.MobEffects.POISON), false, "o gas nao fere o dono");
+                        igual(h, pudge.emFuria(), false, "calmo com a vida cheia");
+                        pudge.setHealth(200.0F);
+                        etapa[0] = 2;
+                    }
+                }
+                case 2 -> {
+                    if (!pudge.emFuria() || pudge.ganchoNoAr()) return;
+                    pudge.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+                    porco.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 14.5D, 0.0F, 0.0F);
+                    etapa[0] = 3;
+                }
+                case 3 -> {
+                    if (!pudge.mordendo()) return;
+                    vida[0] = pudge.getHealth();
+                    etapa[0] = 4;
+                }
+                case 4 -> {
+                    if (pudge.getHealth() <= vida[0]) return;
+                    igual(h, pudge.mordendo(), true, "continua mordendo");
+                    pudge.invulnerableTime = 0;
+                    pudge.hurt(level.damageSources().mobAttack(porco), 30.0F);
+                    igual(h, pudge.mordendo(), false, "apanhar faz soltar");
+                    etapa[0] = -1;
+                    pudge.discard();
+                    porco.discard();
+                    h.succeed();
+                }
+                default -> { }
+            }
+        });
+    }
+
+    /** A arma do jogador: puxa o alvo e fica em espera. */
+    @GameTest(template = VAZIO, batch = "boss_gancho", timeoutTicks = 200)
+    public static void ganchoDoJogador(GameTestHelper h) {
+        limpar(h);
+        ServerLevel level = h.getLevel();
+        BlockPos b = pista(h);
+        var p = aventureiro(level);
+        p.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 7.0F);
+        p.yBodyRot = p.yBodyRotO = p.yHeadRot = p.yHeadRotO = 0.0F;
+        ItemStack arma = new ItemStack(ModItems.GANCHO_ACOUGUEIRO.get());
+        p.setItemSlot(EquipmentSlot.MAINHAND, arma);
+        var porco = porco(level, b.offset(0, 0, 11));
+        h.runAfterDelay(5, () -> {
+            arma.use(level, p, net.minecraft.world.InteractionHand.MAIN_HAND);
+            igual(h, p.getCooldowns().isOnCooldown(arma.getItem()), true, "em espera depois de lancar");
+            igual(h, level.getEntitiesOfClass(Gancho.class, new AABB(b).inflate(20.0D)).size(), 1, "gancho no ar");
+        });
+        h.succeedWhen(() -> {
+            igual(h, porco.getHealth() < 1000.0F && porco.distanceTo(p) < 3.0F, true, "porco puxado: a " + porco.distanceTo(p));
+            igual(h, level.getEntitiesOfClass(Gancho.class, new AABB(b).inflate(20.0D)).size(), 0, "gancho recolhido");
+            porco.discard();
+        });
+    }
+
+    /** Sempre deixa a carta e os elos; a carta puxa o alvo; as duas armas tem receita. */
+    @GameTest(template = VAZIO, batch = "boss_premios")
+    public static void premiosDoPudge(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        var pudge = h.spawnWithNoFreeWill(ModEntities.PUDGE.get(), new BlockPos(2, 2, 2));
+        var dados = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, pudge)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, pudge.position())
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.DAMAGE_SOURCE, level.damageSources().generic())
+                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.ENTITY);
+        var carta = Cartas.item(TipoCarta.PUDGE, NivelCarta.BOSS);
+        for (int i = 0; i < 20; i++) {
+            var itens = level.getServer().getLootData().getLootTable(pudge.getLootTable()).getRandomItems(dados);
+            int elos = itens.stream().filter(s -> s.is(ModItems.ELO_MALDITO.get())).mapToInt(ItemStack::getCount).sum();
+            igual(h, itens.stream().filter(s -> s.is(carta)).count(), 1L, "carta do Pudge");
+            igual(h, elos == 2 || elos == 3, true, "elos: " + elos);
+        }
+        igual(h, pudge.getType().is(net.minecraftforge.common.Tags.EntityTypes.BOSSES), true, "marcado como boss: o Rapto nao da o ovo");
+        var p = aventureiro(level);
+        igual(h, cartasDe(pudge, p), 0, "nenhuma carta alem da garantida");
+        pudge.discard();
+        for (String r : new String[]{"cutelo_acougueiro", "gancho_acougueiro"}) {
+            igual(h, level.getRecipeManager().byKey(new net.minecraft.resources.ResourceLocation(PovosDoMundo.MOD_ID, r)).isPresent(), true, "receita de " + r);
+        }
+        var porco = porco(level, h.absolutePos(new BlockPos(2, 2, 2)));
+        p.moveTo(porco.getX(), porco.getY(), porco.getZ() - 8.0D, 0.0F, 0.0F);
+        p.setItemSlot(EquipmentSlot.MAINHAND, lendaria(ModItems.CUTELO_ACOUGUEIRO.get(), TipoCarta.PUDGE));
+        int puxados = 0;
+        for (int i = 0; i < 300; i++) {
+            porco.invulnerableTime = 0;
+            porco.setDeltaMovement(Vec3.ZERO);
+            porco.removeAllEffects();
+            porco.hurt(level.damageSources().playerAttack(p), 1.0F);
+            if (porco.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN)) {
+                puxados++;
+                igual(h, porco.getDeltaMovement().z < -0.4D, true, "puxado na direcao de quem bateu: " + porco.getDeltaMovement());
+            }
+        }
+        porco.discard();
+        igual(h, puxados > 30 && puxados < 95, true, "perto de 20% das vezes: " + puxados + " em 300");
+        h.succeed();
+    }
+
+    private static int cartasDe(Mob quem, Player p) {
+        int n = 0;
+        for (int i = 0; i < 300; i++) {
+            var caidos = new java.util.ArrayList<ItemEntity>();
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.living.LivingDropsEvent(quem, quem.damageSources().playerAttack(p), caidos, 0, true));
+            for (ItemEntity item : caidos) if (item.getItem().getItem() instanceof CartaItem) n++;
+        }
+        return n;
     }
 
     private static void cidade(GameTestHelper h, String nome, Race raca, int k) {

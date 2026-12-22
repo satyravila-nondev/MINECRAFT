@@ -131,6 +131,29 @@ def emblema(race):
     return sprite(EMPTY, {}, extra=px)
 
 
+ELO = ["................",
+       ".....FFFFFF.....",
+       "....FFFFFFFF....",
+       "...FFF....FFF...",
+       "...FF..TT..FF...",
+       "...FF.TTTT.FF...",
+       "...FFFTTTTFFF...",
+       "....FFFTTFFF....",
+       "....FFFTTFFF....",
+       "...FFFTTTTFFF...",
+       "...FF.TTTT.FF...",
+       "...FF..TT..FF...",
+       "...FFF....FFF...",
+       "....FFFFFFFF....",
+       ".....FFFFFF.....",
+       "................"]
+
+
+def elo_maldito():
+    """Material do Pudge: dois elos de ferro podre com carne presa no meio."""
+    return sprite(ELO, {'F': 'ferrugem', 'T': 'tripa'})
+
+
 # ------------------------------------------------------------------ Icones de armadura
 BOTAS = ["................",
          "................",

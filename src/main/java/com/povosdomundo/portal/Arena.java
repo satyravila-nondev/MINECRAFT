@@ -105,6 +105,13 @@ public final class Arena {
         return guardado(jogador).getInt(NBT_VENCIDOS);
     }
 
+    /** Anota a vitoria. So conta em ordem, e so a primeira vez devolve verdadeiro. */
+    public static boolean vencer(Player jogador, int portao) {
+        if (vencidos(jogador) != portao - 1) return false;
+        guardado(jogador).putInt(NBT_VENCIDOS, portao);
+        return true;
+    }
+
     // ------------------------------------------------------------------ ilha
     public static void montar(ServerLevel arena) {
         Estado estado = arena.getDataStorage().computeIfAbsent(Estado::ler, Estado::new, PovosDoMundo.MOD_ID + "_arena");

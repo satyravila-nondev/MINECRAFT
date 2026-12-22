@@ -1,6 +1,18 @@
-# Povos do Mundo – v0.14.0 (Forge 1.20.1)
+# Povos do Mundo – v0.15.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.15.0:
+- Pudge, o primeiro boss da arena (500 de vida). Encoste um Emblema no selo 1 para acordá-lo; o Emblema não é gasto e dá para
+  lutar de novo quantas vezes quiser. Um boss de pé por vez.
+- Gancho: gira a corrente, lança em linha reta e puxa quem pegar. Dá para sair da frente, bloquear com escudo ou usar pilares.
+  Nuvem: gás em volta dele que envenena e deixa lento. Fúria na metade da vida: mais rápido, nuvem maior e mordidas que o curam
+  em quem o gancho trouxer; bater nele faz soltar.
+- A vitória fica gravada em cada jogador que participou e libera o selo 2 (o próximo boss chega na v0.16.0).
+- Prêmios garantidos: carta do Pudge, com moldura de boss (20% de chance de puxar o alvo), e 2 ou 3 Elos Malditos.
+- Armas acima do nível dos povos, feitas com os elos: Cutelo do Açougueiro (dano 14) e Gancho do Açougueiro (dano 10; o botão
+  direito lança o gancho a até 16 blocos).
+- Capítulo da arena no Livro dos Povos e 2 missões novas (32 no total).
+
 Novidades da v0.14.0:
 - Pedras Rúnicas: cada um dos 8 Campeões passa a deixar a do seu povo, junto com o Emblema.
 - Portal dos Povos: moldura em pé de 10 blocos, sem os cantos (as 8 pedras, um bloco de netherita e uma obsidiana chorona).
@@ -134,5 +146,5 @@ Os valores de bônus e habilidades são ajustáveis em `config/povosdomundo-comm
 1. Instalar o JDK 17 (Temurin 17, em adoptium.net).
 2. Abrir esta pasta no IntelliJ IDEA e esperar o Gradle sincronizar.
 3. Testar: `gradlew runClient`
-4. Gerar o mod: `gradlew build`. O arquivo sai em `build/libs/povosdomundo-0.14.0.jar`.
+4. Gerar o mod: `gradlew build`. O arquivo sai em `build/libs/povosdomundo-0.15.0.jar`.
 5. Copiar o `.jar` para a pasta `mods` do modpack (Forge 1.20.1).

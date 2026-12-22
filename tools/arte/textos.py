@@ -30,6 +30,9 @@ ITENS = {
     'cajado_luz': ('Cajado da Luz', 'Staff of Light', 'Aquece a mão de quem o segura.'),
     'emblema_exilado': ('Emblema dos Exilados', 'Emblem of the Exiles', 'Prova de vitória sobre os Exilados.'),
     'emblema_morto': ('Emblema dos Mortos', 'Emblem of the Dead', 'Prova de vitória sobre os Mortos-vivos.'),
+    'elo_maldito': ('Elo Maldito', 'Cursed Link', 'Pedaço da corrente do Pudge. Forja armas acima das élficas.'),
+    'cutelo_acougueiro': ('Cutelo do Açougueiro', "Butcher's Cleaver", 'Pesa como uma porta. Corta como uma também.'),
+    'gancho_acougueiro': ('Gancho do Açougueiro', "Butcher's Hook", 'Botão direito: lança o gancho e puxa quem ele pegar.'),
     'cajado_mago': ('Cajado do Mago', 'Mage Staff', 'Canaliza a magia da floresta.'),
 }
 ENTIDADES = {   # id -> (pt, en, descricao do ovo)

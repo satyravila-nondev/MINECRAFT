@@ -35,6 +35,11 @@ public final class ClientSetup {
         }
 
         @SubscribeEvent
+        public static void onModels(net.minecraftforge.client.event.ModelEvent.RegisterAdditional event) {
+            event.register(GanchoRenderer.PONTA);
+        }
+
+        @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
             event.enqueueWork(() -> {
                 ItemProperties.register(ModItems.ARCO_ELFO.get(), new ResourceLocation("pull"),

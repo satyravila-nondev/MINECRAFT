@@ -52,7 +52,9 @@ public enum TipoCarta {
     CAMPEAO_ELFO(null),
     CAMPEAO_ORC(null),
     CAMPEAO_MORTO(null),
-    CAMPEAO_EXILADO(null);
+    CAMPEAO_EXILADO(null),
+    // bosses da arena (tambem efeito unico; caem sempre, pela tabela de itens deles)
+    PUDGE(null);
 
     public final String id;
     @Nullable
@@ -63,8 +65,18 @@ public enum TipoCarta {
         this.atributo = atributo;
     }
 
+    /** Efeito unico: Campeoes e bosses. */
     public boolean campeao() {
         return atributo == null;
+    }
+
+    public boolean boss() {
+        return campeao() && !id.startsWith("campeao_");
+    }
+
+    /** O unico nivel das cartas de efeito unico. */
+    public NivelCarta nivelUnico() {
+        return boss() ? NivelCarta.BOSS : NivelCarta.CAMPEAO;
     }
 
     /** Duas cartas com a mesma chave nao ficam juntas no mesmo equipamento. */

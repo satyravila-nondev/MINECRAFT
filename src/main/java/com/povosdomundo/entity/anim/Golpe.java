@@ -4,7 +4,7 @@ import com.povosdomundo.entity.WarriorType;
 
 /** Jeito de lutar, escolhido pela arma. A duracao e em ticks (20 por segundo). */
 public enum Golpe {
-    ESPADA(11), ADAGA(8), PESADA(16), LANCA(12), CAJADO(18), ARREMESSO(14), ARCO(8), BESTA(8), SOPRO(8), MAOS(16);
+    ESPADA(11), ADAGA(8), PESADA(16), LANCA(12), CAJADO(18), ARREMESSO(14), ARCO(8), BESTA(8), SOPRO(8), ACOUGUE(16), MAOS(16);
 
     /** Duracao do golpe especial, com o impacto na metade. */
     public static final int DURACAO_ESPECIAL = Golpeador.PREPARO * 2;

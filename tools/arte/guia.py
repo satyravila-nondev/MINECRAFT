@@ -21,7 +21,7 @@ INTERFACE = {
               T + 'carta_unica': 'Efeito único',
               T + 'capitulo.comeco': 'O começo', T + 'capitulo.goblin': 'Goblins', T + 'capitulo.kobold': 'Kobolds',
               T + 'capitulo.lizardfolk': 'Lizardfolk', T + 'capitulo.anao': 'Anões', T + 'capitulo.elfo': 'Elfos',
-              T + 'capitulo.orc': 'Orcs', T + 'capitulo.morto': 'Mortos-vivos', T + 'capitulo.exilado': 'Exilados',
+              T + 'capitulo.orc': 'Orcs', T + 'capitulo.morto': 'Mortos-vivos', T + 'capitulo.exilado': 'Exilados', T + 'capitulo.arena': 'A arena',
               T + 'capitulo.cartas': 'Cartas'},
     'en_us': {'item.povosdomundo.livro_dos_povos': 'Book of the Peoples',
               'tooltip.povosdomundo.livro_dos_povos': 'All about the peoples, the creatures and the cards.',
@@ -29,7 +29,7 @@ INTERFACE = {
               T + 'carta_unica': 'Unique effect',
               T + 'capitulo.comeco': 'The beginning', T + 'capitulo.goblin': 'Goblins', T + 'capitulo.kobold': 'Kobolds',
               T + 'capitulo.lizardfolk': 'Lizardfolk', T + 'capitulo.anao': 'Dwarves', T + 'capitulo.elfo': 'Elves',
-              T + 'capitulo.orc': 'Orcs', T + 'capitulo.morto': 'Undead', T + 'capitulo.exilado': 'Exiles',
+              T + 'capitulo.orc': 'Orcs', T + 'capitulo.morto': 'Undead', T + 'capitulo.exilado': 'Exiles', T + 'capitulo.arena': 'The arena',
               T + 'capitulo.cartas': 'Cards'},
 }
 
@@ -63,8 +63,9 @@ PAGINAS = {
                '§lAcender§r\nUse qualquer Emblema na moldura pronta. Ele não é gasto. Se faltar algo, a mensagem diz quantos blocos estão no lugar.\n\n'
                'A ordem é a do desenho. Vale também espelhada.'),
     'arena': ('A arena',
-              'O portal leva a uma ilha no vazio, com cinco portões lacrados em volta de uma praça. Cada selo guarda alguém, e só se abre para quem venceu o anterior.\n\n'
-              'Os cinco ainda dormem. Conheça o terreno enquanto pode.\n\n'
+              'O portal leva a uma ilha no vazio, com cinco portões lacrados em volta de uma praça. Cada selo guarda alguém, e só responde a quem venceu o anterior.\n\n'
+              '§lAcordar um boss§r\nEncoste um Emblema no selo. Ele não é gasto, e você pode lutar de novo quando quiser. Só um boss fica de pé por vez.\n\n'
+              'Por enquanto só o do primeiro selo desperta. A vitória vale para todos que estiverem na luta.\n\n'
               'Nada se quebra nem se constrói ali. Quem cai da ilha volta ao centro, machucado. O portal ao sul leva de volta ao lugar de onde você veio.'),
 
     'goblin': (None, 'Pequenos, barulhentos e donos de um faro incrível para o lixo dos outros. Um goblin nunca joga nada fora: troca, remenda ou transforma em armadilha.\n\n'
@@ -146,6 +147,12 @@ PAGINAS = {
     'campeao_exilado': (None, 'O Comandante pousou a nave quebrada e salvou quem estava dentro. Desde então não sai da ponte. É o Campeão com mais vida. Usa golpe sísmico e entra em fúria com metade dela.\n\n'
                         'Afaste-o dos curandeiros. Deixa o Emblema dos Exilados, a última marca da moldura.'),
 
+    'pudge': (None, 'Era o açougueiro da cidade que ficava do outro lado. Quando o portal foi fechado, a comida acabou. Ele não parou de trabalhar.\n\n'
+              '§lGancho§r\nGira a corrente antes de lançar. Ande para o lado, levante o escudo ou fique atrás de um pilar.\n\n'
+              '§lNuvem§r\nDe perto, solta um gás que envenena e deixa lento. Recue até passar. Leite ajuda.\n\n'
+              '§lFúria§r\nCom metade da vida fica rápido e morde quem o gancho trouxer, recuperando vida. Bata nele para se soltar.\n\n'
+              'Deixa sempre a carta dele e 2 ou 3 Elos Malditos, que forjam o Cutelo e o Gancho do Açougueiro.'),
+
     'cartas': ('Como conseguir',
                'Toda criatura dos povos pode deixar a sua carta ao ser derrotada. É raro, e quanto maior o nível, mais raro.\n\n'
                'Níveis: Comum, Média, Rara e Lendária.\n\nSegure a carta e clique com o botão direito para vê-la de perto.'),
@@ -165,6 +172,9 @@ PAGINAS = {
                        'Só os Campeões deixam estas cartas, e elas não podem ser fundidas. Encaixam em armas.\n\n'
                        'Goblin: +25% de dano pelas costas\nKobold: 10% de chance de atordoar\nLizardfolk: 20% de chance de envenenar\n'
                        'Anão: fura parte da armadura\nElfo: 15% de chance de curar meio coração\nOrc: até +30% de dano ao perder vida\nMorto-vivo: cura 1 coração por inimigo derrotado\nExilado: -25% de dano recebido com pouca vida'),
+    'cartas_boss': ('Cartas de Boss',
+                    'Cada boss da arena deixa sempre a sua carta. Não podem ser fundidas e encaixam em armas.\n\n'
+                    'Pudge: 20% de chance de puxar o alvo e deixá-lo lento. Combina bem com arcos.'),
 }
 DESCRICAO = {
     'DANO': 'mais dano por golpe ou flecha', 'PERFURACAO': 'ignora parte da armadura', 'VELOCIDADE_ATAQUE': 'golpes mais rápidos, só corpo a corpo',
@@ -414,6 +424,13 @@ def missoes():
                     [item('minecraft:golden_apple', 8), xp(2000)], [cinco], f'{MOD}pedra_runica_exilado', 'gear', 2)
     quest('Do outro lado', 42, 0, ['Atravesse. Cinco portões, cinco selos, e ninguém para receber você. Ainda.'],
           [{'id': novo(), 'type': 'dimension', 'dimension': MOD + 'arena'}], [item('minecraft:enchanted_golden_apple'), xp(1500)], [moldura], 'minecraft:ender_eye', 'diamond', 1.5)
+    # ---- bosses, um por versao, sempre no fim
+    do_outro_lado = quests[-1]['id']
+    pudge = quest('O açougueiro acordou', 44, 0, ['Encoste um Emblema no primeiro selo. Ele não é gasto.', '',
+                  'Ouviu a corrente girando? Saia da frente.'], [matar('pudge', 1), item_tarefa(MOD + 'elo_maldito')],
+                  [item('minecraft:netherite_ingot', 2), xp(2500)], [do_outro_lado], MOD + 'elo_maldito', 'diamond', 1.5)
+    quest('A corrente troca de dono', 44, 2, ['Quatro elos e um cabo firme. Agora quem puxa é você.'],
+          [item_tarefa(MOD + 'gancho_acougueiro')], [item(MOD + 'elo_maldito', 3), xp(1000)], [pudge], MOD + 'gancho_acougueiro')
     capitulo = {'id': capitulo_id, 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Povos do Mundo', 'icon': MOD + 'emblema_elfo',
                 'subtitle': ['O Pacto Quebrado'], 'default_quest_shape': '', 'default_hide_dependency_lines': False, 'quests': quests, 'quest_links': []}
     p = os.path.join(RES, 'ftbquests/povosdomundo.snbt')

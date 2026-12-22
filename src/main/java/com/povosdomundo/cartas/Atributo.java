@@ -65,7 +65,7 @@ public enum Atributo {
 
     /** Valor como aparece na carta (porcentagem ja em pontos: 6 = 6%). */
     public double valor(NivelCarta nivel) {
-        return nivel == NivelCarta.CAMPEAO ? 0.0D : valores[nivel.ordinal()];
+        return nivel.ordinal() > NivelCarta.LENDARIA.ordinal() ? 0.0D : valores[nivel.ordinal()];
     }
 
     public String numero(NivelCarta nivel) {

@@ -14,6 +14,7 @@ from PIL import Image, ImageDraw
 
 import classes as CL
 import criaturas as CK
+import bosses as BO
 import cartas_fundo
 from arte_base import raycast, view
 
@@ -30,6 +31,7 @@ MOLDURA = {
     'rara': ('163A66', '3A86D0', '9ED8FF', 'A9C6DC', '5F86AC'),
     'lendaria': ('6A3E08', 'E0A020', 'FFE890', 'F0D9A0', 'B98540'),
     'campeao': ('3C1258', 'A040D0', 'F0A8FF', 'D8B0E4', '6E3A8C'),
+    'boss': ('300808', 'A82A20', 'FF9A7A', 'D8B498', '7E3A2C'),
 }
 CHEFE = {'goblin': 'goblin_bruto', 'kobold': 'kobold_lanceiro', 'lizardfolk': 'lizardfolk_escudeiro',
          'anao': 'anao_guerreiro', 'elfo': 'elfo_guardiao', 'orc': 'orc_berserker', 'morto': 'morto_cavaleiro', 'exilado': 'exilado_vindicante'}
@@ -59,6 +61,7 @@ ICONE = {
     'COLECIONADOR': ('FFD24A', ['###..', '#.###', '#.#.#', '###.#', '..###']),
     'MINERACAO': ('B0C4D8', ['.###.', '#.#.#', '..#..', '..#..', '..#..']),
     'CAMPEAO': ('FFD850', ['#.#.#', '#####', '#####', '.....', '#####']),
+    'BOSS': ('9CFF5A', ['.###.', '#.#.#', '##.##', '.###.', '.#.#.']),
 }
 TEXTOS = {
     'pt_br': {
@@ -66,7 +69,7 @@ TEXTOS = {
         'carta.povosdomundo.nome': 'Carta de %s (%s)',
         'carta.povosdomundo.nivel.comum': 'Comum', 'carta.povosdomundo.nivel.media': 'Média',
         'carta.povosdomundo.nivel.rara': 'Rara', 'carta.povosdomundo.nivel.lendaria': 'Lendária',
-        'carta.povosdomundo.nivel.campeao': 'Campeão',
+        'carta.povosdomundo.nivel.campeao': 'Campeão', 'carta.povosdomundo.nivel.boss': 'Boss',
         'carta.povosdomundo.atributo.dano': '+%s de dano', 'carta.povosdomundo.atributo.armadura': '+%s de armadura',
         'carta.povosdomundo.atributo.velocidade': '+%s%% de velocidade',
         'carta.povosdomundo.atributo.perfuracao': 'Ignora %s%% da armadura',
@@ -109,6 +112,7 @@ TEXTOS = {
         'carta.povosdomundo.efeito.campeao_orc': 'Até +30% de dano ao perder vida',
         'carta.povosdomundo.efeito.campeao_morto': 'Cada vitória cura 1 coração',
         'carta.povosdomundo.efeito.campeao_exilado': 'Com pouca vida, -25% de dano',
+        'carta.povosdomundo.efeito.pudge': '20% de chance de puxar o alvo',
         'carta.povosdomundo.como_encaixar': 'Segure a carta e clique com o botão direito na arma ou armadura',
         'carta.povosdomundo.como_fundir': 'Junte 5 iguais na Bancada de Cartas para subir de nível',
         'carta.povosdomundo.como_ver': 'Botão direito com a carta na mão: ver a carta',
@@ -129,7 +133,7 @@ TEXTOS = {
         'carta.povosdomundo.nome': '%s Card (%s)',
         'carta.povosdomundo.nivel.comum': 'Common', 'carta.povosdomundo.nivel.media': 'Uncommon',
         'carta.povosdomundo.nivel.rara': 'Rare', 'carta.povosdomundo.nivel.lendaria': 'Legendary',
-        'carta.povosdomundo.nivel.campeao': 'Champion',
+        'carta.povosdomundo.nivel.campeao': 'Champion', 'carta.povosdomundo.nivel.boss': 'Boss',
         'carta.povosdomundo.atributo.dano': '+%s damage', 'carta.povosdomundo.atributo.armadura': '+%s armor',
         'carta.povosdomundo.atributo.velocidade': '+%s%% speed',
         'carta.povosdomundo.atributo.perfuracao': 'Ignores %s%% of armor',
@@ -172,6 +176,7 @@ TEXTOS = {
         'carta.povosdomundo.efeito.campeao_orc': 'Up to +30% damage as you lose health',
         'carta.povosdomundo.efeito.campeao_morto': 'Each kill heals 1 heart',
         'carta.povosdomundo.efeito.campeao_exilado': 'At low health, -25% damage',
+        'carta.povosdomundo.efeito.pudge': '20% chance to pull the target',
         'carta.povosdomundo.como_encaixar': 'Hold the card and right-click the weapon or armor',
         'carta.povosdomundo.como_fundir': 'Combine 5 of the same at the Card Bench to level up',
         'carta.povosdomundo.como_ver': 'Right-click with the card in hand to view it',
@@ -195,17 +200,17 @@ def hx(s):
 
 
 def tipos():
-    """[(id, atributo ou CAMPEAO)] lidos do enum Java, para os dois lados nunca divergirem."""
+    """[(id, atributo, CAMPEAO ou BOSS)] lidos do enum Java, para os dois lados nunca divergirem."""
     src = open(os.path.join(JAVA, 'cartas/TipoCarta.java'), encoding='utf-8').read()
     achados = re.findall(r'^    ([A-Z_]+)\((?:Atributo\.([A-Z_]+)|null)\)[,;]', src, re.M)
-    return [(n.lower(), a or 'CAMPEAO') for n, a in achados]
+    return [(n.lower(), a or ('CAMPEAO' if n.startswith('CAMPEAO_') else 'BOSS')) for n, a in achados]
 
 
 def armas():
     """Armas registradas em ModItems (tudo que e sword/bow/lanca/machado/picareta; sem armadura, escudo e ovos)."""
     src = open(os.path.join(JAVA, 'ModItems.java'), encoding='utf-8').read()
     nomes = re.findall(r'= (?:sword|bow)\("(\w+)"', src)
-    nomes += re.findall(r'register\("(\w+)",\s*\(\) -> new (?:SwordItem|PickaxeItem|AxeItem|LizardSpearItem|ElvenBowItem)\(', src)
+    nomes += re.findall(r'register\("(\w+)",\s*\(\) -> new (?:SwordItem|PickaxeItem|AxeItem|LizardSpearItem|ElvenBowItem|GanchoItem)\(', src)
     return sorted(set(nomes))
 
 
@@ -250,7 +255,7 @@ def moldura(nivel):
         p[x, 23] = escuro
         for y in range(24, y1 - 2):
             p[x, y] = tuple(int(v * 0.45) for v in borda[:3]) + (255,)
-    if nivel in ('rara', 'lendaria', 'campeao'):    # joias nos cantos
+    if nivel in ('rara', 'lendaria', 'campeao', 'boss'):    # joias nos cantos
         for (x, y) in ((x0 + 1, y0 + 1), (x1 - 1, y0 + 1), (x0 + 1, y1 - 1), (x1 - 1, y1 - 1)):
             p[x, y] = (255, 255, 255, 255)
     return img
@@ -394,7 +399,7 @@ def bancada():
 
 def gerar():
     mobs = {s.id: s.build for s in CL.WARRIORS}
-    mobs.update({fn.__name__: fn for fn in CK.CRIATURAS + CK.HUMANOIDES})
+    mobs.update({fn.__name__: fn for fn in CK.CRIATURAS + CK.HUMANOIDES + BO.BOSSES})
     tex = os.path.join(ASSETS, 'textures/item/carta')
     os.makedirs(tex, exist_ok=True)
     molduras = {n: moldura(n) for n in MOLDURA}
@@ -406,8 +411,9 @@ def gerar():
         origem = CHEFE[cid[len('campeao_'):]] if atributo == 'CAMPEAO' else cid
         retratos[cid] = retrato(mobs[origem](), atributo, cenarios[povo(cid)])
         retratos[cid].save(os.path.join(tex, f'retrato_{cid}.png'))
-        for k, n in enumerate(['campeao'] if atributo == 'CAMPEAO' else NIVEIS):
-            item = f'carta_{cid}' if atributo == 'CAMPEAO' else f'carta_{cid}_{n}'
+        unica = atributo in ('CAMPEAO', 'BOSS')
+        for n in [atributo.lower()] if unica else NIVEIS:
+            item = f'carta_{cid}' if unica else f'carta_{cid}_{n}'
             gravar(os.path.join(ASSETS, f'models/item/{item}.json'), {"parent": "item/generated", "textures": {
                 "layer0": f"povosdomundo:item/carta/moldura_{n}", "layer1": f"povosdomundo:item/carta/retrato_{cid}"}})
     bancada()

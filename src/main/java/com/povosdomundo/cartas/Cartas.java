@@ -44,7 +44,7 @@ public final class Cartas {
     static {
         for (TipoCarta tipo : TipoCarta.values()) {
             for (NivelCarta nivel : NivelCarta.values()) {
-                if (tipo.campeao() == (nivel == NivelCarta.CAMPEAO)) {
+                if (tipo.campeao() ? nivel == tipo.nivelUnico() : nivel.ordinal() <= NivelCarta.LENDARIA.ordinal()) {
                     ITENS.register(nome(tipo, nivel), () -> new CartaItem(tipo, nivel));
                 }
             }
@@ -71,7 +71,7 @@ public final class Cartas {
                 new net.minecraft.resources.ResourceLocation(PovosDoMundo.MOD_ID, nome(tipo, nivel)));
     }
 
-    /** Carta do nivel seguinte, ou null se esta nao pode ser fundida (lendaria e Campeao). */
+    /** Carta do nivel seguinte, ou null se esta nao pode ser fundida (lendaria, Campeao e boss). */
     @Nullable
     public static CartaItem fundir(CartaItem carta) {
         return carta.nivel().ordinal() >= NivelCarta.LENDARIA.ordinal() ? null

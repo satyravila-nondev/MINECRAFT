@@ -175,7 +175,7 @@ def camel(s):
 #  Pintura
 # ==================================================================================
 SKINS = ('goblinskin', 'koboldskin', 'koboldred', 'koboldblue', 'lizardskin', 'lizardbrown', 'lizardsand',
-         'dwarfskin', 'elfskin', 'orcskin', 'orcbrown', 'orcgrey', 'mortoskin', 'mortopalido', 'mortoroxo', 'exilskin', 'exilroxo', 'exilclaro')
+         'dwarfskin', 'elfskin', 'orcskin', 'orcbrown', 'orcgrey', 'mortoskin', 'mortopalido', 'mortoroxo', 'exilskin', 'exilroxo', 'exilclaro', 'podre', 'tripa')
 CLOTH = ('mortalha', 'redcloth', 'bluecloth', 'cloth', 'whitecloth', 'purplecloth', 'hoodgreen', 'goblinpaint')
 HAIR = ('beard', 'beardbrown', 'beardgrey', 'elfhair', 'elfhairdark', 'elfhairsilver', 'straw')
 METAL = ('steel', 'dsteel', 'ferrugem', 'verdete', 'silver', 'goblinsteel', 'gold', 'copper')

@@ -80,6 +80,9 @@ public class RaceRenderer<T extends Mob> extends MobRenderer<T, RaceModel<T>> {
         event.registerEntityRenderer(ModEntities.CROCODILO.get(), ctx -> new CreatureRenderer<>(ctx, "crocodilo", 2, 1.1F, 0.8F));
         event.registerEntityRenderer(ModEntities.JAVALI_GUERRA.get(), ctx -> new CreatureRenderer<>(ctx, "javali_guerra", 2, 1.25F, 0.9F));
         event.registerEntityRenderer(ModEntities.TROLL.get(), ctx -> new RaceRenderer<>(ctx, "troll", 2, 1.55F));
+        // bosses
+        event.registerEntityRenderer(ModEntities.PUDGE.get(), ctx -> new RaceRenderer<>(ctx, "pudge", 1, 1.75F));
+        event.registerEntityRenderer(ModEntities.GANCHO.get(), GanchoRenderer::new);
         event.registerEntityRenderer(ModEntities.ENT.get(), ctx -> new RaceRenderer<>(ctx, "ent", 2, 1.45F));
     }
 }

@@ -24,7 +24,7 @@ public class CartaScreen extends Screen {
     private static final int L = 150, A = 218;            // tamanho da carta
     // por nivel: cor e brilho do valor atual na tabela
     private static final int[][] CORES = {
-            {0xFF7E7A70, 0xFFB9B4A8}, {0xFF3F7A42, 0xFF8FD07A}, {0xFF2F6CAC, 0xFF8EC8F0}, {0xFFB87A14, 0xFFFFE08A}, {0xFF6E2C98, 0xFFD890F0}};
+            {0xFF7E7A70, 0xFFB9B4A8}, {0xFF3F7A42, 0xFF8FD07A}, {0xFF2F6CAC, 0xFF8EC8F0}, {0xFFB87A14, 0xFFFFE08A}, {0xFF6E2C98, 0xFFD890F0}, {0xFF8E2420, 0xFFFF9A7A}};
     private static final int TEXTO = 0xFF2A2420, FRACO = 0xFF54483A;
 
     private final CartaItem carta;

@@ -1194,6 +1194,82 @@
 				}
 			]
 		}
+		{
+			id: "50564D000000009B"
+			title: "O açougueiro acordou"
+			x: 44.0d
+			y: 0.0d
+			icon: "povosdomundo:elo_maldito"
+			shape: "diamond"
+			size: 1.5d
+			description: [
+				"Encoste um Emblema no primeiro selo. Ele não é gasto."
+				""
+				"Ouviu a corrente girando? Saia da frente."
+			]
+			dependencies: [
+				"50564D0000000096"
+			]
+			tasks: [
+				{
+					id: "50564D0000000097"
+					type: "kill"
+					entity: "povosdomundo:pudge"
+					value: 1L
+				}
+				{
+					id: "50564D0000000098"
+					type: "item"
+					item: "povosdomundo:elo_maldito"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000099"
+					type: "item"
+					item: "minecraft:netherite_ingot"
+					count: 2
+				}
+				{
+					id: "50564D000000009A"
+					type: "xp"
+					xp: 2500
+				}
+			]
+		}
+		{
+			id: "50564D000000009F"
+			title: "A corrente troca de dono"
+			x: 44.0d
+			y: 2.0d
+			icon: "povosdomundo:gancho_acougueiro"
+			description: [
+				"Quatro elos e um cabo firme. Agora quem puxa é você."
+			]
+			dependencies: [
+				"50564D000000009B"
+			]
+			tasks: [
+				{
+					id: "50564D000000009C"
+					type: "item"
+					item: "povosdomundo:gancho_acougueiro"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D000000009D"
+					type: "item"
+					item: "povosdomundo:elo_maldito"
+					count: 3
+				}
+				{
+					id: "50564D000000009E"
+					type: "xp"
+					xp: 1000
+				}
+			]
+		}
 	]
 	quest_links: []
 }

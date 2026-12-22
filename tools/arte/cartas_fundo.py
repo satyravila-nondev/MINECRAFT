@@ -57,6 +57,7 @@ PALETA = {
     'rara': ('A8D4F4', '3F78B4', '12305A', '6AD8FF', 'D6DDE0', '93AABF'),
     'lendaria': ('FFF0A8', 'D29A28', '5E3608', 'FF5A3A', 'F4E0B0', 'CFA052'),
     'campeao': ('E9A8FF', '6E2C98', '1E0A30', 'FFD24A', 'E6CFEA', 'A876BC'),
+    'boss': ('FF9A7A', '8E2420', '240808', '8CFF5A', 'E4CDB4', 'A87862'),
 }
 
 
@@ -80,7 +81,7 @@ def nivel(nome):
         cx, cy, r = rnd.integers(30, W - 30), rnd.integers(240, H - 20), rnd.integers(18, 42)
         anel = np.abs(np.hypot(xx - cx, yy - cy) - r)
         luz -= 0.12 * np.exp(-(anel / 2.2) ** 2) * (0.5 + 0.5 * ruido(rnd, H, W, [(14, 1)]))
-    vinco = np.abs((yy - (352, 306, 338, 372, 318)[n]) + (0.12, -0.16, 0.22, -0.09, -0.2)[n] * (xx - 150) + 3 * ruido(rnd, H, W, [(30, 1)]))
+    vinco = np.abs((yy - (352, 306, 338, 372, 318, 346)[n]) + (0.12, -0.16, 0.22, -0.09, -0.2, 0.15)[n] * (xx - 150) + 3 * ruido(rnd, H, W, [(30, 1)]))
     luz += -0.17 * np.exp(-(vinco / 1.1) ** 2) + 0.06 * np.exp(-((vinco - 2.5) / 1.2) ** 2)
     luz -= 0.52 * np.exp(-(dist - B) / 9.0) * (1 + 0.5 * ruido(rnd, H, W, [(16, 1), (6, 1)]))
     # selo apagado atras do texto
@@ -116,6 +117,10 @@ def nivel(nome):
         grav = canal & ((np.abs(np.abs((ao_longo % 18) - 9) - (k - 6) * 1.6) < 1.1))
     elif nome == 'lendaria':
         grav = canal & (np.abs((k - 8) - 2.2 * np.sin(ao_longo * 2 * np.pi / 22)) < 1.0)
+    elif nome == 'boss':                                                  # elos de corrente
+        q = ao_longo % 20
+        elo = np.hypot((q - 7) / 6.2, (k - 8) / 2.4)
+        grav = canal & (((elo > .62) & (elo < 1.12)) | ((q > 13) & (np.abs(k - 8) < .8)))
     else:
         grav = canal & ((np.abs((k - 8) - 2.2 * np.sin(ao_longo * 2 * np.pi / 22)) < 0.9) | (np.abs((k - 8) + 2.2 * np.sin(ao_longo * 2 * np.pi / 22)) < 0.9))
     f = f + perfil - 0.42 * grav + 0.30 * (np.roll(np.roll(grav, 1, 0), 1, 1) & ~grav & canal)
@@ -157,7 +162,7 @@ def nivel(nome):
         for x, y in ((8, H // 2), (W - 9, H // 2), (W // 2, H - 9)):
             d.polygon([(x, y - 15), (x + 8, y), (x, y + 15), (x - 8, y)], fill=c(metal), outline=c(escuro))
             gema(d, x, y, 5, joia)
-        coroa(d, W // 2, 9, c(claro), c(metal), c(escuro), joia, nome == 'campeao')
+        coroa(d, W // 2, 9, c(claro), c(metal), c(escuro), joia, n >= 4)
 
     # ---- caixas: ilustracao, faixa do nivel e linhas
     x0, y0, x1, y1 = JANELA
@@ -176,7 +181,7 @@ def nivel(nome):
         d.polygon([(150, y - 4), (155, y), (150, y + 4), (145, y)], fill=c(metal), outline=c(escuro))
 
     # ---- estragos por cima de tudo: rachaduras e lascas na borda
-    for _ in range((7, 5, 4, 3, 4)[n]):
+    for _ in range((7, 5, 4, 3, 4, 6)[n]):
         s = rnd.integers(0, 4); q = rnd.uniform(0.15, 0.85)
         x, y, a = [(q * W, 2, 1.57), (W - 3, q * H, 3.14), (q * W, H - 3, -1.57), (2, q * H, 0)][s]
         rachadura(rnd, d, x, y, a, rnd.uniform(14, 40) if n else rnd.uniform(25, 60), c(escuro * 0.7))
@@ -633,6 +638,50 @@ def exilado():
     return t.im
 
 
+def pudge():
+    """Matadouro atras do primeiro portao: tijolo escuro, ganchos pendurados e nevoa verde."""
+    t = Tela(ceu('120808', '2E1210', '4A2018'), 9)
+
+    def parede(d):
+        for j, y in enumerate(range(0, 146, 10)):
+            for x in range(-12 + (j % 2) * 12, CW, 24):
+                v = int(t.rnd.integers(-7, 8)); d.rectangle((x, y, x + 22, y + 8), fill=(58 + v, 26 + v // 2, 26 + v // 2, 255)); d.line((x, y, x + 22, y), fill=(84 + v, 40, 36, 255))
+        for k in range(9):                                                 # arco do portao, com o clarao atras
+            a0, a1 = np.pi * k / 9, np.pi * (k + .88) / 9
+            p = lambda a, r: (128 + r * np.cos(a), 84 - r * np.sin(a))
+            d.polygon([p(a0, 50), p(a1, 50), p(a1, 66), p(a0, 66)], fill=(116, 50, 40, 255), outline=(40, 14, 14, 255))
+        for x in (62, 178):
+            for y in range(84, 146, 13):
+                d.rectangle((x, y, x + 16, y + 11), fill=(108, 46, 38, 255), outline=(40, 14, 14, 255)); d.line((x + 1, y + 1, x + 15, y + 1), fill=(160, 78, 60, 255))
+        d.pieslice((78, 34, 178, 134), 180, 360, fill=(24, 34, 12, 255)); d.rectangle((78, 84, 178, 146), fill=(24, 34, 12, 255))
+    t.camada(parede); t.brilho(128, 104, 46, '5E9A28', .85)
+
+    def gancho(d, x, y, s, cor, luz):
+        for k in range(0, int(y), int(7 * s)):
+            d.ellipse((x - 2 * s, k, x + 2 * s, k + 8 * s), outline=cor, width=max(1, int(s)))
+        d.line((x, y, x, y + 12 * s), fill=cor, width=int(3 * s)); d.arc((x - 13 * s, y + 4 * s, x + 1.5 * s, y + 21 * s), 0, 190, fill=cor, width=int(3 * s))
+        d.polygon([(x - 13.5 * s, y + 13 * s), (x - 9.5 * s, y + 13 * s), (x - 11 * s, y + 5 * s)], fill=luz); d.line((x - s, y, x - s, y + 12 * s), fill=luz)
+    t.camada(lambda d: [gancho(d, *q, (54, 40, 38, 255), (96, 76, 68, 255)) for q in ((104, 40, .8), (150, 52, .8), (128, 26, .7))])
+    t.nevoa(118, 20, '6A9A30', .55)
+    t.camada(lambda d: [gancho(d, *q, (92, 76, 72, 255), (196, 176, 160, 255)) for q in ((30, 62, 1.5), (226, 44, 1.6), (52, 24, 1.1), (204, 88, 1.0))])
+    for x in (10, 246):
+        t.brilho(x, 60, 34, 'E05A20', .7)
+    t.chao(142, '5A3028', '1C0C0C')
+
+    def frente(d):
+        for x, y, s in ((38, 162, 1.0), (214, 160, 1.1), (92, 166, .7), (170, 168, .7)):       # ossos
+            d.line((x - 10 * s, y + 3, x + 10 * s, y - 3), fill=(206, 192, 156, 255), width=3)
+            for q in (-1, 1):
+                d.ellipse((x + q * 10 * s - 3, y - q * 3 - 4, x + q * 10 * s + 2, y - q * 3 + 1), fill=(232, 220, 186, 255)); d.ellipse((x + q * 10 * s - 2, y - q * 3 - 1, x + q * 10 * s + 3, y - q * 3 + 4), fill=(206, 192, 156, 255))
+        for x, y, l in ((60, 158, 16), (190, 164, 20), (128, 160, 26)):                         # pocas verdes
+            d.ellipse((x - l, y - 3, x + l, y + 4), fill=(70, 104, 34, 255)); d.ellipse((x - l * .7, y - 2, x + l * .5, y + 1), fill=(132, 178, 62, 255))
+        for _ in range(46):
+            x, y = int(t.rnd.integers(0, CW)), int(t.rnd.integers(60, CH)); d.rectangle((x, y, x + x % 2, y + x % 2), fill=((168, 214, 84, 200), (110, 156, 50, 200))[y % 2])
+    t.camada(frente); t.nevoa(158, 14, '6A9A30', .35)
+    return t.im
+
+
+BOSSES = {'pudge': pudge}
 CENARIOS = {'goblin': goblin, 'kobold': kobold, 'lizardfolk': lizardfolk, 'anao': anao, 'elfo': elfo, 'orc': orc, 'morto': morto, 'exilado': exilado}
 COR_POVO = {'goblin': '4E8A2E', 'kobold': 'C66B2C', 'lizardfolk': '2B8B79', 'anao': 'A23032', 'elfo': '5A3C9C', 'orc': '6E3A1E', 'morto': '2A6A6E', 'exilado': '3A4C9A'}
 
@@ -675,6 +724,8 @@ def gerar(assets):
         im = f()
         cenarios[povo] = acabamento(im, np.random.default_rng(k))
         cenarios['campeao_' + povo] = acabamento(do_campeao(im, povo), np.random.default_rng(20 + k))
+    for k, (boss, f) in enumerate(BOSSES.items()):
+        cenarios[boss] = acabamento(f(), np.random.default_rng(60 + k))
     for n, im in niveis.items():
         im.save(os.path.join(pasta, f'nivel_{n}.png'))
     for n, im in cenarios.items():

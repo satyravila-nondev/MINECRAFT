@@ -216,6 +216,9 @@ public final class CartasEventos {
                         if (random.nextFloat() < 0.15F) atacante.heal(1.0F);
                     }
                     case CAMPEAO_ORC -> dano *= 1.30F - 0.30F * atacante.getHealth() / atacante.getMaxHealth();
+                    case PUDGE -> {
+                        if (random.nextFloat() < 0.20F) puxar(atacante, alvo);
+                    }
                     default -> { }
                 }
             }
@@ -236,6 +239,17 @@ public final class CartasEventos {
             double espinhos = Encaixes.somaVestida(alvo, Atributo.ESPINHOS);
             if (espinhos > 0.0D) atacante.hurt(alvo.damageSources().thorns(alvo), (float) (event.getAmount() * espinhos / 100.0D));
         }
+    }
+
+    /** Carta do Pudge: traz o alvo para perto. Vem antes do empurrao do golpe, que corta metade da forca. */
+    static void puxar(LivingEntity atacante, LivingEntity alvo) {
+        Vec3 ate = atacante.position().subtract(alvo.position());
+        double longe = ate.horizontalDistance();
+        if (alvo.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) >= 0.9D || longe < 0.1D) return;
+        double forca = Math.min(2.8D, 0.9D + longe * 0.2D);
+        alvo.setDeltaMovement(ate.x / longe * forca, 0.5D, ate.z / longe * forca);
+        alvo.hurtMarked = true;
+        alvo.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1), atacante);
     }
 
     /** Tira do dano a porcentagem somada das cartas vestidas. */
@@ -363,6 +377,7 @@ public final class CartasEventos {
     /** No maximo uma carta por criatura; o nivel mais raro e testado primeiro. */
     @Nullable
     static NivelCarta sortear(TipoCarta tipo, double r) {
+        if (tipo.boss()) return null;      // a deles esta na tabela de itens
         if (tipo.campeao()) {
             return r < CartasConfig.DROP_CAMPEAO.get() ? NivelCarta.CAMPEAO : null;
         }

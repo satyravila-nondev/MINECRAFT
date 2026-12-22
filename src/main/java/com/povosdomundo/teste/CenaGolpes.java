@@ -55,7 +55,8 @@ final class CenaGolpes extends Screen {
                     new Ator("exilado_vindicante", Modo.GOLPE), new Ator("exilado_sentinela", Modo.GOLPE), new Ator("exilado_cacador", Modo.GOLPE),
                     new Ator("exilado_curandeiro", Modo.ESPECIAL), new Ator("campeao_exilado", Modo.ESPECIAL),
                     new Ator("exilado", Modo.ANDAR), new Ator("exilado_vindicante", Modo.ANDAR), new Ator("exilado_sentinela", Modo.ANDAR),
-                    new Ator("exilado_cacador", Modo.ANDAR), new Ator("exilado_curandeiro", Modo.ANDAR))));
+                    new Ator("exilado_cacador", Modo.ANDAR), new Ator("exilado_curandeiro", Modo.ANDAR))),
+            new Cena("bosses", 1, List.of(new Ator("pudge", Modo.GOLPE), new Ator("pudge", Modo.ESPECIAL), new Ator("pudge", Modo.ANDAR))));
 
     private final List<Mob> mobs = new ArrayList<>();
     private int cena = 0, tick = -4;

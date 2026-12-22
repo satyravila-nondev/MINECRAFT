@@ -26,6 +26,7 @@ import estruturas as ES                                   # noqa: E402
 import mobs as MB                                         # noqa: E402
 import classes as CL
 import criaturas as CK
+import bosses as BO
 import cidades as CI                                      # noqa: E402
 import acampamento_orc as AO                              # noqa: E402
 import catacumbas_mortos as CM                            # noqa: E402
@@ -116,6 +117,7 @@ def gerar():
         sprites[f'arco_elfo_pulling_{k}'] = S2.arco_elfo(k + 1)
     for race in ('goblin', 'kobold', 'lizardfolk', 'anao', 'elfo', 'orc', 'morto', 'exilado'):
         sprites[f'emblema_{race}'] = S2.emblema(race)
+    sprites['elo_maldito'] = S2.elo_maldito()
     sprites.update(S2.icones_armadura())
     for name, img in sprites.items():
         save_sprite(img, os.path.join(TEXTURES, name + '.png'))
@@ -177,7 +179,7 @@ def gerar():
         warriors.append(mob)
     write_warriors(warriors)
     monstros = []
-    for fn in CK.CRIATURAS + CK.HUMANOIDES:
+    for fn in CK.CRIATURAS + CK.HUMANOIDES + BO.BOSSES:
         mob = fn()
         mob.allocate()
         mob.texs = []
@@ -270,7 +272,12 @@ def write_monstros(data_root):
             {"rolls": 1, "entries": [{"type": "minecraft:item", "name": bonus, "functions": [
                 {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 5}}]}]}]})
         TX.ENTIDADES[cid] = (pt, en, f'Chefe {dict(anao='da cidade anã', elfo='da cidade élfica', orc='do acampamento orc', morto='das catacumbas', exilado='da nave caída').get(race, 'da cidade ' + race)}. Derrote-o para obter o Emblema.')
-    """Loot tables, biome modifiers (spawn) e textos dos monstros selvagens."""
+    for bid, (pt, en, desc, drops) in BO.FICHAS.items():
+        write_json(os.path.join(data_root, 'povosdomundo/loot_tables/entities', bid + '.json'), {"type": "minecraft:entity", "pools": [
+            {"rolls": 1, "entries": [{"type": "minecraft:item", "name": item, "functions": [
+                {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": a, "max": b}}]}]} for item, a, b in drops]})
+        TX.ENTIDADES[bid] = (pt, en, desc)
+    # monstros selvagens: loot tables, biome modifiers (spawn) e textos
     for mid, (pt, en, desc, biomes, weight, mn, mx, drops) in MONSTROS.items():
         pools = [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": item, "functions": [
             {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": a, "max": b}},
