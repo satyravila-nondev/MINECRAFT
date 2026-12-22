@@ -1,0 +1,64 @@
+package com.povosdomundo.entity;
+
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.item.trading.MerchantOffers;
+
+/**
+ * Racas dos povos. Trocas PROVISORIAS (validar balanceamento):
+ * cada raca compra um material tipico e vende materiais da propria cultura.
+ */
+public enum Race {
+    GOBLIN(1.45F),
+    KOBOLD(1.6F),
+    LIZARDFOLK(0.75F),
+    ANAO(0.8F),
+    ELFO(1.15F);
+
+    public final float voicePitch;
+
+    Race(float voicePitch) {
+        this.voicePitch = voicePitch;
+    }
+
+    public void addTrades(MerchantOffers offers) {
+        switch (this) {
+            case GOBLIN -> {
+                offers.add(buy(new ItemStack(Items.ROTTEN_FLESH, 12), 1));
+                offers.add(sell(2, new ItemStack(Items.ARROW, 8)));
+                offers.add(sell(3, new ItemStack(Items.LEATHER, 4)));
+            }
+            case KOBOLD -> {
+                offers.add(buy(new ItemStack(Items.COAL, 12), 1));
+                offers.add(sell(2, new ItemStack(Items.AMETHYST_SHARD, 4)));
+                offers.add(sell(4, new ItemStack(Items.COPPER_INGOT, 8)));
+            }
+            case LIZARDFOLK -> {
+                offers.add(buy(new ItemStack(Items.COD, 6), 1));
+                offers.add(sell(2, new ItemStack(Items.SLIME_BALL, 4)));
+                offers.add(sell(1, new ItemStack(Items.LILY_PAD, 3)));
+            }
+            case ANAO -> {
+                offers.add(buy(new ItemStack(Items.IRON_INGOT, 4), 1));
+                offers.add(sell(4, new ItemStack(Items.GOLD_INGOT, 2)));
+                offers.add(sell(12, new ItemStack(Items.DIAMOND, 1)));
+            }
+            case ELFO -> {
+                offers.add(buy(new ItemStack(Items.APPLE, 6), 1));
+                offers.add(sell(3, new ItemStack(Items.ARROW, 16)));
+                offers.add(sell(2, new ItemStack(Items.FEATHER, 6)));
+            }
+        }
+    }
+
+    /** O jogador entrega o item e recebe esmeraldas. */
+    private static MerchantOffer buy(ItemStack cost, int emeralds) {
+        return new MerchantOffer(cost, new ItemStack(Items.EMERALD, emeralds), 12, 2, 0.05F);
+    }
+
+    /** O jogador paga esmeraldas e recebe o item. */
+    private static MerchantOffer sell(int emeralds, ItemStack result) {
+        return new MerchantOffer(new ItemStack(Items.EMERALD, emeralds), result, 8, 3, 0.05F);
+    }
+}
