@@ -1,36 +1,25 @@
-name: Build mod
+name: Entrega do jar
 
+# So neste ramo: monta o mesmo codigo da v0.23.0 e escreve o jar no log, para entregar o arquivo na conversa.
 on:
   push:
-  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  jar:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
       - uses: gradle/actions/setup-gradle@v4
-
-      - name: Build
-        run: |
+      - run: |
           chmod +x gradlew
-          ./gradlew build --no-daemon --stacktrace
-
-      - name: Testes no servidor do Minecraft
-        timeout-minutes: 15
-        # mundo plano: terreno conhecido, para conferir a altura do chao das cidades
-        run: |
-          mkdir -p run
-          printf 'level-type=minecraft\\:flat\nlevel-seed=1\nspawn-monsters=false\n' > run/server.properties
-          ./gradlew runGameTestServer --no-daemon
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: povosdomundo-jar
-          path: build/libs/*.jar
+          ./gradlew build --no-daemon
+          for f in build/libs/*.jar; do
+            echo "JAR_INICIO $(basename "$f") $(sha256sum "$f" | cut -d' ' -f1)"; base64 -w 4000 "$f"; echo "JAR_FIM"
+          done
