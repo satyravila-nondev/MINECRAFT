@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LLL",
+    "GNL",
+    " N "
+  ],
+  "key": {
+    "L": {
+      "item": "povosdomundo:coracao_gelido"
+    },
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "G": {
+      "item": "minecraft:blue_ice"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:foice_geada"
+  }
+}

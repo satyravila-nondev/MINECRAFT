@@ -63,6 +63,7 @@ public final class CapturasCliente {
         fotografarAxe(mc);
         fotografarMirana(mc);
         fotografarDruida(mc);
+        fotografarLich(mc);
         int passo = (t - 95) / 25, resto = (t - 95) % 25;
         if (t < 95) return;
         if (passo >= TELAS.size()) {
@@ -198,6 +199,8 @@ public final class CapturasCliente {
             new Tela("livro_portal", () -> GuiaScreen.abrir(0, 4)),
             new Tela("livro_arena", () -> GuiaScreen.abrir(9, 0)),
             new Tela("livro_pudge", () -> GuiaScreen.abrir(9, 1)),
+            new Tela("livro_lich", () -> GuiaScreen.abrir(9, 5)),
+            new Tela("carta_lich", () -> CartaScreen.abrir(Cartas.item(TipoCarta.LICH, NivelCarta.BOSS))),
             new Tela("livro_druida", () -> GuiaScreen.abrir(9, 4)),
             new Tela("carta_druida", () -> CartaScreen.abrir(Cartas.item(TipoCarta.LONE_DRUID, NivelCarta.BOSS))),
             new Tela("livro_mirana", () -> GuiaScreen.abrir(9, 3)),
@@ -339,6 +342,38 @@ public final class CapturasCliente {
                 CapturasCliente.boss.invulnerableTime = 0;
                 CapturasCliente.boss.hurt(p.damageSources().playerAttack(p), 100000.0F);
             })),
+            new Tela("lich_acorda", () -> servidor(CapturasCliente::acordarLich)),
+            new Tela("lich_acordou", () -> { }),
+            new Tela("lich_perto", () -> { }),
+            new Tela("lich_luta_0", () -> servidor(CapturasCliente::meiaDistancia)),
+            new Tela("lich_luta_1", () -> servidor(CapturasCliente::meiaDistancia)),
+            new Tela("lich_luta_2", () -> servidor(CapturasCliente::meiaDistancia)),
+            new Tela("lich_luta_3", () -> servidor(CapturasCliente::meiaDistancia)),
+            new Tela("lich_luta_4", () -> servidor(CapturasCliente::meiaDistancia)),
+            new Tela("lich_luta_5", () -> servidor(CapturasCliente::meiaDistancia)),
+            new Tela("lich_luta_6", () -> servidor(CapturasCliente::meiaDistancia)),
+            new Tela("lich_luta_7", () -> servidor(CapturasCliente::meiaDistancia)),
+            new Tela("lich_luta_8", () -> servidor(CapturasCliente::meiaDistancia)),
+            new Tela("lich_luta_9", () -> servidor(CapturasCliente::meiaDistancia)),
+            new Tela("lich_luta_10", () -> servidor(CapturasCliente::meiaDistancia)),
+            new Tela("lich_luta_11", () -> servidor(CapturasCliente::meiaDistancia)),
+            new Tela("lich_furia_0", () -> servidor(p -> {
+                CapturasCliente.boss.setHealth(430.0F);
+                rival(p);
+            })),
+            new Tela("lich_furia_1", () -> servidor(CapturasCliente::rival)),
+            new Tela("lich_furia_2", () -> servidor(CapturasCliente::rival)),
+            new Tela("lich_furia_3", () -> servidor(CapturasCliente::rival)),
+            new Tela("lich_furia_4", () -> servidor(CapturasCliente::rival)),
+            new Tela("lich_furia_5", () -> servidor(CapturasCliente::rival)),
+            new Tela("lich_furia_6", () -> servidor(CapturasCliente::rival)),
+            new Tela("lich_furia_7", () -> servidor(CapturasCliente::rival)),
+            new Tela("lich_furia_8", () -> servidor(CapturasCliente::rival)),
+            new Tela("lich_vencido", () -> servidor(p -> {
+                p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+                CapturasCliente.boss.invulnerableTime = 0;
+                CapturasCliente.boss.hurt(p.damageSources().playerAttack(p), 100000.0F);
+            })),
             new Tela("volta_0", () -> servidor(p -> {
                 p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
                 naArena(p, 1, 1, 24, 0, 0);
@@ -447,6 +482,50 @@ public final class CapturasCliente {
             if (vez >= 1 && vez <= 2 && (passo == 7 || passo == 14 || passo == 20)) foto("druida_" + nome + "_" + vez + "_" + passo);
         }
     }
+
+    /** O selo 5 so responde porque o jogador venceu o Lone Druid na cena anterior. */
+    private static void acordarLich(ServerPlayer p) {
+        rival.discard();
+        rival = null;
+        p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+        p.getInventory().clearContent();
+        p.displayClientMessage(com.povosdomundo.portal.Chamado.tocar(p.serverLevel(), 5, p, new ItemStack(ModItems.EMBLEMA_MORTO.get())), true);
+        boss = com.povosdomundo.portal.Chamado.acordado(p.serverLevel());
+        BlockPos c = com.povosdomundo.portal.Arena.CENTRO;
+        double dx = c.getX() + 0.5D - boss.getX(), dz = c.getZ() + 0.5D - boss.getZ(), d = Math.max(0.1D, Math.sqrt(dx * dx + dz * dz));
+        p.teleportTo(p.serverLevel(), boss.getX() + dx / d * 7.0D, boss.getY() + 1.5D, boss.getZ() + dz / d * 7.0D, (float) Math.toDegrees(Math.atan2(dx, -dz)), 2.0F);
+    }
+
+    /** O rival parado a uns dez blocos, para ele usar o tiro, o chao gelado e a esfera; a camera ve os dois de lado. */
+    private static void meiaDistancia(ServerPlayer p) {
+        if (rival == null) {
+            rival(p);
+            rival.setNoAi(true);
+            BlockPos c = com.povosdomundo.portal.Arena.CENTRO;
+            rival.teleportTo(c.getX() + 5.5D, c.getY() + 1.0D, c.getZ() + 0.5D);
+            boss.teleportTo(c.getX() - 4.5D, c.getY() + 1.0D, c.getZ() + 0.5D);
+        }
+        boss.setTarget(rival);
+        double x = (boss.getX() + rival.getX()) * 0.5D, z = (boss.getZ() + rival.getZ()) * 0.5D;
+        p.teleportTo(p.serverLevel(), x, rival.getY() + 4.5D, z + 11.0D, 180.0F, 18.0F);
+    }
+
+    /** As esferas no ar e os primeiros circulos de gelo. */
+    private static int geladas = 0;
+
+    private static void fotografarLich(Minecraft mc) {
+        for (var e : mc.level.entitiesForRendering()) {
+            if (e instanceof com.povosdomundo.entity.boss.EsferaGelo f && f.grande() && f.tickCount % 9 == 4 && geladas < 8) foto("lich_esfera_" + geladas++);
+            if (!(e instanceof com.povosdomundo.entity.boss.Lich l)) continue;
+            var mov = l.movimento();
+            int passo = Math.round(mov.faseEspecial(l.tickCount, 24) * 24.0F), tipo = mov.tipoEspecial();
+            if (passo == 1) LICHES.merge(tipo, 1, Integer::sum);
+            int vez = LICHES.getOrDefault(tipo, 0);
+            if (vez >= 1 && vez <= 2 && (passo == 8 || passo == 16 || passo == 22)) foto("lich_especial_" + tipo + "_" + vez + "_" + passo);
+        }
+    }
+
+    private static final java.util.Map<Integer, Integer> LICHES = new java.util.HashMap<>();
 
     /** Um brutamontes com muita vida para apanhar no lugar do jogador; a camera olha de lado. */
     private static void rival(ServerPlayer p) {

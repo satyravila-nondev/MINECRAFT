@@ -65,7 +65,7 @@ PAGINAS = {
     'arena': ('A arena',
               'O portal leva a uma ilha no vazio, com cinco portões lacrados em volta de uma praça. Cada selo guarda alguém, e só responde a quem venceu o anterior.\n\n'
               '§lAcordar um boss§r\nEncoste um Emblema no selo. Ele não é gasto, e você pode lutar de novo quando quiser. Só um boss fica de pé por vez.\n\n'
-              'Por enquanto só os dos quatro primeiros selos despertam. A vitória vale para todos que estiverem na luta.\n\n'
+              'A vitória vale para todos que estiverem na luta.\n\n'
               'Nada se quebra nem se constrói ali. Quem cai da ilha volta ao centro, machucado. O portal ao sul leva de volta ao lugar de onde você veio.'),
 
     'goblin': (None, 'Pequenos, barulhentos e donos de um faro incrível para o lixo dos outros. Um goblin nunca joga nada fora: troca, remenda ou transforma em armadilha.\n\n'
@@ -169,6 +169,12 @@ PAGINAS = {
                    '§lRaízes§r\nErgue os braços e o chão racha embaixo de você. Saia do círculo em 1 segundo ou fica preso.\n\n'
                    '§lForma de urso§r\nCom metade da vida ele mesmo vira urso, maior e mais rápido. Não chama mais ninguém, mas o urso que estiver de pé continua lutando.\n\n'
                    'Deixa sempre a carta dele e 2 ou 3 Garras Ancestrais, que forjam o Cajado do Urso e as Garras do Urso.'),
+    'lich': (None, 'Foi ele quem fechou o portal. Os cinco povos assinaram o pacto, mas quem segurou a pena foi ele. Desde então espera, no frio, que alguém venha reclamar.\n\n'
+             '§lChão gelado§r\nUm anel branco aparece embaixo de você. Saia antes de ele fechar ou fica preso. O gelo continua liso por 8 segundos.\n\n'
+             '§lEsfera§r\nPersegue e ricocheteia de jogador em jogador, cada vez mais rápida. Bata nela ou acerte uma flecha para mandá-la de volta: é o que mais dói nele. Pilares também a quebram.\n\n'
+             '§lNova§r\nNão fique colado nele: o gelo estoura e empurra.\n\n'
+             '§lFúria§r\nCom metade da vida congela também o chão em volta dele, e a esfera ricocheteia mais.\n\n'
+             'Deixa sempre a carta dele e 2 ou 3 Corações Gélidos, que forjam o Cajado do Inverno e a Foice da Geada.'),
 
     'cartas': ('Como conseguir',
                'Toda criatura dos povos pode deixar a sua carta ao ser derrotada. É raro, e quanto maior o nível, mais raro.\n\n'
@@ -191,7 +197,7 @@ PAGINAS = {
                        'Anão: fura parte da armadura\nElfo: 15% de chance de curar meio coração\nOrc: até +30% de dano ao perder vida\nMorto-vivo: cura 1 coração por inimigo derrotado\nExilado: -25% de dano recebido com pouca vida'),
     'cartas_boss': ('Cartas de Boss',
                     'Cada boss da arena deixa sempre a sua carta. Não podem ser fundidas e encaixam em armas.\n\n'
-                    'Pudge: 20% de chance de puxar o alvo e deixá-lo lento. Combina bem com arcos.\n\nAxe: derruba na hora quem está com menos de 15% da vida. Não vale para jogadores nem bosses.\n\nMirana: a mais de 15 blocos, 25% de chance de atordoar por 2 segundos. Não vale para bosses.\n\nLone Druid: 8% de chance por golpe de chamar um urso que luta com você por 15 segundos.'),
+                    'Pudge: 20% de chance de puxar o alvo e deixá-lo lento. Combina bem com arcos.\n\nAxe: derruba na hora quem está com menos de 15% da vida. Não vale para jogadores nem bosses.\n\nMirana: a mais de 15 blocos, 25% de chance de atordoar por 2 segundos. Não vale para bosses.\n\nLone Druid: 8% de chance por golpe de chamar um urso que luta com você por 15 segundos.\n\nLich: cada golpe deixa lentos o alvo e os monstros colados nele.'),
 }
 DESCRICAO = {
     'DANO': 'mais dano por golpe ou flecha', 'PERFURACAO': 'ignora parte da armadura', 'VELOCIDADE_ATAQUE': 'golpes mais rápidos, só corpo a corpo',
@@ -463,6 +469,11 @@ def missoes():
                    [item('minecraft:netherite_ingot', 3), xp(4000)], [mirana], MOD + 'garra_ancestral', 'diamond', 1.5)
     quest('Nunca mais sozinho', 50, 2, ['Um galho velho, três garras e um amigo de quatro patas.'],
           [item_tarefa(MOD + 'cajado_urso')], [item(MOD + 'garra_ancestral', 3), xp(1600)], [druida], MOD + 'cajado_urso')
+    lich = quest('Quem segurou a pena', 52, 0, ['O último selo está frio. Do outro lado, alguém já sabe o seu nome.', '',
+                 'Quando a esfera vier, não fuja. Rebata.'], [matar('lich', 1), item_tarefa(MOD + 'coracao_gelido')],
+                 [item('minecraft:nether_star'), item('minecraft:netherite_ingot', 4), xp(6000)], [druida], MOD + 'coracao_gelido', 'gear', 2)
+    quest('O inverno agora é seu', 52, 2, ['Os cinco selos se renderam e o pacto não tem mais dono. Leve um pouco do frio para casa.'],
+          [item_tarefa(MOD + 'cajado_inverno')], [item(MOD + 'coracao_gelido', 3), xp(2000)], [lich], MOD + 'cajado_inverno')
     capitulo = {'id': capitulo_id, 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Povos do Mundo', 'icon': MOD + 'emblema_elfo',
                 'subtitle': ['O Pacto Quebrado'], 'default_quest_shape': '', 'default_hide_dependency_lines': False, 'quests': quests, 'quest_links': []}
     p = os.path.join(RES, 'ftbquests/povosdomundo.snbt')

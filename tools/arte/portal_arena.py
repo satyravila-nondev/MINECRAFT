@@ -497,7 +497,8 @@ TEXTOS = {
               'arena.povosdomundo.ocupada': 'Já tem alguém acordado. Resolva isso primeiro.',
               'arena.povosdomundo.pacifico': 'No modo Pacífico ninguém acorda.',
               'arena.povosdomundo.acordou': '%s acordou!',
-              'arena.povosdomundo.vencido': 'O selo %s se rendeu a você. O próximo está ouvindo.'},
+              'arena.povosdomundo.vencido': 'O selo %s se rendeu a você. O próximo está ouvindo.',
+              'arena.povosdomundo.vencido_todos': 'O selo %s se rendeu a você. Não sobrou ninguém ouvindo: os cinco selos são seus.'},
     'en_us': {**{f'block.povosdomundo.pedra_runica_{k}': f'{v[3]} Runestone' for k, v in POVOS.items()},
               **{f'tooltip.povosdomundo.pedra_runica_{k}': 'One of the eight marks of the portal frame.' for k in POVOS},
               'block.povosdomundo.portal_povos': 'Portal of the Peoples', 'block.povosdomundo.selo_portao': 'Gate Seal',
@@ -509,7 +510,8 @@ TEXTOS = {
               'arena.povosdomundo.ocupada': 'Someone is already awake. Deal with that first.',
               'arena.povosdomundo.pacifico': 'Nobody wakes in Peaceful mode.',
               'arena.povosdomundo.acordou': '%s has awoken!',
-              'arena.povosdomundo.vencido': 'Seal %s has yielded to you. The next one is listening.'},
+              'arena.povosdomundo.vencido': 'Seal %s has yielded to you. The next one is listening.',
+              'arena.povosdomundo.vencido_todos': 'Seal %s has yielded to you. No one is left listening: all five seals are yours.'},
 }
 
 

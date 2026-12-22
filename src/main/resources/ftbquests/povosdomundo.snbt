@@ -1498,6 +1498,87 @@
 				}
 			]
 		}
+		{
+			id: "50564D00000000C0"
+			title: "Quem segurou a pena"
+			x: 52.0d
+			y: 0.0d
+			icon: "povosdomundo:coracao_gelido"
+			shape: "gear"
+			size: 2.0d
+			description: [
+				"O último selo está frio. Do outro lado, alguém já sabe o seu nome."
+				""
+				"Quando a esfera vier, não fuja. Rebata."
+			]
+			dependencies: [
+				"50564D00000000B6"
+			]
+			tasks: [
+				{
+					id: "50564D00000000BB"
+					type: "kill"
+					entity: "povosdomundo:lich"
+					value: 1L
+				}
+				{
+					id: "50564D00000000BC"
+					type: "item"
+					item: "povosdomundo:coracao_gelido"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D00000000BD"
+					type: "item"
+					item: "minecraft:nether_star"
+				}
+				{
+					id: "50564D00000000BE"
+					type: "item"
+					item: "minecraft:netherite_ingot"
+					count: 4
+				}
+				{
+					id: "50564D00000000BF"
+					type: "xp"
+					xp: 6000
+				}
+			]
+		}
+		{
+			id: "50564D00000000C4"
+			title: "O inverno agora é seu"
+			x: 52.0d
+			y: 2.0d
+			icon: "povosdomundo:cajado_inverno"
+			description: [
+				"Os cinco selos se renderam e o pacto não tem mais dono. Leve um pouco do frio para casa."
+			]
+			dependencies: [
+				"50564D00000000C0"
+			]
+			tasks: [
+				{
+					id: "50564D00000000C1"
+					type: "item"
+					item: "povosdomundo:cajado_inverno"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D00000000C2"
+					type: "item"
+					item: "povosdomundo:coracao_gelido"
+					count: 3
+				}
+				{
+					id: "50564D00000000C3"
+					type: "xp"
+					xp: 2000
+				}
+			]
+		}
 	]
 	quest_links: []
 }

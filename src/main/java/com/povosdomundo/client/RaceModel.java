@@ -3,6 +3,7 @@ package com.povosdomundo.client;
 import com.povosdomundo.entity.RaceWarrior;
 import com.povosdomundo.entity.anim.Golpe;
 import com.povosdomundo.entity.boss.BossDaArena;
+import com.povosdomundo.entity.boss.Lich;
 import com.povosdomundo.entity.boss.Mirana;
 import com.povosdomundo.entity.anim.Golpeador;
 import com.povosdomundo.entity.anim.Movimento;
@@ -71,6 +72,11 @@ public class RaceModel<T extends Mob> extends HumanoidModel<T> {
         if (amazona) this.riding = true;      // o felino e desenhado junto com ela, em MiranaRenderer
         super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
         if (amazona) montar();
+        if (entity instanceof Lich) {      // as "pernas" sao a barra do manto: so balancam para tras quando ele desliza
+            float deriva = 0.30F * Mth.clamp(limbSwingAmount, 0.0F, 1.0F) + Mth.sin(ageInTicks * 0.07F) * 0.05F;
+            rightLeg.setRotation(deriva, 0.0F, 0.0F);
+            leftLeg.setRotation(deriva, 0.0F, 0.0F);
+        }
         for (int i = 0; i < parts.length; i++) {
             parts[i].x = pivots[i][0];
             parts[i].y = pivots[i][1];
@@ -103,7 +109,7 @@ public class RaceModel<T extends Mob> extends HumanoidModel<T> {
                 girar(rightArm, pose, Poses.DIREITO, k);
                 girar(leftArm, pose, Poses.ESQUERDO, k);
                 head.xRot += pose[Poses.CABECA] * k;
-                float parado = riding ? 0.0F : 1.0F - walk * 0.8F;      // montado, as pernas ficam na sela
+                float parado = riding || entity instanceof Lich ? 0.0F : 1.0F - walk * 0.8F;      // montado, as pernas ficam na sela
                 rightLeg.xRot += pose[Poses.PERNA_D] * k * parado;
                 leftLeg.xRot += pose[Poses.PERNA_E] * k * parado;
                 rightArm.z -= pose[Poses.AVANCO] * k;
@@ -233,6 +239,7 @@ public class RaceModel<T extends Mob> extends HumanoidModel<T> {
         TROLL(0.75F, 0.18F, 0.16F, 0.16F, 0.12F, 0.4F, 0.05F),
         MIRANA(0.20F, 0.05F, 0.10F, 0.03F, 0.02F, 0.6F, 0.06F),
         LONE_DRUID(0.55F, 0.14F, 0.10F, 0.10F, 0.10F, 0.1F, 0.04F),
+        LICH(0.10F, 0.16F, 0.12F, 0.02F, 0.02F, 0.0F, 0.04F),
         AXE(0.80F, 0.18F, 0.10F, 0.18F, 0.10F, 0.2F, 0.05F),
         PUDGE(0.55F, 0.20F, 0.06F, 0.12F, 0.16F, 0.3F, 0.045F),
         ENT(0.45F, 0.14F, 0.04F, 0.05F, 0.09F, 0.0F, 0.035F);

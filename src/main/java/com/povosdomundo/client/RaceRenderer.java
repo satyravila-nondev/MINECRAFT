@@ -98,6 +98,8 @@ public class RaceRenderer<T extends Mob> extends MobRenderer<T, RaceModel<T>> {
         event.registerEntityRenderer(ModEntities.MIRANA.get(), MiranaRenderer::new);
         event.registerEntityRenderer(ModEntities.LONE_DRUID.get(), LoneDruidRenderer::new);
         event.registerEntityRenderer(ModEntities.URSO_ESPIRITUAL.get(), ctx -> new CreatureRenderer<>(ctx, "urso_espiritual", 1, 1.45F, 1.1F));
+        event.registerEntityRenderer(ModEntities.LICH.get(), LichRenderer::new);
+        event.registerEntityRenderer(ModEntities.ESFERA_GELO.get(), EsferaGeloRenderer::new);
         event.registerEntityRenderer(ModEntities.GANCHO.get(), GanchoRenderer::new);
         event.registerEntityRenderer(ModEntities.FLECHA_LUNAR.get(), FlechaLunarRenderer::new);
         event.registerEntityRenderer(ModEntities.ENT.get(), ctx -> new RaceRenderer<>(ctx, "ent", 2, 1.45F));

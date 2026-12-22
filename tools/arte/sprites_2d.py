@@ -179,6 +179,29 @@ def lasca_rubra():
     return sprite(LASCA, {'S': 'silver', 'R': 'rubra', 'D': 'tripa'})
 
 
+CORACAO = ["................",
+           ".....GG..GG.....",
+           "...GGWGGGGGGG...",
+           "..GGWWGGGRGGGG..",
+           "..GWWGGGRRGGGG..",
+           "..GWGGGRRRRGGG..",
+           "..GGGGGRRRRRGG..",
+           "..GGGGRRRRRRGG..",
+           "...GGGRRRRRGG...",
+           "...GGGGRRRRGG...",
+           "....GGGRRRGG....",
+           ".....GGGRGG.....",
+           "......GGGG......",
+           ".......GG.......",
+           "................",
+           "................"]
+
+
+def coracao_gelido():
+    """Material do Lich: o coracao dele, preso no gelo e ainda roxo por dentro."""
+    return sprite(CORACAO, {'G': 'geada', 'W': 'white', 'R': 'purplecloth'})
+
+
 GARRA = ["................",
          "............PP..",
          "..........PPPP..",

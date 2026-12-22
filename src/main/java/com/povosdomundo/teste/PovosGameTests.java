@@ -23,6 +23,8 @@ import com.povosdomundo.entity.boss.BossDaArena;
 import com.povosdomundo.entity.boss.Axe;
 import com.povosdomundo.entity.boss.FlechaLunar;
 import com.povosdomundo.entity.boss.Gancho;
+import com.povosdomundo.entity.boss.EsferaGelo;
+import com.povosdomundo.entity.boss.Lich;
 import com.povosdomundo.entity.boss.LoneDruid;
 import com.povosdomundo.entity.boss.Mirana;
 import com.povosdomundo.entity.boss.UrsoEspiritual;
@@ -428,7 +430,7 @@ public class PovosGameTests {
         try (var in = PovosDoMundo.class.getResourceAsStream("/assets/povosdomundo/lang/pt_br.json")) {
             pt = new com.google.gson.Gson().fromJson(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8), java.util.Map.class);
         }
-        for (String k : new String[]{"adormecido", "trancado", "chamar", "ocupada", "pacifico", "acordou", "vencido"}) igual(h, pt.containsKey("arena.povosdomundo." + k), true, "aviso da arena: " + k);
+        for (String k : new String[]{"adormecido", "trancado", "chamar", "ocupada", "pacifico", "acordou", "vencido", "vencido_todos"}) igual(h, pt.containsKey("arena.povosdomundo." + k), true, "aviso da arena: " + k);
         for (NivelCarta n : NivelCarta.values()) igual(h, pt.containsKey("carta.povosdomundo.nivel." + n.id), true, "nome do nivel " + n);
         java.util.Set<String> criaturas = new java.util.HashSet<>();
         for (var c : com.povosdomundo.guia.GuiaConteudo.capitulos()) {
@@ -520,13 +522,13 @@ public class PovosGameTests {
             }
             igual(h, capitulo != null, true, "capitulo carregado pelo FTB Quests");
             var lista = (java.util.List<?>) capitulo.getClass().getMethod("getQuests").invoke(capitulo);
-            igual(h, lista.size(), 38, "missoes carregadas");
+            igual(h, lista.size(), 40, "missoes carregadas");
             int comDependencia = 0;
             for (Object q : lista) {
                 igual(h, ((java.util.Collection<?>) q.getClass().getMethod("getTasks").invoke(q)).isEmpty(), false, "tarefas da missao");
                 if ((boolean) q.getClass().getMethod("hasDependencies").invoke(q)) comDependencia++;
             }
-            igual(h, comDependencia, 37, "missoes ligadas a uma anterior");
+            igual(h, comDependencia, 39, "missoes ligadas a uma anterior");
             com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
         }
         h.succeed();
@@ -990,7 +992,7 @@ public class PovosGameTests {
             igual(h, Arena.vencer(p, 1) && !Arena.vencer(p, 1), true, "conta uma vez");
             igual(h, Chamado.aviso(2, Arena.vencidos(p)).toString().contains("chamar") && Chamado.aviso(3, Arena.vencidos(p)).toString().contains("trancado"), true, "selo 2 passa a responder");
             igual(h, Chamado.tocar(arena, 1, p, emblema).toString().contains("acordou"), true, "pode lutar de novo");
-            igual(h, Chamado.aviso(3, 2).toString().contains("chamar") && Chamado.aviso(4, 3).toString().contains("chamar") && Chamado.aviso(5, 4).toString().contains("adormecido"), true, "selos 3 e 4 tem dono, o 5 ainda nao");
+            igual(h, Chamado.aviso(3, 2).toString().contains("chamar") && Chamado.aviso(4, 3).toString().contains("chamar") && Chamado.aviso(5, 4).toString().contains("chamar"), true, "todos os selos tem dono");
         });
         h.runAfterDelay(120, () -> {
             for (Mob m : arena.getEntitiesOfClass(Mob.class, new AABB(Arena.CENTRO).inflate(96.0D))) m.discard();
@@ -1563,6 +1565,145 @@ public class PovosGameTests {
             p.removeAllEffects();
             h.succeed();
         });
+    }
+
+    /** O chao congela e prende (sem mudar o mundo), a esfera vai e volta, rebatida fere o Lich, e a furia vem na metade da vida. */
+    @GameTest(template = VAZIO, batch = "boss_lich", timeoutTicks = 2000)
+    public static void lichCongelaELancaAEsfera(GameTestHelper h) {
+        ServerLevel arena = h.getLevel().getServer().getLevel(Arena.DIMENSAO);
+        Arena.montar(arena);
+        chunks(arena, 0, 0, 3, true);
+        BlockPos meio = Arena.CENTRO.above();
+        int[] etapa = {0};
+        Lich[] boss = {null};
+        Mob[] alvo = {null};
+        float[] vida = {0.0F};
+        var pisos = new java.util.HashMap<BlockPos, net.minecraft.world.level.block.state.BlockState>();
+        h.runAfterDelay(20, () -> {
+            boss[0] = (Lich) Chamado.chamar(arena, 5);
+            alvo[0] = porco(arena, meio);
+            for (BlockPos p : BlockPos.betweenClosed(Arena.CENTRO.offset(-6, 0, -6), Arena.CENTRO.offset(6, 0, 6))) pisos.put(p.immutable(), arena.getBlockState(p));
+        });
+        h.onEachTick(() -> {
+            if (etapa[0] < 0 || boss[0] == null) return;
+            Lich l = boss[0];
+            Mob porco = alvo[0];
+            l.setTarget(porco);
+            porco.setHealth(Math.max(porco.getHealth(), 500.0F));
+            switch (etapa[0]) {
+                case 0 -> {
+                    if (!l.chaoGelado() || !Atordoar.atordoado(porco)) return;
+                    igual(h, l.getAttributeValue(Attributes.ATTACK_DAMAGE), 24.0D, "ataque igual ao da carta");
+                    igual(h, porco.getTicksFrozen() > 0 || porco.getHealth() < 1000.0F, true, "o gelo machuca");
+                    pisos.forEach((p, b) -> igual(h, arena.getBlockState(p) == b, true, "o chao de verdade nao muda em " + p));
+                    etapa[0] = 1;
+                }
+                case 1 -> {
+                    EsferaGelo e = l.esfera();
+                    if (e == null || e.ricochetes() > 4) return;      // ja bateu, voltou nele e bateu de novo
+                    igual(h, e.hurt(arena.damageSources().mobAttack(l), 1.0F), false, "ele mesmo nao rebate");
+                    vida[0] = l.getHealth();
+                    igual(h, e.hurt(arena.damageSources().mobAttack(porco), 1.0F), true, "rebatida");
+                    igual(h, e.hurt(arena.damageSources().mobAttack(porco), 1.0F), false, "uma vez so");
+                    etapa[0] = 2;
+                }
+                case 2 -> {
+                    if (l.esfera() != null && l.getHealth() >= vida[0]) return;
+                    float perdeu = vida[0] - l.getHealth();
+                    igual(h, perdeu > EsferaGelo.DANO_DEVOLVIDA - 1.0F && perdeu < EsferaGelo.DANO_DEVOLVIDA + 1.0F, true, "a esfera devolvida doi nele: " + perdeu);
+                    igual(h, l.emFuria(), false, "ainda calmo");
+                    l.setHealth(440.0F);
+                    etapa[0] = 3;
+                }
+                case 3 -> {
+                    if (!l.emFuria()) return;
+                    l.hurt(arena.damageSources().fellOutOfWorld(), 100000.0F);
+                    igual(h, l.isDeadOrDying(), true, "o ultimo caiu");
+                    igual(h, l.chaoGelado(), false, "o gelo derrete com ele");
+                    etapa[0] = -1;
+                    for (var e : arena.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new AABB(Arena.CENTRO).inflate(96.0D), e -> !(e instanceof Player))) e.discard();
+                    chunks(arena, 0, 0, 3, false);
+                    h.succeed();
+                }
+                default -> { }
+            }
+        });
+    }
+
+    /** Carta e coracoes garantidos, receitas, carta que gela em volta, foice que prende e esfera do cajado que ricocheteia. */
+    @GameTest(template = VAZIO, batch = "boss_lich_premios", timeoutTicks = 400)
+    public static void premiosDoLich(GameTestHelper h) {
+        limpar(h);
+        ServerLevel level = h.getLevel();
+        BlockPos b = pista(h);
+        var lich = ModEntities.LICH.get().create(level);
+        lich.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+        var dados = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, lich)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, lich.position())
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.DAMAGE_SOURCE, level.damageSources().generic())
+                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.ENTITY);
+        var carta = Cartas.item(TipoCarta.LICH, NivelCarta.BOSS);
+        for (int i = 0; i < 20; i++) {
+            var itens = level.getServer().getLootData().getLootTable(lich.getLootTable()).getRandomItems(dados);
+            int coracoes = itens.stream().filter(s -> s.is(ModItems.CORACAO_GELIDO.get())).mapToInt(ItemStack::getCount).sum();
+            igual(h, itens.stream().filter(s -> s.is(carta)).count(), 1L, "carta do Lich");
+            igual(h, coracoes == 2 || coracoes == 3, true, "coracoes: " + coracoes);
+        }
+        for (String r : new String[]{"cajado_inverno", "foice_geada"}) {
+            igual(h, level.getRecipeManager().byKey(new net.minecraft.resources.ResourceLocation(PovosDoMundo.MOD_ID, r)).isPresent(), true, "receita de " + r);
+        }
+        var p = aventureiro(level);
+        p.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+        p.removeAllEffects();
+        var primeiro = orcParado(level, b.offset(0, 0, 4));
+        var segundo = orcParado(level, b.offset(1, 0, 5));
+
+        // carta: o golpe gela o alvo e quem esta colado nele
+        p.setItemSlot(EquipmentSlot.MAINHAND, lendaria(ModItems.FOICE_GEADA.get(), TipoCarta.LICH));
+        primeiro.hurt(level.damageSources().playerAttack(p), 1.0F);
+        igual(h, primeiro.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN) && segundo.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), true, "gela em volta");
+        igual(h, p.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), false, "mas nao quem bateu");
+
+        // foice: prende os monstros em volta
+        primeiro.removeAllEffects();
+        segundo.removeAllEffects();
+        ItemStack foice = new ItemStack(ModItems.FOICE_GEADA.get());
+        p.setItemSlot(EquipmentSlot.MAINHAND, foice);
+        foice.use(level, p, net.minecraft.world.InteractionHand.MAIN_HAND);
+        igual(h, Atordoar.atordoado(primeiro) && Atordoar.atordoado(segundo) && !Atordoar.atordoado(p), true, "foice prende");
+
+        // cajado: a esfera acerta um e passa para o outro
+        ItemStack cajado = new ItemStack(ModItems.CAJADO_INVERNO.get());
+        p.setItemSlot(EquipmentSlot.MAINHAND, cajado);
+        p.setYRot(180.0F);
+        igual(h, cajado.use(level, p, net.minecraft.world.InteractionHand.MAIN_HAND).getResult().consumesAction(), false, "sem alvo nao gasta");
+        igual(h, p.getCooldowns().isOnCooldown(cajado.getItem()), false, "nem entra em espera");
+        p.setYRot(0.0F);
+        cajado.use(level, p, net.minecraft.world.InteractionHand.MAIN_HAND);
+        igual(h, p.getCooldowns().isOnCooldown(cajado.getItem()), true, "lancou");
+        float v1 = primeiro.getHealth(), v2 = segundo.getHealth(), vp = p.getHealth();
+        boolean[] fim = {false};
+        h.onEachTick(() -> {
+            if (fim[0] || primeiro.getHealth() >= v1 || segundo.getHealth() >= v2) return;
+            fim[0] = true;
+            igual(h, p.getHealth(), vp, "nao fere o dono");
+            for (var e : level.getEntitiesOfClass(EsferaGelo.class, new AABB(b).inflate(40.0D))) e.discard();
+            primeiro.discard();
+            segundo.discard();
+            p.removeAllEffects();
+            h.succeed();
+        });
+    }
+
+    private static Mob orcParado(ServerLevel level, BlockPos onde) {
+        Mob m = ModEntities.WARRIORS.get(com.povosdomundo.entity.WarriorType.ORC_BERSERKER).get().create(level);
+        m.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0D);
+        m.setHealth(1000.0F);
+        m.setNoAi(true);
+        m.moveTo(onde.getX() + 0.5D, onde.getY(), onde.getZ() + 0.5D, 180.0F, 0.0F);
+        level.addFreshEntity(m);
+        return m;
     }
 
     private static int cartasDe(Mob quem, Player p) {

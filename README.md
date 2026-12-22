@@ -1,6 +1,19 @@
-# Povos do Mundo – v0.18.0 (Forge 1.20.1)
+# Povos do Mundo – v0.19.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.19.0:
+- Lich, o boss do quinto e último portão (900 de vida). O selo 5 responde a quem já venceu o Lone Druid. Com ele, os cinco portões
+  têm dono.
+- Chão gelado: um anel branco aparece embaixo de cada jogador; 1,4 segundo depois o círculo congela, prende quem ficou e continua
+  liso por 8 segundos. O gelo só aparece na tela: os blocos da arena não mudam.
+- Esfera: persegue e ricocheteia de jogador em jogador (com um só, volta no Lich e parte de novo), cada vez mais rápida. Um golpe
+  ou uma flecha nela a manda de volta e tira 40 de vida dele. Pilares a quebram.
+- Nova: empurra quem fica colado nele. Fúria na metade da vida: congela também o chão em volta dele e a esfera ricocheteia mais.
+- Prêmios garantidos: carta do Lich (cada golpe deixa lentos o alvo e os monstros colados nele) e 2 ou 3 Corações Gélidos.
+- Armas: Cajado do Inverno (o botão direito lança a esfera, que passa por até 5 monstros) e Foice da Geada (dano 18; o botão direito
+  prende os monstros em volta por 3 segundos, menos bosses).
+- Página no Livro dos Povos e 2 missões novas (40 no total).
+
 Novidades da v0.18.0:
 - Lone Druid, o boss do quarto portão (750 de vida). O selo 4 responde a quem já venceu a Mirana.
 - Urso: luta ao lado dele e investe em linha reta. Derrubar o urso tira 75 de vida do druida e o deixa parado por 3 segundos; 25

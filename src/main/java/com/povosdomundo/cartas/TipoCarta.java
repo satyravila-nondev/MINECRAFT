@@ -57,7 +57,8 @@ public enum TipoCarta {
     PUDGE(null),
     AXE(null),
     MIRANA(null),
-    LONE_DRUID(null);
+    LONE_DRUID(null),
+    LICH(null);
 
     public final String id;
     @Nullable

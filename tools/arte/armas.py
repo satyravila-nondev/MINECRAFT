@@ -191,6 +191,46 @@ def garras_urso(name, gui=0.85):
     return m, tool_display(gui)
 
 
+def cajado_inverno(name, gui=0.56):
+    """O cajado do Lich: haste de ferro roxo, gaiola dourada e um cristal de gelo com lascas soltas."""
+    m = Model3D(name, rotation=DIAG)
+    m.box('ponta_baixo', [7.4, -11, 7.4], [8.6, -8, 8.6], 'geada')
+    m.box('base', [7, -8, 7], [9, -7, 9], 'gold')
+    m.box('haste', [7.35, -7, 7.35], [8.65, 14, 8.65], 'lichmanto', hide=('up', 'down'))
+    m.box('anel_1', [7, 0, 7], [9, 1, 9], 'gold')
+    m.box('anel_2', [7, 6, 7], [9, 7, 9], 'gold')
+    m.box('copo', [6.25, 13.5, 6.25], [9.75, 15, 9.75], 'gold')
+    m.box('braco_1', [4.75, 14.5, 7.4], [6.25, 19, 8.6], 'gold')
+    m.box('braco_2', [9.75, 14.5, 7.4], [11.25, 19, 8.6], 'gold')
+    m.box('garra_1', [5.25, 19, 7.5], [6.5, 21, 8.5], 'gold')
+    m.box('garra_2', [9.5, 19, 7.5], [10.75, 21, 8.5], 'gold')
+    m.box('cristal_1', [6.75, 15.5, 6.75], [9.25, 21, 9.25], 'geada')
+    m.box('cristal_2', [7.2, 21, 7.2], [8.8, 24, 8.8], 'geada')
+    m.box('cristal_3', [7.6, 24, 7.6], [8.4, 26, 8.4], 'geada')
+    m.box('lasca_1', [3.5, 21.5, 7.6], [4.5, 24, 8.4], 'geada')
+    m.box('lasca_2', [11.5, 22.5, 7.6], [12.5, 25, 8.4], 'geada')
+    return m, tool_display(gui)
+
+
+def foice_geada(name, gui=0.56):
+    """Foice comprida: cabo escuro com faixas e uma lamina curva de gelo com dentes pendurados."""
+    m = Model3D(name, rotation=DIAG)
+    m.box('pomo', [7, -10, 7], [9, -8.5, 9], 'gold')
+    m.box('cabo', [7.35, -8.5, 7.35], [8.65, 20, 8.65], 'lichmanto', hide=('up', 'down'))
+    m.box('faixa_1', [7.1, -3, 7.1], [8.9, 1, 8.9], 'lichroxo')
+    m.box('faixa_2', [7.1, 8, 7.1], [8.9, 11, 8.9], 'lichroxo')
+    m.box('soquete', [6.5, 18, 6.75], [9.5, 22, 9.25], 'gold')
+    m.box('chifre', [9.5, 19.5, 7.5], [12, 21, 8.5], 'gold')
+    m.box('lamina_1', [2.5, 18.5, 7.4], [6.5, 22.5, 8.6], 'geada')
+    m.box('lamina_2', [-1, 17.5, 7.5], [2.5, 21.5, 8.5], 'geada')
+    m.box('lamina_3', [-3.5, 15, 7.6], [-1, 20, 8.4], 'geada')
+    m.box('lamina_4', [-5, 11.5, 7.65], [-3.25, 17, 8.35], 'geada')
+    m.box('lamina_5', [-5.5, 9, 7.7], [-4.5, 12, 8.3], 'geada')
+    m.box('dente_1', [3.5, 16.5, 7.7], [4.5, 18.5, 8.3], 'geada')
+    m.box('dente_2', [0.5, 15.5, 7.7], [1.5, 17.5, 8.3], 'geada')
+    return m, tool_display(gui)
+
+
 def clava(name, cabo, cabeca, pregos, gui=0.75):
     m = Model3D(name, rotation=DIAG)
     m.box('cabo', [7.3, -3, 7.3], [8.7, 8, 8.7], cabo, hide=('up',))
@@ -405,6 +445,8 @@ ARMAS_3D = [
     ('lanca_luar', lambda: lanca_luar('lanca_luar')),
     ('cajado_urso', lambda: cajado_urso('cajado_urso')),
     ('garras_urso', lambda: garras_urso('garras_urso')),
+    ('cajado_inverno', lambda: cajado_inverno('cajado_inverno')),
+    ('foice_geada', lambda: foice_geada('foice_geada')),
     ('cajado_luz', lambda: cajado('cajado_luz', 'silver', 'gold', 'prisma', 'luz')),
     ('cutelo_acougueiro', lambda: cutelo_acougueiro('cutelo_acougueiro')),
     ('gancho_acougueiro', lambda: gancho_acougueiro('gancho_acougueiro')),

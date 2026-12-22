@@ -8,8 +8,10 @@ import com.povosdomundo.entity.RaceWarrior;
 import com.povosdomundo.entity.boss.UrsoEspiritual;
 import com.povosdomundo.event.Atordoar;
 import com.povosdomundo.event.CombatEvents;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.CombatRules;
@@ -26,6 +28,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
@@ -226,6 +229,7 @@ public final class CartasEventos {
                     case LONE_DRUID -> {
                         if (atacante instanceof Player p && random.nextFloat() < 0.08F && !UrsoEspiritual.jaTem(p)) UrsoEspiritual.doJogador(p, 300);
                     }
+                    case LICH -> gelar(atacante, alvo);
                     case MIRANA -> {
                         if (atacante.distanceToSqr(alvo) >= LONGE * LONGE && random.nextFloat() < 0.25F) Atordoar.aplicar(alvo, 40, atacante);
                     }
@@ -261,6 +265,15 @@ public final class CartasEventos {
         alvo.setDeltaMovement(ate.x / longe * forca, 0.5D, ate.z / longe * forca);
         alvo.hurtMarked = true;
         alvo.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1), atacante);
+    }
+
+    /** Carta do Lich: o alvo e os monstros colados nele ficam lentos e gelados. */
+    static void gelar(LivingEntity atacante, LivingEntity alvo) {
+        for (LivingEntity e : alvo.level().getEntitiesOfClass(LivingEntity.class, alvo.getBoundingBox().inflate(2.5D, 1.0D, 2.5D), e -> e == alvo || e != atacante && e instanceof Enemy && e.isAlive())) {
+            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1), atacante);
+            e.setTicksFrozen(Math.max(e.getTicksFrozen(), 80));
+        }
+        if (alvo.level() instanceof ServerLevel s) s.sendParticles(ParticleTypes.SNOWFLAKE, alvo.getX(), alvo.getY() + 0.2D, alvo.getZ(), 12, 1.2D, 0.1D, 1.2D, 0.02D);
     }
 
     /** Carta do Axe: quem esta com menos de 15% da vida cai com o golpe. Nao vale para jogadores nem bosses. */

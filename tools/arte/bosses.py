@@ -367,7 +367,7 @@ def urso_espiritual():
     return CK.Creature('urso_espiritual', 'ursoEspiritual', parts, cubes, pal, scale=(1.45, 1.45, 1.45), hitbox=(2.0, 2.1))
 
 
-BOSSES = [pudge, axe, mirana, felino, lone_druid, urso_espiritual]      # o felino so existe embaixo da Mirana
+BOSSES = [pudge, axe, mirana, felino, lone_druid, urso_espiritual, lich]      # o felino so existe embaixo da Mirana
 
 # id: (pt, en, descricao, drops [(item, min, max)])
 FICHAS = {
@@ -379,4 +379,6 @@ FICHAS = {
                [('povosdomundo:carta_mirana', 1, 1), ('povosdomundo:fragmento_lunar', 2, 3), ('minecraft:arrow', 16, 32), ('minecraft:amethyst_shard', 6, 12), ('minecraft:diamond', 4, 8)]),
     'lone_druid': ('Lone Druid', 'Lone Druid', 'Nunca lutou sozinho. O urso é tão velho quanto ele, e tem menos paciência.',
                    [('povosdomundo:carta_lone_druid', 1, 1), ('povosdomundo:garra_ancestral', 2, 3), ('minecraft:honey_bottle', 4, 8), ('minecraft:emerald', 8, 16), ('minecraft:diamond', 5, 8)]),
+    'lich': ('Lich', 'Lich', 'O senhor do último portão. Quem ouve o gelo estalar já está preso nele.',
+             [('povosdomundo:carta_lich', 1, 1), ('povosdomundo:coracao_gelido', 2, 3), ('minecraft:blue_ice', 8, 16), ('minecraft:netherite_ingot', 1, 2), ('minecraft:diamond', 8, 12)]),
 }

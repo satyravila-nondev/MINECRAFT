@@ -892,7 +892,7 @@ def lone_druid():
     return t.im
 
 
-BOSSES = {'pudge': pudge, 'axe': axe, 'mirana': mirana, 'lone_druid': lone_druid}
+BOSSES = {'pudge': pudge, 'axe': axe, 'mirana': mirana, 'lone_druid': lone_druid, 'lich': lich}
 CENARIOS = {'goblin': goblin, 'kobold': kobold, 'lizardfolk': lizardfolk, 'anao': anao, 'elfo': elfo, 'orc': orc, 'morto': morto, 'exilado': exilado}
 COR_POVO = {'goblin': '4E8A2E', 'kobold': 'C66B2C', 'lizardfolk': '2B8B79', 'anao': 'A23032', 'elfo': '5A3C9C', 'orc': '6E3A1E', 'morto': '2A6A6E', 'exilado': '3A4C9A'}
 

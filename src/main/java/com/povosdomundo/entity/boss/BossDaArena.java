@@ -159,7 +159,7 @@ public abstract class BossDaArena extends Monster implements Golpeador {
             boolean presente = p.level() == mundo && !p.isSpectator() && p.distanceToSqr(this) < RAIO_DA_ARENA * RAIO_DA_ARENA * 4.0D;
             if (!presente && !lutadores.contains(p.getUUID())) continue;
             if (Arena.vencer(p, portao())) {
-                p.sendSystemMessage(Component.translatable("arena.povosdomundo.vencido", portao()));
+                p.sendSystemMessage(Component.translatable(portao() == 5 ? "arena.povosdomundo.vencido_todos" : "arena.povosdomundo.vencido", portao()));
                 p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.0F);
             }
         }

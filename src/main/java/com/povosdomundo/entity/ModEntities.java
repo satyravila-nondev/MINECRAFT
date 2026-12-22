@@ -3,8 +3,10 @@ package com.povosdomundo.entity;
 import com.povosdomundo.PovosDoMundo;
 import net.minecraft.world.entity.EntityType;
 import com.povosdomundo.entity.boss.Axe;
+import com.povosdomundo.entity.boss.EsferaGelo;
 import com.povosdomundo.entity.boss.FlechaLunar;
 import com.povosdomundo.entity.boss.Gancho;
+import com.povosdomundo.entity.boss.Lich;
 import com.povosdomundo.entity.boss.LoneDruid;
 import com.povosdomundo.entity.boss.Mirana;
 import com.povosdomundo.entity.boss.UrsoEspiritual;
@@ -98,6 +100,10 @@ public final class ModEntities {
             () -> EntityType.Builder.of(LoneDruid::new, MobCategory.MONSTER).sized(1.2F, 2.9F).fireImmune().clientTrackingRange(12).build("lone_druid"));
     public static final RegistryObject<EntityType<UrsoEspiritual>> URSO_ESPIRITUAL = ENTITIES.register("urso_espiritual",
             () -> EntityType.Builder.of(UrsoEspiritual::new, MobCategory.MISC).sized(2.0F, 2.1F).fireImmune().noSave().clientTrackingRange(10).build("urso_espiritual"));
+    public static final RegistryObject<EntityType<Lich>> LICH = ENTITIES.register("lich",
+            () -> EntityType.Builder.of(Lich::new, MobCategory.MONSTER).sized(1.5F, 3.6F).fireImmune().immuneTo(net.minecraft.world.level.block.Blocks.POWDER_SNOW).clientTrackingRange(12).build("lich"));
+    public static final RegistryObject<EntityType<EsferaGelo>> ESFERA_GELO = ENTITIES.register("esfera_gelo",
+            () -> EntityType.Builder.<EsferaGelo>of(EsferaGelo::new, MobCategory.MISC).sized(0.9F, 0.9F).noSave().noSummon().clientTrackingRange(8).updateInterval(1).build("esfera_gelo"));
     public static final RegistryObject<EntityType<Gancho>> GANCHO = ENTITIES.register("gancho",
             () -> EntityType.Builder.<Gancho>of(Gancho::new, MobCategory.MISC).sized(0.5F, 0.5F).noSave().noSummon().clientTrackingRange(8).updateInterval(1).build("gancho"));
 
@@ -144,6 +150,7 @@ public final class ModEntities {
         event.put(MIRANA.get(), Mirana.createAttributes().build());
         event.put(LONE_DRUID.get(), LoneDruid.createAttributes().build());
         event.put(URSO_ESPIRITUAL.get(), UrsoEspiritual.createAttributes().build());
+        event.put(LICH.get(), Lich.createAttributes().build());
         event.put(PUDGE.get(), Pudge.createAttributes().build());
         event.put(JAVALI_GUERRA.get(), JavaliGuerra.createAttributes().build());
     }
