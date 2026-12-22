@@ -219,11 +219,16 @@ public class PovosGameTests {
                     "place structure povosdomundo:cidade_" + nome + " " + cx + " " + (solo + 1) + " " + cz);
             igual(h, ok > 0, true, "comando /place da cidade " + nome);
         });
+        // confere a altura logo depois de montar, antes de o Campeao sair andando e subir em algo
+        h.runAfterDelay(26, () -> {
+            var c = level.getEntitiesOfClass(RaceChampion.class, new AABB(cx - 128, solo - 10, cz - 128, cx + 128, solo + 60, cz + 128));
+            igual(h, c.size(), 1, "campeoes ao montar a cidade " + nome);
+            igual(h, c.get(0).blockPosition().getY(), solo + 1, "altura do chao da cidade " + nome);
+        });
         h.runAfterDelay(140, () -> {
             AABB area = new AABB(cx - 128, solo - 10, cz - 128, cx + 128, solo + 60, cz + 128);
             var campeoes = level.getEntitiesOfClass(RaceChampion.class, area);
             igual(h, campeoes.size(), 1, "campeoes na cidade " + nome);
-            igual(h, campeoes.get(0).blockPosition().getY(), solo + 1, "altura do chao da cidade " + nome);
             long estrangeiros = level.getEntitiesOfClass(RaceVillager.class, area, v -> v.race() != raca).size();
             igual(h, estrangeiros, 3L, "2 presos e 1 mercador de fora em " + nome);
             for (int x = (cx >> 4) - 8; x <= (cx >> 4) + 8; x++) {

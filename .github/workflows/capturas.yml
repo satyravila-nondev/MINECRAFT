@@ -24,7 +24,7 @@ jobs:
           chmod +x gradlew
           mkdir -p run/saves
           printf 'level-type=minecraft\\:flat\nlevel-seed=1\nspawn-monsters=false\n' > run/server.properties
-          ./gradlew runGameTestServer --no-daemon
+          ./gradlew runGameTestServer --no-daemon || true      # so precisa do mundo gerado
           cp -r run/world run/saves/teste
           printf 'lang:pt_br\nguiScale:2\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\npauseOnLostFocus:false\nrenderDistance:8\nsoundCategory_master:0.0\n' > run/options.txt
       - name: Fotos

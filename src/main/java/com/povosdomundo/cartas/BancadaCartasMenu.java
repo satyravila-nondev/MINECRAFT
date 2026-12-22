@@ -115,7 +115,9 @@ public class BancadaCartasMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(s, INVENTARIO, slots.size(), true)) return ItemStack.EMPTY;
             slot.onQuickCraft(s, antes);
         } else if (s.getItem() instanceof CartaItem) {
-            if (!moveItemStackTo(s, 0, FUSAO, false)) return ItemStack.EMPTY;
+            // cada espaco aceita uma carta: repete ate encher os 5
+            while (!s.isEmpty() && moveItemStackTo(s, 0, FUSAO, false)) { }
+            if (s.getCount() == antes.getCount()) return ItemStack.EMPTY;
         } else if (!moveItemStackTo(s, SLOT_ARMA, SLOT_ARMA + 1, false)) {
             return ItemStack.EMPTY;
         }
