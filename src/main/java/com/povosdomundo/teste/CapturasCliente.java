@@ -9,6 +9,8 @@ import com.povosdomundo.cartas.NivelCarta;
 import com.povosdomundo.cartas.RaridadeArma;
 import com.povosdomundo.cartas.TipoCarta;
 import com.povosdomundo.cartas.cliente.CartaScreen;
+import com.povosdomundo.entity.ChampionType;
+import com.povosdomundo.entity.ModEntities;
 import com.povosdomundo.entity.PatrulhaOrc;
 import com.povosdomundo.entity.RaceChampion;
 import com.povosdomundo.guia.cliente.GuiaScreen;
@@ -17,6 +19,7 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.api.distmarker.Dist;
@@ -120,10 +123,13 @@ public final class CapturasCliente {
         ServerLevel level = p.serverLevel();
         level.setDayTime(3000);
         p.teleportTo(level, p.getX(), p.getY() + 1.0D, p.getZ() - 40.0D, 0.0F, 14.0F);
-        PatrulhaOrc.montar(level, p.blockPosition().offset(-1, 0, 7), 4).forEach(orc -> {
-            orc.getVehicle().setYRot(140.0F);
-            orc.getVehicle().setYBodyRot(140.0F);
-            orc.setYBodyRot(140.0F);
+        PatrulhaOrc.montar(level, p.blockPosition().offset(-2, 0, 5), 4).forEach(orc -> {
+            for (Mob m : new Mob[]{orc, (Mob) orc.getVehicle()}) {      // parados, virados para a foto
+                m.setNoAi(true);
+                m.setYRot(205.0F);
+                m.setYBodyRot(205.0F);
+                m.setYHeadRot(190.0F);
+            }
         });
     }
 
@@ -134,7 +140,9 @@ public final class CapturasCliente {
         BlockPos pos = p.blockPosition().offset(0, 0, -70);
         level.getServer().getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),
                 "place structure povosdomundo:cidade_orc " + pos.getX() + " ~ " + pos.getZ());
-        for (var c : level.getEntitiesOfClass(RaceChampion.class, new AABB(pos).inflate(128.0D))) arena = c.blockPosition();
+        for (var c : level.getEntitiesOfClass(RaceChampion.class, new AABB(pos).inflate(160.0D))) {
+            if (c.getType() == ModEntities.CHAMPIONS.get(ChampionType.CAMPEAO_ORC).get()) arena = c.blockPosition();
+        }
         camera(p, 0, 46, -52, 0, 42);
     }
 

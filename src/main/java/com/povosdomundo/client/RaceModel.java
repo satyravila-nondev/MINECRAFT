@@ -62,6 +62,7 @@ public class RaceModel<T extends Mob> extends HumanoidModel<T> {
     @Override
     public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks,
                           float netHeadYaw, float headPitch) {
+        netHeadYaw = Mth.wrapDegrees(netHeadYaw);      // pode vir com uma volta a mais, e aqui o giro e multiplicado
         Movimento mov = entity instanceof Golpeador g ? g.movimento() : null;
         if (mov != null) this.attackTime = 0.0F;      // os golpes sao os de Poses, nao o balanco padrao do braco
         super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);

@@ -273,7 +273,7 @@
   "carta.povosdomundo.nome_atributo.protecao_magia": "Proteção contra magia e fogo",
   "carta.povosdomundo.local.a_distancia": "Encaixa em: arcos e bestas",
   "carta.povosdomundo.tela.a_distancia": "Arco ou besta:",
-  "carta.povosdomundo.efeito.campeao_orc": "Fúria: até +30% de dano conforme sua vida cai",
+  "carta.povosdomundo.efeito.campeao_orc": "Até +30% de dano ao perder vida",
   "guia.povosdomundo.indice": "Índice",
   "guia.povosdomundo.vida": "Vida %s",
   "guia.povosdomundo.ataque": "Ataque %s",
@@ -351,5 +351,5 @@
   "guia.povosdomundo.atributos_peca.titulo": "Atributos de armadura",
   "guia.povosdomundo.atributos_peca.texto": "Do nível Comum ao Lendário:\n\n§9Armadura:§r mais armadura (1 a 3)\n§9Velocidade:§r anda mais rápido (2 a 6%%)\n§9Vida:§r mais vida (2 = 1 coração) (1 a 4)\n§9Regeneração:§r vida por minuto fora de combate (5 a 15)\n§9Espinhos:§r devolve parte do dano (3 a 12%%)\n§9Respiração aquática:§r segundos a mais de fôlego (10 a 90 s)\n§9Firmeza:§r menos empurrão (5 a 20%%)\n§9Magia e fogo:§r menos dano de magia e fogo (2 a 8%%)",
   "guia.povosdomundo.cartas_campeao.titulo": "Cartas de Campeão",
-  "guia.povosdomundo.cartas_campeao.texto": "Só os Campeões deixam estas cartas, e elas não podem ser fundidas. Encaixam em armas.\n\nGoblin: +25%% de dano pelas costas\nKobold: 10%% de chance de atordoar\nLizardfolk: 20%% de chance de envenenar\nAnão: fura parte da armadura\nElfo: 15%% de chance de curar meio coração\nOrc: até +30%% de dano conforme sua vida cai"
+  "guia.povosdomundo.cartas_campeao.texto": "Só os Campeões deixam estas cartas, e elas não podem ser fundidas. Encaixam em armas.\n\nGoblin: +25%% de dano pelas costas\nKobold: 10%% de chance de atordoar\nLizardfolk: 20%% de chance de envenenar\nAnão: fura parte da armadura\nElfo: 15%% de chance de curar meio coração\nOrc: até +30%% de dano ao perder vida"
 }

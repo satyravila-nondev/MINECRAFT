@@ -46,6 +46,7 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
     @Override
     public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         root.getAllParts().forEach(ModelPart::resetPose);
+        netHeadYaw = Mth.wrapDegrees(netHeadYaw);      // pode vir com uma volta a mais, e aqui o giro e multiplicado
         float walk = Mth.clamp(limbSwingAmount, 0.0F, 1.0F);
         float step = limbSwing * 0.6662F;
         Movimento mov = entity instanceof Golpeador g ? g.movimento() : null;

@@ -146,7 +146,7 @@ public class GuiaScreen extends Screen {
     }
 
     private void titulo(GuiGraphics g, Component texto, int col) {
-        ajustado(g, texto, x + col, y + 16, LARG, TITULO, 1.0F);
+        ajustado(g, texto, x + col, y + 16, col == DIR ? LARG - 16 : LARG, TITULO, 1.0F);      // a direita, para antes da fita
         g.fill(x + col, y + 27, x + col + LARG, y + 28, FRACO);
     }
 

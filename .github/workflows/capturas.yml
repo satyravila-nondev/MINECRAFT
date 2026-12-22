@@ -64,6 +64,9 @@ jobs:
           printf 'lang:pt_br\nguiScale:2\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\npauseOnLostFocus:false\nrenderDistance:8\nsoundCategory_master:0.0\n' > run/options.txt
       - name: Fotos
         run: timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -Pcapturas=missoes -Pftb --no-daemon || true
+      - name: O FTB Quests nao reescreve o capitulo sozinho
+        # se reescrevesse, o mod acharia que o jogador editou e nunca mais atualizaria as missoes
+        run: cmp run/config/ftbquests/quests/chapters/povosdomundo.snbt src/main/resources/ftbquests/povosdomundo.snbt
       - name: Fotos no log
         run: |
           for f in run/screenshots/*.png; do
