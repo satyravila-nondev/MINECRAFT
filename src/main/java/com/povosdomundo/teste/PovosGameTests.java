@@ -25,7 +25,6 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -586,7 +585,7 @@ public class PovosGameTests {
     public static void cidadeOrc(GameTestHelper h) { cidade(h, "orc", Race.ORC, 6); }
 
     /**
-     * As catacumbas descem 25 blocos e o mundo de teste tem 4 de chao: antes, ergue um morro de pedra no lugar.
+     * As catacumbas descem 25 blocos e o mundo de teste tem 4 de chao, por isso elas sao montadas no alto e sem /place structure.
      * O Campeao nasce no segundo andar e, sem jogador por perto, todos continuam vivos (os presos fora da vista dos mortos).
      */
     @GameTest(template = VAZIO, batch = "cidade_morto", timeoutTicks = 500)
@@ -595,10 +594,10 @@ public class PovosGameTests {
         int cx = 8000, cz = 3000;
         chunks(level, cx, cz, 8, true);
         int fundo = level.getHeight(Heightmap.Types.WORLD_SURFACE, cx, cz), solo = fundo + 30;
-        morro(level, cx, cz, 84, fundo, solo);
         h.runAfterDelay(20, () -> {
             var fonte = level.getServer().createCommandSourceStack().withLevel(level).withPosition(new Vec3(cx, solo + 1, cz));
-            int ok = level.getServer().getCommands().performPrefixedCommand(fonte, "place structure povosdomundo:cidade_morto " + cx + " " + (solo + 1) + " " + cz);
+            int ok = level.getServer().getCommands().performPrefixedCommand(fonte,
+                    "place template povosdomundo:morto/cidade " + (cx - 34) + " " + (solo - 25) + " " + (cz - 34));
             igual(h, ok > 0, true, "comando /place das catacumbas");
         });
         AABB area = new AABB(cx - 128, fundo - 4, cz - 128, cx + 128, solo + 40, cz + 128);
@@ -619,17 +618,6 @@ public class PovosGameTests {
         });
     }
 
-    static void morro(ServerLevel level, int cx, int cz, int raio, int de, int ate) {
-        var pedra = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
-        var grama = net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState();
-        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (int x = cx - raio; x <= cx + raio; x++) {
-            for (int z = cz - raio; z <= cz + raio; z++) {
-                for (int y = de; y <= ate; y++) level.setBlock(p.set(x, y, z), y == ate ? grama : pedra, 2 | 16);
-            }
-        }
-    }
-
     // ------------------------------------------------------------------ mortos-vivos
     /** Hostis com quem encontram, em paz entre si, e o coveiro nao e alvo de ninguem. */
     @GameTest(template = VAZIO, batch = "mortos_hostis", timeoutTicks = 300)
@@ -641,7 +629,6 @@ public class PovosGameTests {
         var bruto = h.spawn(ModEntities.WARRIORS.get(WarriorType.GOBLIN_BRUTO).get(), 1, 2, 3);
         var carnical = h.spawn(ModEntities.WARRIORS.get(WarriorType.MORTO_CARNICAL).get(), 3, 2, 3);
         var arqueiro = h.spawn(ModEntities.WARRIORS.get(WarriorType.MORTO_ARQUEIRO).get(), 2, 2, 2);
-        for (Mob m : new Mob[]{goblin, coveiro, bruto, carnical, arqueiro}) m.setInvulnerable(true);
         igual(h, carnical.canAttack(arqueiro), false, "mortos nao brigam entre si");
         igual(h, coveiro.canBeSeenAsEnemy(), false, "coveiro fora da mira dos zumbis");
         igual(h, carnical.getMobType() == net.minecraft.world.entity.MobType.UNDEAD && coveiro.getMobType() == net.minecraft.world.entity.MobType.UNDEAD, true, "tipo morto-vivo");

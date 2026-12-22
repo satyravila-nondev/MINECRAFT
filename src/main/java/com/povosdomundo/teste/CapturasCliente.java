@@ -55,6 +55,7 @@ public final class CapturasCliente {
             }
             return;
         }
+        if (t == 20) servidor(p -> p.setGameMode(net.minecraft.world.level.GameType.CREATIVE));     // sobraram monstros dos testes neste mundo
         if (t == 60) servidor(CapturasCliente::abrirBancada);
         if (t == 90) foto("bancada");
         int passo = (t - 95) / 25, resto = (t - 95) % 25;
@@ -197,10 +198,21 @@ public final class CapturasCliente {
         level.setDayTime(12600);
         int x = p.blockPosition().getX(), z = p.blockPosition().getZ() + 260, fundo = -60;
         p.teleportTo(level, x, fundo + 45, z - 40, 0.0F, 30.0F);
-        PovosGameTests.morro(level, x, z, 50, fundo, fundo + 30);
+        morro(level, x, z, 50, fundo, fundo + 30);
         origem = new BlockPos(x - 39, fundo + 30, z - 39);
         level.getServer().getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),
                 "place template povosdomundo:morto/cidade " + (origem.getX() + 5) + " " + (origem.getY() - 25) + " " + (origem.getZ() + 5));
+    }
+
+    private static void morro(ServerLevel level, int cx, int cz, int raio, int de, int ate) {
+        var pedra = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        var grama = net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState();
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int x = cx - raio; x <= cx + raio; x++) {
+            for (int z = cz - raio; z <= cz + raio; z++) {
+                for (int y = de; y <= ate; y++) level.setBlock(p.set(x, y, z), y == ate ? grama : pedra, 2 | 16);
+            }
+        }
     }
 
     private static BlockPos origem = BlockPos.ZERO;

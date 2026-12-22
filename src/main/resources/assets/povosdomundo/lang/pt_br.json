@@ -310,7 +310,7 @@
   "carta.povosdomundo.nome_atributo.sabedoria": "Sabedoria",
   "carta.povosdomundo.nome_atributo.protecao_flechas": "Proteção contra flechas",
   "carta.povosdomundo.nome_atributo.queda_leve": "Queda leve",
-  "carta.povosdomundo.efeito.campeao_morto": "Cura 1 coração a cada inimigo derrotado",
+  "carta.povosdomundo.efeito.campeao_morto": "Cada vitória cura 1 coração",
   "guia.povosdomundo.indice": "Índice",
   "guia.povosdomundo.vida": "Vida %s",
   "guia.povosdomundo.ataque": "Ataque %s",

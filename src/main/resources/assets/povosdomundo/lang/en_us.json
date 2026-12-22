@@ -310,7 +310,7 @@
   "carta.povosdomundo.nome_atributo.sabedoria": "Wisdom",
   "carta.povosdomundo.nome_atributo.protecao_flechas": "Arrow protection",
   "carta.povosdomundo.nome_atributo.queda_leve": "Soft landing",
-  "carta.povosdomundo.efeito.campeao_morto": "Heals 1 heart for each enemy defeated",
+  "carta.povosdomundo.efeito.campeao_morto": "Each kill heals 1 heart",
   "guia.povosdomundo.indice": "Contents",
   "guia.povosdomundo.vida": "Health %s",
   "guia.povosdomundo.ataque": "Attack %s",

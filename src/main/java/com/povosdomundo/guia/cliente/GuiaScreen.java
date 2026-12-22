@@ -34,7 +34,7 @@ public class GuiaScreen extends Screen {
     private static final ResourceLocation LIVRO = new ResourceLocation(PovosDoMundo.MOD_ID, "textures/gui/livro_dos_povos.png");
     private static final int L = 292, A = 190;                       // tamanho do livro
     private static final int ESQ = 16, DIR = 156, LARG = 120;        // margens e largura de cada pagina
-    private static final int LISTA_Y = 34, LINHA = 17;
+    private static final int LISTA_Y = 34, LINHA = 17, LINHA_INDICE = 14;
     private static final int TEXTO_Y1 = 164;
     private static final float LETRA = 0.75F;
     private static final int TINTA = 0xFF3A2A1C, FRACO = 0xFF8A7458, TITULO = 0xFF7A2E1E, REALCE = 0x30A06020;
@@ -150,16 +150,21 @@ public class GuiaScreen extends Screen {
         g.fill(x + col, y + 27, x + col + LARG, y + 28, FRACO);
     }
 
+    /** O indice tem um capitulo por povo e fica mais apertado para caber na pagina. */
+    private static int passo(int col) {
+        return col == DIR ? LINHA_INDICE : LINHA;
+    }
+
     private void linha(GuiGraphics g, int col, int i, ItemStack icone, Component texto, boolean atual, int mx, int my) {
-        int ly = y + LISTA_Y + i * LINHA;
+        int ly = y + LISTA_Y + i * passo(col);
         boolean sobre = naLinha(col, i, mx, my);
-        if (atual || sobre) g.fill(x + col, ly - 1, x + col + LARG, ly + LINHA - 2, REALCE);
+        if (atual || sobre) g.fill(x + col, ly - 1, x + col + LARG, ly + passo(col) - 2, REALCE);
         g.pose().pushPose();
-        g.pose().translate(x + col + 1, ly, 0);
+        g.pose().translate(x + col + 1, ly - (col == DIR ? 1 : 0), 0);
         g.pose().scale(0.875F, 0.875F, 1.0F);
         g.renderItem(icone, 0, 0);
         g.pose().popPose();
-        ajustado(g, texto, x + col + 19, ly + 3, LARG - 21, atual || sobre ? TITULO : TINTA, 0.9F);
+        ajustado(g, texto, x + col + 19, ly + (col == DIR ? 2 : 3), LARG - 21, atual || sobre ? TITULO : TINTA, 0.9F);
     }
 
     private void conteudo(GuiGraphics g, Pagina p) {
@@ -228,8 +233,8 @@ public class GuiaScreen extends Screen {
 
     // ------------------------------------------------------------------ mouse e teclado
     private boolean naLinha(int col, int i, int mx, int my) {
-        int ly = y + LISTA_Y + i * LINHA - 1;
-        return mx >= x + col && mx < x + col + LARG && my >= ly && my < ly + LINHA;
+        int ly = y + LISTA_Y + i * passo(col) - 1;
+        return mx >= x + col && mx < x + col + LARG && my >= ly && my < ly + passo(col);
     }
 
     private boolean noBotaoVoltar(int mx, int my) {
