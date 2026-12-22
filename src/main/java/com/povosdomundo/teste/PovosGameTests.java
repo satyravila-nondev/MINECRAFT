@@ -1448,6 +1448,7 @@ public class PovosGameTests {
             Mob porco = alvo[0];
             d.setTarget(porco);
             porco.setHealth(Math.max(porco.getHealth(), 500.0F));
+            if (porco.distanceToSqr(meio.getCenter()) > 400.0D) porco.teleportTo(meio.getX() + 0.5D, meio.getY(), meio.getZ() + 0.5D);      // jogado longe demais
             switch (etapa[0]) {
                 case 0 -> {
                     UrsoEspiritual urso = d.urso();
@@ -1590,6 +1591,7 @@ public class PovosGameTests {
             Mob porco = alvo[0];
             l.setTarget(porco);
             porco.setHealth(Math.max(porco.getHealth(), 500.0F));
+            if (porco.distanceToSqr(meio.getCenter()) > 400.0D) porco.teleportTo(meio.getX() + 0.5D, meio.getY(), meio.getZ() + 0.5D);      // jogado longe demais
             switch (etapa[0]) {
                 case 0 -> {
                     if (!l.chaoGelado() || !Atordoar.atordoado(porco)) return;
@@ -1658,6 +1660,10 @@ public class PovosGameTests {
         p.removeAllEffects();
         var primeiro = orcParado(level, b.offset(0, 0, 4));
         var segundo = orcParado(level, b.offset(1, 0, 5));
+        igual(h, com.povosdomundo.event.Inimigos.de(p, primeiro), false, "guerreiro em paz nao e inimigo");
+        primeiro.setTarget(p);
+        segundo.setTarget(p);
+        igual(h, com.povosdomundo.event.Inimigos.de(p, primeiro), true, "quem ataca o jogador e");
 
         // carta: o golpe gela o alvo e quem esta colado nele
         p.setItemSlot(EquipmentSlot.MAINHAND, lendaria(ModItems.FOICE_GEADA.get(), TipoCarta.LICH));

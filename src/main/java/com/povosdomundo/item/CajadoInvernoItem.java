@@ -1,14 +1,13 @@
 package com.povosdomundo.item;
 
 import com.povosdomundo.entity.boss.EsferaGelo;
+import com.povosdomundo.event.Inimigos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.OwnableEntity;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
@@ -51,7 +50,7 @@ public class CajadoInvernoItem extends SwordItem {
         Vec3 olho = jogador.getEyePosition(), olhar = jogador.getLookAngle();
         LivingEntity melhor = null;
         double nota = 0.965D;
-        for (LivingEntity e : mundo.getEntitiesOfClass(LivingEntity.class, jogador.getBoundingBox().inflate(ALCANCE), e -> inimigo(jogador, e))) {
+        for (LivingEntity e : mundo.getEntitiesOfClass(LivingEntity.class, jogador.getBoundingBox().inflate(ALCANCE), e -> Inimigos.de(jogador, e))) {
             Vec3 ate = e.getBoundingBox().getCenter().subtract(olho);
             double alinhado = ate.normalize().dot(olhar);
             if (ate.length() > ALCANCE || alinhado < nota || !jogador.hasLineOfSight(e)) continue;
@@ -59,12 +58,5 @@ public class CajadoInvernoItem extends SwordItem {
             melhor = e;
         }
         return melhor;
-    }
-
-    /** Monstros, e quem estiver brigando com o jogador. */
-    static boolean inimigo(Player jogador, LivingEntity e) {
-        if (e == jogador || !e.isAlive() || !jogador.canAttack(e)) return false;
-        if (e instanceof OwnableEntity o && jogador.getUUID().equals(o.getOwnerUUID())) return false;
-        return e instanceof Enemy;
     }
 }

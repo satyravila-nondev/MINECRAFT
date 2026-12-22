@@ -1,6 +1,7 @@
 package com.povosdomundo.item;
 
 import com.povosdomundo.event.Atordoar;
+import com.povosdomundo.event.Inimigos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -31,7 +32,7 @@ public class FoiceGeadaItem extends SwordItem {
     public InteractionResultHolder<ItemStack> use(Level mundo, Player jogador, InteractionHand mao) {
         ItemStack foice = jogador.getItemInHand(mao);
         if (mundo instanceof ServerLevel s) {
-            for (LivingEntity e : s.getEntitiesOfClass(LivingEntity.class, jogador.getBoundingBox().inflate(RAIO, 2.0D, RAIO), e -> CajadoInvernoItem.inimigo(jogador, e) && e.distanceTo(jogador) < RAIO)) {
+            for (LivingEntity e : s.getEntitiesOfClass(LivingEntity.class, jogador.getBoundingBox().inflate(RAIO, 2.0D, RAIO), e -> Inimigos.de(jogador, e) && e.distanceTo(jogador) < RAIO)) {
                 if (e.getType().is(Tags.EntityTypes.BOSSES) || e.getType().is(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES)) continue;
                 Atordoar.prender(e, PRESO, jogador);
                 e.setTicksFrozen(e.getTicksRequiredToFreeze() + PRESO * 2);      // derrete 2 por tick: fica azul enquanto estiver preso

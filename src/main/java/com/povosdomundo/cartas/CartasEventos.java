@@ -7,6 +7,7 @@ import com.povosdomundo.entity.RaceChampion;
 import com.povosdomundo.entity.RaceWarrior;
 import com.povosdomundo.entity.boss.UrsoEspiritual;
 import com.povosdomundo.event.Atordoar;
+import com.povosdomundo.event.Inimigos;
 import com.povosdomundo.event.CombatEvents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.Tag;
@@ -28,7 +29,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
@@ -269,7 +269,7 @@ public final class CartasEventos {
 
     /** Carta do Lich: o alvo e os monstros colados nele ficam lentos e gelados. */
     static void gelar(LivingEntity atacante, LivingEntity alvo) {
-        for (LivingEntity e : alvo.level().getEntitiesOfClass(LivingEntity.class, alvo.getBoundingBox().inflate(2.5D, 1.0D, 2.5D), e -> e == alvo || e != atacante && e instanceof Enemy && e.isAlive())) {
+        for (LivingEntity e : alvo.level().getEntitiesOfClass(LivingEntity.class, alvo.getBoundingBox().inflate(2.5D, 1.0D, 2.5D), e -> e == alvo || Inimigos.de(atacante, e))) {
             e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1), atacante);
             e.setTicksFrozen(Math.max(e.getTicksFrozen(), 80));
         }

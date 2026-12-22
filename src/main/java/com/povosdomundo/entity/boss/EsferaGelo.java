@@ -1,6 +1,7 @@
 package com.povosdomundo.entity.boss;
 
 import com.povosdomundo.entity.ModEntities;
+import com.povosdomundo.event.Inimigos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -13,8 +14,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.OwnableEntity;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -187,7 +186,7 @@ public class EsferaGelo extends Projectile {
     private boolean serve(LivingEntity dono, LivingEntity e) {
         if (!e.isAlive() || !dono.canAttack(e)) return false;
         if (dono instanceof Lich l) return e instanceof Player || e == l.getTarget();
-        return e instanceof Enemy && !(e instanceof OwnableEntity o && dono.getUUID().equals(o.getOwnerUUID()));
+        return Inimigos.de(dono, e);
     }
 
     private boolean ve(LivingEntity e) {

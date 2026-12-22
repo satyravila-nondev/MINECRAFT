@@ -83,6 +83,7 @@ final class ChaoGelado {
         mundo.playSound(null, centro.x, centro.y, centro.z, SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 2.0F, 0.5F);
         mundo.sendParticles(ParticleTypes.SNOWFLAKE, centro.x, centro.y + 0.6D, centro.z, 90, RAIO * 0.45D, 0.5D, RAIO * 0.45D, 0.08D);
         for (LivingEntity e : dentro()) {
+            e.invulnerableTime = 0;      // quem acabou de apanhar de outro golpe tambem fica preso
             if (e.hurt(dono.damageSources().indirectMagic(dono, dono), DANO)) Atordoar.prender(e, PRESO, dono);
         }
     }
