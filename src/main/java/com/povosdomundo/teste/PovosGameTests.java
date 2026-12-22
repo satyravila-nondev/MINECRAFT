@@ -1893,9 +1893,12 @@ public class PovosGameTests {
         AABB perto = new AABB(b).inflate(40.0D);
         var regen = net.minecraft.world.effect.MobEffects.REGENERATION;
         var lento = net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN;
-        int[] vez = {0}, etapa = {0};
+        int[] vez = {0}, etapa = {0}, parado = {0}, antes = {-1};
         h.onEachTick(() -> {
             if (etapa[0] < 0) return;
+            if (antes[0] != vez[0] * 10 + etapa[0]) parado[0] = 0;
+            antes[0] = vez[0] * 10 + etapa[0];
+            igual(h, ++parado[0] < 400, true, "travou em " + (vez[0] < 10 ? Feitico.values()[vez[0]] : "fase " + etapa[0]) + ", vida " + porco.getHealth() + ", em " + porco.position().subtract(boss.position()));
             boss.setTarget(porco);
             porco.setHealth(Math.max(porco.getHealth(), 500.0F));
             if (vez[0] < 10) {

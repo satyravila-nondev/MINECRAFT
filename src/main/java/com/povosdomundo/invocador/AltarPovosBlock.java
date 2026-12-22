@@ -24,6 +24,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -67,7 +68,7 @@ public class AltarPovosBlock extends Block {
             return Component.translatable("altar.povosdomundo.faltam", lista);
         }
         if (mundo.dimension() != Level.OVERWORLD) return texto("overworld");
-        if (!mundo.canSeeSky(pos.above())) return texto("ceu");
+        if (mundo.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) > pos.getY() + 1) return texto("ceu");
         if (mundo.getDifficulty() == Difficulty.PEACEFUL) return texto("pacifico");
         if (ocupado(mundo, pos)) return texto("ocupado");
         Vec3 meio = Vec3.atBottomCenterOf(pos).add(0.0D, 1.0D, 0.0D);
