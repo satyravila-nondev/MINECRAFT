@@ -4,6 +4,8 @@ import random
 
 import numpy as np
 
+from PIL import Image
+
 from arte_base import RAMPS, sprite
 
 EMPTY = ['.' * 16] * 16
@@ -175,6 +177,44 @@ LASCA = ["................",
 def lasca_rubra():
     """Material do Axe: um pedaco da lamina dele, vermelho por dentro."""
     return sprite(LASCA, {'S': 'silver', 'R': 'rubra', 'D': 'tripa'})
+
+
+CRESCENTE = ["................",
+             ".......LLL......",
+             ".....LLLLG......",
+             "....LLLG........",
+             "...LLLG.........",
+             "...LLG.......G..",
+             "..LLLG......GGG.",
+             "..LLLG.......G..",
+             "..LLLG..........",
+             "..LLLLG.........",
+             "...LLLG.........",
+             "...LLLLG....G...",
+             "....LLLLGGGGL...",
+             ".....LLLLLLL....",
+             ".......LLL......",
+             "................"]
+
+
+def fragmento_lunar():
+    """Material da Mirana: um pedaco de lua, com o fio de dentro aceso."""
+    return sprite(CRESCENTE, {'L': 'luar', 'G': 'geada'})
+
+
+def flecha_lunar():
+    """Textura da Flecha Lunar no formato da flecha do jogo (32x32): haste de lado em cima, penas de frente embaixo."""
+    img = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
+    claro, meio, fundo = (248, 252, 255, 255), (176, 232, 248, 255), (92, 120, 184, 255)
+    for x in range(16):
+        img.putpixel((x, 2), claro if x > 10 else meio)
+    for x, ys in {0: (0, 4), 1: (0, 1, 3, 4), 2: (1, 3), 3: (1, 3), 12: (1, 3), 13: (1, 3), 11: (0, 4), 14: ()}.items():
+        for y in ys:
+            img.putpixel((x, y), meio if x > 9 else fundo)
+    for i in range(5):
+        img.putpixel((i, 5 + i), fundo); img.putpixel((4 - i, 5 + i), fundo)
+    img.putpixel((2, 7), claro)
+    return img
 
 
 # ------------------------------------------------------------------ Icones de armadura

@@ -3,6 +3,7 @@ package com.povosdomundo.client;
 import com.povosdomundo.entity.RaceWarrior;
 import com.povosdomundo.entity.anim.Golpe;
 import com.povosdomundo.entity.boss.BossDaArena;
+import com.povosdomundo.entity.boss.Mirana;
 import com.povosdomundo.entity.anim.Golpeador;
 import com.povosdomundo.entity.anim.Movimento;
 import net.minecraft.client.model.HumanoidModel;
@@ -66,7 +67,10 @@ public class RaceModel<T extends Mob> extends HumanoidModel<T> {
         netHeadYaw = Mth.wrapDegrees(netHeadYaw);      // pode vir com uma volta a mais, e aqui o giro e multiplicado
         Movimento mov = entity instanceof Golpeador g ? g.movimento() : null;
         if (mov != null) this.attackTime = 0.0F;      // os golpes sao os de Poses, nao o balanco padrao do braco
+        boolean amazona = entity instanceof Mirana;
+        if (amazona) this.riding = true;      // o felino e desenhado junto com ela, em MiranaRenderer
         super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+        if (amazona) montar();
         for (int i = 0; i < parts.length; i++) {
             parts[i].x = pivots[i][0];
             parts[i].y = pivots[i][1];
@@ -111,6 +115,12 @@ public class RaceModel<T extends Mob> extends HumanoidModel<T> {
         hat.copyFrom(head);
     }
 
+    /** Pernas abertas em volta da sela larga do felino, com os pes para baixo. */
+    private void montar() {
+        rightLeg.setRotation(-1.0F, 0.50F, 0.42F);
+        leftLeg.setRotation(-1.0F, -0.50F, -0.42F);
+    }
+
     /** Quanto da pose de combate vale agora (0 a 1). Preenchido por {@link #combate}. */
     private float peso;
 
@@ -120,7 +130,7 @@ public class RaceModel<T extends Mob> extends HumanoidModel<T> {
                 : entity instanceof BossDaArena b ? b.golpe() : Golpe.MAOS;
         peso = mov.guarda(entity.isAggressive(), idade);
         float[] guarda = golpe.aDistancia() ? mira(golpe, mov, idade) : Poses.guarda(golpe);
-        float fase = mov.faseEspecial(idade, Golpe.DURACAO_ESPECIAL);
+        float fase = entity instanceof Mirana ? -1.0F : mov.faseEspecial(idade, Golpe.DURACAO_ESPECIAL);      // quem salta e o felino
         float[] pose = guarda;
         if (fase >= 0.0F) {
             pose = Poses.especial(golpe, mov.tipoEspecial(), guarda, fase);
@@ -221,6 +231,7 @@ public class RaceModel<T extends Mob> extends HumanoidModel<T> {
         MORTO(0.35F, 0.07F, 0.20F, 0.08F, 0.16F, 0.1F, 0.025F),
         EXILADO(0.60F, 0.10F, 0.04F, 0.10F, 0.05F, 0.1F, 0.045F),
         TROLL(0.75F, 0.18F, 0.16F, 0.16F, 0.12F, 0.4F, 0.05F),
+        MIRANA(0.20F, 0.05F, 0.10F, 0.03F, 0.02F, 0.6F, 0.06F),
         AXE(0.80F, 0.18F, 0.10F, 0.18F, 0.10F, 0.2F, 0.05F),
         PUDGE(0.55F, 0.20F, 0.06F, 0.12F, 0.16F, 0.3F, 0.045F),
         ENT(0.45F, 0.14F, 0.04F, 0.05F, 0.09F, 0.0F, 0.035F);

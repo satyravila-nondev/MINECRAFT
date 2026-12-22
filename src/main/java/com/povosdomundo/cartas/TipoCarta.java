@@ -55,7 +55,8 @@ public enum TipoCarta {
     CAMPEAO_EXILADO(null),
     // bosses da arena (tambem efeito unico; caem sempre, pela tabela de itens deles)
     PUDGE(null),
-    AXE(null);
+    AXE(null),
+    MIRANA(null);
 
     public final String id;
     @Nullable

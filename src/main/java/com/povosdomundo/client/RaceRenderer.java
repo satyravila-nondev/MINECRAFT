@@ -95,7 +95,9 @@ public class RaceRenderer<T extends Mob> extends MobRenderer<T, RaceModel<T>> {
         // bosses
         event.registerEntityRenderer(ModEntities.PUDGE.get(), ctx -> new RaceRenderer<>(ctx, "pudge", 1, 1.75F));
         event.registerEntityRenderer(ModEntities.AXE.get(), ctx -> new RaceRenderer<>(ctx, "axe", 1, 1.6F));
+        event.registerEntityRenderer(ModEntities.MIRANA.get(), MiranaRenderer::new);
         event.registerEntityRenderer(ModEntities.GANCHO.get(), GanchoRenderer::new);
+        event.registerEntityRenderer(ModEntities.FLECHA_LUNAR.get(), FlechaLunarRenderer::new);
         event.registerEntityRenderer(ModEntities.ENT.get(), ctx -> new RaceRenderer<>(ctx, "ent", 2, 1.45F));
     }
 }

@@ -1,6 +1,17 @@
-# Povos do Mundo – v0.16.0 (Forge 1.20.1)
+# Povos do Mundo – v0.17.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.17.0:
+- Mirana, a boss do terceiro portão (650 de vida), montada em um felino. O selo 3 responde a quem já venceu o Axe.
+- Ronda: cavalga em volta do alvo e atira. Salto: quando alguém encosta, o felino salta para o lado mais vazio da praça e depois
+  fica cansado por alguns segundos, a hora de bater. Flecha da lua: a linha do tiro acende no ar antes de sair; atordoa, e dói mais
+  quanto mais longe voar; escudo, pilar ou um passo para o lado evitam. Fúria: 3 flechas em leque e saltos mais seguidos.
+- Prêmios garantidos: carta da Mirana (a mais de 15 blocos, 25% de chance de atordoar por 2 segundos, menos bosses) e 2 ou 3
+  Fragmentos Lunares.
+- Armas: Arco da Lua (até 75% mais dano conforme a distância, e atordoa a mais de 20 blocos) e Lança do Luar (dano 12, alcance
+  maior; o botão direito salta longe, e a queda desse salto não machuca).
+- Página no Livro dos Povos e 2 missões novas (36 no total).
+
 Novidades da v0.16.0:
 - Axe, o boss do segundo portão (600 de vida). O selo 2 responde a quem já venceu o Pudge, com qualquer Emblema na mão.
 - Provocação: ergue os braços, grita e arrasta quem estiver perto e à vista por 3 segundos, com a pele mais dura. Giro: a cada 4
@@ -17,7 +28,7 @@ Novidades da v0.15.0:
 - Gancho: gira a corrente, lança em linha reta e puxa quem pegar. Dá para sair da frente, bloquear com escudo ou usar pilares.
   Nuvem: gás em volta dele que envenena e deixa lento. Fúria na metade da vida: mais rápido, nuvem maior e mordidas que o curam
   em quem o gancho trouxer; bater nele faz soltar.
-- A vitória fica gravada em cada jogador que participou e libera o selo 2 (Axe, na v0.16.0).
+- A vitória fica gravada em cada jogador que participou e libera o selo 2.
 - Prêmios garantidos: carta do Pudge, com moldura de boss (20% de chance de puxar o alvo), e 2 ou 3 Elos Malditos.
 - Armas acima do nível dos povos, feitas com os elos: Cutelo do Açougueiro (dano 14) e Gancho do Açougueiro (dano 10; o botão
   direito lança o gancho a até 16 blocos).

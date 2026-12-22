@@ -21,8 +21,11 @@ import com.povosdomundo.entity.monster.Javali;
 import com.povosdomundo.entity.monster.Troll;
 import com.povosdomundo.entity.boss.BossDaArena;
 import com.povosdomundo.entity.boss.Axe;
+import com.povosdomundo.entity.boss.FlechaLunar;
 import com.povosdomundo.entity.boss.Gancho;
+import com.povosdomundo.entity.boss.Mirana;
 import com.povosdomundo.entity.boss.Pudge;
+import com.povosdomundo.event.Atordoar;
 import com.povosdomundo.portal.Arena;
 import com.povosdomundo.portal.Chamado;
 import com.povosdomundo.portal.Moldura;
@@ -515,13 +518,13 @@ public class PovosGameTests {
             }
             igual(h, capitulo != null, true, "capitulo carregado pelo FTB Quests");
             var lista = (java.util.List<?>) capitulo.getClass().getMethod("getQuests").invoke(capitulo);
-            igual(h, lista.size(), 34, "missoes carregadas");
+            igual(h, lista.size(), 36, "missoes carregadas");
             int comDependencia = 0;
             for (Object q : lista) {
                 igual(h, ((java.util.Collection<?>) q.getClass().getMethod("getTasks").invoke(q)).isEmpty(), false, "tarefas da missao");
                 if ((boolean) q.getClass().getMethod("hasDependencies").invoke(q)) comDependencia++;
             }
-            igual(h, comDependencia, 33, "missoes ligadas a uma anterior");
+            igual(h, comDependencia, 35, "missoes ligadas a uma anterior");
             com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
         }
         h.succeed();
@@ -984,6 +987,7 @@ public class PovosGameTests {
             igual(h, Arena.vencer(p, 1) && !Arena.vencer(p, 1), true, "conta uma vez");
             igual(h, Chamado.aviso(2, Arena.vencidos(p)).toString().contains("chamar") && Chamado.aviso(3, Arena.vencidos(p)).toString().contains("trancado"), true, "selo 2 passa a responder");
             igual(h, Chamado.tocar(arena, 1, p, emblema).toString().contains("acordou"), true, "pode lutar de novo");
+            igual(h, Chamado.aviso(3, 2).toString().contains("chamar") && Chamado.aviso(4, 3).toString().contains("adormecido"), true, "selo 3 tem dona, o 4 ainda nao");
         });
         h.runAfterDelay(120, () -> {
             for (Mob m : arena.getEntitiesOfClass(Mob.class, new AABB(Arena.CENTRO).inflate(96.0D))) m.discard();
@@ -1277,6 +1281,145 @@ public class PovosGameTests {
         igual(h, p.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE), true, "pele dura");
         for (Mob m : java.util.List.of(frente, lado, longe, zumbi, guarda)) m.discard();
         h.succeed();
+    }
+
+    /** Na arena de verdade: a flecha da lua atordoa, quem encosta a faz saltar para longe e na furia saem 3 flechas. */
+    @GameTest(template = VAZIO, batch = "boss_mirana", timeoutTicks = 1600)
+    public static void miranaAtiraAtordoaESalta(GameTestHelper h) {
+        ServerLevel arena = h.getLevel().getServer().getLevel(Arena.DIMENSAO);
+        Arena.montar(arena);
+        chunks(arena, 0, 0, 3, true);
+        BlockPos meio = Arena.CENTRO.above();
+        int[] etapa = {0};
+        Mirana[] boss = {null};
+        Mob[] alvo = {null};
+        h.runAfterDelay(20, () -> {
+            boss[0] = (Mirana) Chamado.chamar(arena, 3);
+            alvo[0] = porco(arena, meio);
+        });
+        h.onEachTick(() -> {
+            if (etapa[0] < 0 || boss[0] == null) return;
+            Mirana m = boss[0];
+            Mob porco = alvo[0];
+            m.setTarget(porco);
+            double doMeio = m.position().subtract(Vec3.atBottomCenterOf(meio)).horizontalDistance();
+            igual(h, doMeio < 29.0D && m.getY() > Arena.CENTRO.getY(), true, "nao sai da praca: " + m.position());
+            switch (etapa[0]) {
+                case 0 -> {
+                    if (!Atordoar.atordoado(porco)) return;
+                    igual(h, porco.getHealth() < 990.0F, true, "flecha da lua fere: " + porco.getHealth());
+                    igual(h, m.distanceTo(porco) > 5.0F, true, "atirou de longe: " + m.distanceTo(porco));
+                    etapa[0] = 1;
+                }
+                case 1 -> {
+                    if (m.saltando()) {
+                        etapa[0] = 2;
+                        return;
+                    }
+                    if (!m.mirando()) porco.moveTo(m.getX() + (m.getX() > 0.0D ? -3.0D : 3.0D), m.getY(), m.getZ(), 0.0F, 0.0F);
+                }
+                case 2 -> {
+                    if (m.saltando()) return;
+                    igual(h, m.distanceTo(porco) > 8.0F, true, "saltou para longe: " + m.distanceTo(porco));
+                    porco.moveTo(meio.getX() + 0.5D, meio.getY(), meio.getZ() + 0.5D, 0.0F, 0.0F);
+                    m.setHealth(300.0F);
+                    etapa[0] = 3;
+                }
+                case 3 -> {
+                    long juntas = arena.getEntitiesOfClass(Arrow.class, new AABB(Arena.CENTRO).inflate(60.0D), a -> a.getOwner() == m && a.tickCount <= 1).size();
+                    if (juntas == 0) return;
+                    if (!m.emFuria()) return;
+                    igual(h, juntas, 3L, "leque da furia");
+                    etapa[0] = -1;
+                    for (var e : arena.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new AABB(Arena.CENTRO).inflate(96.0D), e -> !(e instanceof Player))) e.discard();
+                    chunks(arena, 0, 0, 3, false);
+                    h.succeed();
+                }
+                default -> { }
+            }
+        });
+    }
+
+    /** Carta e fragmentos garantidos, receitas, carta que atordoa de longe, arco que doi mais de longe e lanca que salta. */
+    @GameTest(template = VAZIO, batch = "boss_mirana_premios", timeoutTicks = 200)
+    public static void premiosDaMirana(GameTestHelper h) {
+        limpar(h);
+        ServerLevel level = h.getLevel();
+        BlockPos b = pista(h);
+        var mirana = ModEntities.MIRANA.get().create(level);
+        mirana.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+        var dados = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, mirana)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, mirana.position())
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.DAMAGE_SOURCE, level.damageSources().generic())
+                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.ENTITY);
+        var carta = Cartas.item(TipoCarta.MIRANA, NivelCarta.BOSS);
+        for (int i = 0; i < 20; i++) {
+            var itens = level.getServer().getLootData().getLootTable(mirana.getLootTable()).getRandomItems(dados);
+            int pedacos = itens.stream().filter(s -> s.is(ModItems.FRAGMENTO_LUNAR.get())).mapToInt(ItemStack::getCount).sum();
+            igual(h, itens.stream().filter(s -> s.is(carta)).count(), 1L, "carta da Mirana");
+            igual(h, pedacos == 2 || pedacos == 3, true, "fragmentos: " + pedacos);
+        }
+        igual(h, Atordoar.aplicar(mirana, 40, null), false, "boss nao e atordoado");
+        for (String r : new String[]{"arco_lunar", "lanca_luar"}) {
+            igual(h, level.getRecipeManager().byKey(new net.minecraft.resources.ResourceLocation(PovosDoMundo.MOD_ID, r)).isPresent(), true, "receita de " + r);
+        }
+        var p = aventureiro(level);
+        p.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() - 2.5D, 0.0F, 0.0F);
+
+        // carta: 25% de longe, nunca de perto
+        p.setItemSlot(EquipmentSlot.MAINHAND, lendaria(ModItems.LANCA_LUAR.get(), TipoCarta.MIRANA));
+        var perto = porco(level, b.offset(-2, 0, 2));
+        var longe = porco(level, b.offset(2, 0, 19));
+        int[] vezes = {0, 0};
+        for (int i = 0; i < 300; i++) {
+            for (int k = 0; k < 2; k++) {
+                Mob quem = k == 0 ? perto : longe;
+                quem.removeAllEffects();
+                quem.invulnerableTime = 0;
+                quem.setHealth(1000.0F);
+                quem.hurt(level.damageSources().playerAttack(p), 1.0F);
+                if (Atordoar.atordoado(quem)) vezes[k]++;
+            }
+        }
+        igual(h, vezes[0], 0, "de perto nao atordoa");
+        igual(h, vezes[1] > 40 && vezes[1] < 112, true, "perto de 25% das vezes de longe: " + vezes[1] + " em 300");
+
+        // lanca: salta para a frente, entra em espera e a queda do salto nao conta
+        ItemStack lanca = new ItemStack(ModItems.LANCA_LUAR.get());
+        p.setItemSlot(EquipmentSlot.MAINHAND, lanca);
+        lanca.use(level, p, net.minecraft.world.InteractionHand.MAIN_HAND);
+        igual(h, p.getDeltaMovement().z > 1.0D && p.getDeltaMovement().y > 0.4D, true, "salto: " + p.getDeltaMovement());
+        igual(h, p.getCooldowns().isOnCooldown(lanca.getItem()), true, "em espera depois do salto");
+        p.fallDistance = 9.0F;
+        lanca.getItem().inventoryTick(lanca, level, p, 0, true);
+        igual(h, p.fallDistance, 0.0F, "queda do salto nao conta");
+        p.setDeltaMovement(Vec3.ZERO);
+        p.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+
+        // arco: a mesma flecha em um alvo a 5 e outro a 21 blocos
+        for (Mob quem : new Mob[]{perto, longe}) {
+            quem.removeAllEffects();
+            quem.invulnerableTime = 0;
+            quem.setHealth(1000.0F);
+            quem.setDeltaMovement(Vec3.ZERO);
+            boolean aqui = quem == perto;
+            quem.moveTo(b.getX() + (aqui ? -1.5D : 2.5D), b.getY(), b.getZ() + (aqui ? 2.5D : 19.5D), 0.0F, 0.0F);
+            p.moveTo(quem.getX(), b.getY(), b.getZ() - 2.5D, 0.0F, 0.0F);
+            var flecha = ((com.povosdomundo.item.ArcoLunarItem) ModItems.ARCO_LUNAR.get()).customArrow(new Arrow(level, p));
+            igual(h, flecha instanceof FlechaLunar, true, "flecha comum vira lunar");
+            flecha.setPos(p.getX(), b.getY() + 0.5D, p.getZ() + 0.5D);
+            flecha.shoot(0.0D, aqui ? 0.0D : 0.062D, 1.0D, 3.0F, 0.0F);
+            level.addFreshEntity(flecha);
+        }
+        h.runAfterDelay(20, () -> {
+            float curto = 1000.0F - perto.getHealth(), comprido = 1000.0F - longe.getHealth();
+            igual(h, curto > 5.0F && comprido > curto * 1.2F, true, "de longe doi mais: " + curto + " e " + comprido);
+            igual(h, Atordoar.atordoado(longe) && !Atordoar.atordoado(perto), true, "so a de longe atordoa");
+            perto.discard();
+            longe.discard();
+            h.succeed();
+        });
     }
 
     private static int cartasDe(Mob quem, Player p) {

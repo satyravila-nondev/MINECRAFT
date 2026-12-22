@@ -114,6 +114,7 @@ TEXTOS = {
         'carta.povosdomundo.efeito.campeao_exilado': 'Com pouca vida, -25% de dano',
         'carta.povosdomundo.efeito.pudge': '20% de chance de puxar o alvo',
         'carta.povosdomundo.efeito.axe': 'Executa abaixo de 15% da vida',
+        'carta.povosdomundo.efeito.mirana': 'De longe, 25% de atordoar',
         'carta.povosdomundo.como_encaixar': 'Segure a carta e clique com o botão direito na arma ou armadura',
         'carta.povosdomundo.como_fundir': 'Junte 5 iguais na Bancada de Cartas para subir de nível',
         'carta.povosdomundo.como_ver': 'Botão direito com a carta na mão: ver a carta',
@@ -179,6 +180,7 @@ TEXTOS = {
         'carta.povosdomundo.efeito.campeao_exilado': 'At low health, -25% damage',
         'carta.povosdomundo.efeito.pudge': '20% chance to pull the target',
         'carta.povosdomundo.efeito.axe': 'Executes targets below 15% health',
+        'carta.povosdomundo.efeito.mirana': 'From afar, 25% to stun',
         'carta.povosdomundo.como_encaixar': 'Hold the card and right-click the weapon or armor',
         'carta.povosdomundo.como_fundir': 'Combine 5 of the same at the Card Bench to level up',
         'carta.povosdomundo.como_ver': 'Right-click with the card in hand to view it',
@@ -212,7 +214,7 @@ def armas():
     """Armas registradas em ModItems (tudo que e sword/bow/lanca/machado/picareta; sem armadura, escudo e ovos)."""
     src = open(os.path.join(JAVA, 'ModItems.java'), encoding='utf-8').read()
     nomes = re.findall(r'= (?:sword|bow)\("(\w+)"', src)
-    nomes += re.findall(r'register\("(\w+)",\s*\(\) -> new (?:ElvenBowItem\(|\w+\(ModTiers\.)', src)
+    nomes += re.findall(r'register\("(\w+)",\s*\(\) -> new (?:ElvenBowItem\(|ArcoLunarItem\(|\w+\(ModTiers\.)', src)
     return sorted(set(nomes))
 
 

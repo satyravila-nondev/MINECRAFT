@@ -4,11 +4,14 @@ import com.povosdomundo.ModItems;
 import com.povosdomundo.PovosDoMundo;
 import com.povosdomundo.client.model.GeneratedModels;
 import com.povosdomundo.entity.RaceWarrior;
+import com.povosdomundo.entity.anim.Golpeador;
+import com.povosdomundo.entity.boss.Mirana;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
@@ -68,11 +71,11 @@ public final class ClientSetup {
 
         /** Guerreiros nao "usam" o arco como o jogador, entao o quanto ele esta puxado vem do relogio dos golpes. */
         private static boolean miraDeMob(@Nullable LivingEntity e) {
-            return e instanceof RaceWarrior w && w.isAggressive();
+            return (e instanceof RaceWarrior || e instanceof Mirana) && ((Mob) e).isAggressive();
         }
 
         private static float puxada(LivingEntity e) {
-            return ((RaceWarrior) e).movimento().puxada(e.tickCount);
+            return ((Golpeador) e).movimento().puxada(e.tickCount);
         }
     }
 

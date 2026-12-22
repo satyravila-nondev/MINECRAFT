@@ -5,6 +5,7 @@ import com.povosdomundo.PovosDoMundo;
 import com.povosdomundo.entity.Race;
 import com.povosdomundo.entity.RaceChampion;
 import com.povosdomundo.entity.RaceWarrior;
+import com.povosdomundo.event.Atordoar;
 import com.povosdomundo.event.CombatEvents;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
@@ -65,6 +66,8 @@ public final class CartasEventos {
     private static final int FOLEGO_NORMAL = 15;
     /** Abaixo desta parte da vida a carta do Campeao dos exilados protege. */
     private static final float POUCA_VIDA = 0.35F;
+    /** A partir desta distancia, em blocos, a carta da Mirana pode atordoar. */
+    private static final double LONGE = 15.0D;
 
     // ------------------------------------------------------------------ atributos
     @SubscribeEvent
@@ -218,6 +221,9 @@ public final class CartasEventos {
                     case CAMPEAO_ORC -> dano *= 1.30F - 0.30F * atacante.getHealth() / atacante.getMaxHealth();
                     case PUDGE -> {
                         if (random.nextFloat() < 0.20F) puxar(atacante, alvo);
+                    }
+                    case MIRANA -> {
+                        if (atacante.distanceToSqr(alvo) >= LONGE * LONGE && random.nextFloat() < 0.25F) Atordoar.aplicar(alvo, 40, atacante);
                     }
                     default -> { }
                 }

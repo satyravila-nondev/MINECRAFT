@@ -1,10 +1,12 @@
 package com.povosdomundo;
 
+import com.povosdomundo.item.ArcoLunarItem;
 import com.povosdomundo.item.ElvenBowItem;
 import com.povosdomundo.item.GanchoItem;
 import com.povosdomundo.item.GoblinShieldItem;
 import com.povosdomundo.entity.ModEntities;
 import com.povosdomundo.entity.WarriorType;
+import com.povosdomundo.item.LancaLuarItem;
 import com.povosdomundo.item.LizardSpearItem;
 import com.povosdomundo.item.MachadinhaProvocadorItem;
 import com.povosdomundo.item.MachadoRedemoinhoItem;
@@ -132,8 +134,16 @@ public final class ModItems {
     public static final RegistryObject<Item> MACHADINHA_PROVOCADOR = ITEMS.register("machadinha_provocador",
             () -> new MachadinhaProvocadorItem(ModTiers.BOSS, 10, -2.4F, new Item.Properties().fireResistant()));
 
+    public static final RegistryObject<Item> FRAGMENTO_LUNAR = ITEMS.register("fragmento_lunar",
+            () -> new Item(new Item.Properties().rarity(Rarity.RARE).fireResistant()));
+    // Arco da Lua: a flecha doi mais quanto mais longe voa. Lanca do Luar: dano 12 | velocidade 1.4, botao direito salta
+    public static final RegistryObject<Item> ARCO_LUNAR = ITEMS.register("arco_lunar",
+            () -> new ArcoLunarItem(new Item.Properties().durability(1100).fireResistant()));
+    public static final RegistryObject<Item> LANCA_LUAR = ITEMS.register("lanca_luar",
+            () -> new LancaLuarItem(ModTiers.BOSS, 11, -2.6F, new Item.Properties().fireResistant()));
+
     /** Arcos com animacao de puxar (registrados em ClientSetup). */
-    public static final java.util.List<RegistryObject<Item>> BOWS = java.util.List.of(ARCO_GOBLIN, ZARABATANA, BESTA_ANA, ARCO_ORC, ARCO_OSSOS, ARCO_PRISMA);
+    public static final java.util.List<RegistryObject<Item>> BOWS = java.util.List.of(ARCO_GOBLIN, ZARABATANA, BESTA_ANA, ARCO_ORC, ARCO_OSSOS, ARCO_PRISMA, ARCO_LUNAR);
 
     // ---------- Ovos geradores dos moradores ----------
     public static final RegistryObject<Item> OVO_GOBLIN = ITEMS.register("ovo_goblin",
@@ -188,6 +198,9 @@ public final class ModItems {
 
     public static final RegistryObject<Item> OVO_AXE = ITEMS.register("ovo_axe",
             () -> new ForgeSpawnEggItem(ModEntities.AXE, 0xA53227, 0x181518, new Item.Properties()));
+
+    public static final RegistryObject<Item> OVO_MIRANA = ITEMS.register("ovo_mirana",
+            () -> new ForgeSpawnEggItem(ModEntities.MIRANA, 0xBECCE0, 0x40589A, new Item.Properties()));
 
     public static final RegistryObject<Item> OVO_JAVALI_GUERRA = ITEMS.register("ovo_javali_guerra",
             () -> new ForgeSpawnEggItem(ModEntities.JAVALI_GUERRA, 0x342822, 0xA23032, new Item.Properties()));

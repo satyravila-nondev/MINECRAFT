@@ -136,6 +136,24 @@ def lanca_prisma(name, gui=0.58):
     return m, tool_display(gui)
 
 
+def lanca_luar(name, gui=0.56):
+    """A lanca da guarda da lua: folha comprida de gelo saindo de uma lua crescente dourada."""
+    m = Model3D(name, rotation=DIAG)
+    m.box('ponteira', [7, -9.5, 7], [9, -7.5, 9], 'geada')
+    m.box('haste', [7.35, -7.5, 7.35], [8.65, 15, 8.65], 'luar', hide=('up', 'down'))
+    m.box('empunhadura', [7.1, -1, 7.1], [8.9, 5, 8.9], 'luarlista')
+    m.box('anel', [6.9, 9, 6.9], [9.1, 10, 9.1], 'gold')
+    m.box('base', [5.5, 14.5, 7], [10.5, 16, 9], 'gold')
+    m.box('lua_1', [4, 15.5, 7.2], [5.75, 18.5, 8.8], 'gold')
+    m.box('lua_2', [10.25, 15.5, 7.2], [12, 18.5, 8.8], 'gold')
+    m.box('ponta_1', [4.75, 18.5, 7.4], [5.75, 21, 8.6], 'gold')
+    m.box('ponta_2', [10.25, 18.5, 7.4], [11.25, 21, 8.6], 'gold')
+    m.box('folha_1', [6.75, 16, 7.4], [9.25, 21, 8.6], 'geada')
+    m.box('folha_2', [7.1, 21, 7.5], [8.9, 24.5, 8.5], 'geada')
+    m.box('folha_3', [7.5, 24.5, 7.6], [8.5, 27, 8.4], 'geada')
+    return m, tool_display(gui)
+
+
 def clava(name, cabo, cabeca, pregos, gui=0.75):
     m = Model3D(name, rotation=DIAG)
     m.box('cabo', [7.3, -3, 7.3], [8.7, 8, 8.7], cabo, hide=('up',))
@@ -347,6 +365,7 @@ ARMAS_3D = [
     ('cajado_almas', lambda: cajado('cajado_almas', 'darkwood', 'bone', 'alma', 'almas')),
     ('martelo_prisma', lambda: martelo_prisma('martelo_prisma')),
     ('lanca_prisma', lambda: lanca_prisma('lanca_prisma')),
+    ('lanca_luar', lambda: lanca_luar('lanca_luar')),
     ('cajado_luz', lambda: cajado('cajado_luz', 'silver', 'gold', 'prisma', 'luz')),
     ('cutelo_acougueiro', lambda: cutelo_acougueiro('cutelo_acougueiro')),
     ('gancho_acougueiro', lambda: gancho_acougueiro('gancho_acougueiro')),
@@ -418,6 +437,7 @@ ARCOS_2D = {
     'arco_goblin': lambda p: arco('darkwood', 'bone', 'leather', p),
     'arco_ossos': lambda p: arco('bone', 'alma', 'mortalha', p),
     'arco_prisma': lambda p: arco('silver', 'prisma', 'gold', p),
+    'arco_lunar': lambda p: arco('luar', 'geada', 'luarlista', p),
     'arco_orc': lambda p: arco('dsteel', 'bone', 'redcloth', p),
     'besta_ana': lambda p: besta(p),
     'zarabatana': lambda p: zarabatana(p),

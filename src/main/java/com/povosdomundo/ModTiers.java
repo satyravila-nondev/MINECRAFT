@@ -19,7 +19,7 @@ public enum ModTiers implements Tier {
     ORC(3, 1450, 8.5F, 0.0F, 12, () -> Ingredient.of(Items.IRON_BLOCK)),
     MORTO(3, 1550, 8.5F, 0.0F, 15, () -> Ingredient.of(Items.BONE_BLOCK)),
     EXILADO(3, 1700, 9.0F, 0.0F, 20, () -> Ingredient.of(Items.AMETHYST_BLOCK)),
-    BOSS(3, 2200, 9.5F, 0.0F, 20, () -> Ingredient.of(ModItems.ELO_MALDITO.get(), ModItems.LASCA_RUBRA.get()));
+    BOSS(3, 2200, 9.5F, 0.0F, 20, () -> Ingredient.of(ModItems.ELO_MALDITO.get(), ModItems.LASCA_RUBRA.get(), ModItems.FRAGMENTO_LUNAR.get()));
 
     private final int level;
     private final int uses;

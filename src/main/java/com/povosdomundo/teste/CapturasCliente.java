@@ -61,6 +61,7 @@ public final class CapturasCliente {
         if (t == 90) foto("bancada");
         fotografarGancho(mc);
         fotografarAxe(mc);
+        fotografarMirana(mc);
         int passo = (t - 95) / 25, resto = (t - 95) % 25;
         if (t < 95) return;
         if (passo >= TELAS.size()) {
@@ -124,6 +125,8 @@ public final class CapturasCliente {
             new Tela("mao_cajado_luz", () -> naMao(ModItems.CAJADO_LUZ.get())),
             new Tela("mao_cutelo_acougueiro", () -> naMao(ModItems.CUTELO_ACOUGUEIRO.get())),
             new Tela("mao_gancho_acougueiro", () -> naMao(ModItems.GANCHO_ACOUGUEIRO.get())),
+            new Tela("mao_arco_lunar", () -> naMao(ModItems.ARCO_LUNAR.get())),
+            new Tela("mao_lanca_luar", () -> naMao(ModItems.LANCA_LUAR.get())),
             new Tela("mao_machado_redemoinho", () -> naMao(ModItems.MACHADO_REDEMOINHO.get())),
             new Tela("mao_machadinha_provocador", () -> naMao(ModItems.MACHADINHA_PROVOCADOR.get())),
             new Tela("mao_lasca", () -> naMao(ModItems.LASCA_RUBRA.get())),
@@ -192,6 +195,8 @@ public final class CapturasCliente {
             new Tela("livro_portal", () -> GuiaScreen.abrir(0, 4)),
             new Tela("livro_arena", () -> GuiaScreen.abrir(9, 0)),
             new Tela("livro_pudge", () -> GuiaScreen.abrir(9, 1)),
+            new Tela("livro_mirana", () -> GuiaScreen.abrir(9, 3)),
+            new Tela("carta_mirana", () -> CartaScreen.abrir(Cartas.item(TipoCarta.MIRANA, NivelCarta.BOSS))),
             new Tela("livro_axe", () -> GuiaScreen.abrir(9, 2)),
             new Tela("carta_axe", () -> CartaScreen.abrir(Cartas.item(TipoCarta.AXE, NivelCarta.BOSS))),
             new Tela("carta_pudge", () -> CartaScreen.abrir(Cartas.item(TipoCarta.PUDGE, NivelCarta.BOSS))),
@@ -264,6 +269,33 @@ public final class CapturasCliente {
                 CapturasCliente.boss.invulnerableTime = 0;
                 CapturasCliente.boss.hurt(p.damageSources().playerAttack(p), 100000.0F);
             })),
+            new Tela("mirana_acorda", () -> servidor(CapturasCliente::acordarMirana)),
+            new Tela("mirana_acordou", () -> { }),
+            new Tela("mirana_perto", () -> servidor(p -> naArena(p, 8, 2, 11, 326, -4))),
+            new Tela("mirana_luta_0", () -> servidor(CapturasCliente::rival)),
+            new Tela("mirana_luta_1", () -> servidor(CapturasCliente::rival)),
+            new Tela("mirana_luta_2", () -> servidor(CapturasCliente::rival)),
+            new Tela("mirana_luta_3", () -> servidor(CapturasCliente::rival)),
+            new Tela("mirana_luta_4", () -> servidor(CapturasCliente::rival)),
+            new Tela("mirana_luta_5", () -> servidor(CapturasCliente::rival)),
+            new Tela("mirana_luta_6", () -> servidor(CapturasCliente::rival)),
+            new Tela("mirana_luta_7", () -> servidor(CapturasCliente::rival)),
+            new Tela("mirana_luta_8", () -> servidor(CapturasCliente::rival)),
+            new Tela("mirana_luta_9", () -> servidor(CapturasCliente::rival)),
+            new Tela("mirana_luta_10", () -> servidor(CapturasCliente::rival)),
+            new Tela("mirana_luta_11", () -> servidor(CapturasCliente::rival)),
+            new Tela("mirana_furia_0", () -> servidor(p -> {
+                CapturasCliente.boss.setHealth(300.0F);
+                rival(p);
+            })),
+            new Tela("mirana_furia_1", () -> servidor(CapturasCliente::rival)),
+            new Tela("mirana_furia_2", () -> servidor(CapturasCliente::rival)),
+            new Tela("mirana_furia_3", () -> servidor(CapturasCliente::rival)),
+            new Tela("mirana_vencida", () -> servidor(p -> {
+                p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+                CapturasCliente.boss.invulnerableTime = 0;
+                CapturasCliente.boss.hurt(p.damageSources().playerAttack(p), 100000.0F);
+            })),
             new Tela("volta_0", () -> servidor(p -> {
                 p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
                 naArena(p, 1, 1, 24, 0, 0);
@@ -311,6 +343,31 @@ public final class CapturasCliente {
         }
     }
 
+    /** O selo 3 so responde porque o jogador venceu o Axe na cena anterior. */
+    private static void acordarMirana(ServerPlayer p) {
+        rival.discard();
+        rival = null;
+        naArena(p, 3, 3, 10, 306, 4);
+        p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+        p.getInventory().clearContent();
+        p.displayClientMessage(com.povosdomundo.portal.Chamado.tocar(p.serverLevel(), 3, p, new ItemStack(ModItems.EMBLEMA_ELFO.get())), true);
+        boss = com.povosdomundo.portal.Chamado.acordado(p.serverLevel());
+    }
+
+    /** Dois saltos inteiros e as duas primeiras flechas da lua no ar. */
+    private static int saltos = 0;
+    private static final java.util.Set<Integer> FLECHAS = new java.util.HashSet<>();
+
+    private static void fotografarMirana(Minecraft mc) {
+        for (var e : mc.level.entitiesForRendering()) {
+            if (e instanceof com.povosdomundo.entity.boss.FlechaLunar f && f.grande() && FLECHAS.size() < 3 && f.tickCount == 2 && FLECHAS.add(f.getId())) foto("mirana_flecha_" + FLECHAS.size());
+            if (!(e instanceof com.povosdomundo.entity.boss.Mirana m)) continue;
+            int passo = Math.round(m.movimento().faseEspecial(m.tickCount, 24) * 24.0F);
+            if (passo == 1) saltos++;
+            if (saltos >= 1 && saltos <= 2 && (passo == 5 || passo == 9 || passo == 14 || passo == 19)) foto("mirana_salto_" + saltos + "_" + passo);
+        }
+    }
+
     /** Um brutamontes com muita vida para apanhar no lugar do jogador; a camera olha de lado. */
     private static void rival(ServerPlayer p) {
         ServerLevel level = p.serverLevel();
@@ -323,7 +380,7 @@ public final class CapturasCliente {
             rival.moveTo(c.getX() + 0.5D, c.getY() + 1.0D, c.getZ() + 1.5D, 180.0F, 0.0F);
             level.addFreshEntity(rival);
         }
-        if (boss instanceof com.povosdomundo.entity.boss.Axe) {      // a luta anda pela praca: a camera vai junto
+        if (!(boss instanceof com.povosdomundo.entity.boss.Pudge)) {      // a luta anda pela praca: a camera vai junto
             p.teleportTo(level, boss.getX() - 1.0D, boss.getY() + 2.6D, boss.getZ() + 8.0D, 187.0F, 9.0F);
         }
         rival.setTarget(boss);

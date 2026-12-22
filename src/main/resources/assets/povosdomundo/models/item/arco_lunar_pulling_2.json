@@ -1,0 +1,6 @@
+{
+  "parent": "povosdomundo:item/arco_lunar",
+  "textures": {
+    "layer0": "povosdomundo:item/arco_lunar_pulling_2"
+  }
+}

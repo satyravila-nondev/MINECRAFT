@@ -65,7 +65,7 @@ PAGINAS = {
     'arena': ('A arena',
               'O portal leva a uma ilha no vazio, com cinco portões lacrados em volta de uma praça. Cada selo guarda alguém, e só responde a quem venceu o anterior.\n\n'
               '§lAcordar um boss§r\nEncoste um Emblema no selo. Ele não é gasto, e você pode lutar de novo quando quiser. Só um boss fica de pé por vez.\n\n'
-              'Por enquanto só os dos dois primeiros selos despertam. A vitória vale para todos que estiverem na luta.\n\n'
+              'Por enquanto só os dos três primeiros selos despertam. A vitória vale para todos que estiverem na luta.\n\n'
               'Nada se quebra nem se constrói ali. Quem cai da ilha volta ao centro, machucado. O portal ao sul leva de volta ao lugar de onde você veio.'),
 
     'goblin': (None, 'Pequenos, barulhentos e donos de um faro incrível para o lixo dos outros. Um goblin nunca joga nada fora: troca, remenda ou transforma em armadilha.\n\n'
@@ -158,6 +158,12 @@ PAGINAS = {
             '§lExecução§r\nSe você tiver menos de 30% da vida, ele salta para acabar com a luta. Saia de baixo, cure-se ou levante o escudo.\n\n'
             '§lFúria§r\nCom metade da vida corre mais, grita mais vezes e gira a cada 3 golpes.\n\n'
             'Deixa sempre a carta dele e 2 ou 3 Lascas Rubras, que forjam o Machado do Redemoinho e a Machadinha do Provocador.'),
+    'mirana': (None, 'Guardava as estradas entre os dois mundos à noite. Quando o portal foi fechado, ela estava do lado errado, e as estrelas daqui não são as dela.\n\n'
+               '§lRonda§r\nCavalga em volta de você, atirando. Use os pilares e leve um arco.\n\n'
+               '§lSalto§r\nSe alguém encosta, o felino se abaixa e salta para o outro lado da praça. Depois do salto ele cansa: corra atrás e bata.\n\n'
+               '§lFlecha da lua§r\nEla para e mira. Quando a linha acender no ar, saia dela. Atordoa, e quanto mais longe você estiver, mais dói. O escudo segura.\n\n'
+               '§lFúria§r\nCom metade da vida atira 3 flechas em leque e salta mais vezes.\n\n'
+               'Deixa sempre a carta dela e 2 ou 3 Fragmentos Lunares, que forjam o Arco da Lua e a Lança do Luar.'),
 
     'cartas': ('Como conseguir',
                'Toda criatura dos povos pode deixar a sua carta ao ser derrotada. É raro, e quanto maior o nível, mais raro.\n\n'
@@ -180,7 +186,7 @@ PAGINAS = {
                        'Anão: fura parte da armadura\nElfo: 15% de chance de curar meio coração\nOrc: até +30% de dano ao perder vida\nMorto-vivo: cura 1 coração por inimigo derrotado\nExilado: -25% de dano recebido com pouca vida'),
     'cartas_boss': ('Cartas de Boss',
                     'Cada boss da arena deixa sempre a sua carta. Não podem ser fundidas e encaixam em armas.\n\n'
-                    'Pudge: 20% de chance de puxar o alvo e deixá-lo lento. Combina bem com arcos.\n\nAxe: derruba na hora quem está com menos de 15% da vida. Não vale para jogadores nem bosses.'),
+                    'Pudge: 20% de chance de puxar o alvo e deixá-lo lento. Combina bem com arcos.\n\nAxe: derruba na hora quem está com menos de 15% da vida. Não vale para jogadores nem bosses.\n\nMirana: a mais de 15 blocos, 25% de chance de atordoar por 2 segundos. Não vale para bosses.'),
 }
 DESCRICAO = {
     'DANO': 'mais dano por golpe ou flecha', 'PERFURACAO': 'ignora parte da armadura', 'VELOCIDADE_ATAQUE': 'golpes mais rápidos, só corpo a corpo',
@@ -442,6 +448,11 @@ def missoes():
                 [item('minecraft:netherite_ingot', 2), xp(3000)], [pudge], MOD + 'lasca_rubra', 'diamond', 1.5)
     quest('No olho do redemoinho', 46, 2, ['Quatro lascas e um cabo comprido. Dê espaço aos amigos.'],
           [item_tarefa(MOD + 'machado_redemoinho')], [item(MOD + 'lasca_rubra', 3), xp(1200)], [axe], MOD + 'machado_redemoinho')
+    mirana = quest('A guarda da lua', 48, 0, ['O terceiro selo responde com um rosnado baixo.', '',
+                   'De longe a flecha dói mais. De perto o felino salta. Escolha a hora de correr.'], [matar('mirana', 1), item_tarefa(MOD + 'fragmento_lunar')],
+                   [item('minecraft:netherite_ingot', 3), xp(3500)], [axe], MOD + 'fragmento_lunar', 'diamond', 1.5)
+    quest('Do outro lado do vale', 48, 2, ['Três fragmentos e uma corda firme. Agora a distância está do seu lado.'],
+          [item_tarefa(MOD + 'arco_lunar')], [item(MOD + 'fragmento_lunar', 3), xp(1400)], [mirana], MOD + 'arco_lunar')
     capitulo = {'id': capitulo_id, 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Povos do Mundo', 'icon': MOD + 'emblema_elfo',
                 'subtitle': ['O Pacto Quebrado'], 'default_quest_shape': '', 'default_hide_dependency_lines': False, 'quests': quests, 'quest_links': []}
     p = os.path.join(RES, 'ftbquests/povosdomundo.snbt')

@@ -119,6 +119,8 @@ def gerar():
         sprites[f'emblema_{race}'] = S2.emblema(race)
     sprites['elo_maldito'] = S2.elo_maldito()
     sprites['lasca_rubra'] = S2.lasca_rubra()
+    sprites['fragmento_lunar'] = S2.fragmento_lunar()
+    save_png(S2.flecha_lunar(), os.path.join(ENTITY_TEX, 'flecha_lunar.png'))
     sprites.update(S2.icones_armadura())
     for name, img in sprites.items():
         save_sprite(img, os.path.join(TEXTURES, name + '.png'))

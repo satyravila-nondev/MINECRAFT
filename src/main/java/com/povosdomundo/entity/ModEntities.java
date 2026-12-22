@@ -3,7 +3,9 @@ package com.povosdomundo.entity;
 import com.povosdomundo.PovosDoMundo;
 import net.minecraft.world.entity.EntityType;
 import com.povosdomundo.entity.boss.Axe;
+import com.povosdomundo.entity.boss.FlechaLunar;
 import com.povosdomundo.entity.boss.Gancho;
+import com.povosdomundo.entity.boss.Mirana;
 import com.povosdomundo.entity.boss.Pudge;
 import com.povosdomundo.entity.monster.AranhaCristal;
 import com.povosdomundo.entity.monster.Crocodilo;
@@ -86,6 +88,10 @@ public final class ModEntities {
             () -> EntityType.Builder.of(Pudge::new, MobCategory.MONSTER).sized(1.9F, 3.1F).fireImmune().clientTrackingRange(12).build("pudge"));
     public static final RegistryObject<EntityType<Axe>> AXE = ENTITIES.register("axe",
             () -> EntityType.Builder.of(Axe::new, MobCategory.MONSTER).sized(1.6F, 3.3F).fireImmune().clientTrackingRange(12).build("axe"));
+    public static final RegistryObject<EntityType<Mirana>> MIRANA = ENTITIES.register("mirana",
+            () -> EntityType.Builder.of(Mirana::new, MobCategory.MONSTER).sized(1.9F, 3.2F).fireImmune().clientTrackingRange(12).build("mirana"));
+    public static final RegistryObject<EntityType<FlechaLunar>> FLECHA_LUNAR = ENTITIES.register("flecha_lunar",
+            () -> EntityType.Builder.<FlechaLunar>of(FlechaLunar::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(8).updateInterval(20).build("flecha_lunar"));
     public static final RegistryObject<EntityType<Gancho>> GANCHO = ENTITIES.register("gancho",
             () -> EntityType.Builder.<Gancho>of(Gancho::new, MobCategory.MISC).sized(0.5F, 0.5F).noSave().noSummon().clientTrackingRange(8).updateInterval(1).build("gancho"));
 
@@ -129,6 +135,7 @@ public final class ModEntities {
         event.put(TROLL.get(), Troll.createAttributes().build());
         event.put(ENT.get(), Ent.createAttributes().build());
         event.put(AXE.get(), Axe.createAttributes().build());
+        event.put(MIRANA.get(), Mirana.createAttributes().build());
         event.put(PUDGE.get(), Pudge.createAttributes().build());
         event.put(JAVALI_GUERRA.get(), JavaliGuerra.createAttributes().build());
     }

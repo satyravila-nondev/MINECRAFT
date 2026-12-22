@@ -1346,6 +1346,82 @@
 				}
 			]
 		}
+		{
+			id: "50564D00000000AD"
+			title: "A guarda da lua"
+			x: 48.0d
+			y: 0.0d
+			icon: "povosdomundo:fragmento_lunar"
+			shape: "diamond"
+			size: 1.5d
+			description: [
+				"O terceiro selo responde com um rosnado baixo."
+				""
+				"De longe a flecha dói mais. De perto o felino salta. Escolha a hora de correr."
+			]
+			dependencies: [
+				"50564D00000000A4"
+			]
+			tasks: [
+				{
+					id: "50564D00000000A9"
+					type: "kill"
+					entity: "povosdomundo:mirana"
+					value: 1L
+				}
+				{
+					id: "50564D00000000AA"
+					type: "item"
+					item: "povosdomundo:fragmento_lunar"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D00000000AB"
+					type: "item"
+					item: "minecraft:netherite_ingot"
+					count: 3
+				}
+				{
+					id: "50564D00000000AC"
+					type: "xp"
+					xp: 3500
+				}
+			]
+		}
+		{
+			id: "50564D00000000B1"
+			title: "Do outro lado do vale"
+			x: 48.0d
+			y: 2.0d
+			icon: "povosdomundo:arco_lunar"
+			description: [
+				"Três fragmentos e uma corda firme. Agora a distância está do seu lado."
+			]
+			dependencies: [
+				"50564D00000000AD"
+			]
+			tasks: [
+				{
+					id: "50564D00000000AE"
+					type: "item"
+					item: "povosdomundo:arco_lunar"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D00000000AF"
+					type: "item"
+					item: "povosdomundo:fragmento_lunar"
+					count: 3
+				}
+				{
+					id: "50564D00000000B0"
+					type: "xp"
+					xp: 1400
+				}
+			]
+		}
 	]
 	quest_links: []
 }

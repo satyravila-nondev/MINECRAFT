@@ -34,7 +34,7 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
         this.id = id;
         this.root = root;
         for (String[] a : animated) {
-            anims.add(new Anim(root.getChild(a[0]), a[1], Float.parseFloat(a[2]), a[0].endsWith("0") || a[0].endsWith("1")));
+            anims.add(new Anim(root.getChild(a[0]), a[1], Float.parseFloat(a[2]), a[0].endsWith("0") || a[0].endsWith("1") || a[0].startsWith("perna_f")));
         }
     }
 
@@ -56,6 +56,17 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
             float esp = mov.faseEspecial(ageInTicks, Golpe.DURACAO_ESPECIAL);
             if (esp >= 0.0F) corrida = Mth.clamp(Math.min(esp, 1.0F - esp) * 8.0F, 0.0F, 1.0F);
         }
+        boolean felino = "felino".equals(id);
+        float abaixa = 0.0F, estica = 0.0F;
+        if (felino) {      // montaria da Mirana: so o salto e dela, os tiros sao de quem esta em cima
+            float salto = mov == null ? -1.0F : mov.faseEspecial(ageInTicks, Golpe.DURACAO_ESPECIAL);
+            abaixa = abaixar(salto);
+            estica = pico(salto, 0.24F, 0.45F, 0.88F);
+            f = -1.0F;
+            corrida = 0.0F;
+            walk *= 1.0F - Math.max(abaixa, estica);
+            root.y += abaixa * ABAIXA;
+        }
         float bote = pico(f, 0.0F, 0.22F, 0.45F);       // prepara
         float golpe = pico(f, 0.22F, 0.42F, 1.0F);      // acerta e volta
         float cabeca = 0.0F, boca = 0.0F, patas = 0.0F;
@@ -69,6 +80,7 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
                 patas = bote * 0.90F - golpe * 0.35F;
                 boca = bote * 0.60F;
             }
+            case "felino" -> cabeca = abaixa * 0.25F - estica * 0.15F;
             default -> {
                 boca = bote * 0.70F;
                 cabeca = -bote * 0.35F + golpe * 0.15F;
@@ -77,7 +89,7 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
             }
         }
         walk = Math.max(walk, corrida * 0.9F);
-        ModelPart cranio = null;
+        ModelPart cranio = null, cauda = null;
         for (Anim a : anims) {
             ModelPart p = a.part;
             switch (a.kind) {
@@ -86,7 +98,10 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
                     p.yRot += netHeadYaw * ((float) (Math.PI / 180.0)) * 0.6F;
                     p.xRot += headPitch * ((float) (Math.PI / 180.0)) * 0.6F + cabeca;
                 }
-                case "leg" -> p.xRot += Mth.cos(step + a.phase) * (1.1F + corrida * 0.4F) * walk;
+                case "leg" -> {
+                    p.xRot += Mth.cos(step + a.phase) * (felino ? 0.8F : 1.1F + corrida * 0.4F) * walk;
+                    p.xRot += (a.dianteira ? -1.15F : 1.05F) * estica + (a.dianteira ? -0.45F : 0.45F) * abaixa;
+                }
                 case "spider" -> {
                     p.yRot += Mth.cos(step * 2.0F + a.phase) * 0.4F * walk;
                     p.zRot += Math.abs(Mth.sin(step + a.phase)) * 0.3F * walk * Math.signum(p.zRot);
@@ -95,7 +110,16 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
                         p.yRot += patas * 0.4F * Math.signum(p.yRot);
                     }
                 }
-                case "tail" -> p.yRot += Mth.sin(ageInTicks * 0.08F) * 0.15F + Mth.sin(step) * walk * 0.5F;
+                case "tail" -> {
+                    float balanco = Mth.sin(ageInTicks * 0.08F) * 0.15F + Mth.sin(step) * walk * (felino ? 0.2F : 0.5F);
+                    if (felino && cauda != null) {      // a ponta acompanha o resto da cauda
+                        float dx = p.x - cauda.x, dz = p.z - cauda.z;
+                        p.x = cauda.x + dx * Mth.cos(balanco) + dz * Mth.sin(balanco);
+                        p.z = cauda.z - dx * Mth.sin(balanco) + dz * Mth.cos(balanco);
+                    }
+                    cauda = p;
+                    p.yRot += balanco;
+                }
                 case "jaw" -> {
                     if (cranio != null) {      // a boca acompanha a cabeca
                         Vector3f v = new Matrix3f().rotationZYX(0.0F, cranio.yRot, cranio.xRot)
@@ -109,6 +133,13 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
                 default -> { }
             }
         }
+    }
+
+    /** Quantos pixels do modelo o felino desce ao se preparar para saltar e ao cair. */
+    static final float ABAIXA = 3.0F;
+
+    static float abaixar(float salto) {
+        return pico(salto, 0.0F, 0.20F, 0.32F) + pico(salto, 0.82F, 0.90F, 1.0F) * 0.6F;
     }
 
     /** Sobe de 0 a 1 entre a e b e volta a 0 em c. */

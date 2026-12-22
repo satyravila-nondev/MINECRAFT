@@ -24,7 +24,7 @@ import java.util.function.Supplier;
 public final class Chamado {
 
     /** Portao para boss. Os que ainda nao existem ficam de fora e o selo diz que dormem. */
-    private static final Map<Integer, Supplier<? extends EntityType<? extends BossDaArena>>> BOSSES = Map.of(1, ModEntities.PUDGE, 2, ModEntities.AXE);
+    private static final Map<Integer, Supplier<? extends EntityType<? extends BossDaArena>>> BOSSES = Map.of(1, ModEntities.PUDGE, 2, ModEntities.AXE, 3, ModEntities.MIRANA);
     /** Direcao de cada portao, como em TEMAS de portal_arena.py. */
     private static final int[] ANGULOS = {-90, -18, 54, 126, 198};
     private static final double DISTANCIA = 21.0D;
