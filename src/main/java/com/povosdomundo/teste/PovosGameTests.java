@@ -30,6 +30,8 @@ import com.povosdomundo.entity.boss.Mirana;
 import com.povosdomundo.entity.boss.UrsoEspiritual;
 import com.povosdomundo.entity.boss.Pudge;
 import com.povosdomundo.event.Atordoar;
+import com.povosdomundo.lugares.Chegada;
+import com.povosdomundo.lugares.Lugar;
 import com.povosdomundo.portal.Arena;
 import com.povosdomundo.portal.Chamado;
 import com.povosdomundo.portal.Moldura;
@@ -49,6 +51,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -952,6 +955,58 @@ public class PovosGameTests {
         p.gameMode.changeGameModeForPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         p.getPersistentData().remove(Player.PERSISTED_NBT_TAG);
         return p;
+    }
+
+    /** O titulo aparece ao chegar numa cidade gerada pelo mundo, uma vez por visita, e o nome e sempre o mesmo. */
+    @GameTest(template = VAZIO, batch = "nome_do_lugar", timeoutTicks = 200)
+    public static void lugaresTemNome(GameTestHelper h) throws Exception {
+        java.util.Map<?, ?> pt;
+        try (var in = PovosDoMundo.class.getResourceAsStream("/assets/povosdomundo/lang/pt_br.json")) {
+            pt = new com.google.gson.Gson().fromJson(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8), java.util.Map.class);
+        }
+        ServerLevel level = h.getLevel();
+        for (Lugar.Tipo t : Lugar.Tipo.values()) {
+            igual(h, pt.containsKey("lugar.povosdomundo." + t.id + ".sub"), true, "subtitulo de " + t);
+            for (int i = 0; i < Lugar.NOMES && t != Lugar.Tipo.ARENA; i++) igual(h, pt.containsKey("lugar.povosdomundo." + t.id + "." + i), true, "nome " + i + " de " + t);
+            igual(h, t == Lugar.Tipo.ARENA || t.estrutura(level) != null, true, "estrutura de " + t);
+        }
+        int[] vezes = new int[Lugar.NOMES];
+        for (int x = 0; x < 40; x++) for (int z = 0; z < 40; z++) vezes[Lugar.nome(1234L, new ChunkPos(x * 40, z * 40))]++;
+        for (int v : vezes) igual(h, v > 90 && v < 240, true, "nomes bem espalhados: " + java.util.Arrays.toString(vezes));
+
+        // uma cidade como o mundo a registra (o comando /place nao registra)
+        int cx = 9000, cz = 9000;
+        chunks(level, cx, cz, 1, true);
+        var estrutura = Lugar.Tipo.ORC.estrutura(level);
+        var origem = new ChunkPos(new BlockPos(cx, 0, cz));
+        var gerador = level.getChunkSource().getGenerator();
+        var inicio = estrutura.generate(level.registryAccess(), gerador, gerador.getBiomeSource(), level.getChunkSource().randomState(), level.getStructureManager(), level.getSeed(), origem, 0, level, b -> true);
+        igual(h, inicio.isValid(), true, "acampamento gerado");
+        var area = inicio.getBoundingBox();
+        BlockPos dentro = new BlockPos(cx, Math.min(area.maxY(), area.minY() + 5), cz);
+        igual(h, area.isInside(dentro), true, "o centro fica dentro da cidade");
+        var chunk = level.getChunk(origem.x, origem.z);
+        chunk.setStartForStructure(estrutura, inicio);
+        chunk.addReferenceForStructure(estrutura, origem.toLong());
+
+        var p = aventureiro(level);
+        p.moveTo(dentro.getX() + 0.5D, dentro.getY(), dentro.getZ() + 0.5D, 0.0F, 0.0F);
+        Lugar chegou = Chegada.conferir(p);
+        igual(h, chegou != null && chegou.tipo() == Lugar.Tipo.ORC && chegou.nome() == Lugar.nome(level.getSeed(), origem), true, "chegou ao acampamento: " + chegou);
+        igual(h, Chegada.conferir(p) == null, true, "nao repete enquanto esta la");
+        p.moveTo(area.maxX() + 10.0D, dentro.getY(), cz, 0.0F, 0.0F);
+        igual(h, Chegada.conferir(p) == null, true, "na beirada nada muda");
+        p.moveTo(dentro.getX() + 0.5D, dentro.getY(), dentro.getZ() + 0.5D, 0.0F, 0.0F);
+        igual(h, Chegada.conferir(p) == null, true, "voltou da beirada sem repetir");
+        p.moveTo(area.maxX() + 60.0D, dentro.getY(), cz, 0.0F, 0.0F);
+        Chegada.conferir(p);
+        p.moveTo(dentro.getX() + 0.5D, dentro.getY(), dentro.getZ() + 0.5D, 0.0F, 0.0F);
+        igual(h, Chegada.conferir(p) != null, true, "quem foi embora e voltou ve de novo");
+        p.moveTo(area.maxX() + 60.0D, dentro.getY(), cz, 0.0F, 0.0F);
+        Chegada.conferir(p);
+        chunk.setStartForStructure(estrutura, net.minecraft.world.level.levelgen.structure.StructureStart.INVALID_START);
+        chunks(level, cx, cz, 1, false);
+        h.succeed();
     }
 
     /** Emblema no selo 1 acorda o Pudge sem gastar, um por vez, e a vitoria libera o selo seguinte. */

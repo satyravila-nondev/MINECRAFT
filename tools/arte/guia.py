@@ -4,6 +4,7 @@ Livro dos Povos: textos, textura do livro aberto, icone, receita e o capitulo de
 Rodar: python tools/arte/guia.py
 O indice (capitulos e paginas) fica em src/main/java/com/povosdomundo/guia/GuiaConteudo.java.
 """
+import lugares
 import os
 
 import numpy as np
@@ -51,6 +52,7 @@ PAGINAS = {
     'cidades': ('Cidades',
                 'Cada povo do pacto tem uma cidade murada no seu ambiente. Os orcs acampam em campo aberto, os mortos-vivos moram embaixo da terra e os exilados, na nave que caiu com eles. Neles há guardas, casas, um mercador visitante de outro povo e o Campeão.\n\n'
                 'Procure também a prisão: moradores de povos rivais ficam presos nela. Nas de pedra, a alavanca ao lado da porta solta o preso.\n\n'
+                'Cada cidade tem nome próprio, que aparece na tela quando você chega.\n\n'
                 'Onde procurar:\n- Goblins: florestas escuras e taigas\n- Kobolds: colinas de vento\n- Lizardfolk: pântanos e manguezais\n'
                 '- Anões: prados e bosques de altitude\n- Elfos: florestas claras\n- Orcs: savanas e badlands\n- Mortos-vivos: cemitérios em planícies e pântanos\n- Exilados: campos de neve. Estilhaços da nave caíram também nos picos'),
     'set': ('O set dos Povos',
@@ -480,6 +482,10 @@ def missoes():
     os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, 'w', encoding='utf-8').write(snbt(capitulo) + '\n')
     return len(quests)
+
+
+for _lang, _t in lugares.TEXTOS.items():
+    INTERFACE[_lang].update(_t)
 
 
 if __name__ == '__main__':

@@ -35,6 +35,7 @@ public class PovosDoMundo {
         ModEntities.ENTITIES.register(modBus);
         com.povosdomundo.cartas.Cartas.iniciar(modBus);
         com.povosdomundo.portal.Portal.iniciar(modBus);
+        com.povosdomundo.lugares.Chegada.iniciar();
         TABS.register(modBus);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         // Eventos de jogo e de cliente sao registrados via @Mod.EventBusSubscriber

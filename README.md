@@ -1,6 +1,11 @@
-# Povos do Mundo – v0.19.0 (Forge 1.20.1)
+# Povos do Mundo – v0.20.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.20.0:
+- Nome do lugar: ao chegar em uma cidade, o nome dela aparece no alto da tela, na cor do povo. São 10 nomes por povo, escolhidos pelo
+  lugar em que a cidade nasceu: a mesma cidade tem sempre o mesmo nome, para todos. Vale também para mundos já criados e para a arena.
+  O título só volta depois de sair e entrar de novo. Cidades montadas com `/place` não têm título. Nomes em `tools/arte/lugares.py`.
+
 Novidades da v0.19.0:
 - Lich, o boss do quinto e último portão (900 de vida). O selo 5 responde a quem já venceu o Lone Druid. Com ele, os cinco portões
   têm dono.
