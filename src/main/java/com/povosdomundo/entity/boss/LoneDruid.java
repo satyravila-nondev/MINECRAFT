@@ -216,6 +216,10 @@ public class LoneDruid extends BossDaArena {
                     double a = Math.PI / 3.0D * i + brotando * 0.25D;
                     s.sendParticles(TERRA, p.x + Math.cos(a) * RAIO_RAIZES, p.y + 0.1D, p.z + Math.sin(a) * RAIO_RAIZES, 2, 0.1D, 0.05D, 0.1D, 0.0D);
                 }
+                for (int i = 0; i < 16 && brotando % 4 == 3; i++) {      // anel verde: a terra sozinha some no piso escuro
+                    double a = Math.PI * 0.125D * i;
+                    s.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.x + Math.cos(a) * RAIO_RAIZES, p.y + 0.25D, p.z + Math.sin(a) * RAIO_RAIZES, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+                }
                 continue;
             }
             s.sendParticles(FOLHAS, p.x, p.y + 0.8D, p.z, 60, RAIO_RAIZES * 0.45D, 0.6D, RAIO_RAIZES * 0.45D, 0.05D);
