@@ -260,7 +260,7 @@ def write_monstros(data_root):
             {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"povosdomundo:emblema_{race}"}]},
             {"rolls": 1, "entries": [{"type": "minecraft:item", "name": bonus, "functions": [
                 {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 5}}]}]}]})
-        TX.ENTIDADES[cid] = (pt, en, f'Chefe da cidade {dict(anao='anã', elfo='élfica').get(race, race)}. Derrote-o para obter o Emblema.')
+        TX.ENTIDADES[cid] = (pt, en, f'Chefe {dict(anao='da cidade anã', elfo='da cidade élfica', orc='do acampamento orc').get(race, 'da cidade ' + race)}. Derrote-o para obter o Emblema.')
     """Loot tables, biome modifiers (spawn) e textos dos monstros selvagens."""
     for mid, (pt, en, desc, biomes, weight, mn, mx, drops) in MONSTROS.items():
         pools = [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": item, "functions": [

@@ -459,14 +459,15 @@ public class PovosGameTests {
         igual(h, com.povosdomundo.integracao.MissoesFtb.instalar(pasta), true, "primeira copia");
         igual(h, java.nio.file.Files.size(arquivo) > 1000, true, "arquivo de missoes");
         igual(h, com.povosdomundo.integracao.MissoesFtb.instalar(pasta), false, "nao copia de novo a mesma versao");
-        // original antigo sem edicao: atualiza; editado pelo jogador: fica como esta
+        // quem ja tinha o capitulo, mesmo editado, ganha so as missoes novas, uma vez
         java.nio.file.Path marca = pasta.resolve("povosdomundo-missoes-instaladas.txt");
-        java.nio.file.Files.writeString(arquivo, "capitulo antigo");
-        igual(h, com.povosdomundo.integracao.MissoesFtb.instalar(pasta), false, "nao sobrescreve o que o jogador editou");
-        java.nio.file.Files.writeString(marca, "original: " + java.util.HexFormat.of().formatHex(
-                java.security.MessageDigest.getInstance("SHA-256").digest("capitulo antigo".getBytes(java.nio.charset.StandardCharsets.UTF_8))));
-        igual(h, com.povosdomundo.integracao.MissoesFtb.instalar(pasta), true, "atualiza o original antigo");
-        igual(h, java.nio.file.Files.size(arquivo) > 1000, true, "arquivo atualizado");
+        java.nio.file.Files.writeString(marca, "marca da versao 0.10");
+        java.nio.file.Files.writeString(arquivo, "{\n\tquests: [\n\t\t{\n\t\t\tid: \"50564D0000000052\"\n\t\t\ttitle: \"Editada\"\n\t\t}\n\t]\n}\n");
+        igual(h, com.povosdomundo.integracao.MissoesFtb.instalar(pasta), true, "recebe as missoes novas");
+        String junto = java.nio.file.Files.readString(arquivo);
+        igual(h, junto.contains("Editada") && junto.contains("cidade_orc") && !junto.contains("cidade_goblin"), true, "so as novas, sem mexer no resto");
+        java.nio.file.Files.writeString(arquivo, "{\n\tquests: [ ]\n}\n");
+        igual(h, com.povosdomundo.integracao.MissoesFtb.instalar(pasta), false, "nao recria missao que o jogador apagou");
         java.nio.file.Files.delete(arquivo);
         igual(h, com.povosdomundo.integracao.MissoesFtb.instalar(pasta), false, "nao recria o que o jogador apagou");
         // todo item e criatura citados nas missoes precisam existir

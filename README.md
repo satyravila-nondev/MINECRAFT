@@ -9,8 +9,8 @@ Novidades da v0.11.0:
   Frequência em `patrulha_orc_minutos` na config (0 desliga); biomas na tag `povosdomundo:terras_orc`.
 - Armas: Machado Orc, Machado Duplo, Arco Orc e Cajado de Presas. Emblema Orc.
 - 6 cartas novas e 4 atributos: dano crítico, arqueiro (só arcos e bestas), firmeza, proteção contra magia e fogo.
-- Capítulo dos Orcs no Livro dos Povos e 3 missões novas no FTB Quests (22 no total). O capítulo já instalado se atualiza sozinho,
-  a não ser que tenha sido editado; o progresso continua.
+- Capítulo dos Orcs no Livro dos Povos e 3 missões novas no FTB Quests (22 no total). Quem já tinha o capítulo recebe só
+  as missões novas; edições e progresso continuam.
 
 Novidades da v0.10.0:
 - Guerreiros lutam conforme a arma: espada, adaga, martelo/machado, lanca, cajado, arco, besta e zarabatana, com guarda, golpes alternados e arco que puxa.

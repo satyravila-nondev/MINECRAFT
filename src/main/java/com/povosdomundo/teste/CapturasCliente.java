@@ -100,7 +100,7 @@ public final class CapturasCliente {
             new Tela("mao_machado_duplo", () -> naMao(ModItems.MACHADO_DUPLO.get())),
             new Tela("mao_cajado_presas", () -> naMao(ModItems.CAJADO_PRESAS.get())),
             new Tela("patrulha_1", () -> servidor(CapturasCliente::patrulha)),
-            new Tela("patrulha_2", () -> { }),
+            new Tela("patrulha_2", CapturasCliente::virarPatrulha),
             new Tela("patrulha_3", () -> { }),
             new Tela("acampamento_0", () -> servidor(CapturasCliente::acampamento)),
             new Tela("acampamento_1", () -> { }),
@@ -131,6 +131,16 @@ public final class CapturasCliente {
                 m.setYHeadRot(190.0F);
             }
         });
+    }
+
+    /** Parado, o corpo nao acompanha a cabeca no lado do cliente. */
+    private static void virarPatrulha() {
+        for (var e : Minecraft.getInstance().level.entitiesForRendering()) {
+            if (e instanceof Mob m && m.isNoAi()) {
+                m.yBodyRot = m.yBodyRotO = 215.0F;
+                m.yHeadRot = m.yHeadRotO = 195.0F;
+            }
+        }
     }
 
     private static BlockPos arena = BlockPos.ZERO;
