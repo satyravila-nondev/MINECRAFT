@@ -107,9 +107,10 @@ GLYPHS = {
                '###S###',
                '.#####.',
                '.#S#S#.'], 'bone'),
+    'exilado': (['...#...', '..###..', '.##S##.', '###S###', '.##S##.', '..###..', '...#...'], 'prisma'),
 }
-DISK = {'goblin': 'goblinpaint', 'kobold': 'copper', 'lizardfolk': 'scales', 'anao': 'gold', 'elfo': 'silver', 'orc': 'redcloth', 'morto': 'mortalha'}
-RING = {'goblin': 'copper', 'kobold': 'gold', 'lizardfolk': 'bone', 'anao': 'dsteel', 'elfo': 'gold', 'orc': 'ferrugem', 'morto': 'alma'}
+DISK = {'goblin': 'goblinpaint', 'kobold': 'copper', 'lizardfolk': 'scales', 'anao': 'gold', 'elfo': 'silver', 'orc': 'redcloth', 'morto': 'mortalha', 'exilado': 'bluecloth'}
+RING = {'goblin': 'copper', 'kobold': 'gold', 'lizardfolk': 'bone', 'anao': 'dsteel', 'elfo': 'gold', 'orc': 'ferrugem', 'morto': 'alma', 'exilado': 'gold'}
 
 
 def emblema(race):

@@ -37,6 +37,7 @@ public final class ModItems {
     public static final RegistryObject<Item> EMBLEMA_ELFO = emblem("emblema_elfo");
     public static final RegistryObject<Item> EMBLEMA_ORC = emblem("emblema_orc");
     public static final RegistryObject<Item> EMBLEMA_MORTO = emblem("emblema_morto");
+    public static final RegistryObject<Item> EMBLEMA_EXILADO = emblem("emblema_exilado");
 
     // ---------- Tier 1: Goblins ----------
     public static final RegistryObject<Item> ESCUDO_GOBLIN = ITEMS.register("escudo_goblin",
@@ -104,8 +105,15 @@ public final class ModItems {
     public static final RegistryObject<Item> ARCO_OSSOS = bow("arco_ossos", 650);
     public static final RegistryObject<Item> CAJADO_ALMAS = sword("cajado_almas", ModTiers.MORTO, 3, -2.4F);
 
+    // Tier 8: Exilados. Martelo de Prisma: dano 12 | velocidade 0.8. Lanca de Prisma: dano 9 | velocidade 1.4
+    public static final RegistryObject<Item> MARTELO_PRISMA = sword("martelo_prisma", ModTiers.EXILADO, 11, -3.2F);
+    public static final RegistryObject<Item> LANCA_PRISMA = ITEMS.register("lanca_prisma",
+            () -> new LizardSpearItem(ModTiers.EXILADO, 8, -2.6F, new Item.Properties()));
+    public static final RegistryObject<Item> ARCO_PRISMA = bow("arco_prisma", 750);
+    public static final RegistryObject<Item> CAJADO_LUZ = sword("cajado_luz", ModTiers.EXILADO, 4, -2.4F);
+
     /** Arcos com animacao de puxar (registrados em ClientSetup). */
-    public static final java.util.List<RegistryObject<Item>> BOWS = java.util.List.of(ARCO_GOBLIN, ZARABATANA, BESTA_ANA, ARCO_ORC, ARCO_OSSOS);
+    public static final java.util.List<RegistryObject<Item>> BOWS = java.util.List.of(ARCO_GOBLIN, ZARABATANA, BESTA_ANA, ARCO_ORC, ARCO_OSSOS, ARCO_PRISMA);
 
     // ---------- Ovos geradores dos moradores ----------
     public static final RegistryObject<Item> OVO_GOBLIN = ITEMS.register("ovo_goblin",
@@ -123,6 +131,9 @@ public final class ModItems {
 
     public static final RegistryObject<Item> OVO_MORTO = ITEMS.register("ovo_morto",
             () -> new ForgeSpawnEggItem(ModEntities.MORTO, 0x7E8C7A, 0x3A2E4A, new Item.Properties()));
+
+    public static final RegistryObject<Item> OVO_EXILADO = ITEMS.register("ovo_exilado",
+            () -> new ForgeSpawnEggItem(ModEntities.EXILADO, 0x40508E, 0xD48CFF, new Item.Properties()));
 
     // Ovos dos guerreiros (um por classe)
     static {

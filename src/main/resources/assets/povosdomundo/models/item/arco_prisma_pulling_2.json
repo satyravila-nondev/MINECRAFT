@@ -1,0 +1,6 @@
+{
+  "parent": "povosdomundo:item/arco_prisma",
+  "textures": {
+    "layer0": "povosdomundo:item/arco_prisma_pulling_2"
+  }
+}

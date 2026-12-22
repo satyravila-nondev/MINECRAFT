@@ -56,7 +56,7 @@ public final class GuiaConteudo {
     public static final String TXT = "guia." + PovosDoMundo.MOD_ID + ".";
     private static final String MOD = PovosDoMundo.MOD_ID + ":";
 
-    /** Monstro que e inimigo natural de cada povo; nos orcs, a montaria deles. Os mortos-vivos nao tem: eles sao inimigos de todos. */
+    /** Monstro que e inimigo natural de cada povo; nos orcs, a montaria deles. Mortos-vivos (inimigos de todos) e exilados (de outro mundo) nao tem. */
     @Nullable
     private static String inimigo(Race r) {
         return switch (r) {
@@ -66,7 +66,7 @@ public final class GuiaConteudo {
             case ANAO -> "troll";
             case ELFO -> "ent";
             case ORC -> "javali_guerra";
-            case MORTO -> null;
+            case MORTO, EXILADO -> null;
         };
     }
 

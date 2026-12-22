@@ -21,7 +21,7 @@ INTERFACE = {
               T + 'carta_unica': 'Efeito único',
               T + 'capitulo.comeco': 'O começo', T + 'capitulo.goblin': 'Goblins', T + 'capitulo.kobold': 'Kobolds',
               T + 'capitulo.lizardfolk': 'Lizardfolk', T + 'capitulo.anao': 'Anões', T + 'capitulo.elfo': 'Elfos',
-              T + 'capitulo.orc': 'Orcs', T + 'capitulo.morto': 'Mortos-vivos',
+              T + 'capitulo.orc': 'Orcs', T + 'capitulo.morto': 'Mortos-vivos', T + 'capitulo.exilado': 'Exilados',
               T + 'capitulo.cartas': 'Cartas'},
     'en_us': {'item.povosdomundo.livro_dos_povos': 'Book of the Peoples',
               'tooltip.povosdomundo.livro_dos_povos': 'All about the peoples, the creatures and the cards.',
@@ -29,7 +29,7 @@ INTERFACE = {
               T + 'carta_unica': 'Unique effect',
               T + 'capitulo.comeco': 'The beginning', T + 'capitulo.goblin': 'Goblins', T + 'capitulo.kobold': 'Kobolds',
               T + 'capitulo.lizardfolk': 'Lizardfolk', T + 'capitulo.anao': 'Dwarves', T + 'capitulo.elfo': 'Elves',
-              T + 'capitulo.orc': 'Orcs', T + 'capitulo.morto': 'Undead',
+              T + 'capitulo.orc': 'Orcs', T + 'capitulo.morto': 'Undead', T + 'capitulo.exilado': 'Exiles',
               T + 'capitulo.cartas': 'Cards'},
 }
 
@@ -45,14 +45,14 @@ PAGINAS = {
               'Hoje cada Campeão guarda um Emblema, a parte do pacto que coube ao seu povo. Quem reunir os cinco poderá mexer no que foi enterrado.\n\n'
               'Mas a moldura tinha lugar para mais três marcas. Há povos que ficaram de fora do pacto, e eles não esqueceram.'),
     'jornada': ('A jornada',
-                'Os povos ficam mais fortes nesta ordem:\n\n1. Goblins\n2. Kobolds\n3. Lizardfolk\n4. Anões\n5. Elfos\n6. Orcs\n7. Mortos-vivos\n\n'
+                'Os povos ficam mais fortes nesta ordem:\n\n1. Goblins\n2. Kobolds\n3. Lizardfolk\n4. Anões\n5. Elfos\n6. Orcs\n7. Mortos-vivos\n8. Exilados\n\n'
                 'O Emblema de um povo libera as receitas do seguinte. Vença o Campeão goblin para forjar as peças kobold, e assim por diante.\n\n'
                 'Guerreiros não atacam quem os respeita, mas revidam em grupo. Só os mortos-vivos atacam primeiro.'),
     'cidades': ('Cidades',
-                'Cada povo do pacto tem uma cidade murada no seu ambiente. Os orcs acampam em campo aberto e os mortos-vivos moram embaixo da terra. Neles há guardas, casas, um mercador visitante de outro povo e o Campeão.\n\n'
+                'Cada povo do pacto tem uma cidade murada no seu ambiente. Os orcs acampam em campo aberto, os mortos-vivos moram embaixo da terra e os exilados, na nave que caiu com eles. Neles há guardas, casas, um mercador visitante de outro povo e o Campeão.\n\n'
                 'Procure também a prisão: moradores de povos rivais ficam presos nela. Nas de pedra, a alavanca ao lado da porta solta o preso.\n\n'
                 'Onde procurar:\n- Goblins: florestas escuras e taigas\n- Kobolds: colinas de vento\n- Lizardfolk: pântanos e manguezais\n'
-                '- Anões: prados e bosques de altitude\n- Elfos: florestas claras\n- Orcs: savanas e badlands\n- Mortos-vivos: cemitérios em planícies e pântanos'),
+                '- Anões: prados e bosques de altitude\n- Elfos: florestas claras\n- Orcs: savanas e badlands\n- Mortos-vivos: cemitérios em planícies e pântanos\n- Exilados: campos de neve. Estilhaços da nave caíram também nos picos'),
     'set': ('O set dos Povos',
             'Cada povo do pacto faz uma peça: escudo goblin, botas kobold, calças lizardfolk, peitoral anão e capacete élfico. Usar peças de povos diferentes dá bônus:\n\n'
             '2 povos: a vida volta aos poucos fora de combate\n3 povos: +2 corações\n4 povos: armadura mais resistente\n'
@@ -133,6 +133,15 @@ PAGINAS = {
     'campeao_morto': (None, 'O Rei da Cripta guarda o trono no segundo andar das catacumbas. Ele não precisa ser provocado: ataca quem entrar na sala. Usa golpe sísmico e entra em fúria com metade da vida.\n\n'
                       'As colunas do salão protegem das flechas da guarda. Deixa o Emblema dos Mortos, a segunda marca de fora do pacto.'),
 
+    'exilado': (None, 'Fugiram de um mundo que não existe mais. A nave de cristal deles atravessou o portal antes de ele ser desfeito e caiu na neve.\n\n'
+                'São poucos, educados e muito fortes. Compram ametista e vendem pó de glowstone, bastões do End e pérolas do End.'),
+    'exilado_vindicante': (None, 'O guerreiro mais resistente de todos os povos. O martelo tem um pedaço do motor na ponta e quebra pedra como se fosse pão.\n\nNão troque golpes com ele: bata e recue.'),
+    'exilado_sentinela': (None, 'Vigia o casco dia e noite, com escudo de luz e uma lança que chega antes do inimigo.\n\nPasse da ponta da lança e lute colado nela.'),
+    'exilado_cacador': (None, 'Guarda um troféu de cada mundo que visitou e procura o deste. Atira flechas de prisma.\n\nA carta dele ajuda a conseguir outras cartas.'),
+    'exilado_curandeiro': (None, 'A cada poucos segundos ergue o cajado e fecha as feridas de todos os exilados por perto.\n\nEnquanto ele estiver de pé, a luta não acaba. Derrube primeiro.'),
+    'campeao_exilado': (None, 'O Comandante pousou a nave quebrada e salvou quem estava dentro. Desde então não sai da ponte. É o Campeão com mais vida. Usa golpe sísmico e entra em fúria com metade dela.\n\n'
+                        'Afaste-o dos curandeiros. Deixa o Emblema dos Exilados, a última marca da moldura.'),
+
     'cartas': ('Como conseguir',
                'Toda criatura dos povos pode deixar a sua carta ao ser derrotada. É raro, e quanto maior o nível, mais raro.\n\n'
                'Níveis: Comum, Média, Rara e Lendária.\n\nSegure a carta e clique com o botão direito para vê-la de perto.'),
@@ -151,7 +160,7 @@ PAGINAS = {
     'cartas_campeao': ('Cartas de Campeão',
                        'Só os Campeões deixam estas cartas, e elas não podem ser fundidas. Encaixam em armas.\n\n'
                        'Goblin: +25% de dano pelas costas\nKobold: 10% de chance de atordoar\nLizardfolk: 20% de chance de envenenar\n'
-                       'Anão: fura parte da armadura\nElfo: 15% de chance de curar meio coração\nOrc: até +30% de dano ao perder vida\nMorto-vivo: cura 1 coração por inimigo derrotado'),
+                       'Anão: fura parte da armadura\nElfo: 15% de chance de curar meio coração\nOrc: até +30% de dano ao perder vida\nMorto-vivo: cura 1 coração por inimigo derrotado\nExilado: -25% de dano recebido com pouca vida'),
 }
 DESCRICAO = {
     'DANO': 'mais dano por golpe ou flecha', 'PERFURACAO': 'ignora parte da armadura', 'VELOCIDADE_ATAQUE': 'golpes mais rápidos, só corpo a corpo',
@@ -162,12 +171,14 @@ DESCRICAO = {
     'DANO_CRITICO': 'o crítico fere mais', 'ARQUEIRO': 'flechas mais rápidas e fortes, só arcos e bestas',
     'FIRMEZA': 'menos empurrão', 'PROTECAO_MAGIA': 'menos dano de magia e fogo',
     'CACADOR': 'mais dano em mortos-vivos', 'SABEDORIA': 'mais experiência', 'PROTECAO_FLECHAS': 'menos dano de flechas', 'QUEDA_LEVE': 'menos dano de queda',
+    'ALCANCE': 'golpe alcança mais longe, em blocos', 'COLECIONADOR': 'mais chance de cair carta', 'MINERACAO': 'quebra blocos mais rápido',
 }
 NOMES = {'DANO': 'Dano', 'PERFURACAO': 'Perfuração', 'VELOCIDADE_ATAQUE': 'Velocidade de ataque', 'CRITICO': 'Crítico', 'ROUBO_VIDA': 'Roubo de vida',
          'PILHAGEM': 'Pilhagem', 'RAPTO': 'Rapto', 'ARMADURA': 'Armadura', 'VELOCIDADE': 'Velocidade', 'VIDA': 'Vida',
          'REGENERACAO': 'Regeneração', 'ESPINHOS': 'Espinhos', 'RESPIRACAO': 'Respiração aquática', 'DANO_CRITICO': 'Dano crítico',
          'ARQUEIRO': 'Arqueiro', 'FIRMEZA': 'Firmeza', 'PROTECAO_MAGIA': 'Magia e fogo',
-         'CACADOR': 'Caçador', 'SABEDORIA': 'Sabedoria', 'PROTECAO_FLECHAS': 'Flechas', 'QUEDA_LEVE': 'Queda leve'}
+         'CACADOR': 'Caçador', 'SABEDORIA': 'Sabedoria', 'PROTECAO_FLECHAS': 'Flechas', 'QUEDA_LEVE': 'Queda leve',
+         'ALCANCE': 'Alcance', 'COLECIONADOR': 'Colecionador', 'MINERACAO': 'Mineração'}
 
 
 def atributos():
@@ -295,9 +306,13 @@ DE_FORA = [
      'A marca orc está fria. Os velhos contam de um rei que gravou a dele e levou para o túmulo. Procure um cemitério nas planícies e nos pântanos, e desça.',
      'À noite eles saem da cripta para caçar. O sol os queima, mas lá embaixo nunca amanhece.',
      'O Rei da Cripta não quer duelo nem conversa. Desça até o segundo andar, passe pela guarda e tome a marca.'),
+    ('exilado', 'exilado', 'Exilados', 'aranha_cristal', 'Aranhas de Cristal',
+     'O rei guardava um mapa do céu com um ponto riscado: o lugar onde algo caiu. Procure na neve uma torre de cristal roxo.',
+     'O brilho da nave atraiu aranhas de cristal das montanhas. Os exilados agradecem a ajuda.',
+     'O Comandante viu o outro lado do portal e não quer que ele abra de novo. Para levar a última marca, será preciso vencê-lo na ponte.'),
 ]
 
-LUGARES = {'orc': ('O acampamento', 'A patrulha'), 'morto': ('As catacumbas', 'Caça noturna')}
+LUGARES = {'orc': ('O acampamento', 'A patrulha'), 'morto': ('As catacumbas', 'Caça noturna'), 'exilado': ('A nave', 'Pragas do casco')}
 
 
 def snbt(v, n=0):

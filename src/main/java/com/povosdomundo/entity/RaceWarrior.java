@@ -55,6 +55,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import javax.annotation.Nullable;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -207,6 +208,42 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
         if (!this.level().isClientSide && hostil() && !isChampion() && this.isAlive()) {
             if (this.isSunBurnTick()) this.setSecondsOnFire(8);
             if (warrior == WarriorType.MORTO_NECROMANTE) erguerMortos();
+        }
+        if (!this.level().isClientSide && warrior == WarriorType.EXILADO_CURANDEIRO && this.isAlive()) curarAliados();
+    }
+
+    // ------------------------------------------------------------------ curandeiro
+    private static final double ALCANCE_CURA = 12.0D;
+    private static final float CURA = 8.0F;
+
+    /** A cada 8 s, se alguem do povo por perto (ou ele mesmo) perdeu um quarto da vida, ergue o cajado e cura todos os feridos. */
+    private void curarAliados() {
+        if (ritual > 0) {
+            this.getNavigation().stop();
+            if (--ritual == 0) feridos().forEach(this::curar);
+            return;
+        }
+        if (esperaRitual > 0) esperaRitual--;
+        if (esperaRitual > 0 || this.tickCount % 10 != 0 || feridos().isEmpty()) return;
+        esperaRitual = 160;
+        ritual = PREPARO;
+        this.level().broadcastEntityEvent(this, EVENTO_ESPECIAL);
+        this.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 2.0F, 0.8F);
+    }
+
+    private List<LivingEntity> feridos() {
+        return this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(ALCANCE_CURA, 6.0D, ALCANCE_CURA),
+                e -> e.isAlive() && e.getHealth() < e.getMaxHealth() * 0.75F
+                        && (e instanceof RaceWarrior w && w.warrior != null && w.warrior.race == warrior.race
+                        || e instanceof RaceVillager v && v.race() == warrior.race));
+    }
+
+    private void curar(LivingEntity ferido) {
+        ferido.heal(CURA);
+        if (this.level() instanceof ServerLevel nivel) {
+            nivel.sendParticles(ParticleTypes.HEART, ferido.getX(), ferido.getY(1.0D), ferido.getZ(), 4, 0.4D, 0.3D, 0.4D, 0.0D);
+            nivel.sendParticles(ParticleTypes.END_ROD, ferido.getX(), ferido.getY(0.5D), ferido.getZ(), 16, 0.4D, 0.7D, 0.4D, 0.03D);
+            nivel.playSound(null, ferido.blockPosition(), SoundEvents.AMETHYST_CLUSTER_PLACE, SoundSource.NEUTRAL, 1.2F, 1.3F);
         }
     }
 

@@ -63,6 +63,7 @@ public class RaceRenderer<T extends Mob> extends MobRenderer<T, RaceModel<T>> {
         event.registerEntityRenderer(ModEntities.ELFO.get(), ctx -> new RaceRenderer<>(ctx, "elfo", 3, 0.95F));
         event.registerEntityRenderer(ModEntities.ORC.get(), ctx -> new RaceRenderer<>(ctx, "orc", 3, 1.02F));
         event.registerEntityRenderer(ModEntities.MORTO.get(), ctx -> new RaceRenderer<>(ctx, "morto", 3, 1.0F));
+        event.registerEntityRenderer(ModEntities.EXILADO.get(), ctx -> new RaceRenderer<>(ctx, "exilado", 3, 1.08F));
         // guerreiros (2 variacoes de cor)
         for (WarriorType w : WarriorType.values()) {
             event.registerEntityRenderer(ModEntities.WARRIORS.get(w).get(),

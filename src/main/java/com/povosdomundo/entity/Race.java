@@ -16,7 +16,8 @@ public enum Race {
     ANAO(0.8F),
     ELFO(1.15F),
     ORC(0.6F),
-    MORTO(0.55F);
+    MORTO(0.55F),
+    EXILADO(0.7F);
 
     public final float voicePitch;
 
@@ -67,6 +68,12 @@ public enum Race {
                 offers.add(sell(1, new ItemStack(Items.BONE_MEAL, 12)));
                 offers.add(sell(2, new ItemStack(Items.SOUL_SAND, 6)));
                 offers.add(sell(6, new ItemStack(Items.EXPERIENCE_BOTTLE, 3)));
+            }
+            case EXILADO -> {
+                offers.add(buy(new ItemStack(Items.AMETHYST_SHARD, 8), 1));
+                offers.add(sell(2, new ItemStack(Items.GLOWSTONE_DUST, 8)));
+                offers.add(sell(4, new ItemStack(Items.END_ROD, 4)));
+                offers.add(sell(10, new ItemStack(Items.ENDER_PEARL, 2)));
             }
         }
     }

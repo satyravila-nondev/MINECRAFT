@@ -89,7 +89,7 @@ public final class CapturasCliente {
             new Tela("livro_cidades", () -> GuiaScreen.abrir(0, 2)),
             new Tela("livro_kobold", () -> GuiaScreen.abrir(2, 5)),
             new Tela("livro_campeao", () -> GuiaScreen.abrir(4, 6)),
-            new Tela("livro_atributos", () -> GuiaScreen.abrir(8, 3)),
+            new Tela("livro_atributos", () -> GuiaScreen.abrir(9, 3)),
             new Tela("livro_jornada", () -> GuiaScreen.abrir(0, 1)),
             new Tela("livro_orc", () -> GuiaScreen.abrir(6, 0)),
             new Tela("livro_javali_guerra", () -> GuiaScreen.abrir(6, 5)),
@@ -100,6 +100,22 @@ public final class CapturasCliente {
             new Tela("mao_machado_orc", () -> naMao(ModItems.MACHADO_ORC.get())),
             new Tela("mao_machado_duplo", () -> naMao(ModItems.MACHADO_DUPLO.get())),
             new Tela("mao_cajado_presas", () -> naMao(ModItems.CAJADO_PRESAS.get())),
+            new Tela("mao_espada_tumba", () -> naMao(ModItems.ESPADA_TUMBA.get())),
+            new Tela("mao_cutelo", () -> naMao(ModItems.CUTELO_CRIPTA.get())),
+            new Tela("mao_cajado_almas", () -> naMao(ModItems.CAJADO_ALMAS.get())),
+            new Tela("mao_arco_ossos", () -> naMao(ModItems.ARCO_OSSOS.get())),
+            new Tela("mao_martelo_prisma", () -> naMao(ModItems.MARTELO_PRISMA.get())),
+            new Tela("mao_lanca_prisma", () -> naMao(ModItems.LANCA_PRISMA.get())),
+            new Tela("mao_arco_prisma", () -> naMao(ModItems.ARCO_PRISMA.get())),
+            new Tela("mao_cajado_luz", () -> naMao(ModItems.CAJADO_LUZ.get())),
+            new Tela("livro_exilado", () -> GuiaScreen.abrir(8, 0)),
+            new Tela("livro_curandeiro", () -> GuiaScreen.abrir(8, 4)),
+            new Tela("livro_campeao_exilado", () -> GuiaScreen.abrir(8, 5)),
+            new Tela("carta_vindicante", () -> CartaScreen.abrir(Cartas.item(TipoCarta.EXILADO_VINDICANTE, NivelCarta.LENDARIA))),
+            new Tela("carta_sentinela", () -> CartaScreen.abrir(Cartas.item(TipoCarta.EXILADO_SENTINELA, NivelCarta.LENDARIA))),
+            new Tela("carta_cacador_exilado", () -> CartaScreen.abrir(Cartas.item(TipoCarta.EXILADO_CACADOR, NivelCarta.RARA))),
+            new Tela("carta_curandeiro", () -> CartaScreen.abrir(Cartas.item(TipoCarta.EXILADO_CURANDEIRO, NivelCarta.MEDIA))),
+            new Tela("carta_campeao_exilado", () -> CartaScreen.abrir(Cartas.item(TipoCarta.CAMPEAO_EXILADO, NivelCarta.CAMPEAO))),
             new Tela("patrulha_1", () -> servidor(CapturasCliente::patrulha)),
             new Tela("patrulha_2", CapturasCliente::virarPatrulha),
             new Tela("patrulha_3", () -> { }),
@@ -108,8 +124,8 @@ public final class CapturasCliente {
             new Tela("acampamento_alto", () -> servidor(p -> camera(p, 0, 46, -52, 0, 42))),
             new Tela("acampamento_arena", () -> servidor(p -> camera(p, 9, 5, -12, 37, 18))),
             new Tela("acampamento_chao", () -> servidor(p -> camera(p, 0, 4, 16, 200, 8))),
-            new Tela("livro_atributos_peca", () -> GuiaScreen.abrir(8, 4)),
-            new Tela("livro_cartas_campeao", () -> GuiaScreen.abrir(8, 5)),
+            new Tela("livro_atributos_peca", () -> GuiaScreen.abrir(9, 4)),
+            new Tela("livro_cartas_campeao", () -> GuiaScreen.abrir(9, 5)),
             new Tela("livro_morto", () -> GuiaScreen.abrir(7, 0)),
             new Tela("livro_necromante", () -> GuiaScreen.abrir(7, 4)),
             new Tela("livro_campeao_morto", () -> GuiaScreen.abrir(7, 5)),
@@ -117,9 +133,6 @@ public final class CapturasCliente {
             new Tela("carta_arqueiro_ossudo", () -> CartaScreen.abrir(Cartas.item(TipoCarta.MORTO_ARQUEIRO, NivelCarta.LENDARIA))),
             new Tela("carta_necromante", () -> CartaScreen.abrir(Cartas.item(TipoCarta.MORTO_NECROMANTE, NivelCarta.LENDARIA))),
             new Tela("carta_campeao_morto", () -> CartaScreen.abrir(Cartas.item(TipoCarta.CAMPEAO_MORTO, NivelCarta.CAMPEAO))),
-            new Tela("mao_espada_tumba", () -> naMao(ModItems.ESPADA_TUMBA.get())),
-            new Tela("mao_cutelo", () -> naMao(ModItems.CUTELO_CRIPTA.get())),
-            new Tela("mao_cajado_almas", () -> naMao(ModItems.CAJADO_ALMAS.get())),
             new Tela("cripta_0", () -> servidor(CapturasCliente::cripta)),
             new Tela("cripta_1", () -> { }),
             new Tela("cripta_2", () -> { }),
@@ -135,7 +148,21 @@ public final class CapturasCliente {
             new Tela("cripta_almas", () -> servidor(p -> naCripta(p, 62, -20, 33, 135, 18, true))),
             new Tela("cripta_trono", () -> servidor(p -> naCripta(p, 15, -19, 53, 180, 10, true))),
             new Tela("cripta_trono_real", () -> servidor(p -> naCripta(p, 15, -20, 53, 180, 8, false))),
-            new Tela("cripta_rei", () -> servidor(p -> naCripta(p, 15, -21, 40, 180, -4, true))));
+            new Tela("cripta_rei", () -> servidor(p -> naCripta(p, 15, -21, 40, 180, -4, true))),
+            new Tela("nave_0", () -> servidor(CapturasCliente::nave)),
+            new Tela("nave_1", () -> { }),
+            new Tela("nave_2", () -> { }),
+            new Tela("nave_frente", () -> servidor(p -> naCripta(p, 30, 4, -8, 0, 4, false))),
+            new Tela("nave_alto", () -> servidor(p -> naCripta(p, 66, 34, 2, 50, 38, false))),
+            new Tela("nave_lado", () -> servidor(p -> naCripta(p, 72, 8, 42, 90, 8, false))),
+            new Tela("nave_atras", () -> servidor(p -> naCripta(p, 4, 20, 82, 215, 24, false))),
+            new Tela("nave_porao", () -> servidor(p -> naCripta(p, 30, 3, 16, 0, 12, true))),
+            new Tela("nave_enfermaria", () -> servidor(p -> naCripta(p, 30, 2, 26, 0, 14, true))),
+            new Tela("nave_motor", () -> servidor(p -> naCripta(p, 25, 2, 38, -40, 10, true))),
+            new Tela("nave_ponte", () -> servidor(p -> naCripta(p, 30, -1, 51, 0, 12, true))),
+            new Tela("nave_comandante", () -> servidor(p -> naCripta(p, 30, -3, 60, 180, -2, true))),
+            new Tela("nave_prisao", () -> servidor(p -> naCripta(p, 42, 3, 20, -50, 8, false))),
+            new Tela("nave_oficina", () -> servidor(p -> naCripta(p, 22, 3, 7, 60, 8, false))));
 
     private static void naMao(net.minecraft.world.item.Item item) {
         Minecraft.getInstance().setScreen(null);
@@ -198,26 +225,38 @@ public final class CapturasCliente {
         level.setDayTime(12600);
         int x = p.blockPosition().getX(), z = p.blockPosition().getZ() + 260, fundo = -60;
         p.teleportTo(level, x, fundo + 45, z - 40, 0.0F, 30.0F);
-        morro(level, x, z, 50, fundo, fundo + 30);
+        morro(level, x, z, 50, fundo, fundo + 30, net.minecraft.world.level.block.Blocks.GRASS_BLOCK);
         origem = new BlockPos(x - 39, fundo + 30, z - 39);
         level.getServer().getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),
                 "place template povosdomundo:morto/cidade " + (origem.getX() + 5) + " " + (origem.getY() - 25) + " " + (origem.getZ() + 5));
     }
 
-    private static void morro(ServerLevel level, int cx, int cz, int raio, int de, int ate) {
+    private static void morro(ServerLevel level, int cx, int cz, int raio, int de, int ate, net.minecraft.world.level.block.Block topo) {
         var pedra = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
-        var grama = net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState();
+        var chao = topo.defaultBlockState();
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int x = cx - raio; x <= cx + raio; x++) {
             for (int z = cz - raio; z <= cz + raio; z++) {
-                for (int y = de; y <= ate; y++) level.setBlock(p.set(x, y, z), y == ate ? grama : pedra, 2 | 16);
+                for (int y = de; y <= ate; y++) level.setBlock(p.set(x, y, z), y == ate ? chao : pedra, 2 | 16);
             }
         }
     }
 
+    /** Campo de neve com a nave caida, sem giro. */
+    private static void nave(ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        level.setDayTime(2500);
+        int x = p.blockPosition().getX(), z = origem.getZ() + 39 + 260, fundo = -60;
+        p.teleportTo(level, x, fundo + 40, z - 45, 0.0F, 30.0F);
+        morro(level, x, z, 60, fundo, fundo + 10, net.minecraft.world.level.block.Blocks.SNOW_BLOCK);
+        origem = new BlockPos(x - 32, fundo + 10, z - 39);
+        level.getServer().getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),
+                "place template povosdomundo:exilado/cidade " + (origem.getX() + 4) + " " + (origem.getY() - 8) + " " + (origem.getZ() + 4));
+    }
+
     private static BlockPos origem = BlockPos.ZERO;
 
-    /** Camera nas coordenadas da planta das catacumbas (tools/arte/catacumbas_mortos.py). */
+    /** Camera nas coordenadas da planta (tools/arte/catacumbas_mortos.py e nave_exilados.py). */
     private static void naCripta(ServerPlayer p, int x, int y, int z, float giro, float inclinacao, boolean visao) {
         p.removeAllEffects();
         if (visao) p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2000));

@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "povosdomundo:exilado_construcao",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 32,
+    "separation": 10,
+    "salt": 743448
+  }
+}

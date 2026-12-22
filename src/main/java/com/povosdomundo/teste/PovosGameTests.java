@@ -466,7 +466,7 @@ public class PovosGameTests {
         java.nio.file.Files.writeString(arquivo, "{\n\tquests: [\n\t\t{\n\t\t\tid: \"50564D0000000052\"\n\t\t\ttitle: \"Editada\"\n\t\t}\n\t]\n}\n");
         igual(h, com.povosdomundo.integracao.MissoesFtb.instalar(pasta), true, "recebe as missoes novas");
         String junto = java.nio.file.Files.readString(arquivo);
-        igual(h, junto.contains("Editada") && junto.contains("cidade_orc") && junto.contains("cidade_morto") && !junto.contains("cidade_goblin"), true, "so as novas, sem mexer no resto");
+        igual(h, junto.contains("Editada") && junto.contains("cidade_orc") && junto.contains("cidade_morto") && junto.contains("cidade_exilado") && !junto.contains("cidade_goblin"), true, "so as novas, sem mexer no resto");
         java.nio.file.Files.writeString(arquivo, "{\n\tquests: [ ]\n}\n");
         igual(h, com.povosdomundo.integracao.MissoesFtb.instalar(pasta), false, "nao recria missao que o jogador apagou");
         java.nio.file.Files.delete(arquivo);
@@ -504,13 +504,13 @@ public class PovosGameTests {
             }
             igual(h, capitulo != null, true, "capitulo carregado pelo FTB Quests");
             var lista = (java.util.List<?>) capitulo.getClass().getMethod("getQuests").invoke(capitulo);
-            igual(h, lista.size(), 25, "missoes carregadas");
+            igual(h, lista.size(), 28, "missoes carregadas");
             int comDependencia = 0;
             for (Object q : lista) {
                 igual(h, ((java.util.Collection<?>) q.getClass().getMethod("getTasks").invoke(q)).isEmpty(), false, "tarefas da missao");
                 if ((boolean) q.getClass().getMethod("hasDependencies").invoke(q)) comDependencia++;
             }
-            igual(h, comDependencia, 24, "missoes ligadas a uma anterior");
+            igual(h, comDependencia, 27, "missoes ligadas a uma anterior");
             com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
         }
         h.succeed();
@@ -620,18 +620,24 @@ public class PovosGameTests {
 
     /** Gerada pelo mundo, a cripta fica rente ao chao e o resto embaixo dele. */
     @GameTest(template = VAZIO)
-    public static void criptaNaAlturaDoChao(GameTestHelper h) {
+    public static void criptaNaAlturaDoChao(GameTestHelper h) { profundidade(h, "cidade_morto", 25); }
+
+    /** O casco fica meio enterrado, com a neve da cratera na altura do chao. */
+    @GameTest(template = VAZIO)
+    public static void naveNaAlturaDoChao(GameTestHelper h) { profundidade(h, "cidade_exilado", 8); }
+
+    private static void profundidade(GameTestHelper h, String nome, int fundo) {
         ServerLevel level = h.getLevel();
         int cx = 8000, cz = 5000;
         level.getChunk(cx >> 4, cz >> 4);
         int solo = level.getHeight(Heightmap.Types.WORLD_SURFACE, cx, cz) - 1;
         var estrutura = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
-                .get(new net.minecraft.resources.ResourceLocation(PovosDoMundo.MOD_ID, "cidade_morto"));
+                .get(new net.minecraft.resources.ResourceLocation(PovosDoMundo.MOD_ID, nome));
         var gerador = level.getChunkSource().getGenerator();
         var inicio = estrutura.generate(level.registryAccess(), gerador, gerador.getBiomeSource(), level.getChunkSource().randomState(),
                 level.getStructureManager(), level.getSeed(), new net.minecraft.world.level.ChunkPos(cx >> 4, cz >> 4), 0, level, b -> true);
-        igual(h, inicio.isValid(), true, "catacumbas geradas");
-        igual(h, inicio.getPieces().get(0).getBoundingBox().minY(), solo - 25, "fundo das catacumbas");
+        igual(h, inicio.isValid(), true, nome + " gerada");
+        igual(h, inicio.getPieces().get(0).getBoundingBox().minY(), solo - fundo, "fundo de " + nome);
         h.succeed();
     }
 
@@ -731,6 +737,100 @@ public class PovosGameTests {
         k.hurt(level.damageSources().fall(), 10.0F);
         igual(h, perto(vida - k.getHealth(), 6.5D), true, "queda com 35% de protecao: " + (vida - k.getHealth()));
         h.succeed();
+    }
+
+    // ------------------------------------------------------------------ exilados
+    /** Montada no alto: o bico desce 8 blocos e o mundo de teste tem 4 de chao. O Campeao espera na ponte. */
+    @GameTest(template = VAZIO, batch = "cidade_exilado", timeoutTicks = 500)
+    public static void naveDosExilados(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        int cx = 9000, cz = 3000;
+        chunks(level, cx, cz, 8, true);
+        int solo = level.getHeight(Heightmap.Types.WORLD_SURFACE, cx, cz) + 20;
+        AABB area = new AABB(cx - 128, solo - 24, cz - 128, cx + 128, solo + 40, cz + 128);
+        h.runAfterDelay(20, () -> {
+            var fonte = level.getServer().createCommandSourceStack().withLevel(level).withPosition(new Vec3(cx, solo + 1, cz));
+            int ok = level.getServer().getCommands().performPrefixedCommand(fonte,
+                    "place template povosdomundo:exilado/cidade " + (cx - 28) + " " + (solo - 8) + " " + (cz - 36));
+            igual(h, ok > 0, true, "comando /place da nave");
+        });
+        h.runAfterDelay(26, () -> {
+            var c = level.getEntitiesOfClass(RaceChampion.class, area);
+            igual(h, c.size(), 1, "campeoes na nave");
+            igual(h, c.get(0).blockPosition().getY(), solo - 4, "altura da ponte");
+        });
+        h.runAfterDelay(200, () -> {
+            igual(h, level.getEntitiesOfClass(RaceChampion.class, area).size(), 1, "campeao continua la");
+            igual(h, level.getEntitiesOfClass(RaceVillager.class, area, v -> v.race() != Race.EXILADO).size(), 3, "2 presos e 1 mercador de fora");
+            igual(h, level.getEntitiesOfClass(RaceVillager.class, area, v -> v.race() == Race.EXILADO).size(), 4, "moradores da nave");
+            igual(h, level.getEntitiesOfClass(RaceWarrior.class, area, w -> !(w instanceof RaceChampion) && w.warrior().race == Race.EXILADO).size(), 7, "guarda da nave");
+            for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, area)) e.discard();
+            chunks(level, cx, cz, 8, false);
+            h.succeed();
+        });
+    }
+
+    /** O Curandeiro ergue o cajado e cura 8 de vida dos feridos do proprio povo, e so deles. */
+    @GameTest(template = VAZIO, batch = "exilados_cura", timeoutTicks = 200)
+    public static void curandeiroCuraAliados(GameTestHelper h) {
+        var vindicante = h.spawnWithNoFreeWill(ModEntities.WARRIORS.get(WarriorType.EXILADO_VINDICANTE).get(), new BlockPos(1, 2, 1));
+        var morador = h.spawnWithNoFreeWill(ModEntities.EXILADO.get(), new BlockPos(3, 2, 1));
+        var bruto = h.spawnWithNoFreeWill(ModEntities.WARRIORS.get(WarriorType.GOBLIN_BRUTO).get(), new BlockPos(1, 2, 3));
+        var curandeiro = h.spawn(ModEntities.WARRIORS.get(WarriorType.EXILADO_CURANDEIRO).get(), 3, 2, 3);
+        vindicante.setHealth(20.0F);
+        morador.setHealth(5.0F);
+        bruto.setHealth(10.0F);
+        h.succeedWhen(() -> {
+            igual(h, perto(vindicante.getHealth(), 28.0D), true, "vida do vindicante: " + vindicante.getHealth());
+            igual(h, perto(morador.getHealth(), 13.0D), true, "vida do morador: " + morador.getHealth());
+            igual(h, perto(bruto.getHealth(), 10.0D), true, "goblin nao e curado: " + bruto.getHealth());
+            curandeiro.discard();
+        });
+    }
+
+    @GameTest(template = VAZIO, batch = "exilados_cartas")
+    public static void cartasDosExilados(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        Player p = h.makeMockPlayer();
+        ItemStack lanca = lendaria(ModItems.LANCA_PRISMA.get(), TipoCarta.EXILADO_SENTINELA, TipoCarta.EXILADO_VINDICANTE, TipoCarta.EXILADO_CACADOR);
+        var alcance = net.minecraftforge.common.ForgeMod.ENTITY_REACH.get();
+        double sem = new ItemStack(ModItems.LANCA_PRISMA.get()).getAttributeModifiers(EquipmentSlot.MAINHAND).get(alcance).stream().mapToDouble(AttributeModifier::getAmount).sum();
+        double com = lanca.getAttributeModifiers(EquipmentSlot.MAINHAND).get(alcance).stream().mapToDouble(AttributeModifier::getAmount).sum();
+        igual(h, perto(com - sem, 0.5D), true, "meio bloco a mais de alcance: " + (com - sem));
+
+        p.setItemSlot(EquipmentSlot.MAINHAND, lanca);
+        float ritmo = net.minecraftforge.event.ForgeEventFactory.getBreakSpeed(p, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 10.0F, BlockPos.ZERO);
+        igual(h, perto(ritmo, 12.0D), true, "20% mais rapido ao quebrar: " + ritmo);
+
+        // mesmas 20 mil vitorias, sem e com o Colecionador
+        int normal = cartasSoltas(h, p, new ItemStack(ModItems.LANCA_PRISMA.get())), extra = cartasSoltas(h, p, lanca);
+        igual(h, extra > normal * 1.3D && extra < normal * 1.95D, true, "cartas com Colecionador: " + extra + " contra " + normal);
+
+        Javali j = alvo(h, 0.0D);
+        j.setItemSlot(EquipmentSlot.MAINHAND, lendaria(ModItems.MARTELO_PRISMA.get(), TipoCarta.CAMPEAO_EXILADO));
+        j.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100.0D);
+        j.setHealth(100.0F);
+        j.hurt(level.damageSources().magic(), 10.0F);
+        igual(h, perto(j.getHealth(), 90.0D), true, "com muita vida, dano normal: " + j.getHealth());
+        j.setHealth(30.0F);
+        j.invulnerableTime = 0;
+        j.hurt(level.damageSources().magic(), 10.0F);
+        igual(h, perto(j.getHealth(), 22.5D), true, "com pouca vida, 25% a menos: " + j.getHealth());
+        h.succeed();
+    }
+
+    private static int cartasSoltas(GameTestHelper h, Player p, ItemStack arma) {
+        p.setItemSlot(EquipmentSlot.MAINHAND, arma);
+        var goblin = h.spawnWithNoFreeWill(ModEntities.WARRIORS.get(WarriorType.GOBLIN_BRUTO).get(), new BlockPos(2, 2, 2));
+        var golpe = h.getLevel().damageSources().playerAttack(p);
+        int n = 0;
+        for (int i = 0; i < 20000; i++) {
+            var caidos = new java.util.ArrayList<ItemEntity>();
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.living.LivingDropsEvent(goblin, golpe, caidos, 0, true));
+            for (ItemEntity item : caidos) if (item.getItem().getItem() instanceof CartaItem) n++;
+        }
+        goblin.discard();
+        return n;
     }
 
     private static void cidade(GameTestHelper h, String nome, Race raca, int k) {

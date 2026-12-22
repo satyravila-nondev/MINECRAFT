@@ -39,7 +39,12 @@ public enum Atributo {
     /** Experiencia a mais por criatura derrotada. */
     SABEDORIA(Local.AMBOS, "%", 5.0D, 8.0D, 12.0D, 20.0D),
     PROTECAO_FLECHAS(Local.PECA, "%", 2.0D, 3.0D, 5.0D, 8.0D),
-    QUEDA_LEVE(Local.PECA, "%", 8.0D, 12.0D, 20.0D, 35.0D);
+    QUEDA_LEVE(Local.PECA, "%", 8.0D, 12.0D, 20.0D, 35.0D),
+    /** Blocos a mais no alcance do golpe. */
+    ALCANCE(Local.CORPO_A_CORPO, "", 0.1D, 0.2D, 0.3D, 0.5D),
+    /** Aumenta a chance de cair carta: 60 = 1,6 vez a chance normal. */
+    COLECIONADOR(Local.ARMA, "%", 10.0D, 20.0D, 35.0D, 60.0D),
+    MINERACAO(Local.CORPO_A_CORPO, "%", 5.0D, 8.0D, 12.0D, 20.0D);
 
     /** Onde a carta entra. PECA = armadura ou escudo. */
     public enum Local { ARMA, CORPO_A_CORPO, A_DISTANCIA, PECA, AMBOS }

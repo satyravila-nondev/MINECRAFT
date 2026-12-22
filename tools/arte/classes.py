@@ -2,7 +2,7 @@
 Classes de guerreiros: 4 por raca. Corpo da raca (mobs.py) + acessorios da classe + 2 paletas.
 Os itens (arcos, espadas...) entram depois; aqui so o visual e os atributos.
 """
-from mobs import C, Mob, mirrored, goblin, kobold, lizardfolk, anao, elfo, orc, morto
+from mobs import C, Mob, mirrored, goblin, kobold, lizardfolk, anao, elfo, orc, morto, exilado
 
 
 class WarriorSpec:
@@ -360,6 +360,50 @@ WARRIORS = [
       + pair(C('right_arm', 'ombro_cranio', (-3, -4, -1.5), (3, 3, 3), 'bone', face={'south': (["BBB", "ABA", "BBB"], {'B': ('bone', 4), 'A': ('alma', -2)})}), 'left_arm'),
         [dict(cloth='mortalha', faixa='purplecloth', pants='mortalha'), dict(cloth='purplecloth', faixa='mortalha', pants='mortalha', skin='mortopalido')],
         health=34, damage=6, speed=0.27, armor=3, egg=(0x352E44, 0x8DF2D3)),
+    # ---------------------------------------------------------------- EXILADOS
+    WarriorSpec('exilado_vindicante', 'exilado', 'Vindicante Exilado', 'Exile Vindicator', 'Muralha viva: o martelo carrega um pedaço da nave.', exilado, [
+        C('head', 'elmo', (-4.5, -9, -4.5), (9, 5, 9), 'metal', face={'south': ([".........", "...GGG...", "....P....", "...GPG...", "..G...G.."], {'G': ('gold', 4), 'P': ('prisma', 3)})}),
+        C('head', 'elmo_crista', (-0.5, -12, -4), (1, 4, 8), 'prisma'),
+        C('head', 'tent_1', (-1.5, -1, -4.75), (1, 7, 1), 'skin'), C('head', 'tent_2', (0.5, -1, -4.75), (1, 7, 1), 'skin'),
+        C('body', 'couraca', (-5.5, -0.5, -3.75), (11, 8, 7), 'metal', face={'south': (["...........", "..G.....G..", "...G.P.G...", "....PPP....", "...PPPPP...", "....PPP....", "...G.P.G...", "..........."], {'G': ('gold', 4), 'P': ('prisma', 3)})}),
+        C('body', 'gola', (-4.5, -2, -3.25), (9, 2, 6), 'gold'), C('body', 'tabardo', (-2.5, 11, -3.75), (5, 9, 1), 'cloth', face={'south': (["GGGGG", ".....", "..P..", ".PPP.", "..P..", ".....", ".....", ".....", "GGGGG"], {'G': ('gold', 3), 'P': ('prisma', 3)})}),
+        C('body', 'tabardo_tras', (-3, 11, 2.75), (6, 6, 1), 'cloth'),
+    ] + pair(C('right_arm', 'ombreira', (-4, -4, -3.5), (7, 4, 7), 'metal'), 'left_arm') + pair(C('right_arm', 'ombreira_friso', (-4.25, -1, -3.75), (7, 1, 7), 'gold'), 'left_arm')
+      + pair(C('right_arm', 'ombreira_cristal', (-3, -8, -1), (2, 4, 2), 'prisma', pose=(0, 0, 0, 0, 0, -0.3)), 'left_arm')
+      + pair(C('right_leg', 'greva', (-1.75, 6.5, -1), (4, 4, 4), 'metal'), 'left_leg') + pair(C('right_leg', 'joelheira', (-2.25, 4, -3.5), (5, 3, 2), 'gold'), 'left_leg'),
+        [dict(metal='silver', cloth='bluecloth', pants='bluecloth'), dict(metal='dsteel', cloth='purplecloth', pants='purplecloth', skin='exilroxo')],
+        scale=(1.12, 1.12, 1.12), hitbox=(0.85, 2.25), health=60, damage=10, speed=0.25, armor=12, egg=(0x5A6DB0, 0xEEC54C)),
+    WarriorSpec('exilado_sentinela', 'exilado', 'Sentinela Exilada', 'Exile Sentinel', 'Guarda o casco da nave com uma lança de luz.', exilado, [
+        C('head', 'cabelo_lado', (-4.5, -8.75, -2.5), (9, 4, 7), 'hair'), C('head', 'rabo', (-1.5, -9, 4), (3, 4, 3), 'hair'), C('head', 'rabo_ponta', (-1, -6, 5.5), (2, 12, 2), 'hair'),
+        C('head', 'diadema', (-4.5, -7, -4.5), (9, 1, 9), 'gold'), C('head', 'diadema_gema', (-1, -8.5, -5), (2, 3, 1), 'prisma'),
+        C('body', 'placa', (-5.25, 0, -3.5), (10, 5, 7), 'metal', face={'south': (["....GG....", "...GPPG...", "....PP....", "..........", ".........."], {'G': ('gold', 4), 'P': ('prisma', 3)})}),
+        C('body', 'saia_dir', (-5, 11, -3.25), (3, 7, 6), 'cloth'), C('body', 'saia_esq', (2, 11, -3.25), (3, 7, 6), 'cloth'), C('body', 'faixa', (-1, 11, -3.5), (2, 8, 1), 'gold'),
+        C('body', 'manto', (-4.5, 0, 3.75), (9, 17, 1), 'cloth'),
+    ] + [C('right_arm', 'ombreira', (-3, -3, -2.5), (5, 3, 5), 'metal'), C('left_arm', 'escudo', (2, 1, -4), (1, 9, 8), 'metal', face={'east': (["...GG...", "..GPPG..", ".GPPPPG.", ".GPPPPG.", ".GPPPPG.", ".GPPPPG.", "..GPPG..", "...GG...", "........"], {'G': ('gold', 4), 'P': ('prisma', 3)})}),
+         C('left_arm', 'escudo_ponta', (2, 10, -2), (1, 3, 4), 'prisma')]
+      + pair(C('right_leg', 'greva', (-1.75, 7, -1), (4, 3, 4), 'metal'), 'left_leg'),
+        [dict(metal='silver', cloth='whitecloth', pants='purplecloth', skin='exilclaro', hair='elfhairsilver'), dict(metal='gold', cloth='purplecloth', pants='bluecloth', hair='black')],
+        health=46, damage=8, speed=0.3, armor=8, egg=(0x98AECB, 0xD48CFF)),
+    WarriorSpec('exilado_cacador', 'exilado', 'Caçador Exilado', 'Exile Hunter', 'Coleciona troféus de cada mundo por onde passou.', exilado, [
+        C('head', 'capuz', (-4.5, -8.75, -3.75), (9, 9, 9), 'cloth', holes={'south': (1, 2, 7, 7)}), C('head', 'tent_1', (-1.5, -1, -4.75), (1, 5, 1), 'skin'), C('head', 'tent_2', (0.5, -1, -4.75), (1, 5, 1), 'skin'),
+        C('head', 'visor', (0, -6, -5), (4, 3, 1), 'dsteel', face={'south': (["DDDD", "DPPD", "DDDD"], {'D': ('dsteel', 2), 'P': ('prisma', 3)})}),
+        C('body', 'pele', (-6, -1.5, -3.5), (12, 3, 7), 'fur'), C('body', 'bandoleira', (-1, 0, -4), (2, 10, 1), 'brownleather', pose=(0, 0, 0, 0, 0, 0.6)),
+        C('body', 'aljava', (0.5, -2, 3.25), (4, 11, 3), 'brownleather', pose=(0, 0, 0, 0, 0, -0.4)), C('body', 'virotes', (1, -5, 3.75), (3, 3, 2), 'prisma', pose=(0, 0, 0, 0, 0, -0.4)),
+        C('body', 'trofeu_1', (-4.5, 11, -3.5), (2, 3, 1), 'bone'), C('body', 'trofeu_2', (-2, 11, -3.5), (1, 4, 1), 'amethyst'), C('body', 'trofeu_3', (2.5, 11, -3.5), (2, 3, 1), 'feather'),
+        C('body', 'capa', (-4.5, 1.5, 2.75), (9, 14, 1), 'cloth'),
+    ] + pair(C('right_arm', 'bracadeira', (-2, 3.75, -2), (4, 3, 4), 'brownleather'), 'left_arm'),
+        [dict(cloth='bluecloth', pants='brownleather', fur='whitecloth'), dict(cloth='hoodgreen', pants='brownleather', fur='beardbrown', skin='exilroxo')],
+        health=38, damage=8, speed=0.31, armor=4, egg=(0x33548E, 0xE6E4DE)),
+    WarriorSpec('exilado_curandeiro', 'exilado', 'Curandeiro Exilado', 'Exile Healer', 'Ergue o cristal e fecha as feridas de quem está perto.', exilado, [
+        C('head', 'mitra', (-4.5, -9.5, -4.5), (9, 3, 9), 'gold'), C('head', 'mitra_gema', (-1, -12, -5), (2, 5, 1), 'prisma'),
+        C('head', 'cabelo_tras', (-4.5, -7, 3.75), (9, 10, 1), 'elfhairsilver'), C('head', 'tent_1', (-1.5, -1, -4.75), (1, 9, 1), 'skin'), C('head', 'tent_2', (0.5, -1, -4.75), (1, 9, 1), 'skin'),
+        C('body', 'manto', (-6, -1, -3.5), (12, 4, 7), 'cloth'), C('body', 'manto_friso', (-6.25, 2.5, -3.75), (12, 1, 8), 'gold'),
+        C('body', 'saia', (-5, 11, -3.25), (10, 9, 7), 'cloth'), C('body', 'estola', (-1.5, 3.5, -3.75), (3, 16, 1), 'faixa', face={'south': (["GGG", ".P.", "PPP", ".P.", "...", "GGG", "...", ".P.", "PPP", ".P.", "...", "GGG", "...", ".P.", "...", "GGG"], {'G': ('gold', 4), 'P': ('luz', 2)})}),
+        C('body', 'aureola_1', (-1, -9, 5), (2, 5, 1), 'prisma'), C('body', 'aureola_2', (-7, -4, 5), (4, 2, 1), 'prisma'), C('body', 'aureola_3', (3, -4, 5), (4, 2, 1), 'prisma'),
+        C('body', 'suporte', (-1, -4, 4), (2, 8, 1), 'gold'),
+    ] + pair(C('right_arm', 'manga', (-2.5, -2.25, -2.5), (5, 8, 5), 'cloth'), 'left_arm') + pair(C('right_arm', 'punho', (-2.75, 5, -2.75), (5, 1, 5), 'gold'), 'left_arm'),
+        [dict(cloth='whitecloth', faixa='purplecloth', pants='whitecloth'), dict(cloth='purplecloth', faixa='whitecloth', pants='purplecloth', skin='exilclaro')],
+        health=42, damage=7, speed=0.28, armor=5, egg=(0xE6E4DE, 0xFFD65A)),
 ]
 
 
@@ -393,6 +437,10 @@ ARMAS = {
     'morto_carnical': ('povosdomundo:cutelo_cripta', 'MELEE', ''),
     'morto_arqueiro': ('povosdomundo:arco_ossos', 'BOW', ''),
     'morto_necromante': ('povosdomundo:cajado_almas', 'MAGIC', 'harming'),
+    'exilado_vindicante': ('povosdomundo:martelo_prisma', 'MELEE', ''),
+    'exilado_sentinela': ('povosdomundo:lanca_prisma', 'MELEE', ''),
+    'exilado_cacador': ('povosdomundo:arco_prisma', 'BOW', ''),
+    'exilado_curandeiro': ('povosdomundo:cajado_luz', 'MAGIC', 'weakness'),
 }
 for _w in WARRIORS:
     _w.weapon, _w.style, _w.potion = ARMAS[_w.id]

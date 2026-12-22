@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " GA",
+    "EIG",
+    "I  "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_block"
+    },
+    "A": {
+      "item": "minecraft:amethyst_block"
+    },
+    "I": {
+      "item": "minecraft:iron_block"
+    },
+    "E": {
+      "item": "povosdomundo:emblema_morto"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:lanca_prisma",
+    "count": 1
+  }
+}

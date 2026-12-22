@@ -577,8 +577,64 @@ def morto():
     return t.im
 
 
-CENARIOS = {'goblin': goblin, 'kobold': kobold, 'lizardfolk': lizardfolk, 'anao': anao, 'elfo': elfo, 'orc': orc, 'morto': morto}
-COR_POVO = {'goblin': '4E8A2E', 'kobold': 'C66B2C', 'lizardfolk': '2B8B79', 'anao': 'A23032', 'elfo': '5A3C9C', 'orc': '6E3A1E', 'morto': '2A6A6E'}
+def exilado():
+    """Noite de aurora na neve, com a nave de cristal cravada ao fundo."""
+    t = Tela(ceu('0C1236', '2A2A6A', '7A6AB8'), 8)
+
+    def estrelas(d):
+        for _ in range(90):
+            x, y = int(t.rnd.integers(0, CW)), int(t.rnd.integers(0, 90)); v = int(t.rnd.integers(120, 255)); d.point((x, y), fill=(v, v, 255, 255))
+    t.camada(estrelas)
+    for fase, y0, cor, amp in ((0.0, 34, (90, 240, 190), 12), (1.7, 52, (190, 110, 250), 9)):      # aurora em cortinas
+        def cortina(d, fase=fase, y0=y0, cor=cor, amp=amp):
+            for x in range(CW):
+                y = y0 + amp * np.sin(x / 34 + fase) + 4 * np.sin(x / 11 + fase)
+                comp = 20 + 9 * np.sin(x / 7.3 + fase * 2)
+                for k in range(int(comp)):
+                    d.point((x, y - k), fill=cor + (int(120 * (1 - k / comp)),))
+        t.camada(cortina)
+
+    def pico(d, x, base, alt, larg):
+        d.polygon([(x - larg, base), (x - larg * .3, base - alt * .7), (x, base - alt), (x + larg * .4, base - alt * .6), (x + larg, base)], fill=(62, 66, 122, 255))
+        d.polygon([(x, base - alt), (x + larg * .4, base - alt * .6), (x + larg, base), (x + larg * .1, base)], fill=(44, 46, 96, 255))
+        d.polygon([(x - larg * .3, base - alt * .7), (x, base - alt), (x + larg * .4, base - alt * .6), (x + larg * .1, base - alt * .66), (x - larg * .08, base - alt * .56)], fill=(206, 214, 246, 255))
+    t.camada(lambda d: [pico(d, *q) for q in ((24, 134, 64, 58), (232, 134, 74, 60), (96, 134, 40, 46))]); t.nevoa(124, 13, 'A8A0E0', .45)
+    t.brilho(160, 104, 58, '9A4CE8', .65)
+
+    def lasca(d, x, y, ang, comp, l, claro, escuro):
+        """Cristal comprido com duas faces."""
+        c, s = np.cos(ang), -np.sin(ang); px, py = -s, c
+        p = lambda a, b: (x + c * a + px * b, y + s * a + py * b)
+        d.polygon([p(0, -l), p(comp * .72, -l), p(comp, 0), p(comp * .72, l), p(0, l)], fill=claro)
+        d.polygon([p(0, l * .1), p(comp * .74, l * .1), p(comp, 0), p(comp * .72, l), p(0, l)], fill=escuro)
+        d.line([p(0, -l), p(comp * .72, -l), p(comp, 0)], fill=(250, 222, 255, 255)); d.line([p(0, l * .1), p(comp * .74, l * .1), p(comp, 0)], fill=(240, 200, 255, 255))
+
+    def nave(d):
+        r = ((206, 136, 255, 255), (118, 56, 190, 255)); q = ((236, 230, 246, 255), (164, 150, 196, 255))
+        lasca(d, 156, 128, 1.75, 84, 8, *r); lasca(d, 178, 128, 1.15, 66, 7, *r); lasca(d, 134, 130, 2.25, 52, 6, *r)
+        d.polygon([(92, 146), (104, 118), (140, 104), (186, 108), (220, 128), (236, 148)], fill=q[0])                    # casco facetado
+        d.polygon([(92, 146), (112, 132), (190, 130), (236, 148)], fill=q[1]); d.polygon([(186, 108), (220, 128), (236, 148), (190, 130)], fill=(136, 120, 176, 255))
+        d.line([(104, 118), (112, 132), (190, 130), (186, 108)], fill=(250, 246, 255, 255)); d.line([(140, 104), (146, 131)], fill=(190, 178, 214, 255))
+        for x in range(118, 186, 11):
+            d.polygon([(x, 124), (x + 3, 119), (x + 7, 119), (x + 5, 125)], fill=(232, 130, 255, 255)); d.point((x + 3, 121), fill=(255, 240, 255, 255))
+        d.line([(100, 126), (112, 138), (190, 136), (228, 142)], fill=(236, 190, 84, 255), width=1)
+        d.polygon([(92, 146), (100, 126), (108, 138), (110, 147)], fill=(40, 22, 66, 255)); d.polygon([(97, 146), (102, 134), (107, 146)], fill=(255, 210, 130, 255))   # rasgo da popa, aceso
+    t.camada(nave); t.brilho(102, 140, 16, 'FFB050', .5)
+    t.chao(142, 'D8E0F8', '6A74B0')
+
+    def frente(d):
+        for x, y, a, c, l in ((30, 168, 1.3, 34, 5), (42, 170, 1.9, 22, 4), (238, 170, 1.8, 38, 6), (222, 170, 1.2, 22, 4), (126, 164, 1.7, 14, 3)):
+            lasca(d, x, y, a, c, l, (196, 128, 250, 255), (110, 54, 180, 255))
+        for x, y, l in ((36, 171, 17), (232, 172, 20), (126, 165, 8), (82, 160, 11), (176, 162, 12)):
+            d.ellipse((x - l, y - 3, x + l, y + 5), fill=(232, 238, 255, 255))
+        for _ in range(110):
+            x, y = int(t.rnd.integers(0, CW)), int(t.rnd.integers(0, CH)); d.point((x, y), fill=(255, 255, 255, 220))
+    t.camada(frente); t.brilho(34, 150, 20, '9A4CE8', .45); t.brilho(236, 150, 22, '9A4CE8', .45)
+    return t.im
+
+
+CENARIOS = {'goblin': goblin, 'kobold': kobold, 'lizardfolk': lizardfolk, 'anao': anao, 'elfo': elfo, 'orc': orc, 'morto': morto, 'exilado': exilado}
+COR_POVO = {'goblin': '4E8A2E', 'kobold': 'C66B2C', 'lizardfolk': '2B8B79', 'anao': 'A23032', 'elfo': '5A3C9C', 'orc': '6E3A1E', 'morto': '2A6A6E', 'exilado': '3A4C9A'}
 
 
 def acabamento(im, rnd):

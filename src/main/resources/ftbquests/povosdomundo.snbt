@@ -964,6 +964,120 @@
 				}
 			]
 		}
+		{
+			id: "50564D000000007B"
+			title: "A nave dos Exilados"
+			x: 36.0d
+			y: 0.0d
+			icon: "minecraft:filled_map"
+			description: [
+				"O rei guardava um mapa do céu com um ponto riscado: o lugar onde algo caiu. Procure na neve uma torre de cristal roxo."
+			]
+			dependencies: [
+				"50564D0000000077"
+			]
+			tasks: [
+				{
+					id: "50564D0000000078"
+					type: "structure"
+					structure: "povosdomundo:cidade_exilado"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000079"
+					type: "item"
+					item: "minecraft:emerald"
+					count: 16
+				}
+				{
+					id: "50564D000000007A"
+					type: "xp"
+					xp: 500
+				}
+			]
+		}
+		{
+			id: "50564D0000000080"
+			title: "Pragas do casco: Aranhas de Cristal"
+			x: 36.0d
+			y: 2.0d
+			icon: "povosdomundo:ovo_aranha_cristal"
+			description: [
+				"O brilho da nave atraiu aranhas de cristal das montanhas. Os exilados agradecem a ajuda."
+			]
+			dependencies: [
+				"50564D000000007B"
+			]
+			tasks: [
+				{
+					id: "50564D000000007C"
+					type: "kill"
+					entity: "povosdomundo:aranha_cristal"
+					value: 8L
+				}
+			]
+			rewards: [
+				{
+					id: "50564D000000007D"
+					type: "item"
+					item: "povosdomundo:carta_aranha_cristal_comum"
+					count: 2
+				}
+				{
+					id: "50564D000000007E"
+					type: "item"
+					item: "minecraft:emerald"
+					count: 16
+				}
+				{
+					id: "50564D000000007F"
+					type: "xp"
+					xp: 500
+				}
+			]
+		}
+		{
+			id: "50564D0000000085"
+			title: "O Campeão dos Exilados"
+			x: 38.0d
+			y: 0.0d
+			icon: "povosdomundo:emblema_exilado"
+			shape: "diamond"
+			size: 1.5d
+			description: [
+				"O Comandante viu o outro lado do portal e não quer que ele abra de novo. Para levar a última marca, será preciso vencê-lo na ponte."
+			]
+			dependencies: [
+				"50564D000000007B"
+			]
+			tasks: [
+				{
+					id: "50564D0000000081"
+					type: "kill"
+					entity: "povosdomundo:campeao_exilado"
+					value: 1L
+				}
+				{
+					id: "50564D0000000082"
+					type: "item"
+					item: "povosdomundo:emblema_exilado"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000083"
+					type: "item"
+					item: "minecraft:diamond"
+					count: 8
+				}
+				{
+					id: "50564D0000000084"
+					type: "xp"
+					xp: 1200
+				}
+			]
+		}
 	]
 	quest_links: []
 }

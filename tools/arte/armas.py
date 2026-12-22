@@ -63,6 +63,17 @@ def cajado(name, haste, topo, gema, estilo='cristal', gui=0.6):
         m.box('vertebra_1', [6.8, 11, 6.8], [9.2, 12, 9.2], topo)
         m.box('vertebra_2', [6.8, 8, 6.8], [9.2, 9, 9.2], topo)
         m.box('trapo', [8.7, 6, 7.7], [9.9, 11, 8.3], 'mortalha')
+    elif estilo == 'luz':
+        m.box('base_gema', [6.5, 14.5, 6.5], [9.5, 15.5, 9.5], topo)
+        m.box('arco_1', [4, 15, 7.4], [5.25, 20, 8.6], topo)
+        m.box('arco_2', [10.75, 15, 7.4], [12, 20, 8.6], topo)
+        m.box('arco_base', [5.25, 15, 7.4], [10.75, 16, 8.6], topo)
+        m.box('arco_ponta_1', [5, 20, 7.6], [6.25, 21.5, 8.4], topo)
+        m.box('arco_ponta_2', [9.75, 20, 7.6], [11, 21.5, 8.4], topo)
+        m.box('cristal', [6.9, 16.75, 6.9], [9.1, 21, 9.1], gema)
+        m.box('cristal_ponta', [7.4, 21, 7.4], [8.6, 23, 8.6], gema)
+        m.box('luz', [7.5, 17.5, 9.1], [8.5, 20, 9.2], 'luz', hide=('north',))
+        m.box('fita', [8.7, 8, 7.7], [9.9, 14, 8.3], 'purplecloth')
     elif estilo == 'totem':
         m.box('totem', [6.75, 14.5, 6.75], [9.25, 19, 9.25], topo)
         m.box('olhos', [7, 17, 9.25], [9, 17.75, 9.4], gema, hide=('north',))
@@ -91,6 +102,37 @@ def martelo(name, cabo, cabeca, detalhe, grande=False, gui=0.72):
         m.box('cabeca', [5, 12, 6.5], [11, 15.5, 9.5], cabeca)
         m.box('face_1', [4.25, 11.75, 6.25], [5, 15.75, 9.75], detalhe, hide=('east',))
         m.box('bico', [11, 12.75, 7.25], [13, 14.75, 8.75], cabeca, hide=('west',))
+    return m, tool_display(gui)
+
+
+def martelo_prisma(name, gui=0.68):
+    """Cabeca de cristal bruto presa em garras de ouro."""
+    m = Model3D(name, rotation=DIAG)
+    m.box('pomo', [6.9, -5, 6.9], [9.1, -3, 9.1], 'prisma')
+    m.box('cabo', [7.3, -3, 7.3], [8.7, 13, 8.7], 'silver', hide=('up', 'down'))
+    m.box('empunhadura', [7.05, -2.5, 7.05], [8.95, 3, 8.95], 'purplecloth')
+    m.box('anel', [6.6, 10.5, 6.6], [9.4, 12, 9.4], 'gold')
+    m.box('nucleo', [5.5, 12, 6], [10.5, 17.5, 10], 'silver')
+    m.box('friso', [7.25, 11.75, 5.75], [8.75, 17.75, 10.25], 'gold')
+    for lado, x in (('e', 2), ('d', 10.5)):
+        m.box(f'cristal_{lado}', [x, 12.5, 6.4], [x + 3.5, 17, 9.6], 'prisma')
+        fora = x - 1.5 if lado == 'e' else x + 3.5
+        m.box(f'cristal_{lado}_ponta', [fora, 13.5, 7.1], [fora + 1.5, 16, 8.9], 'prisma')
+    m.box('topo', [7.2, 17.5, 7.2], [8.8, 20, 8.8], 'prisma')
+    return m, tool_display(gui)
+
+
+def lanca_prisma(name, gui=0.58):
+    m = Model3D(name, rotation=DIAG)
+    m.box('ponteira', [7, -9.5, 7], [9, -7.5, 9], 'prisma')
+    m.box('haste', [7.35, -7.5, 7.35], [8.65, 15, 8.65], 'silver', hide=('up', 'down'))
+    m.box('empunhadura', [7.1, -1, 7.1], [8.9, 5, 8.9], 'purplecloth')
+    m.box('base', [6.5, 14, 6.75], [9.5, 15.5, 9.25], 'gold')
+    m.box('asa_1', [4.75, 15, 7.5], [6.25, 19, 8.5], 'gold')
+    m.box('asa_2', [9.75, 15, 7.5], [11.25, 19, 8.5], 'gold')
+    m.box('lamina_1', [6.5, 15.5, 7.3], [9.5, 20, 8.7], 'prisma')
+    m.box('lamina_2', [7, 20, 7.5], [9, 23, 8.5], 'prisma')
+    m.box('lamina_3', [7.5, 23, 7.6], [8.5, 25, 8.4], 'prisma')
     return m, tool_display(gui)
 
 
@@ -209,6 +251,9 @@ ARMAS_3D = [
     ('espada_tumba', lambda: espada_tumba('espada_tumba')),
     ('cutelo_cripta', lambda: cutelo('cutelo_cripta', 'darkwood', 'ferrugem', 'steel')),
     ('cajado_almas', lambda: cajado('cajado_almas', 'darkwood', 'bone', 'alma', 'almas')),
+    ('martelo_prisma', lambda: martelo_prisma('martelo_prisma')),
+    ('lanca_prisma', lambda: lanca_prisma('lanca_prisma')),
+    ('cajado_luz', lambda: cajado('cajado_luz', 'silver', 'gold', 'prisma', 'luz')),
     ('cajado_mago', lambda: cajado('cajado_mago', 'wood', 'gold', 'emerald', 'folha')),
 ]
 
@@ -273,6 +318,7 @@ def zarabatana(pull=0):
 ARCOS_2D = {
     'arco_goblin': lambda p: arco('darkwood', 'bone', 'leather', p),
     'arco_ossos': lambda p: arco('bone', 'alma', 'mortalha', p),
+    'arco_prisma': lambda p: arco('silver', 'prisma', 'gold', p),
     'arco_orc': lambda p: arco('dsteel', 'bone', 'redcloth', p),
     'besta_ana': lambda p: besta(p),
     'zarabatana': lambda p: zarabatana(p),

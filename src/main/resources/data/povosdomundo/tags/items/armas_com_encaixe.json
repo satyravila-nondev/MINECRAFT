@@ -9,9 +9,11 @@
     "povosdomundo:arco_goblin",
     "povosdomundo:arco_orc",
     "povosdomundo:arco_ossos",
+    "povosdomundo:arco_prisma",
     "povosdomundo:besta_ana",
     "povosdomundo:cajado_almas",
     "povosdomundo:cajado_cristal",
+    "povosdomundo:cajado_luz",
     "povosdomundo:cajado_mago",
     "povosdomundo:cajado_osso",
     "povosdomundo:cajado_presas",
@@ -22,6 +24,7 @@
     "povosdomundo:espada_tumba",
     "povosdomundo:lanca_cobre",
     "povosdomundo:lanca_lizardfolk",
+    "povosdomundo:lanca_prisma",
     "povosdomundo:maca_casco",
     "povosdomundo:machado_anao",
     "povosdomundo:machado_duplo",
@@ -29,6 +32,7 @@
     "povosdomundo:martelo_forja",
     "povosdomundo:martelo_guerra",
     "povosdomundo:martelo_kobold",
+    "povosdomundo:martelo_prisma",
     "povosdomundo:zarabatana"
   ]
 }

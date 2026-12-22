@@ -1,6 +1,16 @@
-# Povos do Mundo – v0.12.0 (Forge 1.20.1)
+# Povos do Mundo – v0.13.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.13.0:
+- Exilados, o último povo antes do portal: Vindicante, Sentinela, Caçador, Curandeiro e o Campeão Comandante da Nave. São poucos,
+  fortes e pacíficos. O Curandeiro ergue o cajado e cura os feridos do povo dele em volta.
+- Nave de cristal caída na neve: porão, enfermaria, motor e ponte, com cratera, destroços, oficina e a prisão que se soltou na queda.
+  Estilhaços menores aparecem também nos picos gelados. Testar: `/place structure povosdomundo:cidade_exilado`.
+- Aranhas de cristal também na neve, em volta da nave.
+- Armas: Martelo de Prisma, Lança de Prisma, Arco de Prisma e Cajado da Luz. Emblema dos Exilados.
+- 5 cartas novas e os 3 últimos atributos: alcance, colecionador (mais chance de carta) e mineração. Os 24 atributos funcionam.
+- Capítulo no Livro dos Povos e 3 missões novas (28 no total).
+
 Novidades da v0.12.0:
 - Mortos-vivos, o segundo povo de fora do pacto e o primeiro hostil: Cavaleiro Sepultado, Carniçal, Arqueiro Ossudo, Necromante
   e o Campeão Rei da Cripta. Atacam jogadores e os outros povos, aparecem à noite em planícies e pântanos e queimam no sol.
@@ -104,6 +114,7 @@ Arte: `python tools/arte/gerar_arte.py --previa previa.png` regenera modelos, te
 | 5 | Elfos | Capacete | Arco Élfico | Emblema Anão |
 | 6 | Orcs | (sem peça de set) | Machado Orc | Emblema Élfico |
 | 7 | Mortos-vivos | (sem peça de set) | Montante da Tumba | Emblema Orc |
+| 8 | Exilados | (sem peça de set) | Lança de Prisma | Emblema dos Mortos |
 
 Os Emblemas têm **receita provisória** (esmeralda + 2 itens), só para teste. Ela sai quando os bosses existirem.
 
@@ -114,5 +125,5 @@ Os valores de bônus e habilidades são ajustáveis em `config/povosdomundo-comm
 1. Instalar o JDK 17 (Temurin 17, em adoptium.net).
 2. Abrir esta pasta no IntelliJ IDEA e esperar o Gradle sincronizar.
 3. Testar: `gradlew runClient`
-4. Gerar o mod: `gradlew build`. O arquivo sai em `build/libs/povosdomundo-0.12.0.jar`.
+4. Gerar o mod: `gradlew build`. O arquivo sai em `build/libs/povosdomundo-0.13.0.jar`.
 5. Copiar o `.jar` para a pasta `mods` do modpack (Forge 1.20.1).

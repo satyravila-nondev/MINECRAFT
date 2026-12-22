@@ -175,7 +175,7 @@ def camel(s):
 #  Pintura
 # ==================================================================================
 SKINS = ('goblinskin', 'koboldskin', 'koboldred', 'koboldblue', 'lizardskin', 'lizardbrown', 'lizardsand',
-         'dwarfskin', 'elfskin', 'orcskin', 'orcbrown', 'orcgrey', 'mortoskin', 'mortopalido', 'mortoroxo')
+         'dwarfskin', 'elfskin', 'orcskin', 'orcbrown', 'orcgrey', 'mortoskin', 'mortopalido', 'mortoroxo', 'exilskin', 'exilroxo', 'exilclaro')
 CLOTH = ('mortalha', 'redcloth', 'bluecloth', 'cloth', 'whitecloth', 'purplecloth', 'hoodgreen', 'goblinpaint')
 HAIR = ('beard', 'beardbrown', 'beardgrey', 'elfhair', 'elfhairdark', 'elfhairsilver', 'straw')
 METAL = ('steel', 'dsteel', 'ferrugem', 'verdete', 'silver', 'goblinsteel', 'gold', 'copper')
@@ -606,4 +606,64 @@ def morto():
     return Mob('morto', 'morto', piv, cubes, pal, scale=(1.0, 1.0, 1.0), hitbox=(0.6, 1.95))
 
 
-ALL = [goblin, kobold, lizardfolk, anao, elfo, orc, morto]
+# ==================================================================================
+#  EXILADO: alto, chifres para tras, tentaculos no queixo, cauda grossa, pernas de casco
+# ==================================================================================
+def exilado():
+    rosto = (["........",
+              "..L..L..",
+              ".DD..DD.",
+              ".YY..YY.",
+              "........",
+              "...NN...",
+              "........"], {'D': ('skin', 0), 'Y': ('luz', 3), 'N': ('skin', 1), 'L': ('skin', 4)})
+    peito = ([".........", "...LLL...", "..L.R.L..", "....R....", "...RRR...", "....R...."], {'L': ('gold', 4), 'R': ('prisma', 3)})
+    cubes = [
+        C('body', 'peito', (-5, 0, -3), (10, 7, 6), 'cloth', face={'south': peito}),
+        C('body', 'cintura', (-4, 7, -2.5), (8, 4, 5), 'cloth'),
+        C('body', 'cinto', (-4.5, 9.5, -3), (9, 2, 6), 'belt'),
+        C('body', 'cinto_gema', (-1, 9.5, -3.5), (2, 2, 1), 'prisma'),
+        C('body', 'cauda', (-2, -2, 0), (4, 4, 6), 'skin', pose=(0, 10, 2, -0.55, 0, 0)),
+        C('body', 'cauda_meio', (-1.5, -1.5, 6), (3, 3, 5), 'skin', pose=(0, 10, 2, -0.55, 0, 0)),
+        C('body', 'cauda_ponta', (-1, -1, 11), (2, 2, 4), 'skin', pose=(0, 10, 2, -0.55, 0, 0)),
+        C('head', 'cranio', (-4, -8, -4), (8, 8, 8), 'skin', face={'south': rosto}),
+        C('head', 'crista_1', (-2, -8.75, -4.5), (4, 3, 1), 'skin'),
+        C('head', 'crista_2', (-1, -9.5, -4), (2, 2, 6), 'skin'),
+        C('right_arm', 'ombro', (-2, -2, -2), (4, 6, 4), 'cloth'),
+        C('right_arm', 'antebraco', (-1.75, 4, -1.75), (3, 5, 3), 'skin'),
+        C('right_arm', 'bracelete', (-2, 6, -2), (4, 2, 4), 'gold'),
+        C('right_arm', 'mao', (-2, 9, -2), (4, 2, 4), 'skin'),
+        C('right_leg', 'coxa', (-2.25, 0, -2.5), (5, 5, 5), 'pants'),
+        C('right_leg', 'joelho', (-1.75, 4.5, -3), (4, 3, 4), 'pants'),
+        C('right_leg', 'canela', (-1.25, 7, -0.5), (3, 4, 3), 'skin'),
+        C('right_leg', 'casco', (-1.75, 10, -2), (4, 2, 4), 'casco'),
+    ]
+    lado = [C('head', 'chifre_dir', (-2, -1.5, 0), (2, 3, 5), 'chifre', pose=(-3.5, -6.5, 0, 0.35, 0, 0)),
+            C('head', 'chifre_dir_ponta', (-1.75, -1, 5), (1, 2, 4), 'chifre', pose=(-3.5, -6.5, 0, 0.35, 0, 0)),
+            C('head', 'orelha_dir', (-4, -1, 0), (4, 2, 1), 'skin', pose=(-3.75, -4, 0, 0, 0, 0.25)),
+            C('head', 'tentaculo_dir', (-3.5, -1, -4.5), (1, 6, 1), 'skin')]
+    cubes += lado + [mirrored(c, 'head') for c in lado]
+    cubes += [mirrored(c, 'left_arm') for c in cubes if c.part == 'right_arm']
+    cubes += [mirrored(c, 'left_leg') for c in cubes if c.part == 'right_leg']
+    # variacao 0: artifice, tentaculos longos, avental de ferramentas e cristal no peito
+    cubes += [C('head', 'tentaculo_meio', (-2, -1, -4.75), (1, 8, 1), 'skin', variant=0), C('head', 'tentaculo_meio_2', (1, -1, -4.75), (1, 8, 1), 'skin', variant=0),
+              C('head', 'argola', (-2.25, 3, -5), (5, 1, 1), 'gold', variant=0),
+              C('body', 'avental', (-3.5, 11, -3.25), (7, 7, 1), 'faixa', variant=0), C('body', 'bolsa', (3.5, 10, -2), (2, 4, 4), 'belt', variant=0),
+              C('body', 'cristal_costas', (-1, -1, 3), (2, 6, 2), 'prisma', variant=0)]
+    # variacao 1: sacerdotisa, cabelo comprido, tiara e tunica clara
+    cubes += [C('head', 'cabelo', (-4.5, -9, -3), (9, 3, 8), 'hair', variant=1), C('head', 'cabelo_tras', (-4.5, -6, 3.5), (9, 13, 2), 'hair', variant=1),
+              C('head', 'tiara', (-4.5, -7, -4.5), (9, 1, 9), 'gold', variant=1), C('head', 'tiara_gema', (-1, -8, -5), (2, 2, 1), 'prisma', variant=1),
+              C('body', 'saia', (-5, 11, -3.25), (10, 8, 7), 'cloth', variant=1), C('body', 'estola', (-1.5, 11, -3.75), (3, 9, 1), 'faixa', variant=1)]
+    # variacao 2: piloto, capa curta, ombreira e lente
+    cubes += [C('head', 'cabelo_curto', (-4.5, -8.75, -2), (9, 4, 7), 'hair', variant=2), C('head', 'coque', (-1.5, -9, 4.5), (3, 4, 3), 'hair', variant=2),
+              C('head', 'lente', (0.5, -5.75, -5), (3, 3, 1), 'gold', variant=2, face={'south': (["GGG", "GPG", "GGG"], {'G': ('gold', 4), 'P': ('prisma', 3)})}),
+              C('body', 'capa', (-5, 0, 3.25), (10, 9, 1), 'faixa', variant=2), C('body', 'lenco', (-4.5, -1, -3.25), (9, 2, 6), 'faixa', variant=2),
+              C('right_arm', 'ombreira', (-3, -3, -2.5), (5, 3, 5), 'silver', variant=2)]
+    pal = [dict(skin='exilskin', cloth='purplecloth', faixa='brownleather', pants='brownleather', belt='leather', chifre='bone', casco='dsteel'),
+           dict(skin='exilclaro', cloth='whitecloth', faixa='purplecloth', pants='whitecloth', belt='gold', chifre='exilclaro', casco='dsteel', hair='elfhairsilver'),
+           dict(skin='exilroxo', cloth='bluecloth', faixa='redcloth', pants='brownleather', belt='leather', chifre='bone', casco='dsteel', hair='elfhairdark')]
+    piv = {'head': (0, 0, -0.5), 'body': (0, 0, 0), 'right_arm': (-7, 2, 0), 'left_arm': (7, 2, 0), 'right_leg': (-2.5, 12, 0), 'left_leg': (2.5, 12, 0)}
+    return Mob('exilado', 'exilado', piv, cubes, pal, scale=(1.08, 1.08, 1.08), hitbox=(0.75, 2.15))
+
+
+ALL = [goblin, kobold, lizardfolk, anao, elfo, orc, morto, exilado]

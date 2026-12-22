@@ -39,6 +39,7 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<RaceVillager>> ELFO = register("elfo", Race.ELFO, 0.55F, 1.95F);
     public static final RegistryObject<EntityType<RaceVillager>> ORC = register("orc", Race.ORC, 0.8F, 2.0F);
     public static final RegistryObject<EntityType<RaceVillager>> MORTO = register("morto", Race.MORTO, 0.6F, 1.95F);
+    public static final RegistryObject<EntityType<RaceVillager>> EXILADO = register("exilado", Race.EXILADO, 0.75F, 2.15F);
 
     // guerreiros: um tipo de entidade por classe (WarriorType, gerado por tools/arte)
     public static final Map<WarriorType, RegistryObject<EntityType<RaceWarrior>>> WARRIORS = new EnumMap<>(WarriorType.class);
@@ -104,6 +105,7 @@ public final class ModEntities {
         event.put(ELFO.get(), RaceVillager.createAttributes().build());
         event.put(ORC.get(), RaceVillager.createAttributes().build());
         event.put(MORTO.get(), RaceVillager.createAttributes().build());
+        event.put(EXILADO.get(), RaceVillager.createAttributes().build());
         for (WarriorType w : WarriorType.values()) {
             event.put(WARRIORS.get(w).get(), RaceWarrior.createAttributes(w).build());
         }

@@ -24,11 +24,17 @@ ITENS = {
     'cutelo_cripta': ('Cutelo da Cripta', 'Crypt Cleaver', 'Leve, torto e nunca lavado.'),
     'arco_ossos': ('Arco de Ossos', 'Bone Bow', 'A corda range como uma porta velha.'),
     'cajado_almas': ('Cajado das Almas', 'Soul Staff', 'Alguém ainda sussurra lá dentro.'),
+    'martelo_prisma': ('Martelo de Prisma', 'Prism Hammer', 'A cabeça é um pedaço do motor da nave.'),
+    'lanca_prisma': ('Lança de Prisma', 'Prism Spear', 'Leve e comprida. A ponta brilha no escuro.'),
+    'arco_prisma': ('Arco de Prisma', 'Prism Bow', 'As flechas saem com um rastro de luz.'),
+    'cajado_luz': ('Cajado da Luz', 'Staff of Light', 'Aquece a mão de quem o segura.'),
+    'emblema_exilado': ('Emblema dos Exilados', 'Emblem of the Exiles', 'Prova de vitória sobre os Exilados.'),
     'emblema_morto': ('Emblema dos Mortos', 'Emblem of the Dead', 'Prova de vitória sobre os Mortos-vivos.'),
     'cajado_mago': ('Cajado do Mago', 'Mage Staff', 'Canaliza a magia da floresta.'),
 }
 ENTIDADES = {   # id -> (pt, en, descricao do ovo)
     'orc': ('Orc', 'Orc', 'Morador que faz trocas.'),
+    'exilado': ('Exilado', 'Exile', 'Caiu do céu e ainda não desistiu de voltar.'),
     'morto': ('Morto-vivo', 'Undead', 'Lembra quem foi. Não ataca e faz trocas.'),
     'javali_guerra': ('Javali de Guerra', 'War Boar', 'Montaria dos orcs. Só ataca quem o fere.'),
 }

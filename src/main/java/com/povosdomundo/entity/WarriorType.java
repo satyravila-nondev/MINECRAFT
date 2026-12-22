@@ -31,7 +31,11 @@ public enum WarriorType {
     MORTO_CAVALEIRO("morto_cavaleiro", Race.MORTO, 40.0D, 7.0D, 0.24D, 11.0D, 0.65F, 2.05F, 1.05F, 0x355148, 0x45CDB0, "povosdomundo:espada_tumba", Style.MELEE, ""),
     MORTO_CARNICAL("morto_carnical", Race.MORTO, 24.0D, 5.0D, 0.36D, 0.0D, 0.6F, 1.8F, 0.95F, 0x5C6B62, 0x7E2224, "povosdomundo:cutelo_cripta", Style.MELEE, ""),
     MORTO_ARQUEIRO("morto_arqueiro", Race.MORTO, 24.0D, 5.0D, 0.29D, 2.0D, 0.6F, 1.95F, 1.0F, 0xC9C2A6, 0x352E44, "povosdomundo:arco_ossos", Style.BOW, ""),
-    MORTO_NECROMANTE("morto_necromante", Race.MORTO, 34.0D, 6.0D, 0.27D, 3.0D, 0.6F, 1.95F, 1.0F, 0x352E44, 0x8DF2D3, "povosdomundo:cajado_almas", Style.MAGIC, "harming");
+    MORTO_NECROMANTE("morto_necromante", Race.MORTO, 34.0D, 6.0D, 0.27D, 3.0D, 0.6F, 1.95F, 1.0F, 0x352E44, 0x8DF2D3, "povosdomundo:cajado_almas", Style.MAGIC, "harming"),
+    EXILADO_VINDICANTE("exilado_vindicante", Race.EXILADO, 60.0D, 10.0D, 0.25D, 12.0D, 0.85F, 2.25F, 1.12F, 0x5A6DB0, 0xEEC54C, "povosdomundo:martelo_prisma", Style.MELEE, ""),
+    EXILADO_SENTINELA("exilado_sentinela", Race.EXILADO, 46.0D, 8.0D, 0.3D, 8.0D, 0.75F, 2.15F, 1.08F, 0x98AECB, 0xD48CFF, "povosdomundo:lanca_prisma", Style.MELEE, ""),
+    EXILADO_CACADOR("exilado_cacador", Race.EXILADO, 38.0D, 8.0D, 0.31D, 4.0D, 0.75F, 2.15F, 1.08F, 0x33548E, 0xE6E4DE, "povosdomundo:arco_prisma", Style.BOW, ""),
+    EXILADO_CURANDEIRO("exilado_curandeiro", Race.EXILADO, 42.0D, 7.0D, 0.28D, 5.0D, 0.75F, 2.15F, 1.08F, 0xE6E4DE, 0xFFD65A, "povosdomundo:cajado_luz", Style.MAGIC, "weakness");
 
     public final String id;
     public final Race race;

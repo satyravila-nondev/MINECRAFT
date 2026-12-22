@@ -40,6 +40,10 @@ public enum TipoCarta {
     MORTO_CARNICAL(Atributo.QUEDA_LEVE),
     MORTO_ARQUEIRO(Atributo.CACADOR),
     MORTO_NECROMANTE(Atributo.SABEDORIA),
+    EXILADO_VINDICANTE(Atributo.MINERACAO),
+    EXILADO_SENTINELA(Atributo.ALCANCE),
+    EXILADO_CACADOR(Atributo.COLECIONADOR),
+    EXILADO_CURANDEIRO(Atributo.REGENERACAO),
     // campeoes (atributo nulo = efeito unico)
     CAMPEAO_GOBLIN(null),
     CAMPEAO_KOBOLD(null),
@@ -47,7 +51,8 @@ public enum TipoCarta {
     CAMPEAO_ANAO(null),
     CAMPEAO_ELFO(null),
     CAMPEAO_ORC(null),
-    CAMPEAO_MORTO(null);
+    CAMPEAO_MORTO(null),
+    CAMPEAO_EXILADO(null);
 
     public final String id;
     @Nullable

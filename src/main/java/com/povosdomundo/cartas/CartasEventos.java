@@ -31,6 +31,7 @@ import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.event.ItemAttributeModifierEvent;
@@ -43,6 +44,7 @@ import net.minecraftforge.event.entity.living.LivingExperienceDropEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.LootingLevelEvent;
 import net.minecraftforge.event.entity.player.CriticalHitEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -61,6 +63,8 @@ public final class CartasEventos {
     /** Tempo sem apanhar para a carta de regeneracao funcionar. */
     private static final int FORA_DE_COMBATE = 160;
     private static final int FOLEGO_NORMAL = 15;
+    /** Abaixo desta parte da vida a carta do Campeao dos exilados protege. */
+    private static final float POUCA_VIDA = 0.35F;
 
     // ------------------------------------------------------------------ atributos
     @SubscribeEvent
@@ -81,6 +85,7 @@ public final class CartasEventos {
                 case VIDA -> somar(event, Attributes.MAX_HEALTH, carta, v, AttributeModifier.Operation.ADDITION);
                 case FIRMEZA -> somar(event, Attributes.KNOCKBACK_RESISTANCE, carta, v / 100.0D, AttributeModifier.Operation.ADDITION);
                 case VELOCIDADE -> somar(event, Attributes.MOVEMENT_SPEED, carta, v / 100.0D, AttributeModifier.Operation.MULTIPLY_BASE);
+                case ALCANCE -> somar(event, ForgeMod.ENTITY_REACH.get(), carta, v, AttributeModifier.Operation.ADDITION);
                 case VELOCIDADE_ATAQUE -> somar(event, Attributes.ATTACK_SPEED, carta, v / 100.0D, AttributeModifier.Operation.MULTIPLY_BASE);
                 default -> { }      // os demais agem nos eventos abaixo
             }
@@ -138,6 +143,19 @@ public final class CartasEventos {
         return Encaixes.ehPeca(arma) ? List.of() : Encaixes.cartas(arma);
     }
 
+    /** Cartas da arma na mao principal, sem olhar para nenhum golpe. */
+    private static List<CartaItem> naMao(LivingEntity quem) {
+        ItemStack arma = quem.getMainHandItem();
+        return Encaixes.ehPeca(arma) ? List.of() : Encaixes.cartas(arma);
+    }
+
+    /** Vale para tudo que a arma na mao quebra; vai nos dois lados para o bloco rachar no ritmo certo. */
+    @SubscribeEvent
+    public static void aoMinerar(PlayerEvent.BreakSpeed event) {
+        double extra = soma(naMao(event.getEntity()), Atributo.MINERACAO);
+        if (extra > 0.0D) event.setNewSpeed((float) (event.getNewSpeed() * (1.0D + extra / 100.0D)));
+    }
+
     private static double soma(List<CartaItem> cartas, Atributo atributo) {
         return cartas.stream().filter(c -> c.tipo().atributo == atributo).mapToDouble(CartaItem::valor).sum();
     }
@@ -172,6 +190,9 @@ public final class CartasEventos {
             reduzir(event, Atributo.PROTECAO_MAGIA);
         }
         if (fonte.is(DamageTypeTags.IS_PROJECTILE)) reduzir(event, Atributo.PROTECAO_FLECHAS);
+        if (alvo.getHealth() <= alvo.getMaxHealth() * POUCA_VIDA && naMao(alvo).stream().anyMatch(c -> c.tipo() == TipoCarta.CAMPEAO_EXILADO)) {
+            event.setAmount(event.getAmount() * 0.75F);
+        }
         if (fonte.is(DamageTypeTags.IS_FALL)) reduzir(event, Atributo.QUEDA_LEVE);
         if (!(fonte.getEntity() instanceof LivingEntity atacante)) return;
         List<CartaItem> cartas = cartasDoGolpe(fonte);
@@ -263,8 +284,7 @@ public final class CartasEventos {
     public static void aoCairExperiencia(LivingExperienceDropEvent event) {
         Player p = event.getAttackingPlayer();
         if (p == null || p.level().isClientSide || event.getDroppedExperience() <= 0) return;
-        ItemStack arma = p.getMainHandItem();
-        double extra = Encaixes.somaVestida(p, Atributo.SABEDORIA) + (Encaixes.ehPeca(arma) ? 0.0D : soma(Encaixes.cartas(arma), Atributo.SABEDORIA));
+        double extra = Encaixes.somaVestida(p, Atributo.SABEDORIA) + soma(naMao(p), Atributo.SABEDORIA);
         if (extra <= 0.0D) return;
         double total = event.getDroppedExperience() * (1.0D + extra / 100.0D);
         int inteiro = (int) total;
@@ -310,7 +330,7 @@ public final class CartasEventos {
         }
         TipoCarta tipo = TipoCarta.daEntidade(id.getPath());
         if (tipo == null) return;
-        NivelCarta nivel = sortear(tipo, random.nextDouble());
+        NivelCarta nivel = sortear(tipo, random.nextDouble() / (1.0D + soma(cartasDoGolpe(event.getSource()), Atributo.COLECIONADOR) / 100.0D));
         if (nivel != null) soltar(event, new ItemStack(Cartas.item(tipo, nivel)));
     }
 
@@ -336,7 +356,7 @@ public final class CartasEventos {
             case LIZARDFOLK -> new ItemStack(ModItems.CALCAS_LIZARDFOLK.get());
             case ANAO -> new ItemStack(ModItems.PEITORAL_ANAO.get());
             case ELFO -> new ItemStack(ModItems.CAPACETE_ELFO.get());
-            case ORC, MORTO -> ItemStack.EMPTY;      // o set e dos 5 povos do pacto
+            case ORC, MORTO, EXILADO -> ItemStack.EMPTY;      // o set e dos 5 povos do pacto
         };
     }
 
