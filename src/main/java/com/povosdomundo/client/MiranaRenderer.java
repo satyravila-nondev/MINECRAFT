@@ -50,6 +50,6 @@ public class MiranaRenderer extends RaceRenderer<Mirana> {
     private static float inclinacao(float fase) {
         if (fase < 0.25F) return 0.0F;
         float t = (fase - 0.25F) / 0.75F;
-        return -0.38F * Mth.sin(t * Mth.TWO_PI) * (1.0F - t * 0.4F);
+        return -0.38F * Mth.sin(t * Mth.TWO_PI) * (1.0F - t * 0.7F);
     }
 }

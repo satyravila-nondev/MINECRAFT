@@ -280,11 +280,19 @@ public final class CapturasCliente {
             new Tela("mirana_luta_5", () -> servidor(CapturasCliente::rival)),
             new Tela("mirana_luta_6", () -> servidor(CapturasCliente::rival)),
             new Tela("mirana_luta_7", () -> servidor(CapturasCliente::rival)),
-            new Tela("mirana_luta_8", () -> servidor(CapturasCliente::rival)),
-            new Tela("mirana_luta_9", () -> servidor(CapturasCliente::rival)),
-            new Tela("mirana_luta_10", () -> servidor(CapturasCliente::rival)),
-            new Tela("mirana_luta_11", () -> servidor(CapturasCliente::rival)),
+            new Tela("mirana_longe_0", () -> servidor(CapturasCliente::deLonge)),
+            new Tela("mirana_longe_1", () -> { }),
+            new Tela("mirana_longe_2", () -> { }),
+            new Tela("mirana_longe_3", () -> { }),
+            new Tela("mirana_longe_4", () -> { }),
+            new Tela("mirana_longe_5", () -> { }),
+            new Tela("mirana_longe_6", () -> { }),
+            new Tela("mirana_longe_7", () -> { }),
+            new Tela("mirana_longe_8", () -> { }),
+            new Tela("mirana_longe_9", () -> { }),
+            new Tela("mirana_longe_10", () -> { }),
             new Tela("mirana_furia_0", () -> servidor(p -> {
+                CapturasCliente.rival.setNoAi(false);
                 CapturasCliente.boss.setHealth(300.0F);
                 rival(p);
             })),
@@ -354,14 +362,25 @@ public final class CapturasCliente {
         boss = com.povosdomundo.portal.Chamado.acordado(p.serverLevel());
     }
 
+    /** O rival fica parado longe dela, para ela ter espaco de mirar a flecha da lua. */
+    private static void deLonge(ServerPlayer p) {
+        BlockPos c = com.povosdomundo.portal.Arena.CENTRO;
+        rival.setNoAi(true);
+        rival.teleportTo(c.getX() + 9.5D, c.getY() + 1.0D, c.getZ() + 0.5D);
+        boss.teleportTo(c.getX() - 8.5D, c.getY() + 1.0D, c.getZ() + 0.5D);
+        boss.setTarget(rival);
+        p.teleportTo(p.serverLevel(), c.getX() + 0.5D, c.getY() + 6.0D, c.getZ() + 15.0D, 180.0F, 16.0F);
+    }
+
     /** Dois saltos inteiros e as duas primeiras flechas da lua no ar. */
     private static int saltos = 0;
     private static final java.util.Set<Integer> FLECHAS = new java.util.HashSet<>();
 
     private static void fotografarMirana(Minecraft mc) {
         for (var e : mc.level.entitiesForRendering()) {
-            if (e instanceof com.povosdomundo.entity.boss.FlechaLunar f && f.grande() && FLECHAS.size() < 3 && f.tickCount == 2 && FLECHAS.add(f.getId())) foto("mirana_flecha_" + FLECHAS.size());
+            if (e instanceof com.povosdomundo.entity.boss.FlechaLunar f && f.grande() && FLECHAS.size() < 3 && f.tickCount <= 6 && FLECHAS.add(f.getId())) foto("mirana_flecha_" + FLECHAS.size());
             if (!(e instanceof com.povosdomundo.entity.boss.Mirana m)) continue;
+            if (boss instanceof com.povosdomundo.entity.boss.Mirana dela && dela.mirando() && FLECHAS.isEmpty() && t % 4 == 0) foto("mirana_mira_" + t);
             int passo = Math.round(m.movimento().faseEspecial(m.tickCount, 24) * 24.0F);
             if (passo == 1) saltos++;
             if (saltos >= 1 && saltos <= 2 && (passo == 5 || passo == 9 || passo == 14 || passo == 19)) foto("mirana_salto_" + saltos + "_" + passo);
