@@ -1,7 +1,9 @@
 package com.povosdomundo.client;
 
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
@@ -14,12 +16,27 @@ final class Luz {
 
     /** Tinta: cobre o que esta atras, boa para avisos no chao, mesmo de dia. */
     static VertexConsumer tinta(MultiBufferSource b) {
-        return b.getBuffer(RenderType.debugQuads());
+        return b.getBuffer(Tipos.TINTA);
     }
 
     /** Brilho: soma luz ao que esta atras. */
     static VertexConsumer brilho(MultiBufferSource b) {
-        return b.getBuffer(RenderType.lightning());
+        return b.getBuffer(Tipos.BRILHO);
+    }
+
+    /** Como os do jogo, mas sem marcar a profundidade: a luz nunca esconde o que esta dentro ou atras dela. */
+    private static final class Tipos extends RenderType {
+        private static final RenderType TINTA = tipo("tinta", TRANSLUCENT_TRANSPARENCY), BRILHO = tipo("brilho", LIGHTNING_TRANSPARENCY);
+
+        private static RenderType tipo(String nome, TransparencyStateShard mistura) {
+            return create("povosdomundo_" + nome, DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 1536, false, true,
+                    CompositeState.builder().setShaderState(POSITION_COLOR_SHADER).setTransparencyState(mistura).setCullState(NO_CULL)
+                            .setWriteMaskState(COLOR_WRITE).createCompositeState(false));
+        }
+
+        private Tipos() {
+            super("", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 0, false, false, () -> { }, () -> { });
+        }
     }
 
     static void ponto(VertexConsumer v, Matrix4f m, double x, double y, double z, int cor, float alfa) {
@@ -54,6 +71,12 @@ final class Luz {
             double a = Math.PI * i / faixas - Math.PI / 2.0D, b = Math.PI * (i + 1) / faixas - Math.PI / 2.0D;
             anel(v, p, Math.cos(a) * raio, Math.sin(a) * raio, cor, alfa, Math.cos(b) * raio, Math.sin(b) * raio, cor, alfa);
         }
+    }
+
+    /** Brilho em volta de algo: cascas uma dentro da outra, fortes no meio e quase nada na borda. */
+    static void halo(MultiBufferSource b, PoseStack p, double raio, int cor, float alfa) {
+        VertexConsumer v = tinta(b);
+        for (int i = 1; i <= 5; i++) bola(v, p, raio * i / 5.0D, cor, alfa * (0.45F - 0.07F * i));
     }
 
     private Luz() {}

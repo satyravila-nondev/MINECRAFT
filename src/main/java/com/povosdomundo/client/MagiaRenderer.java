@@ -167,7 +167,7 @@ public class MagiaRenderer extends EntityRenderer<Magia> {
             pose.popPose();
         }
         pose.popPose();
-        Luz.bola(Luz.brilho(buffer), pose, 1.65D + Mth.sin(t * 0.7F) * 0.08D, 0xFF7A1E, 0.28F);
+        Luz.halo(buffer, pose, 2.3D + Mth.sin(t * 0.7F) * 0.12D, 0xFF6A14, 0.60F);
     }
 
     /** Onda curva que passa de azul a roxo e a laranja. */

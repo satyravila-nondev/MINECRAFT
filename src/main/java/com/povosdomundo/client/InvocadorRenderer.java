@@ -59,6 +59,6 @@ public class InvocadorRenderer extends RaceRenderer<Invocador> {
         Minecraft mc = Minecraft.getInstance();
         mc.getItemRenderer().renderStatic(new ItemStack(item(o)), ItemDisplayContext.NONE, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, pose, buffer, mc.level, 0);
         pose.popPose();
-        Luz.bola(Luz.brilho(buffer), pose, tamanho * (0.58F + Mth.sin(idade * 0.2F) * 0.05F), o.cor, 0.22F);
+        Luz.halo(buffer, pose, tamanho * (0.72F + Mth.sin(idade * 0.2F) * 0.06F), o.cor, 0.55F);
     }
 }
