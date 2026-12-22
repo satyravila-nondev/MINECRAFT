@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "povosdomundo:block/portal_povos_x"
+    },
+    "axis=z": {
+      "model": "povosdomundo:block/portal_povos_z"
+    }
+  }
+}

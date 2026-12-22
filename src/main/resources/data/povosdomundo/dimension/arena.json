@@ -1,0 +1,13 @@
+{
+  "type": "povosdomundo:arena",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "povosdomundo:arena",
+      "features": false,
+      "lakes": false,
+      "layers": [],
+      "structure_overrides": []
+    }
+  }
+}

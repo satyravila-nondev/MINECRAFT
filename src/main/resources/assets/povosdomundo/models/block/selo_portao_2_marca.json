@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "povosdomundo:block/selo_portao_2_marca"
+  }
+}

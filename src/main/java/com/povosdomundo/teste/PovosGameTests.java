@@ -19,6 +19,10 @@ import com.povosdomundo.entity.WarriorType;
 import com.povosdomundo.entity.anim.Golpe;
 import com.povosdomundo.entity.monster.Javali;
 import com.povosdomundo.entity.monster.Troll;
+import com.povosdomundo.portal.Arena;
+import com.povosdomundo.portal.Moldura;
+import com.povosdomundo.portal.Portal;
+import com.povosdomundo.portal.SeloPortaoBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -466,7 +470,7 @@ public class PovosGameTests {
         java.nio.file.Files.writeString(arquivo, "{\n\tquests: [\n\t\t{\n\t\t\tid: \"50564D0000000052\"\n\t\t\ttitle: \"Editada\"\n\t\t}\n\t]\n}\n");
         igual(h, com.povosdomundo.integracao.MissoesFtb.instalar(pasta), true, "recebe as missoes novas");
         String junto = java.nio.file.Files.readString(arquivo);
-        igual(h, junto.contains("Editada") && junto.contains("cidade_orc") && junto.contains("cidade_morto") && junto.contains("cidade_exilado") && !junto.contains("cidade_goblin"), true, "so as novas, sem mexer no resto");
+        igual(h, junto.contains("Editada") && junto.contains("cidade_orc") && junto.contains("cidade_morto") && junto.contains("cidade_exilado") && junto.contains("povosdomundo:arena") && !junto.contains("cidade_goblin"), true, "so as novas, sem mexer no resto");
         java.nio.file.Files.writeString(arquivo, "{\n\tquests: [ ]\n}\n");
         igual(h, com.povosdomundo.integracao.MissoesFtb.instalar(pasta), false, "nao recria missao que o jogador apagou");
         java.nio.file.Files.delete(arquivo);
@@ -504,13 +508,13 @@ public class PovosGameTests {
             }
             igual(h, capitulo != null, true, "capitulo carregado pelo FTB Quests");
             var lista = (java.util.List<?>) capitulo.getClass().getMethod("getQuests").invoke(capitulo);
-            igual(h, lista.size(), 28, "missoes carregadas");
+            igual(h, lista.size(), 30, "missoes carregadas");
             int comDependencia = 0;
             for (Object q : lista) {
                 igual(h, ((java.util.Collection<?>) q.getClass().getMethod("getTasks").invoke(q)).isEmpty(), false, "tarefas da missao");
                 if ((boolean) q.getClass().getMethod("hasDependencies").invoke(q)) comDependencia++;
             }
-            igual(h, comDependencia, 27, "missoes ligadas a uma anterior");
+            igual(h, comDependencia, 29, "missoes ligadas a uma anterior");
             com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
         }
         h.succeed();
@@ -840,6 +844,88 @@ public class PovosGameTests {
         }
         goblin.discard();
         return n;
+    }
+
+    // ------------------------------------------------------------------ portal e arena
+    /** Monta a moldura no mundo, com o canto de baixo nesta posicao. */
+    static void moldura(ServerLevel level, BlockPos canto, net.minecraft.core.Direction lado) {
+        Moldura.DESENHO.forEach((l, bloco) -> level.setBlockAndUpdate(canto.relative(lado, l.lado()).above(l.altura()), bloco.get().defaultBlockState()));
+    }
+
+    /** Nos 4 sentidos (de frente e espelhada) a moldura acende com 10 blocos, e apaga quando um sai. */
+    @GameTest(template = VAZIO, batch = "portal")
+    public static void portalAcendeEApaga(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos base = h.absolutePos(new BlockPos(2, 30, 2));
+        for (var lado : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            moldura(level, base, lado);
+            BlockPos meio = base.relative(lado).above(2), pedra = base.above(2);
+            level.setBlockAndUpdate(pedra, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            igual(h, Moldura.procurar(level, base.above(1)).certos(), 9, "blocos no lugar com um errado, " + lado);
+            Moldura.acender(level, base.above(1));
+            igual(h, level.getBlockState(meio).isAir(), true, "moldura incompleta nao acende, " + lado);
+            level.setBlockAndUpdate(pedra, Portal.PEDRAS.get(Race.LIZARDFOLK).get().defaultBlockState());
+            Moldura.acender(level, pedra);
+            for (int a = 1; a <= 2; a++) {
+                for (int y = 1; y <= 3; y++) igual(h, level.getBlockState(base.relative(lado, a).above(y)).is(Portal.PORTAL.get()), true, "portal aceso, " + lado);
+            }
+            level.destroyBlock(pedra, false);
+            igual(h, level.getBlockState(meio).isAir(), true, "apaga sem a pedra, " + lado);
+            igual(h, level.getBlockState(base.relative(lado, 2).above(3)).isAir(), true, "apaga inteiro, " + lado);
+            Moldura.DESENHO.keySet().forEach(l -> level.removeBlock(base.relative(lado, l.lado()).above(l.altura()), false));
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = VAZIO, batch = "arena", timeoutTicks = 200)
+    public static void arenaMontada(GameTestHelper h) {
+        ServerLevel arena = h.getLevel().getServer().getLevel(Arena.DIMENSAO);
+        igual(h, arena != null, true, "dimensao da arena");
+        Arena.montar(arena);
+        BlockPos c = Arena.CENTRO;
+        igual(h, arena.getBlockState(c).is(net.minecraft.world.level.block.Blocks.CRYING_OBSIDIAN), true, "centro da praca");
+        igual(h, Moldura.procurar(arena, c.offset(1, 0, 24)).completa(), true, "moldura de volta completa");
+        igual(h, arena.getBlockState(c.offset(1, 2, 24)).is(Portal.PORTAL.get()), true, "portal de volta aceso");
+        igual(h, arena.getBlockState(c.offset(1, 1, 20)).isAir() && arena.getBlockState(c.offset(1, 2, 20)).isAir(), true, "lugar de chegada livre");
+        java.util.Set<Integer> marcas = new java.util.TreeSet<>();
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-34, 4, -34), c.offset(34, 4, 34))) {
+            var s = arena.getBlockState(p);
+            if (s.is(Portal.SELO.get()) && s.getValue(SeloPortaoBlock.MARCA)) marcas.add(s.getValue(SeloPortaoBlock.NUMERO));
+        }
+        igual(h, marcas.toString(), "[1, 2, 3, 4, 5]", "selos numerados");
+        // montada uma vez so: o que mudar depois fica
+        arena.setBlockAndUpdate(c.above(3), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        arena.setBlockAndUpdate(c, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        Arena.montar(arena);
+        igual(h, arena.getBlockState(c).is(net.minecraft.world.level.block.Blocks.STONE), true, "nao monta de novo");
+        arena.setBlockAndUpdate(c, net.minecraft.world.level.block.Blocks.CRYING_OBSIDIAN.defaultBlockState());
+        arena.removeBlock(c.above(3), false);
+        Player p = h.makeMockPlayer();
+        igual(h, SeloPortaoBlock.aviso(1, Arena.vencidos(p)).toString().contains("adormecido") && SeloPortaoBlock.aviso(2, Arena.vencidos(p)).toString().contains("trancado"), true, "so o primeiro selo responde a quem chega");
+        boolean preso = net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.level.BlockEvent.BreakEvent(arena, c, arena.getBlockState(c), p));
+        igual(h, preso, true, "ninguem quebra a arena");
+        preso = net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.level.BlockEvent.BreakEvent(h.getLevel(), h.absolutePos(BlockPos.ZERO), arena.getBlockState(c), p));
+        igual(h, preso, false, "fora dela, quebra normal");
+        h.succeed();
+    }
+
+    @GameTest(template = VAZIO, batch = "pedras")
+    public static void campeoesDeixamAPedra(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        for (ChampionType tipo : ChampionType.values()) {
+            var c = h.spawnWithNoFreeWill(ModEntities.CHAMPIONS.get(tipo).get(), new BlockPos(2, 2, 2));
+            var dados = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, c)
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, c.position())
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.DAMAGE_SOURCE, level.damageSources().generic())
+                    .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.ENTITY);
+            var itens = level.getServer().getLootData().getLootTable(c.getLootTable()).getRandomItems(dados);
+            var pedra = Portal.PEDRAS.get(c.warrior().race).get().asItem();
+            igual(h, itens.stream().filter(i -> i.is(pedra)).count(), 1L, "pedra runica de " + tipo);
+            igual(h, itens.stream().filter(Moldura::ehEmblema).count(), 1L, "emblema de " + tipo);
+            c.discard();
+        }
+        h.succeed();
     }
 
     private static void cidade(GameTestHelper h, String nome, Race raca, int k) {

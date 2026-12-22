@@ -168,7 +168,32 @@ public final class CapturasCliente {
             new Tela("nave_ponte", () -> servidor(p -> naCripta(p, 30, -1, 51, 0, 12, true))),
             new Tela("nave_comandante", () -> servidor(p -> naCripta(p, 30, -3, 60, 180, -2, true))),
             new Tela("nave_prisao", () -> servidor(p -> naCripta(p, 42, 3, 20, -50, 8, false))),
-            new Tela("nave_oficina", () -> servidor(p -> naCripta(p, 22, 3, 7, 60, 8, false))));
+            new Tela("nave_oficina", () -> servidor(p -> naCripta(p, 22, 3, 7, 60, 8, false))),
+            new Tela("livro_portal", () -> GuiaScreen.abrir(0, 4)),
+            new Tela("livro_arena", () -> GuiaScreen.abrir(0, 5)),
+            new Tela("portal_apagado", () -> {
+                Minecraft.getInstance().setScreen(null);
+                servidor(p -> portal(p, false));
+            }),
+            new Tela("portal_aceso", () -> servidor(p -> portal(p, true))),
+            new Tela("arena_0", () -> servidor(CapturasCliente::atravessar)),
+            new Tela("arena_1", () -> { }),
+            new Tela("arena_chegada", () -> { }),
+            new Tela("arena_alto", () -> servidor(p -> naArena(p, 44, 44, 46, 135, 38))),
+            new Tela("arena_norte", () -> servidor(p -> naArena(p, 0, 2, -4, 180, -4))),
+            new Tela("arena_p1", () -> servidor(p -> naArena(p, 0, 3, -19, 180, -8))),
+            new Tela("arena_p2", () -> servidor(p -> naArena(p, 18, 3, -6, 252, -8))),
+            new Tela("arena_p3", () -> servidor(p -> naArena(p, 11, 3, 15, 324, -8))),
+            new Tela("arena_p4", () -> servidor(p -> naArena(p, -11, 3, 15, 36, -8))),
+            new Tela("arena_p5", () -> servidor(p -> naArena(p, -18, 3, -6, 108, -8))),
+            new Tela("arena_volta", () -> servidor(p -> naArena(p, 1, 2, 17, 0, -2))),
+            new Tela("arena_baixo", () -> servidor(p -> naArena(p, 50, -14, -50, 45, -14))),
+            new Tela("volta_0", () -> servidor(p -> {
+                p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+                naArena(p, 1, 1, 24, 0, 0);
+            })),
+            new Tela("volta_1", () -> { }),
+            new Tela("volta_2", () -> { }));
 
     private static void naMao(net.minecraft.world.item.Item item) {
         Minecraft.getInstance().setScreen(null);
@@ -246,6 +271,39 @@ public final class CapturasCliente {
                 for (int y = de; y <= ate; y++) level.setBlock(p.set(x, y, z), y == ate ? chao : pedra, 2 | 16);
             }
         }
+    }
+
+    /** Moldura em um campo, de frente para o jogador. */
+    private static void portal(ServerPlayer p, boolean aceso) {
+        ServerLevel level = p.serverLevel();
+        if (!aceso) {
+            p.removeAllEffects();
+            p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+            level.setDayTime(12400);
+            origem = new BlockPos(p.blockPosition().getX() + 120, level.getMinBuildHeight() + 4, p.blockPosition().getZ());
+            level.getChunk(origem);
+            PovosGameTests.moldura(level, origem, net.minecraft.core.Direction.EAST);
+            p.teleportTo(level, origem.getX() + 2.0D, origem.getY() + 1.0D, origem.getZ() + 6.5D, 180.0F, 2.0F);
+        } else {
+            com.povosdomundo.portal.Moldura.acender(level, origem.east());
+        }
+    }
+
+    /** Encosta no portal de verdade: quem leva para a arena e o bloco. */
+    private static void atravessar(ServerPlayer p) {
+        p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        p.teleportTo(p.serverLevel(), origem.getX() + 2.0D, origem.getY() + 1.0D, origem.getZ() + 0.5D, 180.0F, 0.0F);
+    }
+
+    /** Camera em relacao ao centro da praca. */
+    private static void naArena(ServerPlayer p, int x, int y, int z, float giro, float inclinacao) {
+        if (p.level().dimension() != com.povosdomundo.portal.Arena.DIMENSAO) {
+            com.mojang.logging.LogUtils.getLogger().error("O jogador nao esta na arena");
+            return;
+        }
+        if (z != 24) p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+        BlockPos c = com.povosdomundo.portal.Arena.CENTRO;
+        p.teleportTo(p.serverLevel(), c.getX() + x + 0.5D, c.getY() + y, c.getZ() + z + 0.5D, giro, inclinacao);
     }
 
     /** Campo de neve com a nave caida, sem giro. */

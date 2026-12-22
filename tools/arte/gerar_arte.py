@@ -30,6 +30,7 @@ import cidades as CI                                      # noqa: E402
 import acampamento_orc as AO                              # noqa: E402
 import catacumbas_mortos as CM                            # noqa: E402
 import nave_exilados as NE                                # noqa: E402
+import portal_arena as PA                                 # noqa: E402
 import casas_elficas as CE                                # noqa: E402
 import blocos_previa as BP                                # noqa: E402
 import casas_racas as CR                                  # noqa: E402
@@ -222,6 +223,7 @@ def gerar():
     out['acampamento'] = AO.gerar(data)
     out['catacumbas'] = CM.gerar(data)
     out['nave'] = NE.gerar(data)
+    out['arena'] = PA.gerar()
     return out
 
 
@@ -264,6 +266,7 @@ def write_monstros(data_root):
         cid = 'campeao_' + race
         write_json(os.path.join(data_root, 'povosdomundo/loot_tables/entities', cid + '.json'), {"type": "minecraft:entity", "pools": [
             {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"povosdomundo:emblema_{race}"}]},
+            {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"povosdomundo:pedra_runica_{race}"}]},
             {"rolls": 1, "entries": [{"type": "minecraft:item", "name": bonus, "functions": [
                 {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 5}}]}]}]})
         TX.ENTIDADES[cid] = (pt, en, f'Chefe {dict(anao='da cidade anã', elfo='da cidade élfica', orc='do acampamento orc', morto='das catacumbas', exilado='da nave caída').get(race, 'da cidade ' + race)}. Derrote-o para obter o Emblema.')

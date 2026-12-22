@@ -10,6 +10,7 @@ import com.povosdomundo.cartas.cliente.CriaturaNaTela;
 import com.povosdomundo.guia.GuiaConteudo;
 import com.povosdomundo.guia.GuiaConteudo.Capitulo;
 import com.povosdomundo.guia.GuiaConteudo.Pagina;
+import com.povosdomundo.portal.Moldura;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -174,6 +175,11 @@ public class GuiaScreen extends Screen {
             if (folha == 0) ficha(g, p);
             ty = 100;
         }
+        boolean moldura = p.id().equals("portal");
+        if (moldura) {
+            if (folha == 0) moldura(g);
+            ty = 104;
+        }
         // a primeira folha de uma criatura tem menos espaco, por causa da ilustracao
         List<FormattedCharSequence> linhas = font.split(Component.translatable(p.texto()), (int) (LARG / LETRA));
         int primeira = (int) ((TEXTO_Y1 - ty) / (9 * LETRA)), demais = (int) ((TEXTO_Y1 - LISTA_Y + 1) / (9 * LETRA));
@@ -182,6 +188,20 @@ public class GuiaScreen extends Screen {
         int de = folha == 0 ? 0 : primeira + (folha - 1) * demais;
         int ate = Math.min(linhas.size(), de + (folha == 0 ? primeira : demais));
         escrever(g, linhas.subList(de, ate), DIR, folha == 0 ? ty : LISTA_Y - 1);
+    }
+
+    /** Desenho da montagem do portal, com os blocos de verdade. */
+    private void moldura(GuiGraphics g) {
+        final int lado = 13, x0 = x + DIR + (LARG - 4 * lado) / 2, y0 = y + 31;
+        g.fill(x0 - 6, y0 - 1, x0 + 4 * lado + 6, y0 + 5 * lado + 3, 0x24A06020);
+        g.fill(x0 + lado, y0 + lado, x0 + 3 * lado, y0 + 4 * lado, 0x70904AE0);
+        Moldura.DESENHO.forEach((lugar, bloco) -> {
+            g.pose().pushPose();
+            g.pose().translate(x0 + lugar.lado() * lado - 0.5F, y0 + (4 - lugar.altura()) * lado, 0);
+            g.pose().scale(0.95F, 0.95F, 1.0F);
+            g.renderItem(new ItemStack(bloco.get()), 0, 0);
+            g.pose().popPose();
+        });
     }
 
     /** Moldura da criatura e, ao lado, vida, ataque, defesa e carta. */

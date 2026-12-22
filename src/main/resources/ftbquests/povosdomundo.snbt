@@ -1078,6 +1078,122 @@
 				}
 			]
 		}
+		{
+			id: "50564D0000000092"
+			title: "A moldura completa"
+			x: 40.0d
+			y: 0.0d
+			icon: "povosdomundo:pedra_runica_exilado"
+			shape: "gear"
+			size: 2.0d
+			description: [
+				"Oito marcas, oito Pedras Rúnicas. Juntas, elas zumbem na mesma nota."
+				""
+				"O Livro dos Povos mostra a ordem dos blocos. Monte a moldura em pé e encoste nela um Emblema."
+			]
+			dependencies: [
+				"50564D0000000085"
+			]
+			tasks: [
+				{
+					id: "50564D0000000086"
+					type: "item"
+					item: "povosdomundo:pedra_runica_goblin"
+				}
+				{
+					id: "50564D0000000087"
+					type: "item"
+					item: "povosdomundo:pedra_runica_kobold"
+				}
+				{
+					id: "50564D0000000088"
+					type: "item"
+					item: "povosdomundo:pedra_runica_lizardfolk"
+				}
+				{
+					id: "50564D0000000089"
+					type: "item"
+					item: "povosdomundo:pedra_runica_anao"
+				}
+				{
+					id: "50564D000000008A"
+					type: "item"
+					item: "povosdomundo:pedra_runica_elfo"
+				}
+				{
+					id: "50564D000000008B"
+					type: "item"
+					item: "povosdomundo:pedra_runica_orc"
+				}
+				{
+					id: "50564D000000008C"
+					type: "item"
+					item: "povosdomundo:pedra_runica_morto"
+				}
+				{
+					id: "50564D000000008D"
+					type: "item"
+					item: "povosdomundo:pedra_runica_exilado"
+				}
+				{
+					id: "50564D000000008E"
+					type: "item"
+					item: "minecraft:netherite_block"
+				}
+				{
+					id: "50564D000000008F"
+					type: "item"
+					item: "minecraft:crying_obsidian"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000090"
+					type: "item"
+					item: "minecraft:golden_apple"
+					count: 8
+				}
+				{
+					id: "50564D0000000091"
+					type: "xp"
+					xp: 2000
+				}
+			]
+		}
+		{
+			id: "50564D0000000096"
+			title: "Do outro lado"
+			x: 42.0d
+			y: 0.0d
+			icon: "minecraft:ender_eye"
+			shape: "diamond"
+			size: 1.5d
+			description: [
+				"Atravesse. Cinco portões, cinco selos, e ninguém para receber você. Ainda."
+			]
+			dependencies: [
+				"50564D0000000092"
+			]
+			tasks: [
+				{
+					id: "50564D0000000093"
+					type: "dimension"
+					dimension: "povosdomundo:arena"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000094"
+					type: "item"
+					item: "minecraft:enchanted_golden_apple"
+				}
+				{
+					id: "50564D0000000095"
+					type: "xp"
+					xp: 1500
+				}
+			]
+		}
 	]
 	quest_links: []
 }

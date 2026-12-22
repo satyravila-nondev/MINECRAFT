@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "povosdomundo:pedra_runica_goblin",
+    "povosdomundo:pedra_runica_kobold",
+    "povosdomundo:pedra_runica_lizardfolk",
+    "povosdomundo:pedra_runica_anao",
+    "povosdomundo:pedra_runica_elfo",
+    "povosdomundo:pedra_runica_orc",
+    "povosdomundo:pedra_runica_morto",
+    "povosdomundo:pedra_runica_exilado"
+  ]
+}

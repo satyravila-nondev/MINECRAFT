@@ -59,9 +59,13 @@ PAGINAS = {
             '5 povos: Bênção dos Povos, com chance de aplicar um efeito a cada golpe\n\n'
             'As peças podem ser fabricadas ou caem dos guerreiros e Campeões. As que caem podem ter encaixes para cartas.'),
     'portal': ('O portal adormecido',
-               'As ruínas falam de uma moldura em pé, feita de blocos misturados, com a marca de cada povo.\n\n'
-               'O resto da página foi arrancado.\n\n'
-               'Guarde os Emblemas. Quando a moldura for decifrada, você vai precisar deles.'),
+               '§lMontagem§r\nEm pé, 10 blocos, sem os cantos. Cada Campeão deixa a Pedra Rúnica do seu povo. Embaixo vão um bloco de netherita e uma obsidiana chorona.\n\n'
+               '§lAcender§r\nUse qualquer Emblema na moldura pronta. Ele não é gasto. Se faltar algo, a mensagem diz quantos blocos estão no lugar.\n\n'
+               'A ordem é a do desenho. Vale também espelhada.'),
+    'arena': ('A arena',
+              'O portal leva a uma ilha no vazio, com cinco portões lacrados em volta de uma praça. Cada selo guarda alguém, e só se abre para quem venceu o anterior.\n\n'
+              'Os cinco ainda dormem. Conheça o terreno enquanto pode.\n\n'
+              'Nada se quebra nem se constrói ali. Quem cai da ilha volta ao centro, machucado. O portal ao sul leva de volta ao lugar de onde você veio.'),
 
     'goblin': (None, 'Pequenos, barulhentos e donos de um faro incrível para o lixo dos outros. Um goblin nunca joga nada fora: troca, remenda ou transforma em armadilha.\n\n'
                'Compram carne podre e vendem flechas e couro.'),
@@ -404,6 +408,12 @@ def missoes():
               [item(f'{MOD}carta_{ini}_comum', 2), item('minecraft:emerald', 16), xp(500)], [visita], f'{MOD}ovo_{ini}')
         cinco = quest(f'O Campeão dos {nome}', x + 2, 0, [sobre_chefe], [matar('campeao_' + povo, 1), item_tarefa(f'{MOD}emblema_{povo}')],
                       [item('minecraft:diamond', 8), xp(1200)], [visita], f'{MOD}emblema_{povo}', 'diamond', 1.5)
+    moldura = quest('A moldura completa', 40, 0, ['Oito marcas, oito Pedras Rúnicas. Juntas, elas zumbem na mesma nota.', '',
+                    'O Livro dos Povos mostra a ordem dos blocos. Monte a moldura em pé e encoste nela um Emblema.'],
+                    [item_tarefa(f'{MOD}pedra_runica_{p[0]}') for p in POVOS + DE_FORA] + [item_tarefa('minecraft:netherite_block'), item_tarefa('minecraft:crying_obsidian')],
+                    [item('minecraft:golden_apple', 8), xp(2000)], [cinco], f'{MOD}pedra_runica_exilado', 'gear', 2)
+    quest('Do outro lado', 42, 0, ['Atravesse. Cinco portões, cinco selos, e ninguém para receber você. Ainda.'],
+          [{'id': novo(), 'type': 'dimension', 'dimension': MOD + 'arena'}], [item('minecraft:enchanted_golden_apple'), xp(1500)], [moldura], 'minecraft:ender_eye', 'diamond', 1.5)
     capitulo = {'id': capitulo_id, 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Povos do Mundo', 'icon': MOD + 'emblema_elfo',
                 'subtitle': ['O Pacto Quebrado'], 'default_quest_shape': '', 'default_hide_dependency_lines': False, 'quests': quests, 'quest_links': []}
     p = os.path.join(RES, 'ftbquests/povosdomundo.snbt')

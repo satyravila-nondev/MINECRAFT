@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "marca=false,numero=1": {
+      "model": "povosdomundo:block/selo_portao_1"
+    },
+    "marca=true,numero=1": {
+      "model": "povosdomundo:block/selo_portao_1_marca"
+    },
+    "marca=false,numero=2": {
+      "model": "povosdomundo:block/selo_portao_2"
+    },
+    "marca=true,numero=2": {
+      "model": "povosdomundo:block/selo_portao_2_marca"
+    },
+    "marca=false,numero=3": {
+      "model": "povosdomundo:block/selo_portao_3"
+    },
+    "marca=true,numero=3": {
+      "model": "povosdomundo:block/selo_portao_3_marca"
+    },
+    "marca=false,numero=4": {
+      "model": "povosdomundo:block/selo_portao_4"
+    },
+    "marca=true,numero=4": {
+      "model": "povosdomundo:block/selo_portao_4_marca"
+    },
+    "marca=false,numero=5": {
+      "model": "povosdomundo:block/selo_portao_5"
+    },
+    "marca=true,numero=5": {
+      "model": "povosdomundo:block/selo_portao_5_marca"
+    }
+  }
+}

@@ -23,7 +23,10 @@ public class PovosDoMundo {
     public static final RegistryObject<CreativeModeTab> MAIN_TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.povosdomundo"))
             .icon(() -> new ItemStack(ModItems.EMBLEMA_ELFO.get()))
-            .displayItems((params, output) -> ModItems.ITEMS.getEntries().forEach(item -> output.accept(item.get())))
+            .displayItems((params, output) -> {
+                ModItems.ITEMS.getEntries().forEach(item -> output.accept(item.get()));
+                com.povosdomundo.portal.Portal.ITENS.getEntries().forEach(item -> output.accept(item.get()));
+            })
             .build());
 
     public PovosDoMundo() {
@@ -31,6 +34,7 @@ public class PovosDoMundo {
         ModItems.ITEMS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
         com.povosdomundo.cartas.Cartas.iniciar(modBus);
+        com.povosdomundo.portal.Portal.iniciar(modBus);
         TABS.register(modBus);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         // Eventos de jogo e de cliente sao registrados via @Mod.EventBusSubscriber

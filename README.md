@@ -1,6 +1,15 @@
-# Povos do Mundo – v0.13.0 (Forge 1.20.1)
+# Povos do Mundo – v0.14.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.14.0:
+- Pedras Rúnicas: cada um dos 8 Campeões passa a deixar a do seu povo, junto com o Emblema.
+- Portal dos Povos: moldura em pé de 10 blocos, sem os cantos (as 8 pedras, um bloco de netherita e uma obsidiana chorona).
+  Acende com qualquer Emblema, que não é gasto. De baixo para cima: goblin, lizardfolk e anão de um lado; kobold, orc e
+  morto-vivo do outro; elfo e exilado no topo. O desenho está no Livro dos Povos.
+- Arena, dimensão nova: ilha no vazio com 5 portões lacrados, um tema para cada boss que vem. Ninguém quebra nem constrói nela
+  (menos no criativo), e quem cai volta ao centro com 3 corações a menos. O portal ao sul leva de volta.
+- 2 páginas no Livro dos Povos e 2 missões novas (30 no total).
+
 Novidades da v0.13.0:
 - Exilados, o último povo antes do portal: Vindicante, Sentinela, Caçador, Curandeiro e o Campeão Comandante da Nave. São poucos,
   fortes e pacíficos. O Curandeiro ergue o cajado e cura os feridos do povo dele em volta.
@@ -125,5 +134,5 @@ Os valores de bônus e habilidades são ajustáveis em `config/povosdomundo-comm
 1. Instalar o JDK 17 (Temurin 17, em adoptium.net).
 2. Abrir esta pasta no IntelliJ IDEA e esperar o Gradle sincronizar.
 3. Testar: `gradlew runClient`
-4. Gerar o mod: `gradlew build`. O arquivo sai em `build/libs/povosdomundo-0.13.0.jar`.
+4. Gerar o mod: `gradlew build`. O arquivo sai em `build/libs/povosdomundo-0.14.0.jar`.
 5. Copiar o `.jar` para a pasta `mods` do modpack (Forge 1.20.1).
