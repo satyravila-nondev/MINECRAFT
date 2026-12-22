@@ -86,7 +86,8 @@ public final class GuiaConteudo {
             paginas.add(criatura("campeao_" + raca));
             livro.add(new Capitulo(raca, MOD + "emblema_" + raca, paginas));
         }
-        livro.add(new Capitulo("arena", MOD + "pedra_runica_exilado", List.of(texto("arena", MOD + "pedra_runica_exilado"), criatura("pudge"), criatura("axe"), criatura("mirana"), criatura("lone_druid"), criatura("lich"))));
+        livro.add(new Capitulo("arena", MOD + "pedra_runica_exilado", List.of(texto("arena", MOD + "pedra_runica_exilado"), criatura("pudge"), criatura("axe"), criatura("mirana"), criatura("lone_druid"), criatura("lich"),
+                new Pagina("jakiro", "minecraft:dragon_egg", "jakiro"))));
         String carta = MOD + Cartas.nome(TipoCarta.TROLL, NivelCarta.LENDARIA);
         livro.add(new Capitulo("cartas", carta, List.of(
                 texto("cartas", carta), texto("encaixes", MOD + "espada_elfica"), texto("bancada", MOD + "bancada_cartas"),

@@ -27,6 +27,7 @@ import mobs as MB                                         # noqa: E402
 import classes as CL
 import criaturas as CK
 import bosses as BO
+import jakiro as JK
 import cidades as CI                                      # noqa: E402
 import acampamento_orc as AO                              # noqa: E402
 import catacumbas_mortos as CM                            # noqa: E402
@@ -184,7 +185,7 @@ def gerar():
         warriors.append(mob)
     write_warriors(warriors)
     monstros = []
-    for fn in CK.CRIATURAS + CK.HUMANOIDES + BO.BOSSES:
+    for fn in CK.CRIATURAS + CK.HUMANOIDES + BO.BOSSES + [JK.jakiro]:
         mob = fn()
         mob.allocate()
         mob.texs = []
@@ -192,6 +193,8 @@ def gerar():
             img = mob.texture(v)
             save_png(img, os.path.join(ENTITY_TEX, f'{mob.name}_{v}.png'))
             mob.texs.append(img)
+        if fn is JK.jakiro:
+            save_png(mob.olhos(mob.texs[0]), os.path.join(ENTITY_TEX, 'jakiro_olhos.png'))
         monstros.append(mob)
     write_monstros(data_root=os.path.join(ROOT, 'src/main/resources/data'))
     out['monstros'] = monstros

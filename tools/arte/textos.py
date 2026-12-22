@@ -49,6 +49,7 @@ ITENS = {
 }
 SEM_OVO = {   # criaturas que so existem chamadas por outras
     'urso_espiritual': ('Urso Espiritual', 'Spirit Bear'),
+    'jakiro': ('Jakiro', 'Jakiro'),       # o Ender Dragon do jogo: este nome aparece na carta e no livro
 }
 ENTIDADES = {   # id -> (pt, en, descricao do ovo)
     'orc': ('Orc', 'Orc', 'Morador que faz trocas.'),

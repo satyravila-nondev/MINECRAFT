@@ -41,6 +41,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -452,6 +454,65 @@ public class PovosGameTests {
         com.povosdomundo.guia.GuiaEventos.entregar(p);
         com.povosdomundo.guia.GuiaEventos.entregar(p);
         igual(h, p.getInventory().countItem(ModItems.LIVRO_DOS_POVOS.get()), 1, "livros recebidos");
+        h.succeed();
+    }
+
+    /** O Ender Dragon vira o Jakiro sem perder nada do jogo: alterna o sopro, queima, gela e deixa a carta uma vez so. */
+    @GameTest(template = VAZIO)
+    public static void jakiroQueimaEGela(GameTestHelper h) throws Exception {
+        ServerLevel level = h.getLevel();
+        try (var in = PovosDoMundo.class.getResourceAsStream("/assets/minecraft/lang/pt_br.json")) {
+            var nomes = new com.google.gson.Gson().fromJson(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8), java.util.Map.class);
+            igual(h, nomes.get("entity.minecraft.ender_dragon"), "Jakiro", "nome do dragao");
+        }
+        BlockPos chao = h.absolutePos(new BlockPos(1, 2, 1));
+        var dragao = EntityType.ENDER_DRAGON.create(level);
+        dragao.moveTo(chao.getX() + 0.5D, chao.getY(), chao.getZ() + 0.5D);
+        Boolean[] sopros = new Boolean[3];
+        for (int i = 0; i < 3; i++) {
+            var nuvem = new net.minecraft.world.entity.AreaEffectCloud(level, dragao.getX(), dragao.getY(), dragao.getZ());
+            nuvem.setOwner(dragao);
+            nuvem.setDuration(1);
+            level.addFreshEntity(nuvem);
+            sopros[i] = com.povosdomundo.jakiro.Jakiro.gelo(nuvem);
+            igual(h, sopros[i] != null, true, "sopro com elemento");
+            igual(h, nuvem.getOwner() == dragao, true, "o frasco vazio ainda reconhece o sopro");
+            var porco = EntityType.PIG.create(level);
+            porco.moveTo(dragao.getX(), dragao.getY(), dragao.getZ());
+            igual(h, porco.hurt(level.damageSources().indirectMagic(nuvem, dragao), 1.0F), true, "o sopro fere");
+            igual(h, porco.isOnFire(), !sopros[i], "fogo queima");
+            igual(h, porco.getTicksFrozen() > 0, (boolean) sopros[i], "gelo congela");
+            nuvem.discard();
+        }
+        igual(h, sopros[0] != sopros[1].booleanValue() && sopros[0].equals(sopros[2]), true, "uma cabeca de cada vez");
+
+        var comum = new net.minecraft.world.entity.AreaEffectCloud(level, dragao.getX(), dragao.getY(), dragao.getZ());
+        comum.setDuration(1);
+        level.addFreshEntity(comum);
+        igual(h, com.povosdomundo.jakiro.Jakiro.gelo(comum) == null, true, "nuvem de pocao comum nao muda");
+        comum.discard();
+
+        double antes = dragao.head.getBoundingBox().getXsize();
+        com.povosdomundo.jakiro.Jakiro.alargarCabeca(dragao);
+        com.povosdomundo.jakiro.Jakiro.alargarCabeca(dragao);
+        igual(h, Math.abs(dragao.head.getBoundingBox().getXsize() - antes - 1.5D) < 0.01D, true, "a caixa cobre as duas cabecas e nao cresce sem parar");
+
+        // golpes com a carta: sempre um dos dois, nunca os dois
+        int fogo = 0, gelo = 0;
+        for (int i = 0; i < 40; i++) {
+            var porco = EntityType.PIG.create(level);
+            com.povosdomundo.jakiro.Jakiro.golpe(dragao, porco);
+            if (porco.isOnFire()) fogo++;
+            if (porco.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)) gelo++;
+        }
+        igual(h, fogo + gelo, 40, "todo golpe tem um elemento");
+        igual(h, fogo > 5 && gelo > 5, true, "os dois elementos aparecem: " + fogo + "/" + gelo);
+
+        dragao.dragonDeathTime = 199;
+        for (int i = 0; i < 2; i++) net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent(dragao));
+        var cartas = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, dragao.getBoundingBox().inflate(3.0D), i -> i.getItem().is(Cartas.item(TipoCarta.JAKIRO, NivelCarta.BOSS)));
+        igual(h, cartas.size(), 1, "uma carta por dragao");
+        cartas.forEach(net.minecraft.world.entity.Entity::discard);
         h.succeed();
     }
 

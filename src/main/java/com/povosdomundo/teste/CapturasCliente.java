@@ -209,6 +209,8 @@ public final class CapturasCliente {
             new Tela("livro_pudge", () -> GuiaScreen.abrir(9, 1)),
             new Tela("livro_lich", () -> GuiaScreen.abrir(9, 5)),
             new Tela("carta_lich", () -> CartaScreen.abrir(Cartas.item(TipoCarta.LICH, NivelCarta.BOSS))),
+            new Tela("livro_jakiro", () -> GuiaScreen.abrir(9, 6)),
+            new Tela("carta_jakiro", () -> CartaScreen.abrir(Cartas.item(TipoCarta.JAKIRO, NivelCarta.BOSS))),
             new Tela("livro_druida", () -> GuiaScreen.abrir(9, 4)),
             new Tela("carta_druida", () -> CartaScreen.abrir(Cartas.item(TipoCarta.LONE_DRUID, NivelCarta.BOSS))),
             new Tela("livro_mirana", () -> GuiaScreen.abrir(9, 3)),
@@ -387,7 +389,85 @@ public final class CapturasCliente {
                 naArena(p, 1, 1, 24, 0, 0);
             })),
             new Tela("volta_1", () -> { }),
-            new Tela("volta_2", () -> { }));
+            new Tela("volta_2", () -> { }),
+            new Tela("jakiro_fim", () -> servidor(p -> {
+                p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+                p.teleportTo(p.server.getLevel(net.minecraft.world.level.Level.END), 0.5D, 90.0D, 40.5D, 180.0F, 10.0F);
+            })),
+            new Tela("jakiro_chega", () -> { }),
+            new Tela("jakiro_voo_0", () -> servidor(p -> jakiro(p, 24, 6, 180))),
+            new Tela("jakiro_voo_1", () -> servidor(p -> jakiro(p, 24, 4, 140))),
+            new Tela("jakiro_voo_2", () -> servidor(p -> jakiro(p, 22, 2, 90))),
+            new Tela("jakiro_voo_3", () -> servidor(p -> jakiro(p, 24, 10, 20))),
+            new Tela("jakiro_bola_0", () -> servidor(CapturasCliente::bolasDoJakiro)),
+            new Tela("jakiro_bola_1", () -> { }),
+            new Tela("jakiro_pouso_0", () -> servidor(CapturasCliente::pousarJakiro)),
+            new Tela("jakiro_pouso_1", () -> { }),
+            new Tela("jakiro_pouso_2", () -> { }),
+            new Tela("jakiro_pouso_3", () -> { }),
+            new Tela("jakiro_pouso_4", () -> servidor(CapturasCliente::pousarJakiro)),
+            new Tela("jakiro_pouso_5", () -> { }),
+            new Tela("jakiro_pouso_6", () -> { }),
+            new Tela("jakiro_pouso_7", () -> { }),
+            new Tela("jakiro_morte_0", () -> servidor(p -> {
+                var d = dragao(p);
+                d.setHealth(0.0F);
+                d.dragonDeathTime = 110;
+            })),
+            new Tela("jakiro_morte_1", () -> { }),
+            new Tela("jakiro_morte_2", () -> { }),
+            new Tela("jakiro_morte_3", () -> { }),
+            new Tela("jakiro_carta", () -> servidor(p -> p.teleportTo(p.serverLevel(), 0.5D, p.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 9) + 1.0D, 12.5D, 180.0F, 20.0F))));
+
+    // ------------------------------------------------------------------ Jakiro
+    /** O dragao da luta de verdade do Fim; se ela ainda nao comecou, um solto no mesmo lugar. */
+    private static net.minecraft.world.entity.boss.enderdragon.EnderDragon dragao(ServerPlayer p) {
+        ServerLevel fim = p.serverLevel();
+        if (!fim.getDragons().isEmpty()) return fim.getDragons().get(0);
+        com.mojang.logging.LogUtils.getLogger().info("A luta do Fim ainda nao comecou: dragao solto");
+        var d = net.minecraft.world.entity.EntityType.ENDER_DRAGON.create(fim);
+        d.moveTo(0.5D, 92.0D, 0.5D, 0.0F, 0.0F);
+        fim.addFreshEntity(d);
+        return d;
+    }
+
+    /** A camera a esta distancia dele, girada em volta: 180 = de frente. */
+    private static void jakiro(ServerPlayer p, double longe, double acima, float lado) {
+        var d = dragao(p);
+        d.getPhaseManager().setPhase(net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase.HOVERING);
+        d.setHealth(d.getMaxHealth());
+        olhar(p, d, longe, acima, lado);
+    }
+
+    private static void olhar(ServerPlayer p, net.minecraft.world.entity.boss.enderdragon.EnderDragon d, double longe, double acima, float lado) {
+        double a = Math.toRadians(d.getYRot() + lado);
+        var de = new net.minecraft.world.phys.Vec3(d.getX() - Math.sin(a) * longe, d.getY() + 2.0D + acima, d.getZ() + Math.cos(a) * longe);
+        var rumo = d.position().add(0.0D, 2.0D, 0.0D).subtract(de);
+        p.teleportTo(p.serverLevel(), de.x, de.y, de.z, (float) Math.toDegrees(Math.atan2(-rumo.x, rumo.z)), (float) -Math.toDegrees(Math.atan2(rumo.y, rumo.horizontalDistance())));
+    }
+
+    /** Uma bola de cada elemento, voando devagar na frente da camera. */
+    private static void bolasDoJakiro(ServerPlayer p) {
+        ServerLevel fim = p.serverLevel();
+        var d = dragao(p);
+        p.teleportTo(fim, 0.5D, 80.0D, 30.5D, 180.0F, 10.0F);
+        for (int i = 0; i < 2; i++) {
+            var bola = new net.minecraft.world.entity.projectile.DragonFireball(fim, d, 0.0D, 0.0D, 0.0D);
+            bola.moveTo(-1.5D + i * 4.0D, 79.5D, 24.5D, 0.0F, 0.0F);
+            fim.addFreshEntity(bola);
+        }
+    }
+
+    /** No chao, soprando, com a camera de frente. */
+    private static void pousarJakiro(ServerPlayer p) {
+        ServerLevel fim = p.serverLevel();
+        var d = dragao(p);
+        double y = fim.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+        d.moveTo(0.5D, y, 0.5D, 180.0F, 0.0F);
+        d.getPhaseManager().setPhase(net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase.SITTING_FLAMING);
+        p.teleportTo(fim, 6.5D, y + 5.0D, 21.5D, 164.0F, 10.0F);
+    }
+
 
     // ------------------------------------------------------------------ bosses
     private static com.povosdomundo.entity.boss.BossDaArena boss;

@@ -15,6 +15,7 @@ from PIL import Image, ImageDraw
 import classes as CL
 import criaturas as CK
 import bosses as BO
+import jakiro as JK
 import cartas_fundo
 from arte_base import raycast, view
 
@@ -117,6 +118,8 @@ TEXTOS = {
         'carta.povosdomundo.efeito.mirana': 'De longe, 25% de atordoar',
         'carta.povosdomundo.efeito.lone_druid': '8% de chamar um urso',
         'carta.povosdomundo.efeito.lich': 'Golpes congelam em volta',
+        'carta.povosdomundo.efeito.jakiro': 'Cada golpe queima ou gela',
+        'tooltip.povosdomundo.ovo_jakiro': 'Duas cabeças, dois sopros. Uma queima o que a outra congela.',
         'carta.povosdomundo.como_encaixar': 'Segure a carta e clique com o botão direito na arma ou armadura',
         'carta.povosdomundo.como_fundir': 'Junte 5 iguais na Bancada de Cartas para subir de nível',
         'carta.povosdomundo.como_ver': 'Botão direito com a carta na mão: ver a carta',
@@ -185,6 +188,8 @@ TEXTOS = {
         'carta.povosdomundo.efeito.mirana': 'From afar, 25% to stun',
         'carta.povosdomundo.efeito.lone_druid': '8% to call a bear',
         'carta.povosdomundo.efeito.lich': 'Hits freeze all around',
+        'carta.povosdomundo.efeito.jakiro': 'Every hit burns or chills',
+        'tooltip.povosdomundo.ovo_jakiro': 'Two heads, two breaths. One burns what the other freezes.',
         'carta.povosdomundo.como_encaixar': 'Hold the card and right-click the weapon or armor',
         'carta.povosdomundo.como_fundir': 'Combine 5 of the same at the Card Bench to level up',
         'carta.povosdomundo.como_ver': 'Right-click with the card in hand to view it',
@@ -274,7 +279,7 @@ def cabeca(mob):
     mob.allocate()
     tex = mob.texture(0)
     cubos = mob.cubes
-    mob.cubes = [c for c in cubos if c.part in ('head', 'hat') and c.variant in (None, 0)]
+    mob.cubes = [c for c in cubos if c.part.startswith(('head', 'hat', 'cabeca_', 'mandibula_')) and c.variant in (None, 0)]
     els = mob.elements(0, 't')
     mob.cubes = cubos
     lo = np.min([e['f'] for e in els], 0); hi = np.max([e['t'] for e in els], 0)
@@ -407,7 +412,7 @@ def bancada():
 
 def gerar():
     mobs = {s.id: s.build for s in CL.WARRIORS}
-    mobs.update({fn.__name__: fn for fn in CK.CRIATURAS + CK.HUMANOIDES + BO.BOSSES})
+    mobs.update({fn.__name__: fn for fn in CK.CRIATURAS + CK.HUMANOIDES + BO.BOSSES + [JK.jakiro]})
     tex = os.path.join(ASSETS, 'textures/item/carta')
     os.makedirs(tex, exist_ok=True)
     molduras = {n: moldura(n) for n in MOLDURA}

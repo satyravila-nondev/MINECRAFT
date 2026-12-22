@@ -892,7 +892,61 @@ def lone_druid():
     return t.im
 
 
-BOSSES = {'pudge': pudge, 'axe': axe, 'mirana': mirana, 'lone_druid': lone_druid, 'lich': lich}
+def jakiro():
+    """A ilha principal do Fim partida ao meio: gelo na esquerda, fogo na direita, como as cabecas dele."""
+    t = Tela(ceu('0B0716', '1D1230', '3A2450'), 66)
+    t.camada(lambda d: [d.point((int(t.rnd.integers(0, CW)), int(t.rnd.integers(0, 120))), fill=(214, 196, 240, 255)) for _ in range(170)])
+    t.nevoa(60, 26, '5A3A86', .5)
+    t.brilho(30, 150, 96, '1E6FB8', .75); t.brilho(226, 150, 96, 'C8480E', .8)
+
+    def torre(d, x, l, topo, fogo):
+        claro, meio, escuro = ((120, 66, 58), (46, 26, 44), (22, 13, 28)) if fogo else ((88, 118, 170), (32, 34, 66), (17, 16, 36))
+        d.rectangle((x - l, topo, x + l, 152), fill=meio + (255,)); d.rectangle((x + (l // 3 if not fogo else -l), topo, x + (l if not fogo else -l // 3), 152), fill=escuro + (255,))
+        borda = x - l if not fogo else x + l
+        d.line((borda, topo, borda, 152), fill=claro + (255,), width=2); d.line((x - l, topo, x + l, topo), fill=claro + (255,))
+        for _ in range(l * 3):
+            a, y = int(t.rnd.integers(x - l + 1, x + l - 3)), int(t.rnd.integers(topo + 3, 148)); d.rectangle((a, y, a + 3, y + 1), fill=((58, 40, 82, 255), (14, 9, 22, 255))[a % 2])
+        for k in (-1, 1):
+            d.line((x + k * 6, topo, x + k * 6, topo - 15), fill=(96, 96, 112, 255))
+        d.line((x - 6, topo - 15, x + 6, topo - 15), fill=(140, 140, 158, 255))
+    t.camada(lambda d: (torre(d, 82, 8, 74, False), torre(d, 178, 8, 66, True)), 190)
+    t.nevoa(130, 22, '6A4A90', .45)
+    t.camada(lambda d: (torre(d, 30, 14, 40, False), torre(d, 228, 14, 50, True)))
+    for x, y in ((30, 33), (228, 43), (82, 67), (178, 59)):                # cristais
+        t.brilho(x, y, 15, 'FF8AF0', .8); t.camada(lambda d, x=x, y=y: gema(d, x, y, 4, rgb('FFB0F4')))
+    t.chao(140, 'DCD8A0', '6E6A48')
+    a = np.array(t.im).astype(float); yy, xx = np.mgrid[0:CH, 0:CW]
+    lado = np.clip((xx - CW / 2) / 90.0, -1, 1)[..., None] * np.clip((yy - 134) / 12.0, 0, 1)[..., None]
+    a[..., :3] = np.where(lado < 0, a[..., :3] * (1 + lado * .55) - rgb('9CD8F8') * lado * .55, a[..., :3] * (1 - lado * .62) + rgb('541C10') * lado * .62)
+    t.im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
+
+    def lados(d):
+        for x in (8, 20, 47, 60, 78, 96):                                     # estacas de gelo
+            y, h, l = int(t.rnd.integers(150, 168)), int(t.rnd.integers(14, 34)), int(t.rnd.integers(3, 6))
+            d.polygon([(x - l, y), (x + 1, y - h), (x + l, y)], fill=(112, 190, 236, 255)); d.polygon([(x - l, y), (x + 1, y - h), (x - 1, y)], fill=(218, 244, 255, 255))
+        for x0, y0 in ((150, 160), (196, 152), (216, 167)):                    # rachaduras de lava
+            x, y = x0, y0
+            for _ in range(6):
+                x1, y1 = x + int(t.rnd.integers(5, 12)), y + int(t.rnd.integers(-4, 5)); d.line((x, y, x1, y1), fill=(255, 118, 26, 255), width=3); d.line((x, y, x1, y1), fill=(255, 226, 120, 255)); x, y = x1, y1
+        for x in (164, 188, 209, 246):
+            y = int(t.rnd.integers(152, 168))
+            for r, cor in ((6, (226, 74, 20, 255)), (4, (255, 150, 34, 255)), (2, (255, 232, 140, 255))):
+                d.polygon([(x - r, y), (x - r * .7, y - r * 1.6), (x + r * .1, y - r * 3.2), (x + r * .8, y - r * 1.4), (x + r, y)], fill=cor)
+    t.camada(lados)
+    for x, y in ((156, 156), (206, 154), (238, 160)):
+        t.brilho(x, y, 20, 'E8641A', .5)
+    for x, y in ((14, 150), (56, 154)):
+        t.brilho(x, y, 20, '58B8F0', .45)
+
+    def soltos(d):
+        for _ in range(60):
+            x, y = int(t.rnd.integers(4, 118)), int(t.rnd.integers(20, 160)); d.point((x, y), fill=(226, 246, 255, 255))
+            x, y = int(t.rnd.integers(138, 252)), int(t.rnd.integers(20, 160)); d.rectangle((x, y, x + _ % 2, y), fill=((255, 170, 60, 255), (255, 224, 130, 255))[_ % 2])
+    t.camada(soltos)
+    return t.im
+
+
+BOSSES = {'pudge': pudge, 'axe': axe, 'mirana': mirana, 'lone_druid': lone_druid, 'lich': lich, 'jakiro': jakiro}
 CENARIOS = {'goblin': goblin, 'kobold': kobold, 'lizardfolk': lizardfolk, 'anao': anao, 'elfo': elfo, 'orc': orc, 'morto': morto, 'exilado': exilado}
 COR_POVO = {'goblin': '4E8A2E', 'kobold': 'C66B2C', 'lizardfolk': '2B8B79', 'anao': 'A23032', 'elfo': '5A3C9C', 'orc': '6E3A1E', 'morto': '2A6A6E', 'exilado': '3A4C9A'}
 

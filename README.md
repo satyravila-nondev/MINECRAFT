@@ -1,6 +1,13 @@
-# Povos do Mundo – v0.20.0 (Forge 1.20.1)
+# Povos do Mundo – v0.21.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.21.0:
+- O Ender Dragon agora é o Jakiro, o dragão de duas cabeças: metade fogo, metade gelo. Tudo o que o jogo faz com ele continua valendo
+  (cristais, voo, ovo, portal, conquistas, renascimento e frascos com o sopro). O nome na barra também muda.
+- Sopro: pousado, uma cabeça de cada vez. O fogo queima por 5 segundos; o gelo deixa lento e congela. Voando, as bolas são de magma ou
+  de gelo, e a nuvem no chão tem o mesmo elemento. As duas cabeças recebem o dano inteiro.
+- Carta do Jakiro (52 no total): cada golpe queima ou gela. Cai sempre, ao lado da fonte do Fim. Página nova no livro, no capítulo da arena.
+
 Novidades da v0.20.0:
 - Nome do lugar: ao chegar em uma cidade, o nome dela aparece no alto da tela, na cor do povo. São 10 nomes por povo, escolhidos pelo
   lugar em que a cidade nasceu: a mesma cidade tem sempre o mesmo nome, para todos. Vale também para mundos já criados e para a arena.

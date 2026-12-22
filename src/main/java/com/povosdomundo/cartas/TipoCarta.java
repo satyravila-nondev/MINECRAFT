@@ -58,7 +58,9 @@ public enum TipoCarta {
     AXE(null),
     MIRANA(null),
     LONE_DRUID(null),
-    LICH(null);
+    LICH(null),
+    /** O Ender Dragon do jogo; a carta sai em jakiro/Jakiro. */
+    JAKIRO(null);
 
     public final String id;
     @Nullable

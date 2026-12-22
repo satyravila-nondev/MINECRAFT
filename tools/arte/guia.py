@@ -178,6 +178,13 @@ PAGINAS = {
              '§lFúria§r\nCom metade da vida congela também o chão em volta dele, e a esfera ricocheteia mais.\n\n'
              'Deixa sempre a carta dele e 2 ou 3 Corações Gélidos, que forjam o Cajado do Inverno e a Foice da Geada.'),
 
+    'jakiro': (None, 'No Fim, onde o jogo guardava um dragão, moram dois no mesmo corpo. Uma cabeça nasceu do fogo e a outra do gelo, e as duas discordam de tudo, menos de você.\n\n'
+               'O caminho até ele é o de sempre: olhos do End, a fortaleza e o portal. Os cristais das torres o curam: quebre-os primeiro.\n\n'
+               '§lSopro§r\nPousado, sopra uma cabeça de cada vez. O fogo deixa você em chamas. O gelo prende os pés e congela. Saia da nuvem.\n\n'
+               '§lBolas§r\nVoando, cospe magma ou gelo. A nuvem que fica no chão tem o mesmo elemento da bola.\n\n'
+               '§lOnde bater§r\nQualquer uma das cabeças vale o dano inteiro. No corpo, vale um quarto.\n\n'
+               'Frascos vazios ainda recolhem o sopro. Deixa a experiência, o ovo e a passagem de sempre, e também a carta dele, ao lado da fonte.'),
+
     'cartas': ('Como conseguir',
                'Toda criatura dos povos pode deixar a sua carta ao ser derrotada. É raro, e quanto maior o nível, mais raro.\n\n'
                'Níveis: Comum, Média, Rara e Lendária.\n\nSegure a carta e clique com o botão direito para vê-la de perto.'),
@@ -199,7 +206,7 @@ PAGINAS = {
                        'Anão: fura parte da armadura\nElfo: 15% de chance de curar meio coração\nOrc: até +30% de dano ao perder vida\nMorto-vivo: cura 1 coração por inimigo derrotado\nExilado: -25% de dano recebido com pouca vida'),
     'cartas_boss': ('Cartas de Boss',
                     'Cada boss da arena deixa sempre a sua carta. Não podem ser fundidas e encaixam em armas.\n\n'
-                    'Pudge: 20% de chance de puxar o alvo e deixá-lo lento. Combina bem com arcos.\n\nAxe: derruba na hora quem está com menos de 15% da vida. Não vale para jogadores nem bosses.\n\nMirana: a mais de 15 blocos, 25% de chance de atordoar por 2 segundos. Não vale para bosses.\n\nLone Druid: 8% de chance por golpe de chamar um urso que luta com você por 15 segundos.\n\nLich: cada golpe deixa lentos o alvo e os monstros colados nele.'),
+                    'Pudge: 20% de chance de puxar o alvo e deixá-lo lento. Combina bem com arcos.\n\nAxe: derruba na hora quem está com menos de 15% da vida. Não vale para jogadores nem bosses.\n\nMirana: a mais de 15 blocos, 25% de chance de atordoar por 2 segundos. Não vale para bosses.\n\nLone Druid: 8% de chance por golpe de chamar um urso que luta com você por 15 segundos.\n\nLich: cada golpe deixa lentos o alvo e os monstros colados nele.\n\nJakiro: cada golpe queima por 4 segundos ou gela e deixa lento, metade das vezes cada um.'),
 }
 DESCRICAO = {
     'DANO': 'mais dano por golpe ou flecha', 'PERFURACAO': 'ignora parte da armadura', 'VELOCIDADE_ATAQUE': 'golpes mais rápidos, só corpo a corpo',
