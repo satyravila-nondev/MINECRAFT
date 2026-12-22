@@ -209,6 +209,12 @@ public final class CapturasCliente {
             new Tela("livro_pudge", () -> GuiaScreen.abrir(9, 1)),
             new Tela("livro_lich", () -> GuiaScreen.abrir(9, 5)),
             new Tela("carta_lich", () -> CartaScreen.abrir(Cartas.item(TipoCarta.LICH, NivelCarta.BOSS))),
+            new Tela("forja_vazia", () -> servidor(p -> abrirForja(p, null, 0))),
+            new Tela("forja_falta", () -> servidor(p -> abrirForja(p, lendaria(ModItems.ESPADA_ELFICA.get()), 1))),
+            new Tela("forja_pronta", () -> servidor(p -> abrirForja(p, com.povosdomundo.forja.Melhoria.comNivel(lendaria(ModItems.FOICE_GEADA.get()), 4), 2))),
+            new Tela("forja_peca", () -> servidor(p -> abrirForja(p, com.povosdomundo.forja.Melhoria.comNivel(lendaria(ModItems.PEITORAL_ANAO.get()), 2), 2))),
+            new Tela("forja_maximo", () -> servidor(p -> abrirForja(p, com.povosdomundo.forja.Melhoria.comNivel(lendaria(ModItems.ADAGA_SERRILHADA.get()), 5), 0))),
+            new Tela("livro_forja", () -> GuiaScreen.abrir(0, 5)),
             new Tela("livro_jakiro", () -> GuiaScreen.abrir(9, 6)),
             new Tela("carta_jakiro", () -> CartaScreen.abrir(Cartas.item(TipoCarta.JAKIRO, NivelCarta.BOSS))),
             new Tela("livro_druida", () -> GuiaScreen.abrir(9, 4)),
@@ -815,6 +821,23 @@ public final class CapturasCliente {
         Minecraft mc = Minecraft.getInstance();
         var id = mc.player.getUUID();
         mc.getSingleplayerServer().execute(() -> acao.accept(mc.getSingleplayerServer().getPlayerList().getPlayer(id)));
+    }
+
+    private static ItemStack lendaria(net.minecraft.world.item.Item item) {
+        return com.povosdomundo.cartas.Encaixes.comRaridade(new ItemStack(item), com.povosdomundo.cartas.RaridadeArma.LENDARIA);
+    }
+
+    /** materiais: 0 nenhum, 1 so parte do minerio, 2 tudo. O bloco fica ao lado do jogador, para aparecer nas outras fotos. */
+    private static void abrirForja(ServerPlayer p, @javax.annotation.Nullable ItemStack item, int materiais) {
+        BlockPos pos = p.blockPosition().offset(2, 0, 0);
+        p.level().setBlockAndUpdate(pos, com.povosdomundo.forja.Forja.BLOCO.get().defaultBlockState());
+        p.openMenu(com.povosdomundo.forja.Forja.BLOCO.get().defaultBlockState().getMenuProvider(p.level(), pos));
+        if (item == null || !(p.containerMenu instanceof com.povosdomundo.forja.ForjaMenu menu)) return;
+        menu.getSlot(0).set(item);
+        var n = menu.proximo();
+        if (n == null || materiais == 0) return;
+        menu.getSlot(1).set(new ItemStack(n.minerio(), materiais == 1 ? 3 : n.quantos()));
+        if (materiais == 2) menu.getSlot(2).set(new ItemStack(n.apoio(), n.quantosApoio()));
     }
 
     private static void abrirBancada(ServerPlayer p) {

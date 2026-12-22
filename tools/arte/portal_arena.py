@@ -454,7 +454,7 @@ def gerar(so_textos=False):
         gravar_json(A + f'models/block/{i}.json', cubo(i))
         gravar_json(A + f'models/item/{i}.json', {'parent': M + 'block/' + i})
         gravar_json(D + f'loot_tables/blocks/{i}.json', saque(i))
-    gravar_json('data/minecraft/tags/blocks/mineable/pickaxe.json', {'replace': False, 'values': [M + 'pedra_runica_' + p for p in POVOS]})
+    gravar_json('data/minecraft/tags/blocks/mineable/pickaxe.json', {'replace': False, 'values': [M + 'pedra_runica_' + p for p in POVOS] + [M + 'forja_povos']})
     variantes = {}
     for n in TEMAS:
         for m in (False, True):

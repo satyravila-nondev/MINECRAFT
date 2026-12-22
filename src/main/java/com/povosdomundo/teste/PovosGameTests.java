@@ -516,6 +516,84 @@ public class PovosGameTests {
         h.succeed();
     }
 
+    /** Do nivel 1 ao 5: custo exato, cartas guardadas, dano, armadura, flecha e escudo. */
+    @GameTest(template = VAZIO)
+    public static void forjaMelhoraAteCinco(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        igual(h, level.getRecipeManager().byKey(new net.minecraft.resources.ResourceLocation(PovosDoMundo.MOD_ID, "forja_povos")).isPresent(), true, "receita da forja");
+        Player p = h.makeMockPlayer();
+        var menu = new com.povosdomundo.forja.ForjaMenu(1, p.getInventory());
+        ItemStack adaga = lendaria(ModItems.ADAGA_SERRILHADA.get(), TipoCarta.LICH);
+        adaga.setDamageValue(7);
+        double antes = dano(adaga);
+        igual(h, antes, 5.0D, "dano da adaga sem melhoria");
+        double[] esperado = {5.5D, 6.0D, 6.75D, 7.5D};
+        menu.getSlot(0).set(adaga);
+        for (var n : com.povosdomundo.forja.Melhoria.NIVEIS) {
+            igual(h, menu.getSlot(3).hasItem(), false, "sem material nao sai nada");
+            igual(h, menu.getSlot(1).mayPlace(new ItemStack(net.minecraft.world.item.Items.DIRT)), false, "terra nao entra");
+            menu.getSlot(1).set(new ItemStack(n.minerio(), n.quantos()));
+            menu.getSlot(2).set(new ItemStack(n.apoio(), n.quantosApoio() - 1));
+            igual(h, menu.getSlot(3).hasItem(), false, "falta um para o nivel " + n.numero());
+            menu.getSlot(2).set(new ItemStack(n.apoio(), n.quantosApoio() + 3));
+            ItemStack pronto = menu.getSlot(3).getItem().copy();
+            igual(h, com.povosdomundo.forja.Melhoria.nivel(pronto), n.numero(), "nivel do resultado");
+            igual(h, Encaixes.cartas(pronto).size(), 1, "a carta fica");
+            igual(h, pronto.getDamageValue(), 7, "o desgaste continua igual");
+            igual(h, Math.abs(dano(pronto) - esperado[n.numero() - 2]) < 1.0E-4D, true, "dano no nivel " + n.numero() + ": " + dano(pronto));
+            menu.getSlot(3).onTake(p, pronto);
+            igual(h, menu.getSlot(0).hasItem(), false, "o item antigo some");
+            igual(h, menu.getSlot(1).getItem().getCount(), 0, "minerio gasto");
+            igual(h, menu.getSlot(2).getItem().getCount(), 3, "o troco fica");
+            menu.getSlot(2).set(ItemStack.EMPTY);
+            menu.getSlot(0).set(pronto);
+        }
+        igual(h, menu.proximo() == null, true, "cinco e o maximo");
+        menu.getSlot(0).set(ItemStack.EMPTY);
+
+        // com shift: o item e os materiais acham o proprio lugar e o resultado vai para a mochila
+        p.getInventory().clearContent();
+        p.getInventory().setItem(9, new ItemStack(ModItems.PEITORAL_ANAO.get()));
+        p.getInventory().setItem(10, new ItemStack(net.minecraft.world.item.Items.COAL, 5));
+        p.getInventory().setItem(11, new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 5));
+        for (int i = 0; i < 3; i++) menu.quickMoveStack(p, 4 + i);
+        igual(h, menu.getSlot(3).hasItem(), true, "peitoral pronto para subir");
+        menu.quickMoveStack(p, 3);
+        ItemStack peitoral = ItemStack.EMPTY;
+        for (int i = 0; i < 36; i++) if (p.getInventory().getItem(i).is(ModItems.PEITORAL_ANAO.get())) peitoral = p.getInventory().getItem(i);
+        igual(h, com.povosdomundo.forja.Melhoria.nivel(peitoral), 2, "peitoral melhorado na mochila");
+        igual(h, menu.getSlot(0).hasItem() || menu.getSlot(1).hasItem() || menu.getSlot(2).hasItem(), false, "nada sobrou na forja");
+        igual(h, armadura(peitoral) - armadura(new ItemStack(ModItems.PEITORAL_ANAO.get())), 0.5D, "armadura a mais");
+
+        ItemStack escudo = new ItemStack(ModItems.ESCUDO_GOBLIN.get());
+        int durava = escudo.getMaxDamage();
+        igual(h, com.povosdomundo.forja.Melhoria.comNivel(escudo, 5).getMaxDamage(), durava * 2, "escudo no nivel 5");
+
+        var atirador = EntityType.ZOMBIE.create(level);
+        atirador.setItemSlot(EquipmentSlot.MAINHAND, com.povosdomundo.forja.Melhoria.comNivel(new ItemStack(ModItems.ARCO_ORC.get()), 5));
+        BlockPos alto = h.absolutePos(new BlockPos(1, 3, 1));
+        var flecha = new net.minecraft.world.entity.projectile.Arrow(level, alto.getX() + 0.5D, alto.getY(), alto.getZ() + 0.5D);
+        flecha.setOwner(atirador);
+        double base = flecha.getBaseDamage();
+        level.addFreshEntity(flecha);
+        igual(h, Math.abs(flecha.getBaseDamage() - base * 1.5D) < 1.0E-6D, true, "flecha do arco no nivel 5: " + flecha.getBaseDamage());
+        flecha.discard();
+        h.succeed();
+    }
+
+    /** O numero que a arma mostra: o dano dela mais o 1 da mao vazia. */
+    private static double dano(ItemStack arma) {
+        return 1.0D + soma(arma, EquipmentSlot.MAINHAND, net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+    }
+
+    private static double armadura(ItemStack peca) {
+        return soma(peca, EquipmentSlot.CHEST, net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+    }
+
+    private static double soma(ItemStack item, EquipmentSlot onde, net.minecraft.world.entity.ai.attributes.Attribute atributo) {
+        return item.getAttributeModifiers(onde).get(atributo).stream().mapToDouble(net.minecraft.world.entity.ai.attributes.AttributeModifier::getAmount).sum();
+    }
+
     /** Modelo 3D que herda de item/generated e ignorado pelo jogo, e o item fica invisivel. */
     @GameTest(template = VAZIO)
     public static void modelosVisiveis(GameTestHelper h) throws Exception {

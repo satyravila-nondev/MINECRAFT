@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "povosdomundo:block/forja_povos_topo",
+    "bottom": "minecraft:block/deepslate_bricks",
+    "side": "povosdomundo:block/forja_povos_lado"
+  }
+}

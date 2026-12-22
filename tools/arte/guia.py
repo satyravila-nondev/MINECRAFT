@@ -64,6 +64,14 @@ PAGINAS = {
                '§lMontagem§r\nEm pé, 10 blocos, sem os cantos. Cada Campeão deixa a Pedra Rúnica do seu povo. Embaixo vão um bloco de netherita e uma obsidiana chorona.\n\n'
                '§lAcender§r\nUse qualquer Emblema na moldura pronta. Ele não é gasto. Se faltar algo, a mensagem diz quantos blocos estão no lugar.\n\n'
                'A ordem é a do desenho. Vale também espelhada.'),
+    'forja': ('Forja dos Povos',
+              'Receita: 3 ferros em cima; cobre, bigorna e cobre no meio; 3 ardósias profundas embaixo.\n\n'
+              'Coloque uma arma, armadura ou escudo dos povos e os minérios que ela pede. A melhoria nunca falha, e o item guarda as cartas e os encantamentos.\n\n'
+              '§lNível 2§r\n5 ferros e 5 carvões\n+10% de dano ou +0,5 de armadura\n\n'
+              '§lNível 3§r\n5 ouros e 10 redstones\n+20% ou +1\n\n'
+              '§lNível 4§r\n5 diamantes e 10 lápis-lazúlis\n+35% ou +1,5\n\n'
+              '§lNível 5§r\n1 netherita e 5 diamantes\n+50% ou +2\n\n'
+              'Nos arcos, o dano vai para as flechas. O escudo ganha durabilidade: 25% por nível.'),
     'arena': ('A arena',
               'O portal leva a uma ilha no vazio, com cinco portões lacrados em volta de uma praça. Cada selo guarda alguém, e só responde a quem venceu o anterior.\n\n'
               '§lAcordar um boss§r\nEncoste um Emblema no selo. Ele não é gasto, e você pode lutar de novo quando quiser. Só um boss fica de pé por vez.\n\n'
@@ -483,6 +491,9 @@ def missoes():
                  [item('minecraft:nether_star'), item('minecraft:netherite_ingot', 4), xp(6000)], [druida], MOD + 'coracao_gelido', 'gear', 2)
     quest('O inverno agora é seu', 52, 2, ['Os cinco selos se renderam e o pacto não tem mais dono. Leve um pouco do frio para casa.'],
           [item_tarefa(MOD + 'cajado_inverno')], [item(MOD + 'coracao_gelido', 3), xp(2000)], [lich], MOD + 'cajado_inverno')
+    quest('A Forja dos Povos', 0, -4, ['Ferro, ouro, diamante, netherita. Cada povo guardou um segredo de forja, e juntos eles cabem em um bloco só.', '',
+          'Leve uma arma ou peça dos povos e os minérios que ela pedir. São cinco níveis.'], [item_tarefa(MOD + 'forja_povos')],
+          [item('minecraft:iron_ingot', 5), item('minecraft:coal', 5), xp(100)], [inicio], MOD + 'forja_povos')
     capitulo = {'id': capitulo_id, 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Povos do Mundo', 'icon': MOD + 'emblema_elfo',
                 'subtitle': ['O Pacto Quebrado'], 'default_quest_shape': '', 'default_hide_dependency_lines': False, 'quests': quests, 'quest_links': []}
     p = os.path.join(RES, 'ftbquests/povosdomundo.snbt')

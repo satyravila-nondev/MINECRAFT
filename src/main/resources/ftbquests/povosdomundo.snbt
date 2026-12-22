@@ -1579,6 +1579,47 @@
 				}
 			]
 		}
+		{
+			id: "50564D00000000C9"
+			title: "A Forja dos Povos"
+			x: 0.0d
+			y: -4.0d
+			icon: "povosdomundo:forja_povos"
+			description: [
+				"Ferro, ouro, diamante, netherita. Cada povo guardou um segredo de forja, e juntos eles cabem em um bloco só."
+				""
+				"Leve uma arma ou peça dos povos e os minérios que ela pedir. São cinco níveis."
+			]
+			dependencies: [
+				"50564D0000000004"
+			]
+			tasks: [
+				{
+					id: "50564D00000000C5"
+					type: "item"
+					item: "povosdomundo:forja_povos"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D00000000C6"
+					type: "item"
+					item: "minecraft:iron_ingot"
+					count: 5
+				}
+				{
+					id: "50564D00000000C7"
+					type: "item"
+					item: "minecraft:coal"
+					count: 5
+				}
+				{
+					id: "50564D00000000C8"
+					type: "xp"
+					xp: 100
+				}
+			]
+		}
 	]
 	quest_links: []
 }

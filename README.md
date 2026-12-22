@@ -1,6 +1,14 @@
-# Povos do Mundo – v0.21.0 (Forge 1.20.1)
+# Povos do Mundo – v0.22.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.22.0:
+- Forja dos Povos: bloco novo que melhora armas, armaduras e o escudo do mod até o nível 5, com minérios. Receita: 3 ferros; cobre, bigorna,
+  cobre; 3 ardósias profundas. A melhoria nunca falha e guarda cartas, encantamentos e raridade. A descrição do item mostra as estrelas.
+- Custos: nível 2 = 5 ferros + 5 carvões; 3 = 5 ouros + 10 redstones; 4 = 5 diamantes + 10 lápis-lazúlis; 5 = 1 netherita + 5 diamantes.
+- Efeito total: armas +10%, +20%, +35% e +50% de dano (nos arcos, na flecha; vale também para o gancho e a esfera de gelo lançados);
+  armaduras +0,5, +1, +1,5 e +2; escudo +25%, +50%, +75% e +100% de durabilidade. Números em `forja/Melhoria.java`.
+- Página nova no livro e uma missão nova no FTB Quests.
+
 Novidades da v0.21.0:
 - O Ender Dragon agora é o Jakiro, o dragão de duas cabeças: metade fogo, metade gelo. Tudo o que o jogo faz com ele continua valendo
   (cristais, voo, ovo, portal, conquistas, renascimento e frascos com o sopro). O nome na barra também muda.

@@ -25,6 +25,7 @@ public class PovosDoMundo {
             .icon(() -> new ItemStack(ModItems.EMBLEMA_ELFO.get()))
             .displayItems((params, output) -> {
                 ModItems.ITEMS.getEntries().forEach(item -> output.accept(item.get()));
+                com.povosdomundo.forja.Forja.ITENS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.portal.Portal.ITENS.getEntries().forEach(item -> output.accept(item.get()));
             })
             .build());
@@ -34,6 +35,7 @@ public class PovosDoMundo {
         ModItems.ITEMS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
         com.povosdomundo.cartas.Cartas.iniciar(modBus);
+        com.povosdomundo.forja.Forja.iniciar(modBus);
         com.povosdomundo.portal.Portal.iniciar(modBus);
         com.povosdomundo.lugares.Chegada.iniciar();
         TABS.register(modBus);

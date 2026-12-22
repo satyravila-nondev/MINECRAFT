@@ -35,7 +35,7 @@ public class CajadoInvernoItem extends SwordItem {
             LivingEntity alvo = naMira(mundo, jogador);
             if (alvo == null) return InteractionResultHolder.fail(cajado);      // sem inimigo na mira, nao gasta a espera
             Vec3 olhar = jogador.getLookAngle();
-            EsferaGelo.perseguir(jogador, jogador.getEyePosition().add(olhar.scale(1.0D)), alvo, RICOCHETES, DANO, 0.8D);
+            EsferaGelo.perseguir(jogador, jogador.getEyePosition().add(olhar.scale(1.0D)), alvo, RICOCHETES, (float) (DANO * com.povosdomundo.forja.Melhoria.fatorDeDano(cajado)), 0.8D);
             mundo.playSound(null, jogador.getX(), jogador.getY(), jogador.getZ(), SoundEvents.SNOW_GOLEM_SHOOT, SoundSource.PLAYERS, 1.2F, 0.6F);
             cajado.hurtAndBreak(2, jogador, p -> p.broadcastBreakEvent(mao));
             jogador.awardStat(Stats.ITEM_USED.get(this));
