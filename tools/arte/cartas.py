@@ -113,7 +113,7 @@ TEXTOS = {
         'carta.povosdomundo.efeito.campeao_morto': 'Cada vitória cura 1 coração',
         'carta.povosdomundo.efeito.campeao_exilado': 'Com pouca vida, -25% de dano',
         'carta.povosdomundo.efeito.pudge': '20% de chance de puxar o alvo',
-        'carta.povosdomundo.efeito.axe': 'Executa quem está com menos de 15% da vida',
+        'carta.povosdomundo.efeito.axe': 'Executa abaixo de 15% da vida',
         'carta.povosdomundo.como_encaixar': 'Segure a carta e clique com o botão direito na arma ou armadura',
         'carta.povosdomundo.como_fundir': 'Junte 5 iguais na Bancada de Cartas para subir de nível',
         'carta.povosdomundo.como_ver': 'Botão direito com a carta na mão: ver a carta',

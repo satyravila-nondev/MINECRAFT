@@ -316,7 +316,7 @@ public final class CapturasCliente {
         ServerLevel level = p.serverLevel();
         BlockPos c = com.povosdomundo.portal.Arena.CENTRO;
         if (rival == null) {
-            if (boss instanceof com.povosdomundo.entity.boss.Axe) naArena(p, 5, 5, 11, 165, 18);
+            if (boss instanceof com.povosdomundo.entity.boss.Axe) naArena(p, 10, 3, 7, 148, 10);
             else naArena(p, 10, 5, -2, 132, 16);
             rival = ModEntities.WARRIORS.get(com.povosdomundo.entity.WarriorType.ORC_BERSERKER).get().create(level);
             rival.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000.0D);

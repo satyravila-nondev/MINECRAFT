@@ -394,7 +394,7 @@
   "entity.povosdomundo.axe": "Axe",
   "item.povosdomundo.ovo_axe": "Ovo Gerador de Axe",
   "tooltip.povosdomundo.ovo_axe": "O guerreiro do segundo portão. Quanto mais apanha, mais gira.",
-  "carta.povosdomundo.efeito.axe": "Executa quem está com menos de 15% da vida",
+  "carta.povosdomundo.efeito.axe": "Executa abaixo de 15% da vida",
   "guia.povosdomundo.indice": "Índice",
   "guia.povosdomundo.vida": "Vida %s",
   "guia.povosdomundo.ataque": "Ataque %s",
