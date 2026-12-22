@@ -469,6 +469,8 @@ if __name__ == '__main__':
     args = ap.parse_args()
     result = gerar()
     write_lang_extra()
+    import cartas
+    cartas.gerar()
     if args.previa:
         previa(result, args.previa)
     print('arte gerada em', ASSETS)

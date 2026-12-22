@@ -52,6 +52,11 @@ public class RaceChampion extends RaceWarrior {
                 .add(Attributes.FOLLOW_RANGE, 32.0D);
     }
 
+    @Override
+    protected boolean isChampion() {
+        return true;
+    }
+
     public ChampionType champion() {
         return champion;
     }

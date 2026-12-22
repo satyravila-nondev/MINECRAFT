@@ -1,6 +1,16 @@
-# Povos do Mundo – v0.6.0 (Forge 1.20.1)
+# Povos do Mundo – v0.7.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.7.0 (cartas):
+- Cada monstro e guerreiro tem sua carta (dano, armadura ou velocidade), em 4 níveis. 5 iguais na bancada viram 1 do nível seguinte.
+- Campeões têm carta própria, com efeito único.
+- Armas têm raridade: comum (0 encaixes), rara (1), épica (2) e lendária (3). Fabricada sai comum; guerreiros e Campeões carregam as melhores.
+- Encaixar: segure a carta no inventário e clique com o botão direito na arma. Retirar a última: arma + tesoura na bancada.
+- Cartas do mesmo atributo não somam na mesma arma; uma de nível maior troca de lugar com a antiga.
+- Chances em `config/povosdomundo-cartas.toml`. Código isolado em `com.povosdomundo.cartas`; arte em `tools/arte/cartas.py`.
+- Armas que aceitam cartas: tag `data/povosdomundo/tags/items/armas_com_encaixe.json`.
+- Testes automáticos no GitHub: `gradlew runGameTestServer`.
+
 Novidades da v0.6.0:
 - Cidades refeitas sem grade: contorno irregular, lotes de tamanhos diferentes, caminhos curvos com calçamento claro e meio-fio,
   praça fora do centro, riacho com pontes (elfos e lizardfolk), hortas, currais, poços, bancos e árvores.
@@ -61,5 +71,5 @@ Os valores de bônus e habilidades são ajustáveis em `config/povosdomundo-comm
 1. Instalar o JDK 17 (Temurin 17, em adoptium.net).
 2. Abrir esta pasta no IntelliJ IDEA e esperar o Gradle sincronizar.
 3. Testar: `gradlew runClient`
-4. Gerar o mod: `gradlew build`. O arquivo sai em `build/libs/povosdomundo-0.6.0.jar`.
+4. Gerar o mod: `gradlew build`. O arquivo sai em `build/libs/povosdomundo-0.7.0.jar`.
 5. Copiar o `.jar` para a pasta `mods` do modpack (Forge 1.20.1).

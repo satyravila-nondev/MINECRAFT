@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "povosdomundo_cartas",
+  "ingredients": [
+    {
+      "item": "povosdomundo:carta_aranha_cristal_comum"
+    },
+    {
+      "item": "povosdomundo:carta_aranha_cristal_comum"
+    },
+    {
+      "item": "povosdomundo:carta_aranha_cristal_comum"
+    },
+    {
+      "item": "povosdomundo:carta_aranha_cristal_comum"
+    },
+    {
+      "item": "povosdomundo:carta_aranha_cristal_comum"
+    }
+  ],
+  "result": {
+    "item": "povosdomundo:carta_aranha_cristal_media"
+  }
+}

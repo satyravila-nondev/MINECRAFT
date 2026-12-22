@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "povosdomundo:item/carta/moldura_rara",
+    "layer1": "povosdomundo:item/carta/retrato_elfo_guardiao"
+  }
+}

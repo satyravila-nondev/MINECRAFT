@@ -30,6 +30,7 @@ public class PovosDoMundo {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ModItems.ITEMS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
+        com.povosdomundo.cartas.Cartas.iniciar(modBus);
         TABS.register(modBus);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         // Eventos de jogo e de cliente sao registrados via @Mod.EventBusSubscriber

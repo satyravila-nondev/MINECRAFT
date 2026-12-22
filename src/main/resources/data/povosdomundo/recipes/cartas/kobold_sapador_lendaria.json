@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "povosdomundo_cartas",
+  "ingredients": [
+    {
+      "item": "povosdomundo:carta_kobold_sapador_rara"
+    },
+    {
+      "item": "povosdomundo:carta_kobold_sapador_rara"
+    },
+    {
+      "item": "povosdomundo:carta_kobold_sapador_rara"
+    },
+    {
+      "item": "povosdomundo:carta_kobold_sapador_rara"
+    },
+    {
+      "item": "povosdomundo:carta_kobold_sapador_rara"
+    }
+  ],
+  "result": {
+    "item": "povosdomundo:carta_kobold_sapador_lendaria"
+  }
+}

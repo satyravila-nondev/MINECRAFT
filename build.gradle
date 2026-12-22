@@ -35,6 +35,10 @@ minecraft {
         server {
             args '--nogui'
         }
+        // testes automaticos (src/main/java/com/povosdomundo/teste)
+        gameTestServer {
+            property 'forge.enabledGameTestNamespaces', mod_id
+        }
     }
 }
 

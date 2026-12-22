@@ -61,6 +61,7 @@ public final class ClientSetup {
         @SubscribeEvent
         public static void onTooltip(ItemTooltipEvent event) {
             ResourceLocation id = ForgeRegistries.ITEMS.getKey(event.getItemStack().getItem());
+            if (event.getItemStack().getItem() instanceof com.povosdomundo.cartas.CartaItem) return;   // descricao propria
             if (id == null || !PovosDoMundo.MOD_ID.equals(id.getNamespace())) return;
             event.getToolTip().add(1, Component.translatable("tooltip." + PovosDoMundo.MOD_ID + "." + id.getPath())
                     .withStyle(ChatFormatting.GRAY));

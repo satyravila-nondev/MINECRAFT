@@ -1,6 +1,8 @@
 package com.povosdomundo.entity;
 
 import com.povosdomundo.Config;
+import com.povosdomundo.cartas.Encaixes;
+import com.povosdomundo.cartas.RaridadeArma;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -120,12 +122,18 @@ public class RaceWarrior extends PathfinderMob implements RangedAttackMob {
         return result;
     }
 
+    /** Campeoes carregam armas de raridade maior. */
+    protected boolean isChampion() {
+        return false;
+    }
+
     protected void equipWeapon() {
         if (!this.getMainHandItem().isEmpty() || weaponId().isEmpty()) return;
         Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(weaponId()));
         if (item != null && item != Items.AIR) {
-            this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(item));
-            this.setDropChance(EquipmentSlot.MAINHAND, 0.085F);
+            ItemStack arma = Encaixes.comRaridade(new ItemStack(item), RaridadeArma.sortear(this.random, isChampion()));
+            this.setItemSlot(EquipmentSlot.MAINHAND, arma);
+            this.setDropChance(EquipmentSlot.MAINHAND, isChampion() ? 2.0F : 0.085F);   // Campeao sempre deixa a arma, inteira
         }
     }
 

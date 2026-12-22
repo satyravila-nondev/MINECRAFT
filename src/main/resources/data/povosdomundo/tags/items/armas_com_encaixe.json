@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "values": [
+    "povosdomundo:adaga_elfica",
+    "povosdomundo:adaga_goblin",
+    "povosdomundo:adaga_kobold",
+    "povosdomundo:adaga_serrilhada",
+    "povosdomundo:arco_elfo",
+    "povosdomundo:arco_goblin",
+    "povosdomundo:besta_ana",
+    "povosdomundo:cajado_cristal",
+    "povosdomundo:cajado_mago",
+    "povosdomundo:cajado_osso",
+    "povosdomundo:cajado_totem",
+    "povosdomundo:clava_sucata",
+    "povosdomundo:espada_elfica",
+    "povosdomundo:lanca_cobre",
+    "povosdomundo:lanca_lizardfolk",
+    "povosdomundo:maca_casco",
+    "povosdomundo:machado_anao",
+    "povosdomundo:martelo_forja",
+    "povosdomundo:martelo_guerra",
+    "povosdomundo:martelo_kobold",
+    "povosdomundo:zarabatana"
+  ]
+}
