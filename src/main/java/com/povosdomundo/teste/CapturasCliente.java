@@ -217,15 +217,15 @@ public final class CapturasCliente {
             new Tela("pudge_luta_5", () -> servidor(CapturasCliente::rival)),
             new Tela("pudge_luta_6", () -> servidor(CapturasCliente::rival)),
             new Tela("pudge_furia_0", () -> servidor(p -> {
-                pudge.setHealth(200.0F);
+                CapturasCliente.pudge.setHealth(200.0F);
                 rival(p);
             })),
             new Tela("pudge_furia_1", () -> servidor(CapturasCliente::rival)),
             new Tela("pudge_furia_2", () -> servidor(CapturasCliente::rival)),
             new Tela("pudge_vencido", () -> servidor(p -> {
                 p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
-                pudge.invulnerableTime = 0;
-                pudge.hurt(p.damageSources().playerAttack(p), 100000.0F);
+                CapturasCliente.pudge.invulnerableTime = 0;
+                CapturasCliente.pudge.hurt(p.damageSources().playerAttack(p), 100000.0F);
             })),
             new Tela("pudge_premios", () -> { }),
             new Tela("gancho_na_mao", () -> servidor(CapturasCliente::lancarGancho)),
