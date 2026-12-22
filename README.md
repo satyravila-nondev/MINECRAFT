@@ -1,6 +1,14 @@
-# Povos do Mundo – v0.23.0 (Forge 1.20.1)
+# Povos do Mundo – v0.24.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.24.0:
+- Montarias de terra: lobo gigante (taiga e floresta escura), cervo real (florestas claras e prados), corcel ossudo (catacumbas) e o javali de guerra, que agora também pode ser domado.
+- Doma com a comida favorita, usa a sela do jogo e abre a bagagem com o jogador agachado. A sela ganhou receita: 5 couros, 1 linha e 2 cobres.
+- Tecla de pulo: arrancada do lobo, investida do javali, salto alto do cervo. O corcel anda no fundo da água.
+- Filhotes herdam a cor de um dos pais e ficam perto da média deles em vida, velocidade e pulo, com chance de sair melhores. O corcel não procria.
+- Jakiro entrou na história: missão opcional entre os Campeões e o portal. Vencido, ele conta onde estão os outros deuses.
+- Capítulo novo no livro e três missões novas.
+
 Novidades da v0.23.0:
 - O último inimigo: o Invoker, chamado no Overworld. 1.000 de vida (aguenta como 1.200), três orbes (Quas, Wex e Exort) e dez magias. A combinação das orbes avisa o que vem.
 - Três fases: magias de uma cor só; com 60% da vida, as dez, e o Tornado puxa o Meteoro; com 25%, duas seguidas.

@@ -1905,6 +1905,51 @@
 				}
 			]
 		}
+		{
+			id: "50564D00000000F5"
+			title: "O deus exilado"
+			x: 40.0d
+			y: -2.0d
+			icon: "minecraft:dragon_egg"
+			shape: "diamond"
+			size: 1.5d
+			description: [
+				"Dizem que um dos deuses não atravessou com os outros. Caiu no End, e as duas cabeças dele discutem até hoje."
+				""
+				"Vença o Jakiro e escute o que ele tem a dizer. Dá para abrir o portal sem ele, mas você vai saber menos."
+			]
+			dependencies: [
+				"50564D0000000085"
+			]
+			tasks: [
+				{
+					id: "50564D00000000F1"
+					type: "advancement"
+					advancement: "minecraft:end/kill_dragon"
+					criterion: ""
+				}
+			]
+			rewards: [
+				{
+					id: "50564D00000000F2"
+					type: "item"
+					item: "minecraft:diamond"
+					count: 8
+				}
+				{
+					id: "50564D00000000F3"
+					type: "item"
+					item: "minecraft:golden_apple"
+					count: 4
+				}
+				{
+					id: "50564D00000000F4"
+					type: "xp"
+					xp: 2000
+				}
+			]
+			optional: true
+		}
 	]
 	quest_links: []
 }

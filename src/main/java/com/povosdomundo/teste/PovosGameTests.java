@@ -518,6 +518,14 @@ public class PovosGameTests {
         var cartas = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, dragao.getBoundingBox().inflate(3.0D), i -> i.getItem().is(Cartas.item(TipoCarta.JAKIRO, NivelCarta.BOSS)));
         igual(h, cartas.size(), 1, "uma carta por dragao");
         cartas.forEach(net.minecraft.world.entity.Entity::discard);
+
+        try (var in = PovosDoMundo.class.getResourceAsStream("/assets/povosdomundo/lang/pt_br.json")) {
+            var textos = new com.google.gson.Gson().fromJson(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8), java.util.Map.class);
+            for (int i = 0; i < com.povosdomundo.jakiro.Jakiro.FALAS; i++) igual(h, textos.containsKey("historia.povosdomundo.jakiro." + i), true, "fala " + i);
+        }
+        Player ouvinte = h.makeMockPlayer();
+        igual(h, com.povosdomundo.jakiro.Jakiro.primeiraVez(ouvinte), true, "ouve na primeira vitoria");
+        igual(h, com.povosdomundo.jakiro.Jakiro.primeiraVez(ouvinte), false, "nao repete a historia");
         h.succeed();
     }
 
@@ -668,13 +676,13 @@ public class PovosGameTests {
             }
             igual(h, capitulo != null, true, "capitulo carregado pelo FTB Quests");
             var lista = (java.util.List<?>) capitulo.getClass().getMethod("getQuests").invoke(capitulo);
-            igual(h, lista.size(), 47, "missoes carregadas");
+            igual(h, lista.size(), 48, "missoes carregadas");
             int comDependencia = 0;
             for (Object q : lista) {
                 igual(h, ((java.util.Collection<?>) q.getClass().getMethod("getTasks").invoke(q)).isEmpty(), false, "tarefas da missao");
                 if ((boolean) q.getClass().getMethod("hasDependencies").invoke(q)) comDependencia++;
             }
-            igual(h, comDependencia, 46, "missoes ligadas a uma anterior");
+            igual(h, comDependencia, 47, "missoes ligadas a uma anterior");
             com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
         }
         h.succeed();
