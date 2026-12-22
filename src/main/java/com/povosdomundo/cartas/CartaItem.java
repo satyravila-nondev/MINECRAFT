@@ -5,6 +5,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
@@ -12,6 +14,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -67,9 +71,19 @@ public class CartaItem extends Item {
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> linhas, TooltipFlag flag) {
         linhas.add(efeito().withStyle(ChatFormatting.BLUE));
         linhas.add(Component.translatable(TXT + "como_encaixar").withStyle(ChatFormatting.GRAY));
+        linhas.add(Component.translatable(TXT + "como_ver").withStyle(ChatFormatting.GRAY));
         if (nivel.ordinal() < NivelCarta.LENDARIA.ordinal()) {
             linhas.add(Component.translatable(TXT + "como_fundir").withStyle(ChatFormatting.DARK_GRAY));
         }
+    }
+
+    /** Botao direito com a carta na mao abre a carta em tela cheia. */
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        if (level.isClientSide) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.povosdomundo.cartas.cliente.CartaScreen.abrir(this));
+        }
+        return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
     }
 
     @Override

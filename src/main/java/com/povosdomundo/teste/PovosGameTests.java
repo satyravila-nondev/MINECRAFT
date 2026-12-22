@@ -2,6 +2,7 @@ package com.povosdomundo.teste;
 
 import com.povosdomundo.ModItems;
 import com.povosdomundo.PovosDoMundo;
+import com.povosdomundo.cartas.BancadaCartasMenu;
 import com.povosdomundo.cartas.CartaItem;
 import com.povosdomundo.cartas.Cartas;
 import com.povosdomundo.cartas.CartasConfig;
@@ -26,13 +27,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Arrow;
-import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.CraftingContainer;
-import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -93,17 +89,11 @@ public class PovosGameTests {
         h.succeed();
     }
 
-    private static CraftingContainer grade(ItemStack... itens) {
-        CraftingContainer g = new TransientCraftingContainer(new AbstractContainerMenu(null, -1) {
-            @Override public ItemStack quickMoveStack(Player p, int i) { return ItemStack.EMPTY; }
-            @Override public boolean stillValid(Player p) { return true; }
-        }, 3, 3);
-        for (int i = 0; i < itens.length; i++) g.setItem(i, itens[i]);
-        return g;
-    }
-
-    private static CraftingRecipe receita(GameTestHelper h, CraftingContainer g) {
-        return h.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, g, h.getLevel()).orElse(null);
+    @GameTest(template = VAZIO)
+    public static void bancadaTemReceita(GameTestHelper h) {
+        igual(h, h.getLevel().getRecipeManager().byKey(new net.minecraft.resources.ResourceLocation(PovosDoMundo.MOD_ID, "bancada_cartas")).isPresent(),
+                true, "receita da bancada");
+        h.succeed();
     }
 
     @GameTest(template = VAZIO)
@@ -111,17 +101,26 @@ public class PovosGameTests {
         for (TipoCarta t : TipoCarta.values()) {
             if (t.campeao()) continue;
             for (int n = 0; n < 4; n++) {
-                ItemStack c = new ItemStack(carta(t, NivelCarta.values()[n]));
-                CraftingContainer g = grade(c.copy(), c.copy(), c.copy(), c.copy(), c.copy());
-                CraftingRecipe r = receita(h, g);
+                Player p = h.makeMockPlayer();
+                p.getInventory().setItem(9, new ItemStack(carta(t, NivelCarta.values()[n]), 7));
+                BancadaCartasMenu m = new BancadaCartasMenu(1, p.getInventory());
+                m.quickMoveStack(p, 8);                       // shift-clique: uma carta em cada espaco
                 if (n == 3) {
-                    igual(h, r == null, true, "lendaria nao funde: " + t);
-                } else {
-                    if (r == null) h.fail("sem receita para " + c);
-                    igual(h, r.assemble(g, h.getLevel().registryAccess()).getItem(), carta(t, NivelCarta.values()[n + 1]), "fusao de " + t);
+                    igual(h, m.getSlot(0).hasItem(), false, "lendaria nao entra na fusao: " + t);
+                    continue;
                 }
+                igual(h, p.getInventory().getItem(9).getCount(), 2, "cartas que sobraram de " + t);
+                igual(h, m.getSlot(BancadaCartasMenu.SLOT_FUNDIDA).getItem().getItem(), carta(t, NivelCarta.values()[n + 1]), "fusao de " + t);
+                m.quickMoveStack(p, BancadaCartasMenu.SLOT_FUNDIDA);
+                igual(h, m.getSlot(0).hasItem() || m.getSlot(4).hasItem() || m.getSlot(BancadaCartasMenu.SLOT_FUNDIDA).hasItem(), false, "cartas gastas");
+                igual(h, p.getInventory().countItem(carta(t, NivelCarta.values()[n + 1])), 1, "carta fundida no inventario");
             }
         }
+        // cartas diferentes nao fundem
+        Player p = h.makeMockPlayer();
+        BancadaCartasMenu m = new BancadaCartasMenu(1, p.getInventory());
+        for (int i = 0; i < 5; i++) m.getSlot(i).set(new ItemStack(carta(i == 3 ? TipoCarta.TROLL : TipoCarta.JAVALI, NivelCarta.COMUM)));
+        igual(h, m.getSlot(BancadaCartasMenu.SLOT_FUNDIDA).hasItem(), false, "fusao de cartas diferentes");
         h.succeed();
     }
 
@@ -130,11 +129,13 @@ public class PovosGameTests {
         ItemStack arma = espada(RaridadeArma.EPICA);
         Encaixes.encaixar(arma, carta(TipoCarta.JAVALI, NivelCarta.COMUM));
         Encaixes.encaixar(arma, carta(TipoCarta.TROLL, NivelCarta.RARA));
-        CraftingContainer g = grade(arma, new ItemStack(Items.SHEARS));
-        CraftingRecipe r = receita(h, g);
-        if (r == null) h.fail("sem receita de retirar carta");
-        igual(h, r.assemble(g, h.getLevel().registryAccess()).getItem(), carta(TipoCarta.TROLL, NivelCarta.RARA), "carta retirada");
-        ItemStack sobra = r.getRemainingItems(g).get(0);
+        Player p = h.makeMockPlayer();
+        BancadaCartasMenu m = new BancadaCartasMenu(1, p.getInventory());
+        m.getSlot(BancadaCartasMenu.SLOT_ARMA).set(arma);
+        m.quickMoveStack(p, BancadaCartasMenu.SLOT_RETIRADA);
+        igual(h, p.getInventory().countItem(carta(TipoCarta.TROLL, NivelCarta.RARA)), 1, "carta retirada");
+        igual(h, m.getSlot(BancadaCartasMenu.SLOT_RETIRADA).getItem().getItem(), carta(TipoCarta.JAVALI, NivelCarta.COMUM), "proxima carta");
+        ItemStack sobra = m.getSlot(BancadaCartasMenu.SLOT_ARMA).getItem();
         igual(h, Encaixes.cartas(sobra).size(), 1, "cartas que ficaram na arma");
         igual(h, Encaixes.raridade(sobra), RaridadeArma.EPICA, "raridade depois de retirar");
         h.succeed();

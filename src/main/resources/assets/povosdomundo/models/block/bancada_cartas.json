@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "povosdomundo:block/bancada_cartas_topo",
+    "bottom": "minecraft:block/dark_oak_planks",
+    "side": "povosdomundo:block/bancada_cartas_lado"
+  }
+}

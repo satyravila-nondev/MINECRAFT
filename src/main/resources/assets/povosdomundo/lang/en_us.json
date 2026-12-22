@@ -183,10 +183,17 @@
   "carta.povosdomundo.efeito.campeao_anao": "Pierces part of the target's armor",
   "carta.povosdomundo.efeito.campeao_elfo": "15% chance to heal half a heart on hit",
   "carta.povosdomundo.como_encaixar": "Hold the card and right-click the weapon",
-  "carta.povosdomundo.como_fundir": "Combine 5 of the same to level up",
+  "carta.povosdomundo.como_fundir": "Combine 5 of the same at the Card Bench to level up",
   "carta.povosdomundo.vazio": "Empty socket",
   "carta.povosdomundo.raridade.comum": "Common weapon",
   "carta.povosdomundo.raridade.rara": "Rare weapon",
   "carta.povosdomundo.raridade.epica": "Epic weapon",
-  "carta.povosdomundo.raridade.lendaria": "Legendary weapon"
+  "carta.povosdomundo.raridade.lendaria": "Legendary weapon",
+  "carta.povosdomundo.como_ver": "Right-click with the card in hand to view it",
+  "block.povosdomundo.bancada_cartas": "Card Bench",
+  "tooltip.povosdomundo.bancada_cartas": "Fuses equal cards and removes cards from weapons.",
+  "carta.povosdomundo.bancada.retirar": "Remove card",
+  "carta.povosdomundo.tela.vida": "HP %s",
+  "carta.povosdomundo.tela.criatura": "Attack %s   Defense %s",
+  "carta.povosdomundo.tela.efeito": "On weapon:"
 }

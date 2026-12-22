@@ -31,7 +31,13 @@ minecraft {
                 }
             }
         }
-        client {}
+        client {
+            // fotos automaticas das telas: gradlew runClient -Pcapturas (mundo em run/saves/teste)
+            if (project.hasProperty('capturas')) {
+                property 'povos.capturas', 'true'
+                args '--quickPlaySingleplayer', 'teste', '--width', '1280', '--height', '720'
+            }
+        }
         server {
             args '--nogui'
         }

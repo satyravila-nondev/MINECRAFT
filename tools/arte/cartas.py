@@ -1,5 +1,5 @@
 """
-Cartas: arte (moldura por nivel + retrato da criatura), modelos, receitas de fusao, textos e a tag das armas.
+Cartas: arte (moldura por nivel + retrato da criatura), modelos, Bancada de Cartas, textos e a tag das armas.
 
 Rodar sozinho: python tools/arte/cartas.py [--previa previa.png]
 As criaturas e atributos vem de src/main/java/com/povosdomundo/cartas/TipoCarta.java.
@@ -10,7 +10,7 @@ import os
 import re
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 import classes as CL
 import criaturas as CK
@@ -53,7 +53,13 @@ TEXTOS = {
         'carta.povosdomundo.efeito.campeao_anao': 'Fura parte da armadura do alvo',
         'carta.povosdomundo.efeito.campeao_elfo': '15% de chance de curar meio coração ao acertar',
         'carta.povosdomundo.como_encaixar': 'Segure a carta e clique com o botão direito na arma',
-        'carta.povosdomundo.como_fundir': 'Junte 5 iguais na bancada para subir de nível',
+        'carta.povosdomundo.como_fundir': 'Junte 5 iguais na Bancada de Cartas para subir de nível',
+        'carta.povosdomundo.como_ver': 'Botão direito com a carta na mão: ver a carta',
+        'block.povosdomundo.bancada_cartas': 'Bancada de Cartas',
+        'tooltip.povosdomundo.bancada_cartas': 'Funde cartas iguais e retira cartas das armas.',
+        'carta.povosdomundo.bancada.retirar': 'Retirar carta',
+        'carta.povosdomundo.tela.vida': 'PV %s', 'carta.povosdomundo.tela.criatura': 'Ataque %s   Defesa %s',
+        'carta.povosdomundo.tela.efeito': 'Na arma:',
         'carta.povosdomundo.vazio': 'Encaixe vazio',
         'carta.povosdomundo.raridade.comum': 'Arma comum', 'carta.povosdomundo.raridade.rara': 'Arma rara',
         'carta.povosdomundo.raridade.epica': 'Arma épica', 'carta.povosdomundo.raridade.lendaria': 'Arma lendária',
@@ -72,7 +78,13 @@ TEXTOS = {
         'carta.povosdomundo.efeito.campeao_anao': "Pierces part of the target's armor",
         'carta.povosdomundo.efeito.campeao_elfo': '15% chance to heal half a heart on hit',
         'carta.povosdomundo.como_encaixar': 'Hold the card and right-click the weapon',
-        'carta.povosdomundo.como_fundir': 'Combine 5 of the same to level up',
+        'carta.povosdomundo.como_fundir': 'Combine 5 of the same at the Card Bench to level up',
+        'carta.povosdomundo.como_ver': 'Right-click with the card in hand to view it',
+        'block.povosdomundo.bancada_cartas': 'Card Bench',
+        'tooltip.povosdomundo.bancada_cartas': 'Fuses equal cards and removes cards from weapons.',
+        'carta.povosdomundo.bancada.retirar': 'Remove card',
+        'carta.povosdomundo.tela.vida': 'HP %s', 'carta.povosdomundo.tela.criatura': 'Attack %s   Defense %s',
+        'carta.povosdomundo.tela.efeito': 'On weapon:',
         'carta.povosdomundo.vazio': 'Empty socket',
         'carta.povosdomundo.raridade.comum': 'Common weapon', 'carta.povosdomundo.raridade.rara': 'Rare weapon',
         'carta.povosdomundo.raridade.epica': 'Epic weapon', 'carta.povosdomundo.raridade.lendaria': 'Legendary weapon',
@@ -171,6 +183,64 @@ def gravar(caminho, dados):
         json.dump(dados, fp, ensure_ascii=False, indent=2)
 
 
+def bancada():
+    """Bloco, textura da tela, receita, drop e tag da Bancada de Cartas."""
+    rnd = np.random.default_rng(7)
+
+    def madeira(base):
+        t = np.zeros((16, 16, 4)); t[..., 3] = 255
+        t[..., :3] = np.array(hx(base)[:3]) * (1 + 0.12 * (rnd.random((16, 16, 1)) - 0.5))
+        t[[3, 7, 11, 15], :, :3] *= 0.72
+        return t
+    lado, topo = madeira('4A3018'), madeira('5A3C20')
+    lado[0:3, :, :3] = np.array(hx('5B2A86')[:3]); lado[2, ::2, :3] = np.array(hx('E0A020')[:3])     # toalha roxa com franja
+    lado[:, [0, 15], :3] *= 0.7
+    topo[1:15, 1:15, :3] = np.array(hx('5B2A86')[:3]) * (1 + 0.08 * (rnd.random((14, 14, 1)) - 0.5))
+    for k in range(1, 15):
+        topo[1, k, :3] = topo[14, k, :3] = topo[k, 1, :3] = topo[k, 14, :3] = hx('E0A020')[:3]
+    for x0, y0, c in ((3, 4, 'D8D8D0'), (6, 3, '3A86D0'), (9, 4, 'E0A020')):                             # tres cartas na mesa
+        topo[y0:y0 + 7, x0:x0 + 4, :3] = hx('2A2420')[:3]
+        topo[y0 + 1:y0 + 6, x0 + 1:x0 + 3, :3] = hx(c)[:3]
+    base = os.path.join(ASSETS, 'textures/block'); os.makedirs(base, exist_ok=True)
+    for nome, t in (('lado', lado), ('topo', topo)):
+        Image.fromarray(np.clip(t, 0, 255).astype(np.uint8), 'RGBA').save(os.path.join(base, f'bancada_cartas_{nome}.png'))
+    gravar(os.path.join(ASSETS, 'blockstates/bancada_cartas.json'), {"variants": {"": {"model": "povosdomundo:block/bancada_cartas"}}})
+    gravar(os.path.join(ASSETS, 'models/block/bancada_cartas.json'), {"parent": "minecraft:block/cube_bottom_top", "textures": {
+        "top": "povosdomundo:block/bancada_cartas_topo", "bottom": "minecraft:block/dark_oak_planks", "side": "povosdomundo:block/bancada_cartas_lado"}})
+    gravar(os.path.join(ASSETS, 'models/item/bancada_cartas.json'), {"parent": "povosdomundo:block/bancada_cartas"})
+    gravar(os.path.join(DATA, 'recipes/bancada_cartas.json'), {"type": "minecraft:crafting_shaped", "category": "misc",
+           "pattern": ["PPP", "AGA", "TTT"], "key": {"P": {"item": "minecraft:paper"}, "A": {"item": "minecraft:amethyst_shard"},
+           "G": {"item": "minecraft:gold_ingot"}, "T": {"tag": "minecraft:planks"}}, "result": {"item": "povosdomundo:bancada_cartas"}})
+    gravar(os.path.join(DATA, 'loot_tables/blocks/bancada_cartas.json'), {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [
+        {"type": "minecraft:item", "name": "povosdomundo:bancada_cartas"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+    gravar(os.path.join(RES, 'data/minecraft/tags/blocks/mineable/axe.json'), {"replace": False, "values": ["povosdomundo:bancada_cartas"]})
+
+    # tela: 176x180, posicoes iguais as de BancadaCartasMenu
+    g = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
+    d = ImageDraw.Draw(g)
+    d.rectangle((0, 0, 175, 179), fill=(0, 0, 0, 255)); d.rectangle((1, 1, 174, 178), fill=(255, 255, 255, 255))
+    d.rectangle((3, 3, 174, 178), fill=(85, 85, 85, 255)); d.rectangle((3, 3, 172, 176), fill=(198, 198, 198, 255))
+    d.rectangle((9, 18, 103, 91), fill=hx('5B2A86')); d.rectangle((10, 19, 102, 90), fill=hx('7A48A6'))      # pano da fusao
+    pos = [(16, 60), (24, 36), (48, 24), (72, 36), (80, 60)]
+    for x, y in pos:                                                                                        # raios ate o resultado
+        d.line((x + 8, y + 8, 56, 68), fill=hx('B98AE0'), width=2)
+    d.ellipse((42, 54, 70, 82), fill=hx('E0A020')); d.ellipse((44, 56, 68, 80), fill=hx('5B2A86'))
+
+    def espaco(x, y):
+        d.rectangle((x - 1, y - 1, x + 16, y + 16), fill=(55, 55, 55, 255)); d.rectangle((x, y, x + 16, y + 16), fill=(255, 255, 255, 255))
+        d.rectangle((x, y, x + 15, y + 15), fill=(139, 139, 139, 255))
+    for x, y in pos + [(48, 60), (116, 48), (148, 48)]:
+        espaco(x, y)
+    d.polygon([(136, 53), (141, 53), (141, 50), (146, 56), (141, 62), (141, 59), (136, 59)], fill=(110, 110, 110, 255))
+    for r in range(3):
+        for c in range(9):
+            espaco(8 + c * 18, 98 + r * 18)
+    for c in range(9):
+        espaco(8 + c * 18, 156)
+    os.makedirs(os.path.join(ASSETS, 'textures/gui'), exist_ok=True)
+    g.save(os.path.join(ASSETS, 'textures/gui/bancada_cartas.png'))
+
+
 def gerar():
     mobs = {s.id: s.build for s in CL.WARRIORS}
     mobs.update({fn.__name__: fn for fn in CK.CRIATURAS + CK.HUMANOIDES})
@@ -188,12 +258,7 @@ def gerar():
             item = f'carta_{cid}' if atributo == 'CAMPEAO' else f'carta_{cid}_{n}'
             gravar(os.path.join(ASSETS, f'models/item/{item}.json'), {"parent": "item/generated", "textures": {
                 "layer0": f"povosdomundo:item/carta/moldura_{n}", "layer1": f"povosdomundo:item/carta/retrato_{cid}"}})
-            if atributo != 'CAMPEAO' and k < 3:
-                gravar(os.path.join(DATA, f'recipes/cartas/{cid}_{NIVEIS[k + 1]}.json'), {
-                    "type": "minecraft:crafting_shapeless", "category": "misc", "group": "povosdomundo_cartas",
-                    "ingredients": [{"item": f"povosdomundo:{item}"}] * 5,
-                    "result": {"item": f"povosdomundo:carta_{cid}_{NIVEIS[k + 1]}"}})
-    gravar(os.path.join(DATA, 'recipes/cartas/retirar_carta.json'), {"type": "povosdomundo:retirar_carta", "category": "misc"})
+    bancada()
     gravar(os.path.join(DATA, 'tags/items/armas_com_encaixe.json'),
            {"replace": False, "values": [f'povosdomundo:{a}' for a in armas()]})
     for lang, textos in TEXTOS.items():

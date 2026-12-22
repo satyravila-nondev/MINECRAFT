@@ -183,10 +183,17 @@
   "carta.povosdomundo.efeito.campeao_anao": "Fura parte da armadura do alvo",
   "carta.povosdomundo.efeito.campeao_elfo": "15% de chance de curar meio coração ao acertar",
   "carta.povosdomundo.como_encaixar": "Segure a carta e clique com o botão direito na arma",
-  "carta.povosdomundo.como_fundir": "Junte 5 iguais na bancada para subir de nível",
+  "carta.povosdomundo.como_fundir": "Junte 5 iguais na Bancada de Cartas para subir de nível",
   "carta.povosdomundo.vazio": "Encaixe vazio",
   "carta.povosdomundo.raridade.comum": "Arma comum",
   "carta.povosdomundo.raridade.rara": "Arma rara",
   "carta.povosdomundo.raridade.epica": "Arma épica",
-  "carta.povosdomundo.raridade.lendaria": "Arma lendária"
+  "carta.povosdomundo.raridade.lendaria": "Arma lendária",
+  "carta.povosdomundo.como_ver": "Botão direito com a carta na mão: ver a carta",
+  "block.povosdomundo.bancada_cartas": "Bancada de Cartas",
+  "tooltip.povosdomundo.bancada_cartas": "Funde cartas iguais e retira cartas das armas.",
+  "carta.povosdomundo.bancada.retirar": "Retirar carta",
+  "carta.povosdomundo.tela.vida": "PV %s",
+  "carta.povosdomundo.tela.criatura": "Ataque %s   Defesa %s",
+  "carta.povosdomundo.tela.efeito": "Na arma:"
 }

@@ -2,11 +2,16 @@ package com.povosdomundo.cartas;
 
 import com.povosdomundo.PovosDoMundo;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.config.ModConfig;
@@ -14,18 +19,27 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
+import javax.annotation.Nullable;
+
 /**
- * Modulo das cartas: registro dos itens, da receita e da aba criativa.
+ * Modulo das cartas: registro dos itens, da bancada e da aba criativa.
  * O resto do mod so conversa com ele por esta classe e por {@link Encaixes}.
  */
 public final class Cartas {
 
     public static final DeferredRegister<Item> ITENS = DeferredRegister.create(ForgeRegistries.ITEMS, PovosDoMundo.MOD_ID);
-    public static final DeferredRegister<RecipeSerializer<?>> RECEITAS =
-            DeferredRegister.create(ForgeRegistries.RECIPE_SERIALIZERS, PovosDoMundo.MOD_ID);
+    public static final DeferredRegister<Block> BLOCOS = DeferredRegister.create(ForgeRegistries.BLOCKS, PovosDoMundo.MOD_ID);
+    public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, PovosDoMundo.MOD_ID);
 
-    public static final RegistryObject<RecipeSerializer<RetirarCartaRecipe>> RETIRAR_CARTA =
-            RECEITAS.register("retirar_carta", () -> new SimpleCraftingRecipeSerializer<>(RetirarCartaRecipe::new));
+    public static final RegistryObject<Block> BANCADA = BLOCOS.register("bancada_cartas",
+            () -> new BancadaCartasBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(2.5F)
+                    .sound(SoundType.WOOD).lightLevel(s -> 6)));
+    public static final RegistryObject<MenuType<BancadaCartasMenu>> BANCADA_MENU = MENUS.register("bancada_cartas",
+            () -> new MenuType<>(BancadaCartasMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
+    static {
+        ITENS.register("bancada_cartas", () -> new BlockItem(BANCADA.get(), new Item.Properties()));
+    }
 
     static {
         for (TipoCarta tipo : TipoCarta.values()) {
@@ -57,9 +71,17 @@ public final class Cartas {
                 new net.minecraft.resources.ResourceLocation(PovosDoMundo.MOD_ID, nome(tipo, nivel)));
     }
 
+    /** Carta do nivel seguinte, ou null se esta nao pode ser fundida (lendaria e Campeao). */
+    @Nullable
+    public static CartaItem fundir(CartaItem carta) {
+        return carta.nivel().ordinal() >= NivelCarta.LENDARIA.ordinal() ? null
+                : item(carta.tipo(), NivelCarta.values()[carta.nivel().ordinal() + 1]);
+    }
+
     public static void iniciar(IEventBus modBus) {
         ITENS.register(modBus);
-        RECEITAS.register(modBus);
+        BLOCOS.register(modBus);
+        MENUS.register(modBus);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, CartasConfig.SPEC, "povosdomundo-cartas.toml");
     }
 
