@@ -1863,7 +1863,7 @@ public class PovosGameTests {
             fim[0] = true;
             igual(h, bosses.size(), 1, "um so");
             igual(h, bosses.get(0).acordado(), false, "chega sem atacar");
-            igual(h, bosses.get(0).getMaxHealth(), 1200.0F, "vida");
+            igual(h, bosses.get(0).getMaxHealth(), 1000.0F, "vida");
             igual(h, AltarPovosBlock.tocar(level, altar, p, testemunho).toString().contains("altar.povosdomundo.ocupado"), true, "um boss por vez");
             bosses.get(0).discard();
             p.getInventory().clearContent();
@@ -1905,7 +1905,7 @@ public class PovosGameTests {
                 Feitico f = Feitico.values()[vez[0]];
                 if (etapa[0] == 0) {
                     level.getEntitiesOfClass(Magia.class, perto).forEach(Magia::discard);
-                    boss.setHealth(1200.0F);
+                    boss.setHealth(boss.getMaxHealth());
                     boss.teleportTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D);
                     porco.removeAllEffects();
                     porco.clearFire();
@@ -1953,7 +1953,7 @@ public class PovosGameTests {
                     porco.setDeltaMovement(0.0D, 0.0D, 0.0D);
                     porco.teleportTo(b.getX() + 0.5D, b.getY(), b.getZ() + 8.5D);
                     boss.teleportTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D);
-                    boss.setHealth(700.0F);
+                    boss.setHealth(590.0F);
                     etapa[0] = 1;
                 }
                 case 1 -> {
@@ -1964,7 +1964,7 @@ public class PovosGameTests {
                 }
                 case 2 -> {
                     if (level.getEntitiesOfClass(Magia.class, perto, m -> m.tipo() == Magia.Tipo.METEORO).isEmpty()) return;
-                    boss.setHealth(299.0F);
+                    boss.setHealth(249.0F);
                     igual(h, boss.fase(), 3, "fase 3 com 25%");
                     boss.hurt(level.damageSources().fellOutOfWorld(), 100000.0F);
                     igual(h, boss.isDeadOrDying(), true, "caiu");

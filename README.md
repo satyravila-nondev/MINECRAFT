@@ -2,7 +2,7 @@
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
 Novidades da v0.23.0:
-- O último inimigo: o Invoker, chamado no Overworld. 1.200 de vida, três orbes (Quas, Wex e Exort) e dez magias. A combinação das orbes avisa o que vem.
+- O último inimigo: o Invoker, chamado no Overworld. 1.000 de vida (aguenta como 1.200), três orbes (Quas, Wex e Exort) e dez magias. A combinação das orbes avisa o que vem.
 - Três fases: magias de uma cor só; com 60% da vida, as dez, e o Tornado puxa o Meteoro; com 25%, duas seguidas.
 - História nova no livro e nas missões: os bosses da arena eram os deuses dos povos. O Lich conta a verdade ao ser vencido e deixa o Testemunho.
 - Altar dos Povos: com o Testemunho na mão e os 8 Emblemas na mochila, a céu aberto, chama o Invoker. Nada é gasto.

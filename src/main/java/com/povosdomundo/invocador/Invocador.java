@@ -62,6 +62,8 @@ public class Invocador extends BossDaArena {
     private static final String ESTALO = PovosDoMundo.MOD_ID + ":estalo", ESTALO_ESPERA = PovosDoMundo.MOD_ID + ":estalo_espera";
     private static final double ALCANCE = 36.0D, LONGE_DO_ALTAR = 48.0D, PLATEIA = 96.0D;
     private static final float FASE_2 = 0.60F, FASE_3 = 0.25F;
+    /** O jogo nao deixa nenhuma vida passar de 1024. Com 1000 e esta divisao do dano, ele aguenta como se tivesse 1200. */
+    private static final float DUREZA = 1.2F;
     private static final int DURA_ESTALO = 110, DURA_FANTASMA = 80, DURA_PRONTIDAO = 130, ABANDONO = 1200, MAXIMO_FORJADOS = 4;
 
     private final Deque<Feitico> recentes = new ArrayDeque<>();
@@ -86,7 +88,7 @@ public class Invocador extends BossDaArena {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 1200.0D).add(Attributes.ATTACK_DAMAGE, 26.0D)
+                .add(Attributes.MAX_HEALTH, 1000.0D).add(Attributes.ATTACK_DAMAGE, 26.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.30D).add(Attributes.ARMOR, 10.0D)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0D).add(Attributes.FOLLOW_RANGE, 64.0D);
     }
@@ -370,7 +372,7 @@ public class Invocador extends BossDaArena {
     /** Um golpe quebra a invisibilidade. */
     @Override
     public boolean hurt(DamageSource fonte, float dano) {
-        boolean entrou = super.hurt(fonte, dano);
+        boolean entrou = super.hurt(fonte, dano / DUREZA);
         if (entrou && fantasma > 0 && !this.level().isClientSide) aparecer();
         return entrou;
     }
