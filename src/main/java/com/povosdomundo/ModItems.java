@@ -109,6 +109,18 @@ public final class ModItems {
         }
     }
 
+    // Ovos dos monstros selvagens
+    public static final RegistryObject<Item> OVO_JAVALI = ITEMS.register("ovo_javali",
+            () -> new ForgeSpawnEggItem(ModEntities.JAVALI, 0x5A3A22, 0xD8D0B8, new Item.Properties()));
+    public static final RegistryObject<Item> OVO_ARANHA_CRISTAL = ITEMS.register("ovo_aranha_cristal",
+            () -> new ForgeSpawnEggItem(ModEntities.ARANHA_CRISTAL, 0x3A3F4A, 0xB07CE8, new Item.Properties()));
+    public static final RegistryObject<Item> OVO_CROCODILO = ITEMS.register("ovo_crocodilo",
+            () -> new ForgeSpawnEggItem(ModEntities.CROCODILO, 0x2F6B4A, 0xD8C690, new Item.Properties()));
+    public static final RegistryObject<Item> OVO_TROLL = ITEMS.register("ovo_troll",
+            () -> new ForgeSpawnEggItem(ModEntities.TROLL, 0x3E5A8C, 0x4E8A2E, new Item.Properties()));
+    public static final RegistryObject<Item> OVO_ENT = ITEMS.register("ovo_ent",
+            () -> new ForgeSpawnEggItem(ModEntities.ENT, 0x4A3220, 0x8E5AC8, new Item.Properties()));
+
     private static RegistryObject<Item> sword(String name, ModTiers tier, int damage, float speed) {
         return ITEMS.register(name, () -> new SwordItem(tier, damage, speed, new Item.Properties()));
     }

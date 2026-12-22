@@ -24,7 +24,8 @@ import sprites_2d as S2                                   # noqa: E402
 import entidades as EN                                    # noqa: E402
 import estruturas as ES                                   # noqa: E402
 import mobs as MB                                         # noqa: E402
-import classes as CL                                      # noqa: E402
+import classes as CL
+import criaturas as CK                                      # noqa: E402
 import casas_elficas as CE                                # noqa: E402
 import blocos_previa as BP                                # noqa: E402
 import casas_racas as CR                                  # noqa: E402
@@ -48,6 +49,7 @@ BOW_DISPLAY = {
 
 
 def write_json(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w') as fp:
         json.dump(data, fp, indent=2)
 
@@ -153,7 +155,19 @@ def gerar():
             mob.texs.append(img)
         warriors.append(mob)
     write_warriors(warriors)
-    mobs = mobs + warriors
+    monstros = []
+    for fn in CK.CRIATURAS + CK.HUMANOIDES:
+        mob = fn()
+        mob.allocate()
+        mob.texs = []
+        for v in range(len(mob.palettes)):
+            img = mob.texture(v)
+            save_png(img, os.path.join(ENTITY_TEX, f'{mob.name}_{v}.png'))
+            mob.texs.append(img)
+        monstros.append(mob)
+    write_monstros(data_root=os.path.join(ROOT, 'src/main/resources/data'))
+    out['monstros'] = monstros
+    mobs = mobs + warriors + monstros
     with open(os.path.join(JAVA_MODELS, 'GeneratedModels.java'), 'w') as fp:
         fp.write(EN.java_file(mobs, armors))
     out['armor3d'], out['mobs'], out['warriors'] = armors, mobs[:5], warriors
@@ -185,6 +199,43 @@ def gerar():
             out['racas'][race].append(b)
         ES.worldgen_race(data, race, names, CR.BIOMAS[race], 734512 + k * 1117)
     return out
+
+
+MONSTROS = {
+    # id: (pt, en, descricao, biomas, peso, min, max, drops [(item, min, max)])
+    'javali': ('Javali Presa-de-Ferro', 'Ironfang Boar', 'Inimigo dos goblins. Investe contra o alvo.',
+               ['minecraft:savanna', 'minecraft:savanna_plateau', 'minecraft:plains', 'minecraft:sparse_jungle'], 30, 1, 3,
+               [('minecraft:porkchop', 1, 3), ('minecraft:leather', 1, 2), ('minecraft:iron_nugget', 1, 4)]),
+    'aranha_cristal': ('Aranha de Cristal', 'Crystal Spider', 'Inimiga dos kobolds. Envenena e estilhaca.',
+                       ['minecraft:dripstone_caves', 'minecraft:lush_caves', 'minecraft:stony_peaks', 'minecraft:windswept_hills'], 40, 1, 2,
+                       [('minecraft:amethyst_shard', 1, 3), ('minecraft:string', 1, 2), ('minecraft:spider_eye', 0, 1)]),
+    'crocodilo': ('Crocodilo do Pantano', 'Swamp Crocodile', 'Inimigo dos lizardfolk. Prende a vitima.',
+                  ['minecraft:swamp', 'minecraft:mangrove_swamp'], 35, 1, 2,
+                  [('minecraft:leather', 1, 3), ('minecraft:bone', 1, 2), ('minecraft:scute', 0, 1)]),
+    'troll': ('Troll da Montanha', 'Mountain Troll', 'Inimigo dos anoes. Regenera no escuro, enfraquece ao sol.',
+              ['minecraft:windswept_hills', 'minecraft:jagged_peaks', 'minecraft:frozen_peaks', 'minecraft:snowy_slopes',
+               'minecraft:grove', 'minecraft:stony_peaks'], 12, 1, 1,
+              [('minecraft:raw_iron', 2, 5), ('minecraft:moss_block', 1, 2), ('minecraft:bone', 2, 4)]),
+    'ent': ('Ent Corrompido', 'Corrupted Ent', 'Inimigo dos elfos. Prende com raizes, teme o fogo.',
+            ['minecraft:forest', 'minecraft:birch_forest', 'minecraft:dark_forest', 'minecraft:old_growth_birch_forest',
+             'minecraft:flower_forest'], 10, 1, 1,
+            [('minecraft:oak_log', 2, 5), ('minecraft:stick', 2, 6), ('minecraft:glow_berries', 1, 3)]),
+}
+
+
+def write_monstros(data_root):
+    """Loot tables, biome modifiers (spawn) e textos dos monstros selvagens."""
+    for mid, (pt, en, desc, biomes, weight, mn, mx, drops) in MONSTROS.items():
+        pools = [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": item, "functions": [
+            {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": a, "max": b}},
+            {"function": "minecraft:looting_enchant", "count": {"type": "minecraft:uniform", "min": 0, "max": 1}}]}]}
+            for item, a, b in drops]
+        write_json(os.path.join(data_root, 'povosdomundo/loot_tables/entities', mid + '.json'),
+                   {"type": "minecraft:entity", "pools": pools})
+        write_json(os.path.join(data_root, 'povosdomundo/forge/biome_modifier', 'spawn_' + mid + '.json'),
+                   {"type": "forge:add_spawns", "biomes": biomes,
+                    "spawners": {"type": f"povosdomundo:{mid}", "weight": weight, "minCount": mn, "maxCount": mx}})
+        TX.ENTIDADES[mid] = (pt, en, desc)
 
 
 def write_warriors(warriors):

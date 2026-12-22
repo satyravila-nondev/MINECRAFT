@@ -136,5 +136,20 @@
   "item.povosdomundo.espada_elfica": "Elven Sword",
   "tooltip.povosdomundo.espada_elfica": "Elven Sword",
   "item.povosdomundo.cajado_mago": "Mage Staff",
-  "tooltip.povosdomundo.cajado_mago": "Mage Staff"
+  "tooltip.povosdomundo.cajado_mago": "Mage Staff",
+  "entity.povosdomundo.javali": "Ironfang Boar",
+  "item.povosdomundo.ovo_javali": "Ironfang Boar Spawn Egg",
+  "tooltip.povosdomundo.ovo_javali": "Ironfang Boar",
+  "entity.povosdomundo.aranha_cristal": "Crystal Spider",
+  "item.povosdomundo.ovo_aranha_cristal": "Crystal Spider Spawn Egg",
+  "tooltip.povosdomundo.ovo_aranha_cristal": "Crystal Spider",
+  "entity.povosdomundo.crocodilo": "Swamp Crocodile",
+  "item.povosdomundo.ovo_crocodilo": "Swamp Crocodile Spawn Egg",
+  "tooltip.povosdomundo.ovo_crocodilo": "Swamp Crocodile",
+  "entity.povosdomundo.troll": "Mountain Troll",
+  "item.povosdomundo.ovo_troll": "Mountain Troll Spawn Egg",
+  "tooltip.povosdomundo.ovo_troll": "Mountain Troll",
+  "entity.povosdomundo.ent": "Corrupted Ent",
+  "item.povosdomundo.ovo_ent": "Corrupted Ent Spawn Egg",
+  "tooltip.povosdomundo.ovo_ent": "Corrupted Ent"
 }

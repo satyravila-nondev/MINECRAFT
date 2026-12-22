@@ -2,7 +2,17 @@ package com.povosdomundo.entity;
 
 import com.povosdomundo.PovosDoMundo;
 import net.minecraft.world.entity.EntityType;
+import com.povosdomundo.entity.monster.AranhaCristal;
+import com.povosdomundo.entity.monster.Crocodilo;
+import com.povosdomundo.entity.monster.Ent;
+import com.povosdomundo.entity.monster.Javali;
+import com.povosdomundo.entity.monster.Troll;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -39,6 +49,19 @@ public final class ModEntities {
         }
     }
 
+    // monstros selvagens: inimigos naturais de cada raca
+    public static final RegistryObject<EntityType<Javali>> JAVALI = monster("javali", Javali::new, 1.1F, 1.0F);
+    public static final RegistryObject<EntityType<AranhaCristal>> ARANHA_CRISTAL = monster("aranha_cristal", AranhaCristal::new, 1.4F, 0.9F);
+    public static final RegistryObject<EntityType<Crocodilo>> CROCODILO = monster("crocodilo", Crocodilo::new, 1.3F, 0.7F);
+    public static final RegistryObject<EntityType<Troll>> TROLL = monster("troll", Troll::new, 1.4F, 2.6F);
+    public static final RegistryObject<EntityType<Ent>> ENT = monster("ent", Ent::new, 1.0F, 2.9F);
+
+    private static <T extends Mob> RegistryObject<EntityType<T>> monster(String name, EntityType.EntityFactory<T> factory,
+                                                                          float width, float height) {
+        return ENTITIES.register(name, () -> EntityType.Builder.of(factory, MobCategory.MONSTER)
+                .sized(width, height).clientTrackingRange(10).build(name));
+    }
+
     private static RegistryObject<EntityType<RaceVillager>> register(String name, Race race, float width, float height) {
         return ENTITIES.register(name, () -> EntityType.Builder.<RaceVillager>of(
                         (type, level) -> new RaceVillager(type, level, race), MobCategory.CREATURE)
@@ -57,6 +80,28 @@ public final class ModEntities {
         for (WarriorType w : WarriorType.values()) {
             event.put(WARRIORS.get(w).get(), RaceWarrior.createAttributes(w).build());
         }
+        event.put(JAVALI.get(), Javali.createAttributes().build());
+        event.put(ARANHA_CRISTAL.get(), AranhaCristal.createAttributes().build());
+        event.put(CROCODILO.get(), Crocodilo.createAttributes().build());
+        event.put(TROLL.get(), Troll.createAttributes().build());
+        event.put(ENT.get(), Ent.createAttributes().build());
+    }
+
+    @SubscribeEvent
+    public static void onSpawnPlacements(SpawnPlacementRegisterEvent event) {
+        monsterRules(event, JAVALI.get());
+        monsterRules(event, ARANHA_CRISTAL.get());
+        monsterRules(event, TROLL.get());
+        monsterRules(event, ENT.get());
+        // o crocodilo aparece de dia tambem (vive no pantano), mas so na terra firme
+        event.register(CROCODILO.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> level.getBlockState(pos.below()).isSolid(),
+                SpawnPlacementRegisterEvent.Operation.REPLACE);
+    }
+
+    private static <T extends Monster> void monsterRules(SpawnPlacementRegisterEvent event, EntityType<T> type) {
+        event.register(type, SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Monster::checkMonsterSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
     }
 
     private ModEntities() {}

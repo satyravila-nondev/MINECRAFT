@@ -136,5 +136,20 @@
   "item.povosdomundo.espada_elfica": "Espada Élfica",
   "tooltip.povosdomundo.espada_elfica": "Lâmina dos guardiões da floresta.",
   "item.povosdomundo.cajado_mago": "Cajado do Mago",
-  "tooltip.povosdomundo.cajado_mago": "Canaliza a magia da floresta."
+  "tooltip.povosdomundo.cajado_mago": "Canaliza a magia da floresta.",
+  "entity.povosdomundo.javali": "Javali Presa-de-Ferro",
+  "item.povosdomundo.ovo_javali": "Ovo Gerador de Javali Presa-de-Ferro",
+  "tooltip.povosdomundo.ovo_javali": "Inimigo dos goblins. Investe contra o alvo.",
+  "entity.povosdomundo.aranha_cristal": "Aranha de Cristal",
+  "item.povosdomundo.ovo_aranha_cristal": "Ovo Gerador de Aranha de Cristal",
+  "tooltip.povosdomundo.ovo_aranha_cristal": "Inimiga dos kobolds. Envenena e estilhaca.",
+  "entity.povosdomundo.crocodilo": "Crocodilo do Pantano",
+  "item.povosdomundo.ovo_crocodilo": "Ovo Gerador de Crocodilo do Pantano",
+  "tooltip.povosdomundo.ovo_crocodilo": "Inimigo dos lizardfolk. Prende a vitima.",
+  "entity.povosdomundo.troll": "Troll da Montanha",
+  "item.povosdomundo.ovo_troll": "Ovo Gerador de Troll da Montanha",
+  "tooltip.povosdomundo.ovo_troll": "Inimigo dos anoes. Regenera no escuro, enfraquece ao sol.",
+  "entity.povosdomundo.ent": "Ent Corrompido",
+  "item.povosdomundo.ovo_ent": "Ovo Gerador de Ent Corrompido",
+  "tooltip.povosdomundo.ovo_ent": "Inimigo dos elfos. Prende com raizes, teme o fogo."
 }

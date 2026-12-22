@@ -66,5 +66,11 @@ public class RaceRenderer<T extends Mob> extends MobRenderer<T, RaceModel<T>> {
             event.registerEntityRenderer(ModEntities.WARRIORS.get(w).get(),
                     ctx -> new RaceRenderer<>(ctx, w.id, 2, w.scale));
         }
+        // monstros selvagens (escalas iguais as fichas em tools/arte/criaturas.py)
+        event.registerEntityRenderer(ModEntities.JAVALI.get(), ctx -> new CreatureRenderer<>(ctx, "javali", 2, 1.0F, 0.7F));
+        event.registerEntityRenderer(ModEntities.ARANHA_CRISTAL.get(), ctx -> new CreatureRenderer<>(ctx, "aranha_cristal", 2, 1.0F, 0.8F));
+        event.registerEntityRenderer(ModEntities.CROCODILO.get(), ctx -> new CreatureRenderer<>(ctx, "crocodilo", 2, 1.1F, 0.8F));
+        event.registerEntityRenderer(ModEntities.TROLL.get(), ctx -> new RaceRenderer<>(ctx, "troll", 2, 1.55F));
+        event.registerEntityRenderer(ModEntities.ENT.get(), ctx -> new RaceRenderer<>(ctx, "ent", 2, 1.45F));
     }
 }
