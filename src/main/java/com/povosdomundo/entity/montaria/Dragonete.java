@@ -75,6 +75,12 @@ public class Dragonete extends Montaria {
     }
 
     // ------------------------------------------------------------------ voo
+    /** Tambem levanta voo de dentro da agua. */
+    @Override
+    protected boolean arrancaNaAgua() {
+        return true;
+    }
+
     public boolean voando() {
         return this.entityData.get(VOANDO) || decolando > 0;
     }
@@ -156,7 +162,7 @@ public class Dragonete extends Montaria {
             folego = Math.max(0, folego - 1);
             if (++noAr % 14 == 0) this.playSound(SoundEvents.ENDER_DRAGON_FLAP, 0.45F, 1.5F);
             if (noAr % 10 == 0 && this.getControllingPassenger() instanceof Player p) p.displayClientMessage(barra(), true);
-            if (!(this.getControllingPassenger() instanceof Player) || this.isInWater() || noAr > DECOLAGEM && this.onGround()) pousar();
+            if (!(this.getControllingPassenger() instanceof Player) || noAr > DECOLAGEM && (this.onGround() || this.isInWater())) pousar();
         } else if (folego < folegoMaximo() && this.onGround()) {
             folego++;
             if (folego % 10 == 0 && this.getControllingPassenger() instanceof Player p) p.displayClientMessage(barra(), true);

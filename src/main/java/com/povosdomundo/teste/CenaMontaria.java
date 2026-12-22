@@ -20,6 +20,7 @@ import java.util.List;
 final class CenaMontaria {
 
     private static final int X = 1800, Z = 1800;
+    private static int fundo = Integer.MIN_VALUE;
     private static final List<Montaria> BICHOS = new ArrayList<>();
 
     private static List<EntityType<? extends Montaria>> tipos() {
@@ -33,6 +34,10 @@ final class CenaMontaria {
         BICHOS.clear();
         m.setDayTime(5000L);
         m.getChunk(X >> 4, Z >> 4);
+        if (fundo != Integer.MIN_VALUE) {      // tapa o lago do crocodilo
+            for (var q : net.minecraft.core.BlockPos.betweenClosed(X - 9, fundo - 3, Z - 9, X + 9, fundo - 1, Z + 30)) m.setBlock(q, net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+            fundo = Integer.MIN_VALUE;
+        }
         for (var b : m.getEntitiesOfClass(Montaria.class, new net.minecraft.world.phys.AABB(X - 60, -64, Z - 60, X + 60, 100, Z + 60))) b.discard();
         return m.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, X, Z);
     }
@@ -94,8 +99,9 @@ final class CenaMontaria {
     /** Um lago raso e o crocodilo na superficie. */
     static void nadar(ServerPlayer p) {
         int y = limpar(p);
-        for (var q : net.minecraft.core.BlockPos.betweenClosed(X - 9, y - 3, Z - 9, X + 9, y - 1, Z + 9)) p.serverLevel().setBlock(q, net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2);
+        for (var q : net.minecraft.core.BlockPos.betweenClosed(X - 9, y - 3, Z - 9, X + 9, y - 1, Z + 30)) p.serverLevel().setBlock(q, net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2);
         montar(p, 4);
+        fundo = y;
         BICHOS.get(0).moveTo(X + 0.5D, y - 1.0D, Z + 0.5D, 0.0F, 0.0F);
     }
 
