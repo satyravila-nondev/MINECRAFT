@@ -32,6 +32,7 @@ public class CorcelOssudo extends Montaria {
 
     @Override public int cores() { return 3; }
     @Override protected double assento() { return 1.63D; }
+    @Override public float alturaNaTela() { return 2.9F; }
     @Override public boolean procria() { return false; }
     @Override protected boolean nada() { return false; }
 

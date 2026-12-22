@@ -3,6 +3,7 @@ package com.povosdomundo.cartas.cliente;
 import com.povosdomundo.PovosDoMundo;
 import com.povosdomundo.cartas.TipoCarta;
 import com.povosdomundo.entity.RaceWarrior;
+import com.povosdomundo.entity.montaria.Montaria;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -39,6 +40,7 @@ public final class CriaturaNaTela {
     /** A janela (x0..y1) esta nas unidades ja escaladas; as medidas sao convertidas para a tela aqui. */
     public static void desenhar(GuiGraphics g, LivingEntity criatura, int x0, int y0, int x1, int y1, float escala, int mouseX, int mouseY) {
         float alt = Math.max(criatura.getBbHeight(), criatura.getBbWidth() * 1.15F);
+        if (criatura instanceof Montaria m) alt = m.alturaNaTela();
         if (criatura instanceof EnderDragon dragao) {      // so as asas sao largas assim: elas passam da janela e as cabecas aparecem
             alt *= 0.42F;
             dragao.oFlapTime = dragao.flapTime = (System.currentTimeMillis() % 3200L) / 3200.0F;

@@ -291,6 +291,7 @@ public final class CapturasCliente {
             new Tela("livro_cervo", () -> GuiaScreen.abrir(12, 2)),
             new Tela("livro_corcel", () -> GuiaScreen.abrir(12, 3)),
             new Tela("livro_dragonete", () -> GuiaScreen.abrir(12, 5)),
+            new Tela("livro_crocodilo_gigante", () -> GuiaScreen.abrir(12, 4)),
             new Tela("montaria_familia_0", () -> {
                 Minecraft.getInstance().setScreen(null);
                 servidor(CenaMontaria::familia);
@@ -299,30 +300,47 @@ public final class CapturasCliente {
             new Tela("montaria_cores_0", () -> servidor(CenaMontaria::cores)),
             new Tela("montaria_cores", () -> { }),
             new Tela("montaria_lobo_0", () -> {
-                CenaMontaria.camera(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+                CenaMontaria.olhos();
                 servidor(p -> CenaMontaria.montar(p, 0));
             }),
-            new Tela("montaria_lobo", () -> { }),
-            new Tela("montaria_javali_0", () -> servidor(p -> CenaMontaria.montar(p, 1))),
-            new Tela("montaria_javali", () -> { }),
-            new Tela("montaria_cervo_0", () -> servidor(p -> CenaMontaria.montar(p, 2))),
-            new Tela("montaria_cervo", () -> { }),
-            new Tela("montaria_corcel_0", () -> servidor(p -> CenaMontaria.montar(p, 3))),
-            new Tela("montaria_corcel", () -> CenaMontaria.camera(net.minecraft.client.CameraType.FIRST_PERSON)),
+            new Tela("montaria_lobo", CenaMontaria::lado),
+            new Tela("montaria_javali_0", () -> {
+                CenaMontaria.olhos();
+                servidor(p -> CenaMontaria.montar(p, 1));
+            }),
+            new Tela("montaria_javali", CenaMontaria::lado),
+            new Tela("montaria_cervo_0", () -> {
+                CenaMontaria.olhos();
+                servidor(p -> CenaMontaria.montar(p, 2));
+            }),
+            new Tela("montaria_cervo", CenaMontaria::lado),
+            new Tela("montaria_corcel_0", () -> {
+                CenaMontaria.olhos();
+                servidor(p -> CenaMontaria.montar(p, 3));
+            }),
+            new Tela("montaria_corcel", CenaMontaria::lado),
+            new Tela("montaria_dragonete_chao_0", () -> {
+                CenaMontaria.olhos();
+                servidor(p -> CenaMontaria.montar(p, 5));
+            }),
+            new Tela("montaria_dragonete_chao", CenaMontaria::lado),
             new Tela("montaria_dragonete_0", () -> {
-                CenaMontaria.camera(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+                CenaMontaria.olhos();
                 servidor(CenaMontaria::voar);
             }),
-            new Tela("montaria_dragonete", () -> { }),
-            new Tela("montaria_dragonete_chao_0", () -> servidor(p -> CenaMontaria.montar(p, 5))),
-            new Tela("montaria_dragonete_chao", () -> CenaMontaria.camera(net.minecraft.client.CameraType.THIRD_PERSON_BACK)),
-            new Tela("montaria_dragonete_costas", () -> servidor(CenaMontaria::voar)),
-            new Tela("montaria_dragonete_costas_1", () -> { }),
+            new Tela("montaria_dragonete", CenaMontaria::lado),
             new Tela("montaria_crocodilo_0", () -> {
-                CenaMontaria.camera(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+                CenaMontaria.olhos();
                 servidor(CenaMontaria::nadar);
             }),
-            new Tela("montaria_crocodilo", () -> { }),
+            new Tela("montaria_crocodilo", CenaMontaria::lado),
+            new Tela("montaria_costas_0", () -> {
+                CenaMontaria.olhos();
+                CenaMontaria.camera(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+                servidor(CenaMontaria::voar);
+            }),
+            new Tela("montaria_costas", () -> { }),
+            new Tela("montaria_primeira_pessoa_0", () -> CenaMontaria.camera(net.minecraft.client.CameraType.FIRST_PERSON)),
             new Tela("montaria_primeira_pessoa", () -> { }),
             new Tela("montaria_bagagem", () -> servidor(CenaMontaria::bagagem)),
             new Tela("montaria_fim", () -> servidor(CenaMontaria::fim)),

@@ -88,7 +88,7 @@ public abstract class Montaria extends AbstractHorse implements Golpeador {
 
     protected abstract Ingredient comida();
 
-    /** Altura do assento, de acordo com o modelo. */
+    /** Altura do topo da sela, de acordo com o modelo. */
     protected abstract double assento();
 
     /** Falso para quem nao tem filhotes. */
@@ -315,7 +315,12 @@ public abstract class Montaria extends AbstractHorse implements Golpeador {
     // ------------------------------------------------------------------ montado
     @Override
     public double getPassengersRidingOffset() {
-        return assento();
+        return assento() - (this.getFirstPassenger() instanceof Player ? 0.24D : 0.0D);      // o jogador senta mais alto que os orcs
+    }
+
+    /** Altura do desenho inteiro, com pescoco, chifres e cauda, para caber na pagina do livro. */
+    public float alturaNaTela() {
+        return this.getBbHeight() * 1.2F;
     }
 
     @Override

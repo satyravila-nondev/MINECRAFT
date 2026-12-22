@@ -28,6 +28,7 @@ public class CervoReal extends Montaria {
 
     @Override public int cores() { return 3; }
     @Override protected double assento() { return 1.70D; }
+    @Override public float alturaNaTela() { return 3.4F; }
 
     @Override
     protected Ingredient comida() {

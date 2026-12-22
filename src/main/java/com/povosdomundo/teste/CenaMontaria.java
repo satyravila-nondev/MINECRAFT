@@ -30,10 +30,10 @@ final class CenaMontaria {
     private static int limpar(ServerPlayer p) {
         ServerLevel m = p.serverLevel();
         p.stopRiding();
-        BICHOS.forEach(net.minecraft.world.entity.Entity::discard);
         BICHOS.clear();
         m.setDayTime(5000L);
         m.getChunk(X >> 4, Z >> 4);
+        for (var b : m.getEntitiesOfClass(Montaria.class, new net.minecraft.world.phys.AABB(X - 60, -64, Z - 60, X + 60, 100, Z + 60))) b.discard();
         return m.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, X, Z);
     }
 
@@ -97,6 +97,24 @@ final class CenaMontaria {
         for (var q : net.minecraft.core.BlockPos.betweenClosed(X - 9, y - 3, Z - 9, X + 9, y - 1, Z + 9)) p.serverLevel().setBlock(q, net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2);
         montar(p, 4);
         BICHOS.get(0).moveTo(X + 0.5D, y - 1.0D, Z + 0.5D, 0.0F, 0.0F);
+    }
+
+    /** Camera ao lado do jogador montado, sem a interface. */
+    static void lado() {
+        Minecraft mc = Minecraft.getInstance();
+        var olho = new net.minecraft.world.entity.decoration.ArmorStand(mc.level, 0.0D, 0.0D, 0.0D);
+        olho.moveTo(mc.player.getX() + 4.6D, mc.player.getY() - 1.3D, mc.player.getZ() + 2.6D, 118.0F, 5.0F);
+        olho.setYHeadRot(118.0F);
+        olho.setOldPosAndRot();
+        olho.yHeadRotO = 118.0F;
+        mc.options.hideGui = true;
+        mc.setCameraEntity(olho);
+    }
+
+    static void olhos() {
+        Minecraft mc = Minecraft.getInstance();
+        mc.options.hideGui = false;
+        mc.setCameraEntity(mc.player);
     }
 
     static void camera(CameraType tipo) {

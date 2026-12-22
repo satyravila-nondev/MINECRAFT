@@ -67,6 +67,7 @@ public class Dragonete extends Montaria {
 
     @Override public int cores() { return 4; }
     @Override protected double assento() { return 1.50D; }
+    @Override public float alturaNaTela() { return 2.9F; }
 
     @Override
     protected Ingredient comida() {

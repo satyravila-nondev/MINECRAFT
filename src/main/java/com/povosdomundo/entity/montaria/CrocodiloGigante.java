@@ -52,6 +52,7 @@ public class CrocodiloGigante extends Montaria {
 
     @Override public int cores() { return 4; }
     @Override protected double assento() { return 1.12D; }
+    @Override public float alturaNaTela() { return 3.0F; }
     @Override protected int descanso() { return 60; }
     @Override protected float trombada() { return 8.0F; }
     @Override protected boolean arrancaNaAgua() { return true; }
