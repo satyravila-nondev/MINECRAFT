@@ -1,0 +1,17 @@
+POVOS DO MUNDO - ARTE v0.2
+
+COMO ATUALIZAR O PROJETO
+1. Copie a pasta "src" deste zip por cima da pasta "src" do projeto
+   (substitui apenas modelos e texturas em assets/povosdomundo; nenhum codigo Java muda).
+2. Copie a pasta "tools" para a raiz do projeto.
+3. Compile: gradlew build  ->  build/libs/povosdomundo-0.1.0.jar
+
+O QUE MUDOU
+- 3D: Martelo-Picareta Kobold, Machado Runico Anao, Lanca Lizardfolk, Escudo Goblin
+- 2D refeito: Adaga Goblin, Arco Elfico (+3 estados de puxar), 5 Emblemas, 4 icones de armadura
+- Armadura no corpo: kobold, lizardfolk, anao, elfo (camadas 1 e 2)
+
+GERADOR (para itens futuros)
+  pip install pillow numpy
+  python tools/arte/gerar_arte.py --previa previa.png
+Fichas: tools/arte/itens_3d.py (3D) e tools/arte/sprites_2d.py (2D/armadura).

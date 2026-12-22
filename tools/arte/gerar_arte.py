@@ -1,0 +1,271 @@
+"""
+Gera toda a arte do mod e uma folha de previa.
+
+Uso (na raiz do projeto):
+    pip install pillow numpy
+    python tools/arte/gerar_arte.py              -> grava em src/main/resources/assets/povosdomundo
+    python tools/arte/gerar_arte.py --previa X   -> tambem salva a folha de previa no arquivo X
+
+Para criar um item novo: escreva a ficha em itens_3d.py (3D) ou sprites_2d.py (2D)
+e registre aqui em GERAR_3D / GERAR_2D.
+"""
+import argparse
+import json
+import os
+import sys
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from arte_base import raycast, save_sprite, view          # noqa: E402
+import itens_3d as I3                                     # noqa: E402
+import sprites_2d as S2                                   # noqa: E402
+import entidades as EN                                    # noqa: E402
+import estruturas as ES                                   # noqa: E402
+import mobs as MB                                         # noqa: E402
+import casas_elficas as CE                                # noqa: E402
+import blocos_previa as BP                                # noqa: E402
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+ASSETS = os.path.join(ROOT, 'src/main/resources/assets/povosdomundo')
+MODELS = os.path.join(ASSETS, 'models/item')
+TEXTURES = os.path.join(ASSETS, 'textures/item')
+ARMOR = os.path.join(ASSETS, 'textures/models/armor')
+ENTITY_TEX = os.path.join(ASSETS, 'textures/entity')
+JAVA_MODELS = os.path.join(ROOT, 'src/main/java/com/povosdomundo/client/model')
+
+BOW_DISPLAY = {
+    "thirdperson_righthand": {"rotation": [-80, 260, -40], "translation": [-1, -2, 2.5], "scale": [0.9, 0.9, 0.9]},
+    "thirdperson_lefthand": {"rotation": [-80, -280, 40], "translation": [-1, -2, 2.5], "scale": [0.9, 0.9, 0.9]},
+    "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
+    "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
+}
+
+
+def write_json(path, data):
+    with open(path, 'w') as fp:
+        json.dump(data, fp, indent=2)
+
+
+def gerar():
+    for d in (MODELS, TEXTURES, ARMOR):
+        os.makedirs(d, exist_ok=True)
+    out = {'3d': [], '2d': {}, 'armor': {}}
+
+    # ---------- 3D ----------
+    for fn in I3.ALL_3D:
+        m, display = fn()
+        m.write(MODELS, TEXTURES, display)
+        out['3d'].append(m)
+    shield, display, blocking = I3.escudo_goblin()
+    shield.write(MODELS, TEXTURES, display, parent=None, extra_models={
+        "overrides": [{"predicate": {"blocking": 1}, "model": "povosdomundo:item/escudo_goblin_blocking"}]})
+    write_json(os.path.join(MODELS, 'escudo_goblin_blocking.json'),
+               {"parent": "povosdomundo:item/escudo_goblin", "display": blocking})
+    out['3d'].append(shield)
+
+    # ---------- 2D ----------
+    sprites = {'adaga_goblin': S2.adaga_goblin(), 'arco_elfo': S2.arco_elfo(0)}
+    for k in range(3):
+        sprites[f'arco_elfo_pulling_{k}'] = S2.arco_elfo(k + 1)
+    for race in ('goblin', 'kobold', 'lizardfolk', 'anao', 'elfo'):
+        sprites[f'emblema_{race}'] = S2.emblema(race)
+    sprites.update(S2.icones_armadura())
+    for name, img in sprites.items():
+        save_sprite(img, os.path.join(TEXTURES, name + '.png'))
+        if name.startswith('arco_elfo_pulling'):
+            write_json(os.path.join(MODELS, name + '.json'),
+                       {"parent": "povosdomundo:item/arco_elfo", "textures": {"layer0": f"povosdomundo:item/{name}"}})
+        elif name == 'arco_elfo':
+            write_json(os.path.join(MODELS, name + '.json'), {
+                "parent": "item/generated", "textures": {"layer0": "povosdomundo:item/arco_elfo"}, "display": BOW_DISPLAY,
+                "overrides": [
+                    {"predicate": {"pulling": 1}, "model": "povosdomundo:item/arco_elfo_pulling_0"},
+                    {"predicate": {"pulling": 1, "pull": 0.65}, "model": "povosdomundo:item/arco_elfo_pulling_1"},
+                    {"predicate": {"pulling": 1, "pull": 0.9}, "model": "povosdomundo:item/arco_elfo_pulling_2"}]})
+        else:
+            parent = 'item/handheld' if name == 'adaga_goblin' else 'item/generated'
+            write_json(os.path.join(MODELS, name + '.json'),
+                       {"parent": parent, "textures": {"layer0": f"povosdomundo:item/{name}"}})
+    out['2d'] = sprites
+
+    # ---------- Armadura no corpo ----------
+    for race, fn in S2.ARMORS.items():
+        l1, l2 = fn()
+        Image.fromarray(l1.astype(np.uint8), 'RGBA').save(os.path.join(ARMOR, f'{race}_layer_1.png'))
+        Image.fromarray(l2.astype(np.uint8), 'RGBA').save(os.path.join(ARMOR, f'{race}_layer_2.png'))
+        out['armor'][race] = (l1, l2)
+
+    # ---------- Armadura 3D e mobs ----------
+    os.makedirs(ENTITY_TEX, exist_ok=True)
+    os.makedirs(JAVA_MODELS, exist_ok=True)
+    armors, mobs = [], []
+    for fn, race, layer in EN.ARMOR_PIECES:
+        spec = fn(out['armor'][race][layer])
+        spec.allocate()
+        img = spec.texture()
+        save_png(img, os.path.join(ARMOR, spec.name + '.png'))
+        spec.tex = img
+        armors.append(spec)
+    for fn in MB.ALL:
+        mob = fn()
+        mob.allocate()
+        mob.texs = []
+        for v in range(len(mob.palettes)):
+            img = mob.texture(v)
+            save_png(img, os.path.join(ENTITY_TEX, f'{mob.name}_{v}.png'))
+            mob.texs.append(img)
+        old = os.path.join(ENTITY_TEX, mob.name + '.png')
+        if os.path.exists(old):
+            os.remove(old)
+        mobs.append(mob)
+    with open(os.path.join(JAVA_MODELS, 'GeneratedModels.java'), 'w') as fp:
+        fp.write(EN.java_file(mobs, armors))
+    out['armor3d'], out['mobs'] = armors, mobs
+
+    # ---------- Estruturas (casas elficas) ----------
+    data = os.path.join(ROOT, 'src/main/resources/data/povosdomundo')
+    out['casas'] = []
+    for i, fn in enumerate(CE.ALL, start=1):
+        b = fn()
+        b.write(os.path.join(data, f'structures/elfos/casa_{i}.nbt'))
+        out['casas'].append(b)
+    ES.worldgen_files(data)
+    return out
+
+
+def save_png(img, path):
+    Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), 'RGBA').save(path)
+
+
+# ==================================================================================
+#  Previa
+# ==================================================================================
+def mannequin(armor):
+    """Boneco do jogador com o set completo (cada peca com a textura da sua raca)."""
+    skin = np.zeros((64, 64, 4))
+    skin[..., :3] = 120
+    skin[..., 3] = 255
+    for y in range(64):
+        skin[y, :, :3] = 105 + (y % 8) * 3
+    tex = {'skin': skin}
+    parts = {
+        'head': ([-4, 24, -4], [4, 32, 4], S2.HEAD),
+        'body': ([-4, 12, -2], [4, 24, 2], S2.BODY),
+        'arm_r': ([-8, 12, -2], [-4, 24, 2], S2.ARM), 'arm_l': ([4, 12, -2], [8, 24, 2], S2.ARM),
+        'leg_r': ([-4, 0, -2], [0, 12, 2], S2.LEG), 'leg_l': ([0, 0, -2], [4, 12, 2], S2.LEG),
+    }
+
+    def uv(faces):
+        return {f: (x, y, x + w, y + h) for f, (x, y, w, h) in faces.items()}
+
+    els = []
+    for name, (f, t, faces) in parts.items():
+        els.append(dict(f=f, t=t, uv=uv(faces), tex='skin'))
+    pieces = [('elfo', 0, ['head'], 1.0), ('anao', 0, ['body', 'arm_r', 'arm_l'], 1.0),
+              ('lizardfolk', 1, ['body', 'leg_r', 'leg_l'], 0.5), ('kobold', 0, ['leg_r', 'leg_l'], 1.0)]
+    for race, layer, names, inflate in pieces:
+        key = f'{race}_{layer}'
+        tex[key] = armor[race][layer]
+        for n in names:
+            f, t, faces = parts[n]
+            els.append(dict(f=[v - inflate for v in f], t=[v + inflate for v in t], uv=uv(faces), tex=key))
+    return els, tex
+
+
+def mannequin3d(armors):
+    skin = np.zeros((64, 64, 4))
+    for y in range(64):
+        skin[y, :, :3] = 105 + (y % 8) * 3
+    skin[..., 3] = 255
+    base = EN.EntityModelSpec('pele', 'pele', [])
+    els = base.elements('skin')
+    tex = {'skin': skin}
+    visible = {'capacete_elfo': {'head'}, 'peitoral_anao': {'body', 'right_arm', 'left_arm'},
+               'calcas_lizardfolk': {'body', 'right_leg', 'left_leg'}, 'botas_kobold': {'right_leg', 'left_leg'}}
+    allparts = {'head', 'body', 'right_arm', 'left_arm', 'right_leg', 'left_leg'}
+    for a in armors:
+        tex[a.name] = a.tex
+        els += a.elements(a.name, hidden=allparts - visible[a.name])
+    return els, tex
+
+
+def label(img, text):
+    d = ImageDraw.Draw(img)
+    try:
+        font = ImageFont.truetype('DejaVuSans-Bold.ttf', 18)
+    except OSError:
+        font = ImageFont.load_default()
+    d.text((14, img.height - 30), text, fill=(225, 228, 235, 255), font=font)
+    return img
+
+
+def previa(out, path):
+    BG = (34, 36, 44, 255)
+    cell = 360
+    tiles = []
+    nomes = {'martelo_kobold': 'Martelo-Picareta Kobold', 'machado_anao': 'Machado Runico Anao',
+             'lanca_lizardfolk': 'Lanca Lizardfolk', 'escudo_goblin': 'Escudo Goblin'}
+    for m in out['3d']:
+        span = 36 if m.name == 'lanca_lizardfolk' else (30 if m.name == 'machado_anao' else 26)
+        im = Image.new('RGBA', (cell * 2, cell), BG)
+        im.alpha_composite(m.render(view(0, 0), cell, span=span), (0, 0))
+        im.alpha_composite(m.render(view(25, -35) if m.name != 'escudo_goblin' else view(15, -25), cell, span=span), (cell, 0))
+        tiles.append(label(im, nomes[m.name] + ' (3D)'))
+    els, tex = mannequin3d(out['armor3d'])
+    im = Image.new('RGBA', (cell * 2, cell), BG)
+    im.alpha_composite(raycast(els, tex, view(10, -30), cell, span=46, center=(0, 18, 0)), (0, 0))
+    im.alpha_composite(raycast(els, tex, view(10, 150), cell, span=46, center=(0, 18, 0)), (cell, 0))
+    tiles.append(label(im, 'Armadura 3D completa (frente e costas)'))
+
+    order = ['adaga_goblin', 'arco_elfo', 'arco_elfo_pulling_0', 'arco_elfo_pulling_1', 'arco_elfo_pulling_2',
+             'botas_kobold', 'calcas_lizardfolk', 'peitoral_anao', 'capacete_elfo',
+             'emblema_goblin', 'emblema_kobold', 'emblema_lizardfolk', 'emblema_anao', 'emblema_elfo']
+    s2 = Image.new('RGBA', (cell * 2, cell * 2 - 60), BG)
+    sz = 128
+    for i, n in enumerate(order):
+        sp = Image.fromarray(out['2d'][n].astype(np.uint8), 'RGBA').resize((sz, sz), Image.NEAREST)
+        x, y = 22 + (i % 5) * 138, 20 + (i // 5) * 200
+        slot = Image.new('RGBA', (sz + 16, sz + 16), (139, 139, 139, 255))
+        slot.alpha_composite(sp, (8, 8))
+        s2.alpha_composite(slot, (x - 8, y))
+    tiles.append(label(s2, 'Itens 2D: adaga, arco (4 estados), armaduras e emblemas'))
+
+    W = cell * 4
+    mob_row = Image.new('RGBA', (W, 3 * 330 + 60), BG)
+    for i, m in enumerate(out['mobs']):
+        for v in range(3):
+            els = m.elements(v, 't')
+            img = raycast(els, {'t': m.texs[v]}, view(8, -32), 300, span=40, center=(0, 16, 0))
+            mob_row.alpha_composite(img, (i * 288 - 6, v * 330 + 10))
+    label(mob_row, 'Moradores: Goblin, Kobold, Lizardfolk, Anao e Elfo (3 variacoes cada)')
+    ims = [BP.render({k: (v[0], v[1]) for k, v in c.blocks.items()}, px=12) for c in out['casas']]
+    casas = Image.new('RGBA', (W, max(i.height for i in ims) + 50), BG)
+    x = 0
+    for im in ims:
+        casas.alpha_composite(im, (x, 0))
+        x += im.width - 20
+    label(casas, 'Casas elficas: Casa do Artesao, Casa da Grande Arvore e Torre de Vigia')
+    rows = [[tiles[0], tiles[1]], [tiles[2], tiles[3]], [tiles[4], tiles[5]], [mob_row], [casas]]
+    H = sum(max(t.height for t in r) for r in rows)
+    sheet = Image.new('RGBA', (W, H), BG)
+    y = 0
+    for r in rows:
+        x = 0
+        for t in r:
+            sheet.alpha_composite(t, (x, y))
+            x += t.width
+        y += max(t.height for t in r)
+    sheet.convert('RGB').save(path)
+    return path
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--previa')
+    args = ap.parse_args()
+    result = gerar()
+    if args.previa:
+        previa(result, args.previa)
+    print('arte gerada em', ASSETS)
