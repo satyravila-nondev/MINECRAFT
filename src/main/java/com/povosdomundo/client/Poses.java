@@ -57,8 +57,8 @@ final class Poses {
     private static final Movimento[] PESADA = {
             mov(G_PESADA, new float[]{0.24F, 0.45F, 0.68F},
                     p(-0.28, 0.15, 0, -2.95, -0.30, 0, -2.80, 0.45, 0, 0.10, 0.20, -0.20),
-                    p(0.62, -0.10, 0, -0.55, -0.35, 0, -0.60, 0.50, 0, -0.35, -0.30, 0.30),
-                    p(0.66, -0.12, 0, -0.45, -0.35, 0, -0.50, 0.50, 0, -0.35, -0.28, 0.28)),
+                    p(0.55, -0.10, 0, -1.00, -0.35, 0, -0.95, 0.50, 0, -0.35, -0.30, 0.30),
+                    p(0.58, -0.12, 0, -0.92, -0.35, 0, -0.88, 0.50, 0, -0.35, -0.28, 0.28)),
             mov(G_PESADA, new float[]{0.28F, 0.52F, 0.72F},
                     p(0.05, 1.10, 0, -1.35, -0.20, -0.90, -1.35, 0.80, -0.40, 0, 0.35, -0.35),
                     p(0.22, -0.95, 0, -1.35, -0.35, -0.90, -1.20, 0.60, -0.40, -0.05, -0.35, 0.35),
@@ -104,6 +104,9 @@ final class Poses {
     private static final float[] BRACOS_NO_ALTO = p(-0.38, 0, 0, -3.00, -0.15, 0.15, -3.00, 0.15, -0.15, 0.20, 0.15, -0.15);
     private static final float[] NO_CHAO = p(0.85, 0, 0, -0.95, -0.25, 0, -0.95, 0.25, 0, -0.50, -0.25, 0.25);
 
+    /** Martelos e machados sao compridos: a mao para mais alto, senao a cabeca da arma some no chao. */
+    private static final float[] ARMA_NO_CHAO = p(0.72, 0, 0, -1.25, -0.30, 0, -1.20, 0.40, 0, -0.45, -0.25, 0.25);
+
     static float[] guarda(Golpe g) {
         return switch (g) {
             case ESPADA -> G_ESPADA;
@@ -129,8 +132,9 @@ final class Poses {
         return em(opcoes[Math.floorMod(numero, opcoes.length)], fase);
     }
 
-    static float[] especial(float[] guarda, float fase) {
-        return em(mov(guarda, new float[]{0.28F, 0.42F, 0.50F, 0.74F}, BRACOS_NO_ALTO, BRACOS_NO_ALTO, NO_CHAO, NO_CHAO), fase);
+    static float[] especial(Golpe g, float[] guarda, float fase) {
+        float[] impacto = g == Golpe.PESADA ? ARMA_NO_CHAO : NO_CHAO;
+        return em(mov(guarda, new float[]{0.28F, 0.42F, 0.50F, 0.74F}, BRACOS_NO_ALTO, BRACOS_NO_ALTO, impacto, impacto), fase);
     }
 
     // ------------------------------------------------------------------ contas

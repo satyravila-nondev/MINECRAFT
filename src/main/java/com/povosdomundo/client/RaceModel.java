@@ -70,6 +70,7 @@ public class RaceModel<T extends Mob> extends HumanoidModel<T> {
             parts[i].y = pivots[i][1];
             parts[i].z = pivots[i][2];
         }
+        body.setRotation(0.0F, 0.0F, 0.0F);      // o modelo padrao nao zera todos os eixos, e o giro iria somando a cada quadro
         float walk = Mth.clamp(limbSwingAmount, 0.0F, 1.0F);
         float step = limbSwing * 0.6662F;
         animarEnfeites(ageInTicks, walk, step);
@@ -119,7 +120,7 @@ public class RaceModel<T extends Mob> extends HumanoidModel<T> {
         float fase = mov.faseEspecial(idade, Golpe.DURACAO_ESPECIAL);
         float[] pose = guarda;
         if (fase >= 0.0F) {
-            pose = Poses.especial(guarda, fase);
+            pose = Poses.especial(golpe, guarda, fase);
         } else if (!golpe.aDistancia()) {
             fase = mov.fase(idade, golpe.duracao);
             if (fase >= 0.0F) pose = Poses.golpe(golpe, mov.golpes(), fase);

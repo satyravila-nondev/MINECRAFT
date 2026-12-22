@@ -1403,18 +1403,18 @@ public final class GeneratedModels {
         PartDefinition pernaTd = root.addOrReplaceChild("perna_td", CubeListBuilder.create(), PartPose.offsetAndRotation(4.5F, 21.0F, 6.0F, 0.0F, 0.0F, 0.0F));
         body.addOrReplaceChild("torso", CubeListBuilder.create().texOffs(0, 0).addBox(-4.5F, -3.0F, -9.0F, 9.0F, 5.0F, 18.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
         body.addOrReplaceChild("escamas", CubeListBuilder.create().texOffs(54, 0).addBox(-3.0F, -4.0F, -8.0F, 6.0F, 1.0F, 16.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        head.addOrReplaceChild("cranio", CubeListBuilder.create().texOffs(0, 23).addBox(-3.5F, -3.0F, -6.0F, 7.0F, 4.0F, 6.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        head.addOrReplaceChild("focinho", CubeListBuilder.create().texOffs(26, 23).addBox(-2.5F, -2.0F, -14.0F, 5.0F, 2.0F, 8.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        head.addOrReplaceChild("olho_e", CubeListBuilder.create().texOffs(36, 33).addBox(-3.5F, -4.0F, -4.0F, 2.0F, 1.0F, 2.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        head.addOrReplaceChild("olho_d", CubeListBuilder.create().texOffs(44, 33).addBox(1.5F, -4.0F, -4.0F, 2.0F, 1.0F, 2.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        mandibula.addOrReplaceChild("queixo", CubeListBuilder.create().texOffs(74, 23).addBox(-2.5F, 0.0F, -14.0F, 5.0F, 1.0F, 8.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        cauda.addOrReplaceChild("cauda_1", CubeListBuilder.create().texOffs(98, 0).addBox(-3.0F, -2.0F, 0.0F, 6.0F, 4.0F, 8.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        cauda.addOrReplaceChild("cauda_2", CubeListBuilder.create().texOffs(52, 23).addBox(-2.0F, -1.5F, 8.0F, 4.0F, 3.0F, 7.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        cauda.addOrReplaceChild("cauda_3", CubeListBuilder.create().texOffs(100, 23).addBox(-1.0F, -1.0F, 15.0F, 2.0F, 2.0F, 6.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        pernaFe.addOrReplaceChild("pata", CubeListBuilder.create().texOffs(116, 23).addBox(-2.0F, 0.0F, -1.5F, 3.0F, 3.0F, 3.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        pernaFd.addOrReplaceChild("pata", CubeListBuilder.create().texOffs(0, 33).addBox(-1.0F, 0.0F, -1.5F, 3.0F, 3.0F, 3.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        pernaTe.addOrReplaceChild("pata", CubeListBuilder.create().texOffs(12, 33).addBox(-2.0F, 0.0F, -1.5F, 3.0F, 3.0F, 3.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        pernaTd.addOrReplaceChild("pata", CubeListBuilder.create().texOffs(24, 33).addBox(-1.0F, 0.0F, -1.5F, 3.0F, 3.0F, 3.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        head.addOrReplaceChild("cranio", CubeListBuilder.create().texOffs(66, 23).addBox(-3.5F, -3.0F, -6.0F, 7.0F, 4.0F, 6.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        head.addOrReplaceChild("focinho", CubeListBuilder.create().texOffs(92, 23).addBox(-2.5F, -2.0F, -14.0F, 5.0F, 2.0F, 8.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        head.addOrReplaceChild("olho_e", CubeListBuilder.create().texOffs(86, 38).addBox(-3.5F, -4.0F, -4.0F, 2.0F, 1.0F, 2.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        head.addOrReplaceChild("olho_d", CubeListBuilder.create().texOffs(94, 38).addBox(1.5F, -4.0F, -4.0F, 2.0F, 1.0F, 2.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        mandibula.addOrReplaceChild("queixo", CubeListBuilder.create().texOffs(0, 23).addBox(-2.5F, 0.0F, -14.0F, 5.0F, 1.0F, 14.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        cauda.addOrReplaceChild("cauda_1", CubeListBuilder.create().texOffs(38, 23).addBox(-3.0F, -2.0F, 0.0F, 6.0F, 4.0F, 8.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        cauda.addOrReplaceChild("cauda_2", CubeListBuilder.create().texOffs(0, 38).addBox(-2.0F, -1.5F, 8.0F, 4.0F, 3.0F, 7.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        cauda.addOrReplaceChild("cauda_3", CubeListBuilder.create().texOffs(22, 38).addBox(-1.0F, -1.0F, 15.0F, 2.0F, 2.0F, 6.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        pernaFe.addOrReplaceChild("pata", CubeListBuilder.create().texOffs(38, 38).addBox(-2.0F, 0.0F, -1.5F, 3.0F, 3.0F, 3.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        pernaFd.addOrReplaceChild("pata", CubeListBuilder.create().texOffs(50, 38).addBox(-1.0F, 0.0F, -1.5F, 3.0F, 3.0F, 3.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        pernaTe.addOrReplaceChild("pata", CubeListBuilder.create().texOffs(62, 38).addBox(-2.0F, 0.0F, -1.5F, 3.0F, 3.0F, 3.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        pernaTd.addOrReplaceChild("pata", CubeListBuilder.create().texOffs(74, 38).addBox(-1.0F, 0.0F, -1.5F, 3.0F, 3.0F, 3.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
 

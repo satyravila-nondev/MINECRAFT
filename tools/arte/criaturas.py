@@ -150,7 +150,7 @@ def crocodilo():
              C('head', 'focinho', (-2.5, -2, -14), (5, 2, 8), 'skin', face={'down': teeth}),
              C('head', 'olho_e', (-3.5, -4, -4), (2, 1, 2), 'eyes'),
              C('head', 'olho_d', (1.5, -4, -4), (2, 1, 2), 'eyes'),
-             C('mandibula', 'queixo', (-2.5, 0, -14), (5, 1, 8), 'belly', face={'up': teeth}),
+             C('mandibula', 'queixo', (-2.5, 0, -14), (5, 1, 14), 'belly', face={'up': teeth}),
              C('cauda', 'cauda_1', (-3, -2, 0), (6, 4, 8), 'skin', pattern='scales'),
              C('cauda', 'cauda_2', (-2, -1.5, 8), (4, 3, 7), 'skin', pattern='scales'),
              C('cauda', 'cauda_3', (-1, -1, 15), (2, 2, 6), 'skin')]

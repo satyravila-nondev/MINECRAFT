@@ -49,6 +49,22 @@ BOW_DISPLAY = {
 }
 
 
+def _deitada(giro, x, y, z, primeira=35, inclina=-90):
+    """Arma de tiro na horizontal, com a ponta (canto de cima, a direita do desenho) para a frente."""
+    return {
+        "thirdperson_righthand": {"rotation": [inclina, 0, giro], "translation": [x, y, z], "scale": [0.9, 0.9, 0.9]},
+        "thirdperson_lefthand": {"rotation": [inclina, 0, giro - 90], "translation": [x, y, z], "scale": [0.9, 0.9, 0.9]},
+        "firstperson_righthand": {"rotation": [-90, 0, primeira], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
+        "firstperson_lefthand": {"rotation": [-90, 0, primeira - 90], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
+    }
+
+
+DISPLAY_DE_TIRO = {
+    'besta_ana': _deitada(30, 2, 0.1, -3),
+    'zarabatana': _deitada(19, -2, 1.5, -5, inclina=-104),
+}
+
+
 def write_json(path, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w') as fp:
@@ -88,7 +104,7 @@ def gerar():
                 pred["pull"] = pull
             overrides.append({"predicate": pred, "model": f"povosdomundo:item/{name}_pulling_{k}"})
         write_json(os.path.join(MODELS, name + '.json'), {"parent": "item/generated", "textures": {"layer0": f"povosdomundo:item/{name}"},
-                                                          "display": BOW_DISPLAY, "overrides": overrides})
+                                                          "display": DISPLAY_DE_TIRO.get(name, BOW_DISPLAY), "overrides": overrides})
 
     # ---------- 2D ----------
     sprites = {'adaga_goblin': S2.adaga_goblin(), 'arco_elfo': S2.arco_elfo(0)}

@@ -8,6 +8,9 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 
+import org.joml.Matrix3f;
+import org.joml.Vector3f;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -66,17 +69,19 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
                 boca = bote * 0.60F;
             }
             default -> {
-                boca = bote * 1.00F;
+                boca = bote * 0.70F;
                 cabeca = -bote * 0.35F + golpe * 0.15F;
                 float sacode = f < 0.4F ? 0.0F : Mth.sin((f - 0.4F) * 21.0F) * (1.0F - f);
                 inclinar(-bote * 0.08F, sacode * 0.35F, sacode * 0.45F);
             }
         }
         walk = Math.max(walk, corrida * 0.9F);
+        ModelPart cranio = null;
         for (Anim a : anims) {
             ModelPart p = a.part;
             switch (a.kind) {
                 case "head" -> {
+                    cranio = p;
                     p.yRot += netHeadYaw * ((float) (Math.PI / 180.0)) * 0.6F;
                     p.xRot += headPitch * ((float) (Math.PI / 180.0)) * 0.6F + cabeca;
                 }
@@ -90,7 +95,16 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
                     }
                 }
                 case "tail" -> p.yRot += Mth.sin(ageInTicks * 0.08F) * 0.15F + Mth.sin(step) * walk * 0.5F;
-                case "jaw" -> p.xRot += boca + Mth.sin(ageInTicks * 0.05F) * 0.03F;
+                case "jaw" -> {
+                    if (cranio != null) {      // a boca acompanha a cabeca
+                        Vector3f v = new Matrix3f().rotationZYX(0.0F, cranio.yRot, cranio.xRot)
+                                .transform(new Vector3f(p.x - cranio.x, p.y - cranio.y, p.z - cranio.z));
+                        p.setPos(cranio.x + v.x, cranio.y + v.y, cranio.z + v.z);
+                        p.xRot += cranio.xRot;
+                        p.yRot += cranio.yRot;
+                    }
+                    p.xRot += boca + Mth.sin(ageInTicks * 0.05F) * 0.03F;
+                }
                 default -> { }
             }
         }
