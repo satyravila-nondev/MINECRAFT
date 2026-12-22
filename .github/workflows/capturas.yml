@@ -75,3 +75,29 @@ jobs:
         with:
           name: fotos-missoes
           path: run/screenshots
+
+  combate:
+    # os testes de novo, com o Better Combat instalado
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Versoes mais novas para o 1.20.1
+        run: |
+          for m in better-combat playeranimator cloth-config; do
+            v=$(curl -sfG "https://api.modrinth.com/v2/project/$m/version" --data-urlencode 'loaders=["forge"]' --data-urlencode 'game_versions=["1.20.1"]' | jq -r '.[0] | [.id, .version_number] | @tsv')
+            echo "$m $v"
+            lista="$lista,$m:$(echo "$v" | cut -f1)"
+          done
+          echo "EXTRAS=${lista#,}" >> "$GITHUB_ENV"
+      - name: Testes
+        run: |
+          chmod +x gradlew
+          mkdir -p run
+          printf 'level-type=minecraft\\:flat\nlevel-seed=1\nspawn-monsters=false\n' > run/server.properties
+          ./gradlew runGameTestServer -Pextras="$EXTRAS" --no-daemon

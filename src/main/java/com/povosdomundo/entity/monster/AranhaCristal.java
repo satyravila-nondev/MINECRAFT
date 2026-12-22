@@ -1,8 +1,11 @@
 package com.povosdomundo.entity.monster;
 
 import com.povosdomundo.entity.Race;
+import com.povosdomundo.entity.anim.Golpeador;
+import com.povosdomundo.entity.anim.Movimento;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -20,7 +23,7 @@ import net.minecraft.world.phys.AABB;
  * - Picada envenena.
  * - ESTILHACO: ao cair para metade da vida, explode em cristais que ferem e deixam lento quem esta perto.
  */
-public class AranhaCristal extends Spider {
+public class AranhaCristal extends Spider implements Golpeador {
 
     private boolean shattered = false;
 
@@ -65,5 +68,19 @@ public class AranhaCristal extends Spider {
             this.playSound(net.minecraft.sounds.SoundEvents.AMETHYST_CLUSTER_BREAK, 1.5F, 0.8F);
         }
         return result;
+    }
+
+    // ------------------------------------------------------------------ animacao
+    private final Movimento movimento = new Movimento();
+
+    @Override
+    public Movimento movimento() {
+        return movimento;
+    }
+
+    @Override
+    public void swing(InteractionHand mao, boolean avisar) {
+        super.swing(mao, avisar);
+        if (this.level().isClientSide) movimento.golpear(this.tickCount);
     }
 }

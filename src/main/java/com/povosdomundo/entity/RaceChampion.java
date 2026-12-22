@@ -7,7 +7,6 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.BossEvent;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -20,7 +19,7 @@ import net.minecraft.world.level.Level;
 /**
  * Campeao da cidade: neutro como os guerreiros (so luta se for atacado ou para defender o povo).
  * - Barra de chefe enquanto luta.
- * - GOLPE SISMICO a cada ~7 s quando o alvo esta perto.
+ * - GOLPE SISMICO a cada ~7 s quando o alvo esta perto: ergue a arma, avisa e bate no chao.
  * - FURIA abaixo de 50% de vida: forca e velocidade.
  * - Nao despawna. Drop garantido: Emblema da raca (loot table).
  */
@@ -29,6 +28,7 @@ public class RaceChampion extends RaceWarrior {
     private final ChampionType champion;
     private final ServerBossEvent bossBar;
     private int slamCooldown = 80;
+    private int preparo = 0;
     private boolean enraged = false;
 
     public RaceChampion(EntityType<? extends RaceChampion> type, Level level, ChampionType champion) {
@@ -71,8 +71,12 @@ public class RaceChampion extends RaceWarrior {
         if (slamCooldown > 0) slamCooldown--;
         if (target != null && slamCooldown == 0 && this.distanceTo(target) < 5.0F && this.onGround()) {
             slamCooldown = enraged ? 90 : 140;
-            this.swing(InteractionHand.MAIN_HAND);
-            RaceEnemy.slam(this, 4.5D, 4.0F + champion.tier * 1.5F, 1.1D,
+            preparo = PREPARO;
+            this.level().broadcastEntityEvent(this, EVENTO_ESPECIAL);
+            this.playSound(SoundEvents.RAVAGER_ROAR, 0.7F, 1.5F);
+        } else if (preparo > 0) {
+            this.getNavigation().stop();
+            if (--preparo == 0) RaceEnemy.slam(this, 4.5D, 4.0F + champion.tier * 1.5F, 1.1D,
                     e -> !(e instanceof RaceVillager) && !(e instanceof RaceWarrior));
         }
         if (!enraged && this.getHealth() < this.getMaxHealth() / 2) {
@@ -81,6 +85,21 @@ public class RaceChampion extends RaceWarrior {
             this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 60 * 10, 0));
             this.playSound(SoundEvents.RAVAGER_ROAR, 1.5F, 1.2F);
         }
+    }
+
+    /** Durante o aviso do golpe especial ele nao da golpes comuns: da tempo de sair de perto. */
+    @Override
+    public boolean doHurtTarget(net.minecraft.world.entity.Entity alvo) {
+        return preparo == 0 && super.doHurtTarget(alvo);
+    }
+
+    public boolean preparando() {
+        return preparo > 0;
+    }
+
+    @Override
+    public void performRangedAttack(LivingEntity alvo, float forca) {
+        if (preparo == 0) super.performRangedAttack(alvo, forca);
     }
 
     @Override

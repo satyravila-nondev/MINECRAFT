@@ -1,8 +1,11 @@
 package com.povosdomundo.entity.monster;
 
 import com.povosdomundo.entity.Race;
+import com.povosdomundo.entity.anim.Golpeador;
+import com.povosdomundo.entity.anim.Movimento;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -25,7 +28,7 @@ import net.minecraft.world.level.pathfinder.BlockPathTypes;
  * Crocodilo do Pantano: inimigo natural dos lizardfolk. Anda na terra e nada rapido.
  * Habilidade MORDIDA MORTAL: prende a vitima (lentidao forte) e causa dano dobrado em quem esta na agua.
  */
-public class Crocodilo extends Monster {
+public class Crocodilo extends Monster implements Golpeador {
 
     public Crocodilo(EntityType<? extends Crocodilo> type, Level level) {
         super(type, level);
@@ -85,4 +88,18 @@ public class Crocodilo extends Monster {
     @Override protected SoundEvent getAmbientSound() { return SoundEvents.TURTLE_AMBIENT_LAND; }
     @Override protected SoundEvent getHurtSound(DamageSource s) { return SoundEvents.TURTLE_HURT; }
     @Override protected SoundEvent getDeathSound() { return SoundEvents.TURTLE_DEATH; }
+
+    // ------------------------------------------------------------------ animacao
+    private final Movimento movimento = new Movimento();
+
+    @Override
+    public Movimento movimento() {
+        return movimento;
+    }
+
+    @Override
+    public void swing(InteractionHand mao, boolean avisar) {
+        super.swing(mao, avisar);
+        if (this.level().isClientSide) movimento.golpear(this.tickCount);
+    }
 }

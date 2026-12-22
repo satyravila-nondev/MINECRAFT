@@ -1,10 +1,13 @@
 package com.povosdomundo.entity.monster;
 
 import com.povosdomundo.entity.Race;
+import com.povosdomundo.entity.anim.Golpeador;
+import com.povosdomundo.entity.anim.Movimento;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -25,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
  * Habilidade INVESTIDA: a cada 4 s, se o alvo estiver entre 4 e 14 blocos, corre em linha reta
  * e acerta com dano extra e um empurrao forte.
  */
-public class Javali extends Monster {
+public class Javali extends Monster implements Golpeador {
 
     private int chargeCooldown = 40;
     private int charging = 0;
@@ -78,6 +81,7 @@ public class Javali extends Monster {
             double d = this.distanceTo(target);
             if (d > 4.0D && d < 14.0D && this.onGround()) {
                 charging = 25;
+                this.level().broadcastEntityEvent(this, EVENTO_ESPECIAL);
                 chargeCooldown = 80;
                 this.playSound(SoundEvents.RAVAGER_ROAR, 0.8F, 1.6F);
             }
@@ -87,4 +91,24 @@ public class Javali extends Monster {
     @Override protected SoundEvent getAmbientSound() { return SoundEvents.HOGLIN_AMBIENT; }
     @Override protected SoundEvent getHurtSound(DamageSource s) { return SoundEvents.HOGLIN_HURT; }
     @Override protected SoundEvent getDeathSound() { return SoundEvents.HOGLIN_DEATH; }
+
+    // ------------------------------------------------------------------ animacao
+    private final Movimento movimento = new Movimento();
+
+    @Override
+    public Movimento movimento() {
+        return movimento;
+    }
+
+    @Override
+    public void swing(InteractionHand mao, boolean avisar) {
+        super.swing(mao, avisar);
+        if (this.level().isClientSide) movimento.golpear(this.tickCount);
+    }
+
+    @Override
+    public void handleEntityEvent(byte evento) {
+        if (evento == EVENTO_ESPECIAL) movimento.especial(this.tickCount);
+        else super.handleEntityEvent(evento);
+    }
 }

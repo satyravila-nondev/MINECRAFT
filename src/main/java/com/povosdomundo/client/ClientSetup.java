@@ -3,10 +3,12 @@ package com.povosdomundo.client;
 import com.povosdomundo.ModItems;
 import com.povosdomundo.PovosDoMundo;
 import com.povosdomundo.client.model.GeneratedModels;
+import com.povosdomundo.entity.RaceWarrior;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
@@ -14,6 +16,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.registries.ForgeRegistries;
+
+import javax.annotation.Nullable;
 
 /** Animacoes do arco/escudo e textos de descricao dos itens. Somente cliente. */
 public final class ClientSetup {
@@ -35,24 +39,35 @@ public final class ClientSetup {
             event.enqueueWork(() -> {
                 ItemProperties.register(ModItems.ARCO_ELFO.get(), new ResourceLocation("pull"),
                         (stack, level, entity, seed) -> {
+                            if (miraDeMob(entity)) return puxada(entity);
                             if (entity == null || entity.getUseItem() != stack) return 0.0F;
                             return (stack.getUseDuration() - entity.getUseItemRemainingTicks()) / 20.0F;
                         });
                 ItemProperties.register(ModItems.ARCO_ELFO.get(), new ResourceLocation("pulling"),
                         (stack, level, entity, seed) ->
-                                entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
+                                miraDeMob(entity) && puxada(entity) > 0.0F || entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
                 for (var bow : ModItems.BOWS) {
                     ItemProperties.register(bow.get(), new ResourceLocation("pull"), (stack, level, entity, seed) -> {
+                        if (miraDeMob(entity)) return puxada(entity);
                         if (entity == null || entity.getUseItem() != stack) return 0.0F;
                         return (stack.getUseDuration() - entity.getUseItemRemainingTicks()) / 20.0F;
                     });
                     ItemProperties.register(bow.get(), new ResourceLocation("pulling"), (stack, level, entity, seed) ->
-                            entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
+                            miraDeMob(entity) && puxada(entity) > 0.0F || entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
                 }
                 ItemProperties.register(ModItems.ESCUDO_GOBLIN.get(), new ResourceLocation("blocking"),
                         (stack, level, entity, seed) ->
                                 entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
             });
+        }
+
+        /** Guerreiros nao "usam" o arco como o jogador, entao o quanto ele esta puxado vem do relogio dos golpes. */
+        private static boolean miraDeMob(@Nullable LivingEntity e) {
+            return e instanceof RaceWarrior w && w.isAggressive();
+        }
+
+        private static float puxada(LivingEntity e) {
+            return ((RaceWarrior) e).movimento().puxada(e.tickCount);
         }
     }
 

@@ -23,7 +23,7 @@ public class RaceRenderer<T extends Mob> extends MobRenderer<T, RaceModel<T>> {
     private final float scale;
 
     public RaceRenderer(EntityRendererProvider.Context context, String id, int variants, float scale) {
-        super(context, new RaceModel<>(context.bakeLayer(GeneratedModels.layer(id)),
+        super(context, new RaceModel<>(id, context.bakeLayer(GeneratedModels.layer(id)),
                 GeneratedModels.variants(id), GeneratedModels.anim(id)), 0.4F * scale);
         this.textures = new ResourceLocation[variants];
         for (int v = 0; v < variants; v++) {

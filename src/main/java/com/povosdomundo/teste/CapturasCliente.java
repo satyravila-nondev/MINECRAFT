@@ -31,6 +31,7 @@ public final class CapturasCliente {
     /** gradlew runClient -Pcapturas=missoes -Pftb: fotografa so a tela do FTB Quests. */
     private static final boolean MISSOES = "missoes".equals(System.getProperty("povos.capturas.tela"));
     private static int t = 0;
+    private static CenaGolpes filme;
 
     @SubscribeEvent
     public static void aoTick(TickEvent.ClientTickEvent event) {
@@ -50,9 +51,10 @@ public final class CapturasCliente {
         if (t == 60) servidor(CapturasCliente::abrirBancada);
         if (t == 90) foto("bancada");
         int passo = (t - 95) / 25, resto = (t - 95) % 25;
-        if (t < 95 || passo > TELAS.size()) return;
-        if (passo == TELAS.size()) {
-            mc.stop();
+        if (t < 95) return;
+        if (passo >= TELAS.size()) {
+            if (filme == null) mc.setScreen(filme = new CenaGolpes());
+            else if (filme.terminou()) mc.stop();
         } else if (resto == 0) {
             TELAS.get(passo).abrir().run();
         } else if (resto == 20) {

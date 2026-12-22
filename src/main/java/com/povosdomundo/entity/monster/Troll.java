@@ -1,10 +1,13 @@
 package com.povosdomundo.entity.monster;
 
 import com.povosdomundo.entity.Race;
+import com.povosdomundo.entity.anim.Golpeador;
+import com.povosdomundo.entity.anim.Movimento;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -25,11 +28,12 @@ import net.minecraft.world.level.Level;
  * Troll da Montanha: inimigo natural dos anoes.
  * - REGENERACAO: recupera vida no escuro.
  * - PEDRA AO SOL: sob o sol fica lento e fraco (os anoes atacam de dia!).
- * - TERREMOTO: a cada 6 s golpeia o chao, ferindo e empurrando tudo em volta.
+ * - TERREMOTO: a cada 6 s ergue os bracos e golpeia o chao, ferindo e empurrando quem ainda estiver em volta.
  */
-public class Troll extends Monster {
+public class Troll extends Monster implements Golpeador {
 
     private int slamCooldown = 60;
+    private int preparo = 0;
 
     public Troll(EntityType<? extends Troll> type, Level level) {
         super(type, level);
@@ -74,8 +78,12 @@ public class Troll extends Monster {
         LivingEntity target = this.getTarget();
         if (target != null && slamCooldown == 0 && this.distanceTo(target) < 4.5F && this.onGround()) {
             slamCooldown = 120;
-            this.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
-            RaceEnemy.slam(this, 4.0D, sun ? 4.0F : 7.0F, 1.2D);
+            preparo = PREPARO;
+            this.level().broadcastEntityEvent(this, EVENTO_ESPECIAL);
+            this.playSound(SoundEvents.RAVAGER_ROAR, 1.0F, 0.7F);
+        } else if (preparo > 0) {
+            this.getNavigation().stop();
+            if (--preparo == 0) RaceEnemy.slam(this, 4.0D, sun ? 4.0F : 7.0F, 1.2D);
         }
     }
 
@@ -83,4 +91,34 @@ public class Troll extends Monster {
     @Override protected SoundEvent getHurtSound(DamageSource s) { return SoundEvents.RAVAGER_HURT; }
     @Override protected SoundEvent getDeathSound() { return SoundEvents.RAVAGER_DEATH; }
     @Override public float getVoicePitch() { return 0.7F; }
+
+    /** Durante o aviso do golpe especial ele nao da golpes comuns: da tempo de sair de perto. */
+    @Override
+    public boolean doHurtTarget(net.minecraft.world.entity.Entity alvo) {
+        return preparo == 0 && super.doHurtTarget(alvo);
+    }
+
+    public boolean preparando() {
+        return preparo > 0;
+    }
+
+    // ------------------------------------------------------------------ animacao
+    private final Movimento movimento = new Movimento();
+
+    @Override
+    public Movimento movimento() {
+        return movimento;
+    }
+
+    @Override
+    public void swing(InteractionHand mao, boolean avisar) {
+        super.swing(mao, avisar);
+        if (this.level().isClientSide) movimento.golpear(this.tickCount);
+    }
+
+    @Override
+    public void handleEntityEvent(byte evento) {
+        if (evento == EVENTO_ESPECIAL) movimento.especial(this.tickCount);
+        else super.handleEntityEvent(evento);
+    }
 }

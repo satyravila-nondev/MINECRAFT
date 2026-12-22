@@ -1,5 +1,8 @@
 package com.povosdomundo.client;
 
+import com.povosdomundo.entity.anim.Golpe;
+import com.povosdomundo.entity.anim.Golpeador;
+import com.povosdomundo.entity.anim.Movimento;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
@@ -11,19 +14,24 @@ import java.util.List;
 /**
  * Modelo de criatura nao humanoide (javali, aranha, crocodilo).
  * Partes animadas vem da ficha gerada: head (olha), leg (anda), spider (pernas de aranha),
- * tail (balanca) e jaw (abre ao atacar).
+ * tail (balanca) e jaw (abre ao atacar). O corpo inteiro acompanha o golpe: o javali investe e joga
+ * as presas para cima, a aranha empina e o crocodilo morde e sacode a presa.
  */
 public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
 
     private final ModelPart root;
+    private static final int DURACAO_GOLPE = 14;
+
+    private final String id;
     private final List<Anim> anims = new ArrayList<>();
 
-    private record Anim(ModelPart part, String kind, float phase) {}
+    private record Anim(ModelPart part, String kind, float phase, boolean dianteira) {}
 
-    public CreatureModel(ModelPart root, String[][] animated) {
+    public CreatureModel(String id, ModelPart root, String[][] animated) {
+        this.id = id;
         this.root = root;
         for (String[] a : animated) {
-            anims.add(new Anim(root.getChild(a[0]), a[1], Float.parseFloat(a[2])));
+            anims.add(new Anim(root.getChild(a[0]), a[1], Float.parseFloat(a[2]), a[0].endsWith("0") || a[0].endsWith("1")));
         }
     }
 
@@ -37,23 +45,71 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
         root.getAllParts().forEach(ModelPart::resetPose);
         float walk = Mth.clamp(limbSwingAmount, 0.0F, 1.0F);
         float step = limbSwing * 0.6662F;
-        float attack = this.attackTime > 0.0F ? Mth.sin(this.attackTime * (float) Math.PI) : 0.0F;
+        Movimento mov = entity instanceof Golpeador g ? g.movimento() : null;
+        float f = mov == null ? -1.0F : mov.fase(ageInTicks, DURACAO_GOLPE);
+        float corrida = 0.0F;
+        if (mov != null) {
+            float esp = mov.faseEspecial(ageInTicks, Golpe.DURACAO_ESPECIAL);
+            if (esp >= 0.0F) corrida = Mth.clamp(Math.min(esp, 1.0F - esp) * 8.0F, 0.0F, 1.0F);
+        }
+        float bote = pico(f, 0.0F, 0.22F, 0.45F);       // prepara
+        float golpe = pico(f, 0.22F, 0.42F, 1.0F);      // acerta e volta
+        float cabeca = 0.0F, boca = 0.0F, patas = 0.0F;
+        switch (id) {
+            case "javali" -> {
+                cabeca = bote * 0.45F - golpe * 0.75F + corrida * 0.50F;
+                inclinar(bote * 0.10F - golpe * 0.16F + corrida * 0.10F, 0.0F, 0.0F);
+            }
+            case "aranha_cristal" -> {
+                inclinar(-bote * 0.60F + golpe * 0.12F, 0.0F, 0.0F);
+                patas = bote * 0.90F - golpe * 0.35F;
+                boca = bote * 0.60F;
+            }
+            default -> {
+                boca = bote * 1.00F;
+                cabeca = -bote * 0.35F + golpe * 0.15F;
+                float sacode = f < 0.4F ? 0.0F : Mth.sin((f - 0.4F) * 21.0F) * (1.0F - f);
+                inclinar(-bote * 0.08F, sacode * 0.35F, sacode * 0.45F);
+            }
+        }
+        walk = Math.max(walk, corrida * 0.9F);
         for (Anim a : anims) {
             ModelPart p = a.part;
             switch (a.kind) {
                 case "head" -> {
                     p.yRot += netHeadYaw * ((float) (Math.PI / 180.0)) * 0.6F;
-                    p.xRot += headPitch * ((float) (Math.PI / 180.0)) * 0.6F + attack * 0.5F;
+                    p.xRot += headPitch * ((float) (Math.PI / 180.0)) * 0.6F + cabeca;
                 }
-                case "leg" -> p.xRot += Mth.cos(step + a.phase) * 1.1F * walk;
+                case "leg" -> p.xRot += Mth.cos(step + a.phase) * (1.1F + corrida * 0.4F) * walk;
                 case "spider" -> {
                     p.yRot += Mth.cos(step * 2.0F + a.phase) * 0.4F * walk;
                     p.zRot += Math.abs(Mth.sin(step + a.phase)) * 0.3F * walk * Math.signum(p.zRot);
+                    if (a.dianteira) {
+                        p.zRot -= patas * 0.6F * Math.signum(p.zRot);
+                        p.yRot += patas * 0.4F * Math.signum(p.yRot);
+                    }
                 }
                 case "tail" -> p.yRot += Mth.sin(ageInTicks * 0.08F) * 0.15F + Mth.sin(step) * walk * 0.5F;
-                case "jaw" -> p.xRot += attack * 0.7F + Mth.sin(ageInTicks * 0.05F) * 0.03F;
+                case "jaw" -> p.xRot += boca + Mth.sin(ageInTicks * 0.05F) * 0.03F;
                 default -> { }
             }
         }
+    }
+
+    /** Sobe de 0 a 1 entre a e b e volta a 0 em c. */
+    private static float pico(float f, float a, float b, float c) {
+        if (f <= a || f >= c) return 0.0F;
+        float k = f < b ? (f - a) / (b - a) : (c - f) / (c - b);
+        return k * k * (3.0F - 2.0F * k);
+    }
+
+    /** Inclina o corpo inteiro sem tirar os pes do chao (o chao fica 24 pixels abaixo da origem do modelo). */
+    private void inclinar(float x, float y, float z) {
+        root.xRot = x;
+        root.yRot = y;
+        root.zRot = z;
+        root.y += 24.0F * (1.0F - Mth.cos(x) * Mth.cos(z));
+        root.z -= 24.0F * Mth.sin(x);
+        root.x += 24.0F * Mth.sin(z);
     }
 }

@@ -15,7 +15,10 @@ import com.povosdomundo.entity.ModEntities;
 import com.povosdomundo.entity.Race;
 import com.povosdomundo.entity.RaceChampion;
 import com.povosdomundo.entity.RaceVillager;
+import com.povosdomundo.entity.WarriorType;
+import com.povosdomundo.entity.anim.Golpe;
 import com.povosdomundo.entity.monster.Javali;
+import com.povosdomundo.entity.monster.Troll;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -32,6 +35,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -405,6 +409,55 @@ public class PovosGameTests {
             com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
         }
         h.succeed();
+    }
+
+    // ------------------------------------------------------------------ animacoes
+    /** Toda classe tem um jeito de lutar proprio da arma, e toda arma de perto tem ficha para o Better Combat. */
+    @GameTest(template = VAZIO)
+    public static void golpePorArma(GameTestHelper h) {
+        for (WarriorType w : WarriorType.values()) {
+            igual(h, Golpe.de(w) == Golpe.MAOS, false, "golpe sem arma em " + w.id);
+            igual(h, Golpe.de(w).aDistancia(), w.style == WarriorType.Style.BOW, "golpe a distancia em " + w.id);
+        }
+        boolean combate = net.minecraftforge.fml.ModList.get().isLoaded("bettercombat");
+        int fichas = 0;
+        for (var item : ForgeRegistries.ITEMS.getValues()) {
+            var id = ForgeRegistries.ITEMS.getKey(item);
+            if (!PovosDoMundo.MOD_ID.equals(id.getNamespace()) || !(item instanceof net.minecraft.world.item.TieredItem)) continue;
+            igual(h, PovosGameTests.class.getResource("/data/povosdomundo/weapon_attributes/" + id.getPath() + ".json") != null,
+                    true, "ficha de combate de " + id);
+            if (combate) igual(h, fichaCarregada(new ItemStack(item)), true, "Better Combat leu " + id);
+            fichas++;
+        }
+        com.mojang.logging.LogUtils.getLogger().info("Fichas de combate: {} (Better Combat instalado: {})", fichas, combate);
+        h.succeed();
+    }
+
+    private static boolean fichaCarregada(ItemStack arma) {
+        try {
+            return Class.forName("net.bettercombat.logic.WeaponRegistry").getMethod("getAttributes", ItemStack.class).invoke(null, arma) != null;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Better Combat mudou por dentro", e);
+        }
+    }
+
+    /** O terremoto do Troll avisa antes: ninguem se machuca enquanto ele ergue os bracos. */
+    @GameTest(template = VAZIO, timeoutTicks = 300)
+    public static void trollAvisa(GameTestHelper h) {
+        Troll troll = h.spawn(ModEntities.TROLL.get(), 1, 2, 1);
+        var golem = h.spawn(net.minecraft.world.entity.EntityType.IRON_GOLEM, 3, 2, 1);
+        golem.setNoAi(true);
+        troll.setTarget(golem);
+        float[] vida = {-1.0F};
+        h.onEachTick(() -> {
+            if (troll.preparando()) {
+                if (vida[0] < 0.0F) vida[0] = golem.getHealth();
+                igual(h, golem.getHealth(), vida[0], "vida durante o aviso");
+            } else if (vida[0] > 0.0F) {
+                igual(h, golem.getHealth() < vida[0], true, "dano no impacto");
+                h.succeed();
+            }
+        });
     }
 
     // ------------------------------------------------------------------ cidades (uma por vez)

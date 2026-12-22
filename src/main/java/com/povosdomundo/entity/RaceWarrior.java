@@ -3,6 +3,9 @@ package com.povosdomundo.entity;
 import com.povosdomundo.Config;
 import com.povosdomundo.cartas.Encaixes;
 import com.povosdomundo.cartas.RaridadeArma;
+import com.povosdomundo.entity.anim.Golpeador;
+import com.povosdomundo.entity.anim.Movimento;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -10,6 +13,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -55,7 +59,7 @@ import javax.annotation.Nullable;
  * - Nasce com a arma da classe. Arqueiros atiram flechas, xamas e magos lancam pocoes,
  *   os demais lutam corpo a corpo.
  */
-public class RaceWarrior extends PathfinderMob implements RangedAttackMob {
+public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttackMob {
 
     protected final WarriorType warrior;
 
@@ -140,6 +144,10 @@ public class RaceWarrior extends PathfinderMob implements RangedAttackMob {
     @Override
     public void tick() {
         super.tick();
+        if (!this.level().isClientSide && warrior != null && warrior.style != WarriorType.Style.MELEE) {
+            LivingEntity alvo = this.getTarget();      // os que lutam de perto ja avisam sozinhos
+            this.setAggressive(alvo != null && alvo.isAlive());
+        }
         if (!this.level().isClientSide && this.tickCount == 5) {
             equipWeapon();            // guerreiros colocados por estrutura ou comando tambem recebem a arma
         }
@@ -166,7 +174,7 @@ public class RaceWarrior extends PathfinderMob implements RangedAttackMob {
             this.playSound(SoundEvents.SKELETON_SHOOT, 1.0F, 1.0F / (this.random.nextFloat() * 0.4F + 0.8F));
             this.level().addFreshEntity(arrow);
         }
-        this.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        this.swing(InteractionHand.MAIN_HAND);
     }
 
     private static Potion potionOf(String name) {
@@ -202,5 +210,41 @@ public class RaceWarrior extends PathfinderMob implements RangedAttackMob {
     @Override
     public float getVoicePitch() {
         return super.getVoicePitch() * (warrior == null ? 1.0F : warrior.race.voicePitch);
+    }
+
+    // ------------------------------------------------------------------ animacao
+    private final Movimento movimento = new Movimento();
+
+    @Override
+    public Movimento movimento() {
+        return movimento;
+    }
+
+    @Override
+    public void swing(InteractionHand mao, boolean avisar) {
+        super.swing(mao, avisar);
+        if (this.level().isClientSide) golpeNoCliente();
+    }
+
+    /** Comeca a animacao e, para os magos, solta as faiscas da cor da pocao na ponta do cajado. */
+    private void golpeNoCliente() {
+        movimento.golpear(this.tickCount);
+        if (warrior == null || warrior.style != WarriorType.Style.MAGIC) return;
+        int cor = PotionUtils.getColor(potionOf(warrior.potion));
+        double giro = Math.toRadians(this.yBodyRot);
+        double frente = this.getBbWidth() * 0.9D, lado = this.getBbWidth() * 0.6D;
+        double x = this.getX() - Math.sin(giro) * frente - Math.cos(giro) * lado;
+        double z = this.getZ() + Math.cos(giro) * frente - Math.sin(giro) * lado;
+        for (int i = 0; i < 14; i++) {
+            this.level().addParticle(ParticleTypes.ENTITY_EFFECT, x + this.random.nextGaussian() * 0.15D,
+                    this.getY(1.05D) + this.random.nextGaussian() * 0.15D, z + this.random.nextGaussian() * 0.15D,
+                    (cor >> 16 & 255) / 255.0D, (cor >> 8 & 255) / 255.0D, (cor & 255) / 255.0D);
+        }
+    }
+
+    @Override
+    public void handleEntityEvent(byte evento) {
+        if (evento == EVENTO_ESPECIAL) movimento.especial(this.tickCount);
+        else super.handleEntityEvent(evento);
     }
 }
