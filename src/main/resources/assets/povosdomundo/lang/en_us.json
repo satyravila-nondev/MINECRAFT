@@ -192,7 +192,7 @@
   "carta.povosdomundo.como_ver": "Right-click with the card in hand to view it",
   "block.povosdomundo.bancada_cartas": "Card Bench",
   "tooltip.povosdomundo.bancada_cartas": "Fuses equal cards and removes cards from weapons.",
-  "carta.povosdomundo.bancada.retirar": "Remove card",
+  "carta.povosdomundo.bancada.retirar": "Remove",
   "carta.povosdomundo.tela.vida": "HP %s",
   "carta.povosdomundo.tela.criatura": "Attack %s   Defense %s",
   "carta.povosdomundo.tela.efeito": "On weapon:"

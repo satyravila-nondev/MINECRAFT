@@ -57,7 +57,7 @@ TEXTOS = {
         'carta.povosdomundo.como_ver': 'Botão direito com a carta na mão: ver a carta',
         'block.povosdomundo.bancada_cartas': 'Bancada de Cartas',
         'tooltip.povosdomundo.bancada_cartas': 'Funde cartas iguais e retira cartas das armas.',
-        'carta.povosdomundo.bancada.retirar': 'Retirar carta',
+        'carta.povosdomundo.bancada.retirar': 'Retirar',
         'carta.povosdomundo.tela.vida': 'PV %s', 'carta.povosdomundo.tela.criatura': 'Ataque %s   Defesa %s',
         'carta.povosdomundo.tela.efeito': 'Na arma:',
         'carta.povosdomundo.vazio': 'Encaixe vazio',
@@ -82,7 +82,7 @@ TEXTOS = {
         'carta.povosdomundo.como_ver': 'Right-click with the card in hand to view it',
         'block.povosdomundo.bancada_cartas': 'Card Bench',
         'tooltip.povosdomundo.bancada_cartas': 'Fuses equal cards and removes cards from weapons.',
-        'carta.povosdomundo.bancada.retirar': 'Remove card',
+        'carta.povosdomundo.bancada.retirar': 'Remove',
         'carta.povosdomundo.tela.vida': 'HP %s', 'carta.povosdomundo.tela.criatura': 'Attack %s   Defense %s',
         'carta.povosdomundo.tela.efeito': 'On weapon:',
         'carta.povosdomundo.vazio': 'Empty socket',
@@ -220,7 +220,7 @@ def bancada():
     d = ImageDraw.Draw(g)
     d.rectangle((0, 0, 175, 179), fill=(0, 0, 0, 255)); d.rectangle((1, 1, 174, 178), fill=(255, 255, 255, 255))
     d.rectangle((3, 3, 174, 178), fill=(85, 85, 85, 255)); d.rectangle((3, 3, 172, 176), fill=(198, 198, 198, 255))
-    d.rectangle((9, 18, 103, 91), fill=hx('5B2A86')); d.rectangle((10, 19, 102, 90), fill=hx('7A48A6'))      # pano da fusao
+    d.rectangle((9, 18, 103, 85), fill=hx('5B2A86')); d.rectangle((10, 19, 102, 84), fill=hx('7A48A6'))      # pano da fusao
     pos = [(16, 60), (24, 36), (48, 24), (72, 36), (80, 60)]
     for x, y in pos:                                                                                        # raios ate o resultado
         d.line((x + 8, y + 8, 56, 68), fill=hx('B98AE0'), width=2)

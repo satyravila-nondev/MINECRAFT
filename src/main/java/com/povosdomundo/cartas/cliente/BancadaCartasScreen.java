@@ -16,7 +16,7 @@ public class BancadaCartasScreen extends AbstractContainerScreen<BancadaCartasMe
     public BancadaCartasScreen(BancadaCartasMenu menu, Inventory inv, Component titulo) {
         super(menu, inv, titulo);
         this.imageHeight = 180;
-        this.inventoryLabelY = 87;
+        this.inventoryLabelY = 88;
     }
 
     @Override
@@ -32,7 +32,7 @@ public class BancadaCartasScreen extends AbstractContainerScreen<BancadaCartasMe
             if (menu.getSlot(i).hasItem()) postas++;
         }
         String conta = postas + "/" + BancadaCartasMenu.FUSAO;
-        g.drawString(font, conta, 56 - font.width(conta) / 2, 80, 0x404040, false);
+        g.drawString(font, conta, 13, 22, 0xFFFFFF, false);
         Component arma = Component.translatable("carta.povosdomundo.bancada.retirar");
         g.drawString(font, arma, 140 - font.width(arma) / 2, 34, 0x404040, false);
     }

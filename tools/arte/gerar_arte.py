@@ -208,17 +208,17 @@ MONSTROS = {
     'javali': ('Javali Presa-de-Ferro', 'Ironfang Boar', 'Inimigo dos goblins. Investe contra o alvo.',
                ['minecraft:savanna', 'minecraft:savanna_plateau', 'minecraft:plains', 'minecraft:sparse_jungle'], 30, 1, 3,
                [('minecraft:porkchop', 1, 3), ('minecraft:leather', 1, 2), ('minecraft:iron_nugget', 1, 4)]),
-    'aranha_cristal': ('Aranha de Cristal', 'Crystal Spider', 'Inimiga dos kobolds. Envenena e estilhaca.',
+    'aranha_cristal': ('Aranha de Cristal', 'Crystal Spider', 'Inimiga dos kobolds. Envenena e estilhaça.',
                        ['minecraft:dripstone_caves', 'minecraft:lush_caves', 'minecraft:stony_peaks', 'minecraft:windswept_hills'], 40, 1, 2,
                        [('minecraft:amethyst_shard', 1, 3), ('minecraft:string', 1, 2), ('minecraft:spider_eye', 0, 1)]),
-    'crocodilo': ('Crocodilo do Pantano', 'Swamp Crocodile', 'Inimigo dos lizardfolk. Prende a vitima.',
+    'crocodilo': ('Crocodilo do Pantano', 'Swamp Crocodile', 'Inimigo dos lizardfolk. Prende a vítima.',
                   ['minecraft:swamp', 'minecraft:mangrove_swamp'], 35, 1, 2,
                   [('minecraft:leather', 1, 3), ('minecraft:bone', 1, 2), ('minecraft:scute', 0, 1)]),
-    'troll': ('Troll da Montanha', 'Mountain Troll', 'Inimigo dos anoes. Regenera no escuro, enfraquece ao sol.',
+    'troll': ('Troll da Montanha', 'Mountain Troll', 'Inimigo dos anões. Regenera no escuro, enfraquece ao sol.',
               ['minecraft:windswept_hills', 'minecraft:jagged_peaks', 'minecraft:frozen_peaks', 'minecraft:snowy_slopes',
                'minecraft:grove', 'minecraft:stony_peaks'], 12, 1, 1,
               [('minecraft:raw_iron', 2, 5), ('minecraft:moss_block', 1, 2), ('minecraft:bone', 2, 4)]),
-    'ent': ('Ent Corrompido', 'Corrupted Ent', 'Inimigo dos elfos. Prende com raizes, teme o fogo.',
+    'ent': ('Ent Corrompido', 'Corrupted Ent', 'Inimigo dos elfos. Prende com raízes, teme o fogo.',
             ['minecraft:forest', 'minecraft:birch_forest', 'minecraft:dark_forest', 'minecraft:old_growth_birch_forest',
              'minecraft:flower_forest'], 10, 1, 1,
             [('minecraft:oak_log', 2, 5), ('minecraft:stick', 2, 6), ('minecraft:glow_berries', 1, 3)]),
@@ -241,7 +241,7 @@ def write_monstros(data_root):
             {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"povosdomundo:emblema_{race}"}]},
             {"rolls": 1, "entries": [{"type": "minecraft:item", "name": bonus, "functions": [
                 {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 5}}]}]}]})
-        TX.ENTIDADES[cid] = (pt, en, f'Chefe da cidade {race}. Derrote-o para obter o Emblema.')
+        TX.ENTIDADES[cid] = (pt, en, f'Chefe da cidade {dict(anao='anã', elfo='élfica').get(race, race)}. Derrote-o para obter o Emblema.')
     """Loot tables, biome modifiers (spawn) e textos dos monstros selvagens."""
     for mid, (pt, en, desc, biomes, weight, mn, mx, drops) in MONSTROS.items():
         pools = [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": item, "functions": [
