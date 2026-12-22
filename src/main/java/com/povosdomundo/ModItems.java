@@ -8,6 +8,7 @@ import com.povosdomundo.item.LizardSpearItem;
 import com.povosdomundo.item.RaceArmorItem;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.Rarity;
@@ -66,6 +67,28 @@ public final class ModItems {
     public static final RegistryObject<Item> ARCO_ELFO = ITEMS.register("arco_elfo",
             () -> new ElvenBowItem(new Item.Properties().durability(500)));
 
+    // ---------- Armas das classes de guerreiros (tambem caem dos guerreiros) ----------
+    public static final RegistryObject<Item> ADAGA_SERRILHADA = sword("adaga_serrilhada", ModTiers.GOBLIN, 3, -1.8F);
+    public static final RegistryObject<Item> CLAVA_SUCATA = sword("clava_sucata", ModTiers.GOBLIN, 5, -3.0F);
+    public static final RegistryObject<Item> CAJADO_OSSO = sword("cajado_osso", ModTiers.GOBLIN, 2, -2.4F);
+    public static final RegistryObject<Item> ARCO_GOBLIN = bow("arco_goblin", 300);
+    public static final RegistryObject<Item> LANCA_COBRE = ITEMS.register("lanca_cobre",
+            () -> new LizardSpearItem(ModTiers.KOBOLD, 4, -2.6F, new Item.Properties()));
+    public static final RegistryObject<Item> CAJADO_CRISTAL = sword("cajado_cristal", ModTiers.KOBOLD, 2, -2.4F);
+    public static final RegistryObject<Item> ADAGA_KOBOLD = sword("adaga_kobold", ModTiers.KOBOLD, 3, -1.8F);
+    public static final RegistryObject<Item> ZARABATANA = bow("zarabatana", 250);
+    public static final RegistryObject<Item> CAJADO_TOTEM = sword("cajado_totem", ModTiers.LIZARDFOLK, 2, -2.4F);
+    public static final RegistryObject<Item> MACA_CASCO = sword("maca_casco", ModTiers.LIZARDFOLK, 5, -3.0F);
+    public static final RegistryObject<Item> BESTA_ANA = bow("besta_ana", 465);
+    public static final RegistryObject<Item> MARTELO_FORJA = sword("martelo_forja", ModTiers.ANAO, 5, -3.0F);
+    public static final RegistryObject<Item> MARTELO_GUERRA = sword("martelo_guerra", ModTiers.ANAO, 7, -3.2F);
+    public static final RegistryObject<Item> ADAGA_ELFICA = sword("adaga_elfica", ModTiers.ELFO, 4, -1.8F);
+    public static final RegistryObject<Item> ESPADA_ELFICA = sword("espada_elfica", ModTiers.ELFO, 5, -2.4F);
+    public static final RegistryObject<Item> CAJADO_MAGO = sword("cajado_mago", ModTiers.ELFO, 2, -2.4F);
+
+    /** Arcos com animacao de puxar (registrados em ClientSetup). */
+    public static final java.util.List<RegistryObject<Item>> BOWS = java.util.List.of(ARCO_GOBLIN, ZARABATANA, BESTA_ANA);
+
     // ---------- Ovos geradores dos moradores ----------
     public static final RegistryObject<Item> OVO_GOBLIN = ITEMS.register("ovo_goblin",
             () -> new ForgeSpawnEggItem(ModEntities.GOBLIN, 0x4E8A2E, 0x8B5A2B, new Item.Properties()));
@@ -84,6 +107,14 @@ public final class ModItems {
             ITEMS.register("ovo_" + w.id, () -> new ForgeSpawnEggItem(ModEntities.WARRIORS.get(w), w.eggBase, w.eggSpots,
                     new Item.Properties()));
         }
+    }
+
+    private static RegistryObject<Item> sword(String name, ModTiers tier, int damage, float speed) {
+        return ITEMS.register(name, () -> new SwordItem(tier, damage, speed, new Item.Properties()));
+    }
+
+    private static RegistryObject<Item> bow(String name, int durability) {
+        return ITEMS.register(name, () -> new BowItem(new Item.Properties().durability(durability)));
     }
 
     private static RegistryObject<Item> emblem(String name) {

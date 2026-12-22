@@ -28,6 +28,8 @@ import classes as CL                                      # noqa: E402
 import casas_elficas as CE                                # noqa: E402
 import blocos_previa as BP                                # noqa: E402
 import casas_racas as CR                                  # noqa: E402
+import armas as AR                                        # noqa: E402
+import textos as TX                                       # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 ASSETS = os.path.join(ROOT, 'src/main/resources/assets/povosdomundo')
@@ -66,6 +68,24 @@ def gerar():
     write_json(os.path.join(MODELS, 'escudo_goblin_blocking.json'),
                {"parent": "povosdomundo:item/escudo_goblin", "display": blocking})
     out['3d'].append(shield)
+    out['armas'] = []
+    for name, fn in AR.ARMAS_3D:
+        m, display = fn()
+        m.write(MODELS, TEXTURES, display)
+        out['armas'].append(m)
+    for name, fn in AR.ARCOS_2D.items():
+        save_sprite(fn(0), os.path.join(TEXTURES, name + '.png'))
+        overrides = []
+        for k, pull in enumerate((None, 0.65, 0.9)):
+            save_sprite(fn(k + 1), os.path.join(TEXTURES, f'{name}_pulling_{k}.png'))
+            write_json(os.path.join(MODELS, f'{name}_pulling_{k}.json'),
+                       {"parent": f"povosdomundo:item/{name}", "textures": {"layer0": f"povosdomundo:item/{name}_pulling_{k}"}})
+            pred = {"pulling": 1}
+            if pull:
+                pred["pull"] = pull
+            overrides.append({"predicate": pred, "model": f"povosdomundo:item/{name}_pulling_{k}"})
+        write_json(os.path.join(MODELS, name + '.json'), {"parent": "item/generated", "textures": {"layer0": f"povosdomundo:item/{name}"},
+                                                          "display": BOW_DISPLAY, "overrides": overrides})
 
     # ---------- 2D ----------
     sprites = {'adaga_goblin': S2.adaga_goblin(), 'arco_elfo': S2.arco_elfo(0)}
@@ -174,7 +194,8 @@ def write_warriors(warriors):
         w = m.spec
         sx = m.scale[0]
         rows.append(f'    {w.id.upper()}("{w.id}", Race.{w.race.upper()}, {float(w.health)}D, {float(w.damage)}D, {w.speed}D, '
-                    f'{float(w.armor)}D, {m.hitbox[0]}F, {m.hitbox[1]}F, {sx}F, 0x{w.egg[0]:06X}, 0x{w.egg[1]:06X})')
+                    f'{float(w.armor)}D, {m.hitbox[0]}F, {m.hitbox[1]}F, {sx}F, 0x{w.egg[0]:06X}, 0x{w.egg[1]:06X}, '
+                    f'"{w.weapon}", Style.{w.style}, "{w.potion}")')
     java = '''package com.povosdomundo.entity;
 
 // ARQUIVO GERADO por tools/arte/gerar_arte.py (fichas em tools/arte/classes.py)
@@ -188,9 +209,18 @@ public enum WarriorType {
     public final double health, damage, speed, armor;
     public final float width, height, scale;
     public final int eggBase, eggSpots;
+    public final String weapon;
+    public final Style style;
+    public final String potion;
+
+    public enum Style { MELEE, BOW, MAGIC }
 
     WarriorType(String id, Race race, double health, double damage, double speed, double armor,
-                float width, float height, float scale, int eggBase, int eggSpots) {
+                float width, float height, float scale, int eggBase, int eggSpots,
+                String weapon, Style style, String potion) {
+        this.weapon = weapon;
+        this.style = style;
+        this.potion = potion;
         this.id = id;
         this.race = race;
         this.health = health;
@@ -220,6 +250,22 @@ public enum WarriorType {
             json.dump(d, fp, ensure_ascii=False, indent=2)
     for m in warriors:
         write_json(os.path.join(MODELS, f'ovo_{m.name}.json'), {"parent": "minecraft:item/template_spawn_egg"})
+
+
+def write_lang_extra():
+    for lang in ('pt_br', 'en_us'):
+        p = os.path.join(ASSETS, 'lang', lang + '.json')
+        d = json.load(open(p, encoding='utf-8'))
+        for k, (pt, en, desc) in TX.ITENS.items():
+            d[f'item.povosdomundo.{k}'] = pt if lang == 'pt_br' else en
+            d[f'tooltip.povosdomundo.{k}'] = desc if lang == 'pt_br' else en
+        for k, (pt, en, desc) in TX.ENTIDADES.items():
+            d[f'entity.povosdomundo.{k}'] = pt if lang == 'pt_br' else en
+            d[f'item.povosdomundo.ovo_{k}'] = (f'Ovo Gerador de {pt}' if lang == 'pt_br' else f'{en} Spawn Egg')
+            d[f'tooltip.povosdomundo.ovo_{k}'] = desc if lang == 'pt_br' else en
+            write_json(os.path.join(MODELS, f'ovo_{k}.json'), {"parent": "minecraft:item/template_spawn_egg"})
+        with open(p, 'w', encoding='utf-8') as fp:
+            json.dump(d, fp, ensure_ascii=False, indent=2)
 
 
 def save_png(img, path):
@@ -353,6 +399,7 @@ if __name__ == '__main__':
     ap.add_argument('--previa')
     args = ap.parse_args()
     result = gerar()
+    write_lang_extra()
     if args.previa:
         previa(result, args.previa)
     print('arte gerada em', ASSETS)

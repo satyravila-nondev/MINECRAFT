@@ -1,0 +1,185 @@
+"""Armas das classes de guerreiros. Modelos 3D montados na vertical (girados -45 como os vanilla)
+e arcos/bestas 2D com estados de puxar."""
+import math
+
+from arte_base import Model3D, sprite
+from itens_3d import DIAG, tool_display
+import sprites_2d as S2
+
+
+def lamina(name, cabo, guarda, lamina, comprimento, largura=2, ponta='silver', serrilhada=False, pomo='gold', gui=0.78):
+    m = Model3D(name, rotation=DIAG)
+    m.box('pomo', [7, -2.5, 7], [9, -1, 9], pomo)
+    m.box('cabo', [7.25, -1, 7.25], [8.75, 4, 8.75], cabo, hide=('up', 'down'))
+    m.box('guarda', [5, 4, 7], [11, 5.5, 9], guarda)
+    w = largura / 2
+    m.box('lamina', [8 - w, 5.5, 7.5], [8 + w, 5.5 + comprimento, 8.5], lamina, hide=('down',))
+    m.box('fio', [8 - w - 0.5, 6, 7.65], [8 - w, 5.5 + comprimento - 1, 8.35], ponta, hide=('east',))
+    m.box('ponta', [8 - w * 0.5, 5.5 + comprimento, 7.7], [8 + w * 0.5, 7 + comprimento, 8.3], ponta, hide=('down',))
+    if serrilhada:
+        for i in range(int(comprimento // 2)):
+            y = 6.5 + i * 2
+            m.box(f'dente_{i}', [8 + w, y, 7.7], [8 + w + 0.75, y + 0.9, 8.3], lamina, hide=('west',))
+    return m, tool_display(gui)
+
+
+def cajado(name, haste, topo, gema, estilo='cristal', gui=0.6):
+    m = Model3D(name, rotation=DIAG)
+    m.box('base', [7.25, -9, 7.25], [8.75, -8, 8.75], topo)
+    m.box('haste', [7.4, -8, 7.4], [8.6, 16, 8.6], haste, hide=('up', 'down'))
+    m.box('anel', [7, 14, 7], [9, 15, 9], topo)
+    if estilo == 'cristal':
+        m.box('garra_1', [6, 15, 7.5], [7, 18, 8.5], topo)
+        m.box('garra_2', [9, 15, 7.5], [10, 18, 8.5], topo)
+        m.box('cristal', [7, 15.5, 7], [9, 20.5, 9], gema)
+        m.box('cristal_ponta', [7.5, 20.5, 7.5], [8.5, 22, 8.5], gema, hide=('down',))
+    elif estilo == 'cranio':
+        m.box('cranio', [6.5, 15, 6.5], [9.5, 18, 9.5], topo)
+        m.box('olho_1', [6.9, 16.25, 9.5], [7.9, 17.25, 9.6], gema, hide=('north',))
+        m.box('olho_2', [8.1, 16.25, 9.5], [9.1, 17.25, 9.6], gema, hide=('north',))
+        m.box('chifre_1', [5.5, 17, 7.6], [6.5, 19.5, 8.4], 'bone')
+        m.box('chifre_2', [9.5, 17, 7.6], [10.5, 19.5, 8.4], 'bone')
+        m.box('pena', [7.6, 18, 7.6], [8.4, 21, 8.4], 'redcloth')
+    elif estilo == 'totem':
+        m.box('totem', [6.75, 14.5, 6.75], [9.25, 19, 9.25], topo)
+        m.box('olhos', [7, 17, 9.25], [9, 17.75, 9.4], gema, hide=('north',))
+        m.box('penas_1', [5.75, 18, 7.6], [6.75, 21, 8.4], 'lizardcrest')
+        m.box('penas_2', [9.25, 18, 7.6], [10.25, 21, 8.4], 'emerald')
+    elif estilo == 'folha':
+        m.box('galho_1', [6, 15, 7.6], [7, 19, 8.4], haste)
+        m.box('galho_2', [9, 15, 7.6], [10, 18.5, 8.4], haste)
+        m.box('orbe', [7, 16.5, 7], [9, 18.5, 9], gema)
+        m.box('folha_1', [5, 18.5, 7.7], [6.5, 20, 8.3], 'leaves')
+        m.box('folha_2', [9.5, 18, 7.7], [11, 19.5, 8.3], 'leaves')
+    return m, tool_display(gui)
+
+
+def martelo(name, cabo, cabeca, detalhe, grande=False, gui=0.72):
+    m = Model3D(name, rotation=DIAG)
+    m.box('pomo', [7, -3, 7], [9, -1.5, 9], detalhe)
+    m.box('cabo', [7.3, -1.5, 7.3], [8.7, 13, 8.7], cabo, hide=('up', 'down'))
+    m.box('empunhadura', [7.05, -1, 7.05], [8.95, 4, 8.95], 'brownleather')
+    if grande:
+        m.box('cabeca', [3.5, 12, 6], [12.5, 17, 10], cabeca)
+        m.box('face_1', [2.75, 11.5, 5.5], [3.5, 17.5, 10.5], detalhe, hide=('east',))
+        m.box('face_2', [12.5, 11.5, 5.5], [13.25, 17.5, 10.5], detalhe, hide=('west',))
+        m.box('runa', [6.5, 13, 10], [9.5, 16, 10.25], 'rune', hide=('north',))
+    else:
+        m.box('cabeca', [5, 12, 6.5], [11, 15.5, 9.5], cabeca)
+        m.box('face_1', [4.25, 11.75, 6.25], [5, 15.75, 9.75], detalhe, hide=('east',))
+        m.box('bico', [11, 12.75, 7.25], [13, 14.75, 8.75], cabeca, hide=('west',))
+    return m, tool_display(gui)
+
+
+def clava(name, cabo, cabeca, pregos, gui=0.75):
+    m = Model3D(name, rotation=DIAG)
+    m.box('cabo', [7.3, -3, 7.3], [8.7, 8, 8.7], cabo, hide=('up',))
+    m.box('cabeca_1', [6.25, 8, 6.25], [9.75, 13, 9.75], cabeca)
+    m.box('cabeca_2', [5.75, 13, 5.75], [10.25, 17, 10.25], cabeca)
+    for i, (x, y, z) in enumerate([(5.25, 14, 7.5), (10.25, 15, 7.5), (7.5, 15.5, 5.25), (7.5, 14, 10.25), (5.75, 10, 7.6), (9.75, 11, 7.6)]):
+        m.box(f'prego_{i}', [x, y, z], [x + 0.6, y + 0.6, z + 0.6] if False else [x + 0.75, y + 0.75, z + 0.75], pregos)
+    return m, tool_display(gui)
+
+
+def lanca(name, haste, ponta, amarra, gui=0.58):
+    m = Model3D(name, rotation=DIAG)
+    m.box('ponteira', [7.1, -9, 7.1], [8.9, -7.5, 8.9], ponta)
+    m.box('haste', [7.3, -7.5, 7.3], [8.7, 16, 8.7], haste, hide=('up', 'down'))
+    m.box('amarra', [7.05, 13, 7.05], [8.95, 16, 8.95], amarra)
+    m.box('ponta_1', [6.25, 16, 7.5], [9.75, 19, 8.5], ponta)
+    m.box('ponta_2', [6.75, 19, 7.6], [9.25, 22, 8.4], ponta, hide=('down',))
+    m.box('ponta_3', [7.4, 22, 7.7], [8.6, 24.5, 8.3], ponta, hide=('down',))
+    return m, tool_display(gui)
+
+
+def maca(name, cabo, cabeca, detalhe, gui=0.72):
+    m = Model3D(name, rotation=DIAG)
+    m.box('cabo', [7.3, -3, 7.3], [8.7, 11, 8.7], cabo, hide=('up',))
+    m.box('empunhadura', [7.05, -2.5, 7.05], [8.95, 2, 8.95], 'brownleather')
+    m.box('cabeca', [5.5, 11, 5.5], [10.5, 16, 10.5], cabeca)
+    for i, (a, b2) in enumerate((([4.75, 12.5, 7.25], [5.5, 14.5, 8.75]), ([10.5, 12.5, 7.25], [11.25, 14.5, 8.75]),
+                                 ([7.25, 12.5, 4.75], [8.75, 14.5, 5.5]), ([7.25, 12.5, 10.5], [8.75, 14.5, 11.25]),
+                                 ([7.25, 16, 7.25], [8.75, 17, 8.75]))):
+        m.box(f'espinho_{i}', a, b2, detalhe)
+    return m, tool_display(gui)
+
+
+ARMAS_3D = [
+    ('adaga_serrilhada', lambda: lamina('adaga_serrilhada', 'leather', 'copper', 'goblinsteel', 6, serrilhada=True, pomo='bone')),
+    ('clava_sucata', lambda: clava('clava_sucata', 'darkwood', 'wood', 'goblinsteel')),
+    ('cajado_osso', lambda: cajado('cajado_osso', 'darkwood', 'bone', 'emerald', 'cranio')),
+    ('lanca_cobre', lambda: lanca('lanca_cobre', 'wood', 'copper', 'leather')),
+    ('cajado_cristal', lambda: cajado('cajado_cristal', 'darkwood', 'copper', 'amethyst', 'cristal')),
+    ('adaga_kobold', lambda: lamina('adaga_kobold', 'brownleather', 'copper', 'copper', 5, ponta='gold', pomo='amethyst')),
+    ('cajado_totem', lambda: cajado('cajado_totem', 'swampwood', 'bone', 'emerald', 'totem')),
+    ('maca_casco', lambda: maca('maca_casco', 'swampwood', 'scales', 'bone')),
+    ('martelo_forja', lambda: martelo('martelo_forja', 'darkwood', 'dsteel', 'gold')),
+    ('martelo_guerra', lambda: martelo('martelo_guerra', 'darkwood', 'steel', 'gold', grande=True)),
+    ('adaga_elfica', lambda: lamina('adaga_elfica', 'cloth', 'silver', 'silver', 7, largura=2, ponta='emerald', pomo='emerald')),
+    ('espada_elfica', lambda: lamina('espada_elfica', 'brownleather', 'gold', 'silver', 12, largura=2, ponta='silver', pomo='emerald', gui=0.7)),
+    ('cajado_mago', lambda: cajado('cajado_mago', 'wood', 'gold', 'emerald', 'folha')),
+]
+
+
+# ------------------------------------------------------------------ arcos 2D
+def arco(pal_limb, pal_tip, pal_grip, pull=0, recurvo=True):
+    px = {}
+    cx, cy = 4.0, 11.0
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - cx, y - cy)
+            ang = math.degrees(math.atan2(x - cx, cy - y))
+            if 8.3 <= d <= 9.7 and -2 <= ang <= 92:
+                px[(x, y)] = pal_tip if (ang < 13 or ang > 77) else (pal_grip if 38 <= ang <= 52 else pal_limb)
+    a, b = (4, 3), (12, 11)
+    if pull == 0:
+        pts = S2.line(a, b)
+    else:
+        vx, vy = round(8 - 1.3 * pull), round(7 + 1.3 * pull)
+        pts = S2.line(a, (vx, vy)) + S2.line((vx, vy), b)
+        for i in range(1, 9):
+            px[(vx + i, vy - i)] = 'wood' if i < 7 else 'steel'
+        px[(vx - 1, vy)] = 'feather'
+    for p in pts:
+        if p not in px or pull:
+            px[p] = 'string'
+    return sprite(S2.EMPTY, {}, extra=px)
+
+
+def besta(pull=0):
+    px = {}
+    for i in range(11):                       # coronha diagonal
+        px[(2 + i, 13 - i)] = 'darkwood'
+        px[(3 + i, 13 - i)] = 'wood'
+    for k in range(-5, 6):                    # arco atravessado
+        x, y = 10 + k, 6 + k
+        if 0 <= x < 16 and 0 <= y < 16:
+            px[(x, y)] = 'steel' if abs(k) < 4 else 'dsteel'
+    if pull:
+        for p in S2.line((5, 1), (9, 7)) + S2.line((9, 7), (15, 11)):
+            px[p] = 'string'
+        for i in range(4):
+            px[(9 + i, 7 - i)] = 'steel'
+    else:
+        for p in S2.line((5, 1), (15, 11)):
+            px.setdefault(p, 'string')
+    px[(4, 11)] = 'gold'
+    return sprite(S2.EMPTY, {}, extra=px)
+
+
+def zarabatana(pull=0):
+    px = {}
+    for i in range(13):
+        px[(1 + i, 14 - i)] = 'straw' if i % 4 else 'brownleather'
+        px[(2 + i, 14 - i)] = 'straw'
+    px[(14, 1)] = 'bone'; px[(15, 0)] = 'bone'
+    if pull:
+        px[(13, 3)] = 'feather'
+    return sprite(S2.EMPTY, {}, extra=px)
+
+
+ARCOS_2D = {
+    'arco_goblin': lambda p: arco('darkwood', 'bone', 'leather', p),
+    'besta_ana': lambda p: besta(p),
+    'zarabatana': lambda p: zarabatana(p),
+}

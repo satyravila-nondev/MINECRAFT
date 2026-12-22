@@ -1,0 +1,6 @@
+{
+  "parent": "povosdomundo:item/zarabatana",
+  "textures": {
+    "layer0": "povosdomundo:item/zarabatana_pulling_0"
+  }
+}

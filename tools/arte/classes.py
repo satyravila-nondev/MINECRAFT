@@ -231,3 +231,30 @@ WARRIORS = [
         dict(robe='whitecloth', tunic='whitecloth', trim='silver', hair='elfhair')],
         health=22, damage=6, speed=0.28, armor=1, egg=(0x583484, 0xEEC54C)),
 ]
+
+
+# arma, estilo de ataque (MELEE / BOW / MAGIC) e pocao lancada pelos magos
+ARMAS = {
+    'goblin_saqueador': ('povosdomundo:adaga_serrilhada', 'MELEE', ''),
+    'goblin_arqueiro': ('povosdomundo:arco_goblin', 'BOW', ''),
+    'goblin_xama': ('povosdomundo:cajado_osso', 'MAGIC', 'poison'),
+    'goblin_bruto': ('povosdomundo:clava_sucata', 'MELEE', ''),
+    'kobold_lanceiro': ('povosdomundo:lanca_cobre', 'MELEE', ''),
+    'kobold_sapador': ('povosdomundo:martelo_kobold', 'MAGIC', 'harming'),
+    'kobold_xama': ('povosdomundo:cajado_cristal', 'MAGIC', 'weakness'),
+    'kobold_batedor': ('povosdomundo:adaga_kobold', 'MELEE', ''),
+    'lizardfolk_lanceiro': ('povosdomundo:lanca_lizardfolk', 'MELEE', ''),
+    'lizardfolk_cacador': ('povosdomundo:zarabatana', 'BOW', ''),
+    'lizardfolk_xama': ('povosdomundo:cajado_totem', 'MAGIC', 'poison'),
+    'lizardfolk_escudeiro': ('povosdomundo:maca_casco', 'MELEE', ''),
+    'anao_guerreiro': ('povosdomundo:machado_anao', 'MELEE', ''),
+    'anao_besteiro': ('povosdomundo:besta_ana', 'BOW', ''),
+    'anao_ferreiro': ('povosdomundo:martelo_forja', 'MELEE', ''),
+    'anao_guarda': ('povosdomundo:martelo_guerra', 'MELEE', ''),
+    'elfo_arqueiro': ('povosdomundo:arco_elfo', 'BOW', ''),
+    'elfo_duelista': ('povosdomundo:adaga_elfica', 'MELEE', ''),
+    'elfo_guardiao': ('povosdomundo:espada_elfica', 'MELEE', ''),
+    'elfo_mago': ('povosdomundo:cajado_mago', 'MAGIC', 'slowness'),
+}
+for _w in WARRIORS:
+    _w.weapon, _w.style, _w.potion = ARMAS[_w.id]

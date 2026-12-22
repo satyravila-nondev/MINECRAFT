@@ -41,6 +41,14 @@ public final class ClientSetup {
                 ItemProperties.register(ModItems.ARCO_ELFO.get(), new ResourceLocation("pulling"),
                         (stack, level, entity, seed) ->
                                 entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
+                for (var bow : ModItems.BOWS) {
+                    ItemProperties.register(bow.get(), new ResourceLocation("pull"), (stack, level, entity, seed) -> {
+                        if (entity == null || entity.getUseItem() != stack) return 0.0F;
+                        return (stack.getUseDuration() - entity.getUseItemRemainingTicks()) / 20.0F;
+                    });
+                    ItemProperties.register(bow.get(), new ResourceLocation("pulling"), (stack, level, entity, seed) ->
+                            entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
+                }
                 ItemProperties.register(ModItems.ESCUDO_GOBLIN.get(), new ResourceLocation("blocking"),
                         (stack, level, entity, seed) ->
                                 entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);

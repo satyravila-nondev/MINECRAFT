@@ -1,0 +1,6 @@
+{
+  "parent": "povosdomundo:item/besta_ana",
+  "textures": {
+    "layer0": "povosdomundo:item/besta_ana_pulling_0"
+  }
+}
