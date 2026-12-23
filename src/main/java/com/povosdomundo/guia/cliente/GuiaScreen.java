@@ -36,7 +36,7 @@ public class GuiaScreen extends Screen {
     private static final ResourceLocation LIVRO = new ResourceLocation(PovosDoMundo.MOD_ID, "textures/gui/livro_dos_povos.png");
     private static final int L = 292, A = 190;                       // tamanho do livro
     private static final int ESQ = 16, DIR = 156, LARG = 120;        // margens e largura de cada pagina
-    private static final int LISTA_Y = 34, LINHA = 17, LINHA_INDICE = 9;
+    private static final int LISTA_Y = 34, LINHA = 17, NO_COMECO = 9;
     private static final int TEXTO_Y1 = 164;
     private static final float LETRA = 0.75F;
     private static final int TINTA = 0xFF3A2A1C, FRACO = 0xFF8A7458, TITULO = 0xFF7A2E1E, REALCE = 0x30A06020;
@@ -131,14 +131,14 @@ public class GuiaScreen extends Screen {
             g.fill(x + DIR, y + 27, x + DIR + LARG, y + 28, FRACO);
             paragrafos(g, GuiaConteudo.TXT + "abertura", ESQ, LISTA_Y);
             for (int i = 0; i < livro.size(); i++) {
-                linha(g, DIR, i, livro.get(i).itemDoIcone(), Component.translatable(livro.get(i).titulo()), false, mx, my);
+                linha(g, i, livro.get(i).itemDoIcone(), Component.translatable(livro.get(i).titulo()), false, mx, my);
             }
         } else {
             Capitulo c = livro.get(capituloAberto);
             titulo(g, Component.translatable(c.titulo()), ESQ);
             for (int i = 0; i < c.paginas().size(); i++) {
                 Pagina p = c.paginas().get(i);
-                linha(g, ESQ, i, p.itemDoIcone(), Component.translatable(p.titulo()), i == paginaAberta, mx, my);
+                linha(g, i, p.itemDoIcone(), Component.translatable(p.titulo()), i == paginaAberta, mx, my);
             }
             Component voltar = Component.literal("\u2190 ").append(Component.translatable(GuiaConteudo.TXT + "indice"));
             g.drawString(font, voltar, x + ESQ, y + 168, noBotaoVoltar(mx, my) ? TITULO : FRACO, false);
@@ -162,22 +162,34 @@ public class GuiaScreen extends Screen {
         g.fill(x + col, y + 27, x + col + LARG, y + 28, FRACO);
     }
 
-    /** O indice tem um capitulo por povo e fica mais apertado para caber na pagina. */
-    private static int passo(int col) {
-        return col == DIR ? LINHA_INDICE : LINHA;
+    // No indice, o comeco e os povos ficam na pagina da esquerda, apertados sob a abertura; os outros capitulos, na da direita.
+    private static boolean apertada(int i) {
+        return capituloAberto < 0 && i < NO_COMECO;
     }
 
-    private void linha(GuiGraphics g, int col, int i, ItemStack icone, Component texto, boolean atual, int mx, int my) {
-        int ly = y + LISTA_Y + i * passo(col);
-        boolean sobre = naLinha(col, i, mx, my);
-        if (atual || sobre) g.fill(x + col, ly - 1, x + col + LARG, ly + passo(col) - 2, REALCE);
+    private static int passo(int i) {
+        return capituloAberto >= 0 ? LINHA : apertada(i) ? 9 : 14;
+    }
+
+    private int linhaX(int i) {
+        return x + (capituloAberto >= 0 || i < NO_COMECO ? ESQ : DIR);
+    }
+
+    private int linhaY(int i) {
+        return y + (capituloAberto >= 0 ? LISTA_Y + i * LINHA : apertada(i) ? 84 + i * 9 : LISTA_Y + (i - NO_COMECO) * 14);
+    }
+
+    private void linha(GuiGraphics g, int i, ItemStack icone, Component texto, boolean atual, int mx, int my) {
+        int lx = linhaX(i), ly = linhaY(i), passo = passo(i);
+        boolean sobre = naLinha(i, mx, my);
+        if (atual || sobre) g.fill(lx, ly - 1, lx + LARG, ly + passo - 2, REALCE);
+        float k = passo == 9 ? 0.55F : passo == 14 ? 0.75F : 0.875F;
         g.pose().pushPose();
-        float k = col == DIR ? 0.55F : 0.875F;
-        g.pose().translate(x + col + (col == DIR ? 5 : 1), ly - (col == DIR ? 1 : 0), 0);
+        g.pose().translate(lx + 8 - k * 8.0F, ly + (passo == 9 ? -1 : 0), 0);
         g.pose().scale(k, k, 1.0F);
         g.renderItem(icone, 0, 0);
         g.pose().popPose();
-        ajustado(g, texto, x + col + 19, ly + (col == DIR ? 0 : 3), LARG - 21, atual || sobre ? TITULO : TINTA, 0.9F);
+        ajustado(g, texto, lx + 19, ly + (passo - 9) / 2 - (passo == LINHA ? 1 : 0), LARG - 21, atual || sobre ? TITULO : TINTA, 0.9F);
     }
 
     private void conteudo(GuiGraphics g, Pagina p) {
@@ -272,9 +284,9 @@ public class GuiaScreen extends Screen {
     }
 
     // ------------------------------------------------------------------ mouse e teclado
-    private boolean naLinha(int col, int i, int mx, int my) {
-        int ly = y + LISTA_Y + i * passo(col) - 1;
-        return mx >= x + col && mx < x + col + LARG && my >= ly && my < ly + passo(col);
+    private boolean naLinha(int i, int mx, int my) {
+        int lx = linhaX(i), ly = linhaY(i) - 1;
+        return mx >= lx && mx < lx + LARG && my >= ly && my < ly + passo(i);
     }
 
     private boolean noBotaoVoltar(int mx, int my) {
@@ -292,11 +304,11 @@ public class GuiaScreen extends Screen {
         if (botao == InputConstants.MOUSE_BUTTON_LEFT) {
             if (capituloAberto < 0) {
                 for (int i = 0; i < livro.size(); i++) {
-                    if (naLinha(DIR, i, mx, my)) { ir(i, 0); return true; }
+                    if (naLinha(i, mx, my)) { ir(i, 0); return true; }
                 }
             } else {
                 for (int i = 0; i < livro.get(capituloAberto).paginas().size(); i++) {
-                    if (naLinha(ESQ, i, mx, my)) { ir(capituloAberto, i); return true; }
+                    if (naLinha(i, mx, my)) { ir(capituloAberto, i); return true; }
                 }
                 if (noBotaoVoltar(mx, my)) { ir(-1, 0); return true; }
                 if (naSeta(mx, my, true) && folhear(1) || naSeta(mx, my, false) && folhear(-1)) return true;

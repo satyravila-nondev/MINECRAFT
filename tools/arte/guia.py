@@ -106,9 +106,7 @@ INTERFACE = {
               'montaria.povosdomundo.folego': 'Breath', 'montaria.povosdomundo.ovo_frio': 'The egg needs heat. Use it on top of a magma block.'},
 }
 
-ABERTURA = ('Oito povos dividem este mundo e nenhum confia no outro. Todos contam a mesma história: um portal se abriu, um portal se fechou, e a culpa foi do vizinho.\n\n'
-            'Este livro reúne o que os viajantes aprenderam: onde cada povo mora, o que teme e como vencer seu Campeão.\n\n'
-            'Escolha um capítulo ao lado.')
+ABERTURA = ('Oito povos dividem este mundo e nenhum confia no outro. Todos contam a mesma história: um portal se abriu, um portal se fechou, e a culpa foi do vizinho.')
 
 # id -> (titulo, texto)
 PAGINAS = {
