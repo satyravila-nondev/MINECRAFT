@@ -71,6 +71,12 @@ public final class Quadros extends SavedData {
         setDirty();
     }
 
+    /** O quadro da cidade que comeca neste chunk, ou nulo se ainda nao tem. */
+    @Nullable
+    public BlockPos da(Race povo, ChunkPos cidade) {
+        return lugares.get(Reputacao.chave(povo) + "_" + cidade.x + "_" + cidade.z);
+    }
+
     // ------------------------------------------------------------------ quando por
     @SubscribeEvent
     public static void aoCarregar(ChunkEvent.Load event) {
@@ -196,7 +202,7 @@ public final class Quadros extends SavedData {
             case ANAO -> new Block[]{Blocks.STONE_BRICKS, Blocks.COBBLESTONE_WALL, Blocks.LANTERN};
             case ELFO -> new Block[]{Blocks.MOSSY_COBBLESTONE, Blocks.BIRCH_FENCE, Blocks.LANTERN};
             case ORC -> new Block[]{Blocks.PACKED_MUD, Blocks.DARK_OAK_FENCE, Blocks.LANTERN};
-            default -> new Block[]{Blocks.PURPUR_BLOCK, Blocks.PURPUR_PILLAR, Blocks.SEA_LANTERN};
+            default -> new Block[]{Blocks.PURPUR_BLOCK, Blocks.CRIMSON_FENCE, Blocks.SOUL_LANTERN};
         };
     }
 

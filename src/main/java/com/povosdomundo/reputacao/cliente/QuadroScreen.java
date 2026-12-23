@@ -81,7 +81,7 @@ public class QuadroScreen extends PainelScreen {
         g.pose().scale(1.7F, 1.7F, 1.0F);
         g.renderItem(m.icone(), 0, 0);
         g.pose().popPose();
-        letra(g, m.titulo(), px + 44, ly + 7, 192, TINTA, 1.0F, false);
+        letra(g, m.titulo(), px + 44, ly + 7, 178, TINTA, 1.0F, false);
         int feito = Minecraft.getInstance().player == null ? 0 : m.andamento(Minecraft.getInstance().player);
         if (l.aceita) {
             letra(g, Reputacao.texto("quadro." + (m.caca() ? "cacados" : "na_mochila"), feito, m.quantos()), px + 44, ly + 18, 110, feito >= m.quantos() ? Nivel.AMIGO.tinta : 0xFF6B5638, 0.8F, false);

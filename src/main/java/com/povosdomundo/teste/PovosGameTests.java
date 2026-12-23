@@ -672,6 +672,28 @@ public class PovosGameTests {
         h.succeed();
     }
 
+    /** Uma cidade que ja existia no mundo ganha o quadro quando o terreno carrega, e so um. */
+    @GameTest(template = VAZIO, batch = "reputacao_cidade", timeoutTicks = 500)
+    public static void cidadeAntigaGanhaQuadro(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        int cx = 17000, cz = 17000;
+        chunks(level, cx, cz, 8, true);
+        var estrutura = Lugar.Tipo.ORC.estrutura(level);
+        var origem = new ChunkPos(new BlockPos(cx, 0, cz));
+        var gerador = level.getChunkSource().getGenerator();
+        var inicio = estrutura.generate(level.registryAccess(), gerador, gerador.getBiomeSource(), level.getChunkSource().randomState(), level.getStructureManager(), level.getSeed(), origem, 0, level, b -> true);
+        var chunk = level.getChunk(origem.x, origem.z);
+        chunk.setStartForStructure(estrutura, inicio);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.level.ChunkEvent.Load(chunk, false));
+        h.succeedWhen(() -> {
+            BlockPos onde = com.povosdomundo.reputacao.Quadros.de(level).da(Race.ORC, origem);
+            igual(h, onde != null && level.getBlockState(onde).is(QuadroBlock.QUADRO.get()), true, "quadro da cidade: " + onde);
+            igual(h, inicio.getBoundingBox().isInside(new BlockPos(onde.getX(), inicio.getBoundingBox().minY(), onde.getZ())), false, "fora da cidade");
+            chunk.setStartForStructure(estrutura, net.minecraft.world.level.levelgen.structure.StructureStart.INVALID_START);
+            chunks(level, cx, cz, 8, false);
+        });
+    }
+
     /** So aliados chamam; ele nao fere o dono nem apanha dele, e vai embora quando o dono some. */
     @GameTest(template = VAZIO, batch = "reputacao_companheiro", timeoutTicks = 300)
     public static void companheiroDoAliado(GameTestHelper h) {
