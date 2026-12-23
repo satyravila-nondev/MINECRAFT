@@ -564,10 +564,17 @@ final class CenaVisual {
                 b.setYHeadRot(giro);
                 b.setNoAi(true);
                 m.addFreshEntity(b);
-                if (e == com.povosdomundo.bicho.Bichos.Especie.TATU && fila == 1) b.hurt(m.damageSources().mobAttack(b), 0.5F);
             }
         }
         p.teleportTo(m, XL + 0.2D, y + 0.6D, Z - 4.4D, 0.0F, 16.0F);
+    }
+
+    /** O tatu do fundo se fecha de susto e abre sozinho em cinco segundos. */
+    static void tatuBola(ServerPlayer p) {
+        ServerLevel m = p.serverLevel();
+        for (var b : m.getEntitiesOfClass(com.povosdomundo.bicho.Bichinho.class, new AABB(XL - 8, -64, Z + 1, XL + 8, 300, Z + 4))) {
+            if (b.especie() == com.povosdomundo.bicho.Bichos.Especie.TATU) b.hurt(m.damageSources().mobAttack(b), 0.5F);
+        }
     }
 
     static void bichosDePerto(ServerPlayer p, double x) {

@@ -30,7 +30,7 @@ public final class GuiaConteudo {
 
         /** Criaturas usam o proprio nome como titulo. */
         public String titulo() {
-            return criatura != null ? "entity." + PovosDoMundo.MOD_ID + "." + criatura : TXT + id + ".titulo";
+            return id.equals(criatura) ? "entity." + PovosDoMundo.MOD_ID + "." + criatura : TXT + id + ".titulo";
         }
 
         public String texto() {
