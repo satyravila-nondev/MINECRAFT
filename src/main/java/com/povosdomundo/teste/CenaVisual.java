@@ -312,7 +312,7 @@ final class CenaVisual {
 
     /** Procurada na hora: o pedaco do mundo pode ter sido guardado e carregado de novo desde que ela nasceu. */
     private static com.povosdomundo.mata.CascoIlha ilha(ServerLevel m) {
-        return m.getEntitiesOfClass(com.povosdomundo.mata.CascoIlha.class, new AABB(XI - 80, 0, Z - 80, XI + 80, 300, Z + 80)).get(0);
+        return m.getEntitiesOfClass(com.povosdomundo.mata.CascoIlha.class, new AABB(XI - 80, -64, Z - 80, XI + 80, 300, Z + 80)).get(0);
     }
 
     static void ilhaDeFrente(ServerPlayer p) {
