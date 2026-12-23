@@ -543,11 +543,12 @@ public final class CapturasCliente {
             new Tela("fera_laco", () -> { }),
             new Tela("fera_mochila_0", () -> servidor(CenaVisual::mochilaDeCaca)),
             new Tela("fera_mochila", () -> Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(Minecraft.getInstance().player))),
-            new Tela("fera_livro_1", () -> GuiaScreen.abrir(16, 7)),
-            new Tela("fera_livro_2", () -> GuiaScreen.abrir(16, 8)),
-            new Tela("fera_livro_3", () -> GuiaScreen.abrir(16, 9)),
-            new Tela("fera_livro_4", () -> GuiaScreen.abrir(16, 10)),
-            new Tela("fera_livro_5", () -> GuiaScreen.abrir(16, 11)),
+            new Tela("fera_livro_0", () -> GuiaScreen.abrir(-1, 0)),
+            new Tela("fera_livro_1", () -> GuiaScreen.abrir(17, 0)),
+            new Tela("fera_livro_2", () -> GuiaScreen.abrir(17, 1)),
+            new Tela("fera_livro_3", () -> GuiaScreen.abrir(17, 2)),
+            new Tela("fera_livro_4", () -> GuiaScreen.abrir(17, 3)),
+            new Tela("fera_livro_5", () -> GuiaScreen.abrir(17, 4)),
             new Tela("montaria_familia_0", () -> {
                 Minecraft.getInstance().setScreen(null);
                 servidor(CenaMontaria::familia);
