@@ -146,7 +146,7 @@ public final class ReputacaoCliente {
         float t = idade + parcial, alfa = t > DURA - SAI ? (DURA - t) / SAI : 1.0F;
         if (alfa < 0.05F) return;
         Font fonte = Minecraft.getInstance().font;
-        int larg = 150, x = (largura - larg) / 2, y = altura - 106, a = Mth.clamp((int) (alfa * 255.0F), 8, 255) << 24;
+        int larg = 150, x = (largura - larg) / 2, y = 44, a = Mth.clamp((int) (alfa * 255.0F), 8, 255) << 24;
         float agora = Mth.lerp(Mth.clamp(t / ANDA, 0.0F, 1.0F), ultima.antes(), ultima.agora());
         Nivel n = nivel(Math.round(agora));
         int mudou = ultima.agora() - ultima.antes();
