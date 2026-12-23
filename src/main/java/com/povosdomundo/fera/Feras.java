@@ -94,7 +94,7 @@ public final class Feras {
     }
 
     // ------------------------------------------------------------------ quanto vale
-    /** Valor de base de um bicho, em vintens. */
+    /** Valor de base de um bicho, em dobroes. */
     public static double valor(LivingEntity e) {
         if (e instanceof LebreGalhada) return 6.0D;
         return Mth.clamp(e.getType() == ModEntities.AUROQUE.get() ? 5.0D : e.getMaxHealth() / 12.0D, 0.5D, 10.0D) * Alfas.tamanho(e);

@@ -117,9 +117,9 @@ public final class Jakiro {
         carta.setUnlimitedLifetime();
         carta.setInvulnerable(true);
         mundo.addFreshEntity(carta);
-        ItemEntity vintens = new ItemEntity(mundo, x, y, z, com.povosdomundo.moeda.Moedas.vintens(32), 0.1D, 0.2D, 0.0D);
-        vintens.setInvulnerable(true);
-        mundo.addFreshEntity(vintens);
+        ItemEntity dobroes = new ItemEntity(mundo, x, y, z, com.povosdomundo.moeda.Moedas.dobroes(32), 0.1D, 0.2D, 0.0D);
+        dobroes.setInvulnerable(true);
+        mundo.addFreshEntity(dobroes);
     }
 
     /** Cada jogador ouve a historia uma vez so, mesmo que chame o dragao de novo. */

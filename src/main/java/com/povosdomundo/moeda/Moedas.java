@@ -36,27 +36,28 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
 /**
- * O Vintem: a moeda de todos os povos, no lugar da esmeralda. Vem de missoes, contratos, peles, trocas e de quem o jogador vence em luta.
+ * O Dobrao: a moeda de todos os povos, no lugar da esmeralda. Vem de missoes, contratos, peles, trocas e de quem o jogador vence em luta.
  * Nao ha receita nem troca por esmeralda, e as fontes repetiveis tem limite por dia, para que nenhuma fazenda vire dinheiro.
  */
 @Mod.EventBusSubscriber(modid = PovosDoMundo.MOD_ID)
 public final class Moedas {
 
     public static final DeferredRegister<Item> ITENS = DeferredRegister.create(ForgeRegistries.ITEMS, PovosDoMundo.MOD_ID);
-    public static final RegistryObject<Item> VINTEM = ITENS.register("vintem", () -> new Item(new Item.Properties()));
+    /** Na v0.43.0 ele se chamava Vintem. O id ficou o mesmo para ninguem perder as moedas que ja tinha. */
+    public static final RegistryObject<Item> DOBRAO = ITENS.register("vintem", () -> new Item(new Item.Properties()));
 
     public static void iniciar(IEventBus modBus) {
         ITENS.register(modBus);
     }
 
-    public static ItemStack vintens(int quantos) {
-        return new ItemStack(VINTEM.get(), quantos);
+    public static ItemStack dobroes(int quantos) {
+        return new ItemStack(DOBRAO.get(), quantos);
     }
 
     /** Entrega o dinheiro na mochila; o que nao couber cai no chao. */
     public static void pagar(ServerPlayer p, int quantos) {
         if (quantos <= 0) return;
-        for (int falta = quantos; falta > 0; falta -= 64) p.getInventory().placeItemBackInInventory(vintens(Math.min(64, falta)));
+        for (int falta = quantos; falta > 0; falta -= 64) p.getInventory().placeItemBackInInventory(dobroes(Math.min(64, falta)));
         p.level().playSound(null, p.blockPosition(), Sons.MOEDAS.get(), SoundSource.PLAYERS, 0.8F, 1.0F);
     }
 
@@ -66,7 +67,7 @@ public final class Moedas {
         return m instanceof RaceChampion || boss(m) != null || m instanceof Guardiao || Alfas.alfa(m) || Contratos.fera(m) != null || m.getMaxHealth() >= 80.0F && !doMod(m);
     }
 
-    /** Quantos vintens esta criatura deixa desta vez. Zero para bichos mansos e para quem luta ao lado de alguem. */
+    /** Quantos dobroes esta criatura deixa desta vez. Zero para bichos mansos e para quem luta ao lado de alguem. */
     public static int quanto(LivingEntity m, RandomSource sorte) {
         if (m instanceof RaceWarrior w && w.dono() != null || m instanceof Player) return 0;
         TipoCarta boss = boss(m);
@@ -102,13 +103,14 @@ public final class Moedas {
         if (morto instanceof Mob m && m.getSpawnType() == MobSpawnType.SPAWNER) return;
         int n = quanto(morto, morto.getRandom());
         if (n <= 0 || !especial(morto) && !Reputacao.cota(p, "vintem", MoedaConfig.POR_DIA.get())) return;
-        event.getDrops().add(new ItemEntity(morto.level(), morto.getX(), morto.getY() + 0.5D, morto.getZ(), vintens(Math.min(64, n))));
+        event.getDrops().add(new ItemEntity(morto.level(), morto.getX(), morto.getY() + 0.5D, morto.getZ(), dobroes(Math.min(64, n))));
     }
 
     // ------------------------------------------------------------------ mundos de antes da moeda
-    /** Morador que ja existia guardou precos em esmeralda: a lista dele precisa ser refeita. */
+    /** Morador que ja existia guardou precos em esmeralda, ou compra maca, que aldeao vende por esmeralda: a lista dele precisa ser refeita. */
     public static boolean antigas(MerchantOffers ofertas) {
-        for (MerchantOffer o : ofertas) if (o.getBaseCostA().is(net.minecraft.world.item.Items.EMERALD) || o.getResult().is(net.minecraft.world.item.Items.EMERALD)) return true;
+        for (MerchantOffer o : ofertas) if (o.getBaseCostA().is(net.minecraft.world.item.Items.EMERALD) || o.getResult().is(net.minecraft.world.item.Items.EMERALD)
+                || o.getBaseCostA().is(net.minecraft.world.item.Items.APPLE)) return true;
         return false;
     }
 

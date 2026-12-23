@@ -202,7 +202,7 @@ public class Simulacao {
         var golpe = level.damageSources().playerAttack(p);
         var tabela = level.getServer().getLootData().getLootTable(m.getLootTable());
         Map<String, Integer> total = new TreeMap<>();
-        int vintens = 0, comVintem = 0;
+        int dobroes = 0, comDobrao = 0;
         RandomSource sorte = RandomSource.create(77L);
         for (int i = 0; i < VITORIAS; i++) {
             LootParams.Builder b = new LootParams.Builder(level).withParameter(LootContextParams.THIS_ENTITY, m).withParameter(LootContextParams.ORIGIN, m.position())
@@ -212,14 +212,14 @@ public class Simulacao {
             MinecraftForge.EVENT_BUS.post(new LivingDropsEvent(m, golpe, caidos, 0, true));
             for (ItemEntity e : caidos) {
                 ItemStack s = e.getItem();
-                if (s.is(Moedas.VINTEM.get())) continue;
+                if (s.is(Moedas.DOBRAO.get())) continue;
                 total.merge(s.getItem() instanceof CartaItem c ? "carta_" + c.nivel().id : "peca:" + id(s.getItem()), s.getCount(), Integer::sum);
             }
             int n = Moedas.quanto(m, sorte);
-            vintens += n;
-            if (n > 0) comVintem++;
+            dobroes += n;
+            if (n > 0) comDobrao++;
         }
-        linha("MOEDA", nome, (double) vintens / VITORIAS, (double) comVintem / VITORIAS, Moedas.especial(m));
+        linha("MOEDA", nome, (double) dobroes / VITORIAS, (double) comDobrao / VITORIAS, Moedas.especial(m));
         total.forEach((q, n) -> linha("CAI", nome, q, String.format(Locale.ROOT, "%.5f", (double) n / VITORIAS)));
     }
 

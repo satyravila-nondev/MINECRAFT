@@ -147,7 +147,7 @@ PAGINAS = {
     'falar': ('Presentes e paz',
               'Fale agachado com um morador, de mão vazia, e ele conta o que o povo acha de você.\n\n'
               '§lPresentes§r (até 3 por dia)\nGoblins: 2 barras de ouro\nKobolds: 6 lápis-lazúlis\nLizardfolk: 3 salmões assados\nAnões: 1 frasco de mel\nElfos: 4 bagas luminosas\nOrcs: 4 bifes assados\nExilados: 6 quartzos\n\n'
-              '§lPedir ajuda§r\nAgachado, com 12 vinténs na mão, peça a um povo que fale por você com um amigo dele que esteja bravo.\n\n'
+              '§lPedir ajuda§r\nAgachado, com 12 dobrões na mão, peça a um povo que fale por você com um amigo dele que esteja bravo.\n\n'
               '§lBandeira de Paz§r\nEstandarte branco, diamante, 2 ouros e 3 Sedas Élficas. São 15 segundos sem que os povos ataquem: o tempo de chegar a um morador. Se você bater em alguém, a trégua acaba e eles demoram a aceitar outra. Mortos, invasores e bosses não respeitam.'),
     'companheiro': ('Companheiro',
                     'Os moradores vendem aos aliados a trompa do povo. Toque, e um guerreiro vem andar com você.\n\n'
@@ -162,7 +162,7 @@ PAGINAS = {
     'invasoes': ('Invasões',
                  'Um povo inimigo pode atacar a cidade em que você está. Uma trompa toca e uma barra vermelha mostra a onda.\n\n'
                  'São 3 ondas, e a última traz um capitão, mais forte e com nome dourado. Na segunda, um povo amigo da cidade manda reforço.\n\n'
-                 'Quem ajudar a defender ganha vinténs e o material do povo salvo. Os invasores também deixam o deles.\n\n'
+                 'Quem ajudar a defender ganha dobrões e o material do povo salvo. Os invasores também deixam o deles.\n\n'
                  'Nada é destruído. Quem morrer na defesa é substituído no dia seguinte. Quando sobram dois invasores, eles brilham através das paredes.\n\n'
                  'Isso só começa depois que você vence o primeiro Campeão. Os mortos-vivos só invadem à noite, e ninguém invade a cripta.'),
     'hordas': ('Hordas',
@@ -271,13 +271,13 @@ PAGINAS = {
                   '§lQuebra-Cerca§r\nflechas e outros tiros.\n\n'
                   '§lRaiz Negra§r\nmachado.\n\n'
                   '§lConde sem Reino§r\narmas de ouro, que ele não pode mais ter.\n\n'
-                  'Paga 24 vinténs e 30 de reputação, e ela sempre deixa a carta rara da espécie. Amigos por perto com o mesmo cartaz também recebem.'),
+                  'Paga 24 dobrões e 30 de reputação, e ela sempre deixa a carta rara da espécie. Amigos por perto com o mesmo cartaz também recebem.'),
     'rival': ('O rival',
               'O guerreiro que mata você não some na multidão: ganha nome, sobe de patente e, uns 25 minutos depois, volta para repetir. Você ouve a trompa antes de vê-lo.\n\n'
               'Cada vez que ele vence, sobe uma patente: Soldado, Sargento, Capitão, General e Senhor da Guerra. Fica maior, mais forte e traz mais gente.\n\n'
               '§lA fuga§r\nquase morto, ele corre. Você tem 8 segundos para acabar com ele. Boleadeira e gelo seguram o fugitivo. Depois de duas fugas ele luta até o fim.\n\n'
               '§lA cicatriz§r\nse escapar, volta marcado pelo que quase o matou: fogo, flecha, lâmina ou magia. Esse tipo de golpe passa a valer metade. Mude de arma.\n\n'
-              '§lO fim§r\nele deixa a arma, vinténs, a carta do tipo dele e a Insígnia com o nome. Venda a Insígnia no quadro de um povo que não seja amigo do dele: 10 vinténs e 8 de reputação por patente.\n\n'
+              '§lO fim§r\nele deixa a arma, dobrões, a carta do tipo dele e a Insígnia com o nome. Venda a Insígnia no quadro de um povo que não seja amigo do dele: 10 dobrões e 8 de reputação por patente.\n\n'
               'Só existe um rival por vez, e ele não entra nas cidades.'),
     'carnes': ('Carnes de caça',
                'Seis bichos deixam carne própria. Asse na fornalha, no defumador ou na fogueira. Bicho que morre queimando já deixa a carne assada.\n\n'
@@ -339,7 +339,7 @@ PAGINAS = {
                       '§lOrcs: Boleadeira§r\narremesse em bicho que foge e ele fica preso por 5 segundos. Cai no chão e dá para pegar de volta. Pedregulho, linha e presa.\n\n'
                       '§lExilados: Arpéu de Prisma§r\nsegure o botão direito: ele crava em qualquer bloco, puxa e deixa você pendurado. Solte para cair ou se lançar adiante. Ouro, gancho de armadilha, laço e lascas.\n\n'
                       '§lMortos-vivos: Pá do Coveiro§r\no coveiro das catacumbas não tem amigos, mas ensina a quem faz uma troca com ele. Areia das almas, graveto e ossos.'),
-    'vintem': ('Vintém',
+    'vintem': ('Dobrão',
                'A moeda dos povos do pacto: bronze batido a martelo, com um furo no meio para levar no barbante e oito marcas, uma por povo. Todos aceitam. Esmeralda, para eles, é só pedra bonita.\n\n'
                '§lComo ganhar§r\nmissões e contratos dos quadros, peles e bichos vivos, defender cidades, a Insígnia do rival e o que você vence em luta.\n\n'
                '§lQuem deixa§r\nmonstros do mundo, às vezes, um. Guerreiros e feras dos povos, mais. Alfas, Campeões, bosses e o Guardião sempre deixam uma boa quantia.\n\n'
@@ -347,7 +347,7 @@ PAGINAS = {
                '§lNas lojas§r\ncada morador compra a mesma coisa só 3 vezes por dia, e vende até 8.'),
     'charadas': ('Pá e charadas',
                  'Use a Pá do Coveiro olhando para o ar: uma linha de fogo azul aponta para onde você morreu, com a distância e a altura.\n\n'
-                 '§lMapa-Charada§r\nos guerreiros mortos-vivos às vezes carregam um, e o coveiro vende por 10 vinténs. Em vez de um X, ele tem três versos: como é o lugar, para que lado fica e quantos passos dar a partir de onde você abriu o mapa.\n\n'
+                 '§lMapa-Charada§r\nos guerreiros mortos-vivos às vezes carregam um, e o coveiro vende por 10 dobrões. Em vez de um X, ele tem três versos: como é o lugar, para que lado fica e quantos passos dar a partir de onde você abriu o mapa.\n\n'
                  'Leve o mapa junto. Chegando perto, ele começa a brilhar e almas sobem da terra mexida.\n\n'
                  'Só a Pá do Coveiro abre a cova. Dentro há diamantes, material dos povos e outras coisas. De vez em quando, também o dono.'),
     'conjuntos': ('Armaduras',
@@ -420,7 +420,7 @@ PAGINAS = {
                      'Leve perfuração. Deixa o Emblema Anão, que libera as receitas élficas.'),
 
     'elfo': (None, 'Plantaram a floresta em que moram e ainda chamam as árvores mais velhas pelo nome. São educados até a primeira flecha.\n\n'
-             'Compram maçãs e vendem flechas e penas.'),
+             'Compram bagas doces e vendem flechas e penas.'),
     'elfo_arqueiro': (None, 'Treina acertando folhas que caem. O arco élfico que carrega é cobiçado: na mão do jogador, a flecha atravessa vários inimigos.\n\nCorte a linha de visão e chegue perto.'),
     'elfo_duelista': (None, 'Duas adagas e nenhuma paciência. Golpeia mais rápido do que os olhos acompanham.\n\nBloqueie a primeira sequência e responda.'),
     'elfo_guardiao': (None, 'Jurou proteger a floresta e fez disso a vida inteira. Equilibra defesa, força e fôlego.\n\nAtaque de longe antes do duelo.'),

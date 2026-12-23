@@ -61,7 +61,7 @@ public record Missao(Race povo, long dia, int vaga, boolean caca, String alvo, i
     public static Missao contratoDe(Race povo, long dia, long semente) {
         long periodo = dia / ContratoConfig.DIAS.get();
         Contrato c = Contrato.sortear(povo.ordinal(), periodo, semente);
-        return new Missao(povo, periodo * ContratoConfig.DIAS.get(), VAGA_CONTRATO, true, CONTRATO + c.id, 1, ContratoConfig.REPUTACAO.get(), ContratoConfig.VINTENS.get(), 0);
+        return new Missao(povo, periodo * ContratoConfig.DIAS.get(), VAGA_CONTRATO, true, CONTRATO + c.id, 1, ContratoConfig.REPUTACAO.get(), ContratoConfig.DOBROES.get(), 0);
     }
 
     /** A fera deste cartaz, ou nulo se for uma missao comum. */

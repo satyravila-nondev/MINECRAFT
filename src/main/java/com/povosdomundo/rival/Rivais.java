@@ -376,7 +376,7 @@ public final class Rivais {
         CompoundTag r = memoria(p);
         int patente = r.getInt("Patente");
         event.getDrops().add(caido(w, InsigniaItem.de(r)));
-        event.getDrops().add(caido(w, com.povosdomundo.moeda.Moedas.vintens(4 * patente)));
+        event.getDrops().add(caido(w, com.povosdomundo.moeda.Moedas.dobroes(4 * patente)));
         for (TipoCarta t : TipoCarta.values()) if (t.name().equals(w.warrior().name())) event.getDrops().add(caido(w, new ItemStack(Cartas.item(t, patente >= 3 ? NivelCarta.LENDARIA : NivelCarta.RARA))));
     }
 

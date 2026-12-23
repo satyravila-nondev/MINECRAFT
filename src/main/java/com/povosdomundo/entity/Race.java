@@ -58,7 +58,7 @@ public enum Race implements net.minecraft.util.StringRepresentable {
                 offers.add(sell(12, new ItemStack(Items.DIAMOND, 1)));
             }
             case ELFO -> {
-                offers.add(buy(new ItemStack(Items.APPLE, 6), 1));
+                offers.add(buy(new ItemStack(Items.SWEET_BERRIES, 12), 1));
                 offers.add(sell(3, new ItemStack(Items.ARROW, 16)));
                 offers.add(sell(2, new ItemStack(Items.FEATHER, 6)));
             }
@@ -90,13 +90,13 @@ public enum Race implements net.minecraft.util.StringRepresentable {
         offers.add(sell(8, new ItemStack(ModItems.BUSSOLAS.get(values()[(ordinal() + 1) % values().length]).get())));
     }
 
-    /** O jogador entrega o item e recebe vintens. Poucas vezes por dia, para que fazenda nenhuma vire dinheiro. */
-    private static MerchantOffer buy(ItemStack cost, int vintens) {
-        return new MerchantOffer(cost, com.povosdomundo.moeda.Moedas.vintens(vintens), com.povosdomundo.moeda.MoedaConfig.COMPRAS_DIA.get(), 2, 0.05F);
+    /** O jogador entrega o item e recebe dobroes. Poucas vezes por dia, para que fazenda nenhuma vire dinheiro. */
+    private static MerchantOffer buy(ItemStack cost, int dobroes) {
+        return new MerchantOffer(cost, com.povosdomundo.moeda.Moedas.dobroes(dobroes), com.povosdomundo.moeda.MoedaConfig.COMPRAS_DIA.get(), 2, 0.05F);
     }
 
-    /** O jogador paga vintens e recebe o item. */
-    private static MerchantOffer sell(int vintens, ItemStack result) {
-        return new MerchantOffer(com.povosdomundo.moeda.Moedas.vintens(vintens), result, 8, 3, 0.05F);
+    /** O jogador paga dobroes e recebe o item. */
+    private static MerchantOffer sell(int dobroes, ItemStack result) {
+        return new MerchantOffer(com.povosdomundo.moeda.Moedas.dobroes(dobroes), result, 8, 3, 0.05F);
     }
 }

@@ -96,7 +96,7 @@ public class QuadroScreen extends PainelScreen {
         g.pose().pushPose();
         g.pose().translate(px + 116, ly + 28, 0);
         g.pose().scale(0.7F, 0.7F, 1.0F);
-        g.renderItem(com.povosdomundo.moeda.Moedas.vintens(1), 0, 0);
+        g.renderItem(com.povosdomundo.moeda.Moedas.dobroes(1), 0, 0);
         g.pose().popPose();
         letra(g, Component.literal("x" + m.moedas()), px + 128, ly + 30, 20, TINTA, 0.85F, false);
         if (l.entregue) {

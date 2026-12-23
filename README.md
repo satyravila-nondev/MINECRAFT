@@ -1,11 +1,15 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.43.1:
+- A moeda agora se chama Dobrão. Quem já tinha Vintém continua com as mesmas moedas, só muda o nome.
+- Esmeralda não vira Dobrão: os elfos deixaram de comprar maçã, que o fazendeiro do jogo vende por esmeralda, e passaram a comprar bagas doces. Um teste confere todas as trocas dos aldeões contra as lojas dos povos. As trocas dos aldeões não mudaram.
+
 Novidades da v0.43.0:
-- Vintém, a moeda dos povos: bronze batido a martelo, com um furo no meio. Substitui a esmeralda nas lojas, missões, contratos, peles, defesa de cidades, mediação e no rival. Os preços continuam os mesmos. Os aldeões do jogo seguem com esmeralda, e uma não vira a outra.
+- Dobrão, a moeda dos povos: bronze batido a martelo, com um furo no meio. Substitui a esmeralda nas lojas, missões, contratos, peles, defesa de cidades, mediação e no rival. Os preços continuam os mesmos. Os aldeões do jogo seguem com esmeralda, e uma não vira a outra.
 - Cai de quem você vence em luta: 10% de chance em monstro do jogo (1), 40% em guerreiro ou monstro do mod (1 a 3 ou mais, pela vida), e sempre de Alfas, feras de contrato, Campeões (10 a 14), bosses e Guardião (20 ou mais).
 - Trava contra fazenda: bicho manso e gerador de monstros não deixam nada, máquina não recebe, inimigo comum rende até 24 vezes por dia do jogo e cada morador compra a mesma coisa 3 vezes por dia. Tudo na seção `moeda` da config.
-- Moradores de mundos antigos trocam a lista de preços sozinhos ao abrir a loja. Se você tinha mudado `reputacao.mediacao_esmeraldas` ou `contratos.esmeraldas` na config, os nomes agora terminam em `vintens`.
+- Moradores de mundos antigos trocam a lista de preços sozinhos ao abrir a loja. Se você tinha mudado `reputacao.mediacao_esmeraldas` ou `contratos.esmeraldas` na config, os nomes agora terminam em `dobroes`.
 
 Novidades da v0.42.0:
 - As outras cinco feras de contrato ganharam corpo próprio, e o desenho de cada uma dá uma pista da fraqueza. A luta não mudou.
@@ -29,13 +33,13 @@ Novidades da v0.39.1:
 Novidades da v0.39.0:
 - Rival: o guerreiro que mata você ganha nome e patente, vai embora e volta uns 25 minutos depois, mais forte, com escolta e lembrando do que aconteceu. Cada vitória dele é uma patente, de Soldado a Senhor da Guerra.
 - Quase morto, ele foge por 8 segundos. Se escapar, volta com a cicatriz do que quase o matou (fogo, flecha, lâmina ou magia), e esse tipo de golpe passa a valer metade. Depois de duas fugas, luta até o fim.
-- Deixa a arma, vinténs, a carta do tipo dele e a Insígnia do Rival, que se vende no quadro de um povo que não seja amigo do dele.
+- Deixa a arma, dobrões, a carta do tipo dele e a Insígnia do Rival, que se vende no quadro de um povo que não seja amigo do dele.
 - Valores na seção `rival` da config. Para testar: `/povos rival <guerreiro> <patente>`, `/povos rival voltar` e `/povos rival esquecer`.
 
 Novidades da v0.38.0:
 - Contratos de fera: cada quadro ganhou um cartaz especial, trocado a cada 4 dias do jogo, com uma fera de nome próprio e uma charada em versos. Resolver a charada faz a fera aparecer, ali mesmo ou no fim de um rastro com três pistas.
 - Seis feras: Rasga-Monte, Viúva de Vidro, Velho Mordida, Quebra-Cerca, Raiz Negra e Conde sem Reino. O couro delas segura 40% do dano, menos o da fraqueza, que está no livro.
-- Paga 24 vinténs, 30 de reputação e a carta rara garantida. Quem estiver junto com o mesmo cartaz também recebe.
+- Paga 24 dobrões, 30 de reputação e a carta rara garantida. Quem estiver junto com o mesmo cartaz também recebe.
 - Valores na seção `contratos` da config. Para testar: `/povos contrato <fera>`.
 
 Novidades da v0.37.0:

@@ -589,7 +589,7 @@ final class CenaVisual {
         p.teleportTo(p.serverLevel(), XL + x, p.getY(), Z - 2.4D, 0.0F, 26.0F);
     }
 
-    /** Um goblin mercador e vintens espalhados na frente dele. */
+    /** Um goblin mercador e dobroes espalhados na frente dele. */
     static void moeda(ServerPlayer p) {
         int y = palco(p, 6000L);
         ServerLevel m = p.serverLevel();
@@ -600,14 +600,14 @@ final class CenaVisual {
         goblin.setNoAi(true);
         m.addFreshEntity(goblin);
         for (int i = 0; i < 9; i++) {
-            var solta = new net.minecraft.world.entity.item.ItemEntity(m, XL - 1.6D + i * 0.5D, y + 0.1D, Z - 0.6D - (i % 3) * 0.4D, com.povosdomundo.moeda.Moedas.vintens(i % 4 == 0 ? 40 : 1), 0.0D, 0.0D, 0.0D);
+            var solta = new net.minecraft.world.entity.item.ItemEntity(m, XL - 1.6D + i * 0.5D, y + 0.1D, Z - 0.6D - (i % 3) * 0.4D, com.povosdomundo.moeda.Moedas.dobroes(i % 4 == 0 ? 40 : 1), 0.0D, 0.0D, 0.0D);
             solta.setNeverPickUp();
             m.addFreshEntity(solta);
         }
         p.setGameMode(GameType.SURVIVAL);
         p.getInventory().clearContent();
-        p.getInventory().add(com.povosdomundo.moeda.Moedas.vintens(64));
-        p.getInventory().add(com.povosdomundo.moeda.Moedas.vintens(23));
+        p.getInventory().add(com.povosdomundo.moeda.Moedas.dobroes(64));
+        p.getInventory().add(com.povosdomundo.moeda.Moedas.dobroes(23));
         p.getInventory().add(new ItemStack(net.minecraft.world.item.Items.ROTTEN_FLESH, 40));
         com.povosdomundo.reputacao.Reputacao.gravar(p, Race.GOBLIN, 0, false);
         p.teleportTo(m, XL + 0.5D, y, Z - 3.0D, 0.0F, 24.0F);

@@ -580,7 +580,7 @@ public class PovosGameTests {
         ItemStack carne = new ItemStack(Items.COOKED_BEEF, 64);
         for (int i = 0; i < 5; i++) Conversa.falar(orc, p, carne);
         igual(h, Reputacao.pontos(p, Race.ORC) + " " + carne.getCount(), "-22 52", "tres presentes por dia, em dobro");
-        ItemStack dinheiro = new ItemStack(com.povosdomundo.moeda.Moedas.VINTEM.get(), 64);
+        ItemStack dinheiro = new ItemStack(com.povosdomundo.moeda.Moedas.DOBRAO.get(), 64);
         var goblin = h.spawn(ModEntities.GOBLIN.get(), 3, 2, 1);
         for (int i = 0; i < 2; i++) Conversa.falar(goblin, p, dinheiro);
         igual(h, Reputacao.pontos(p, Race.ORC) + " " + dinheiro.getCount(), "-12 52", "goblins falam com os orcs uma vez por dia");
@@ -605,7 +605,7 @@ public class PovosGameTests {
         int antes = Reputacao.pontos(p, Race.KOBOLD);
         igual(h, QuadroBlock.entregarTudo(p, Race.KOBOLD), 1, "a caixa recebe");
         igual(h, Reputacao.pontos(p, Race.KOBOLD) - antes, entrega.pontos(), "pontos da missao");
-        igual(h, p.getInventory().countItem(entrega.icone().getItem()) + " " + p.getInventory().countItem(com.povosdomundo.moeda.Moedas.VINTEM.get()), "1 " + entrega.moedas(), "troco e premio");
+        igual(h, p.getInventory().countItem(entrega.icone().getItem()) + " " + p.getInventory().countItem(com.povosdomundo.moeda.Moedas.DOBRAO.get()), "1 " + entrega.moedas(), "troco e premio");
         igual(h, QuadroBlock.pegar(p, entrega), false, "nao repete no mesmo dia");
 
         Missao caca = new Missao(Race.KOBOLD, 0L, 1, true, "minecraft:zombie", 2, 6, 6, 0);
@@ -3515,7 +3515,7 @@ public class PovosGameTests {
         solto.discard();
         p.setItemInHand(mao, perfeita);
         igual(h, com.povosdomundo.fera.Feras.vender(p, mao, com.povosdomundo.entity.Race.ELFO), true, "vendeu");
-        igual(h, p.getInventory().countItem(com.povosdomundo.moeda.Moedas.VINTEM.get()), 8, "cinco peles perfeitas de porco");
+        igual(h, p.getInventory().countItem(com.povosdomundo.moeda.Moedas.DOBRAO.get()), 8, "cinco peles perfeitas de porco");
         p.setItemInHand(mao, criado);
         com.povosdomundo.fera.Feras.vender(p, mao, com.povosdomundo.entity.Race.ELFO);
         igual(h, p.getMainHandItem() == criado, true, "bicho de criacao fica na mao");
@@ -3576,7 +3576,7 @@ public class PovosGameTests {
             solto.get(0).discard();
             p.setItemInHand(mao, saco);
             igual(h, com.povosdomundo.fera.Feras.vender(p, mao, com.povosdomundo.entity.Race.ELFO), true, "entregue vivo");
-            igual(h, p.getInventory().countItem(com.povosdomundo.moeda.Moedas.VINTEM.get()), 15, "quanto vale um auroque vivo");
+            igual(h, p.getInventory().countItem(com.povosdomundo.moeda.Moedas.DOBRAO.get()), 15, "quanto vale um auroque vivo");
             for (var i : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area)) i.discard();
             p.getInventory().clearContent();
         });
@@ -3808,9 +3808,9 @@ public class PovosGameTests {
         fera.invulnerableTime = 0;
         fera.hurt(level.damageSources().playerAttack(p), 100.0F);
         igual(h, contar(level, new AABB(b).inflate(24.0D), com.povosdomundo.cartas.Cartas.item(com.povosdomundo.cartas.TipoCarta.TROLL, com.povosdomundo.cartas.NivelCarta.RARA)) >= 1, true, "carta rara garantida");
-        int antes = p.getInventory().countItem(com.povosdomundo.moeda.Moedas.VINTEM.get());
+        int antes = p.getInventory().countItem(com.povosdomundo.moeda.Moedas.DOBRAO.get());
         igual(h, QuadroBlock.entregar(p, m), true, "o quadro pagou");
-        igual(h, p.getInventory().countItem(com.povosdomundo.moeda.Moedas.VINTEM.get()) - antes, 24, "vintens");
+        igual(h, p.getInventory().countItem(com.povosdomundo.moeda.Moedas.DOBRAO.get()) - antes, 24, "dobroes");
         igual(h, p.getInventory().countItem(com.povosdomundo.contrato.Contratos.CARTAZ.get()), 0, "o cartaz foi recolhido");
 
         // as outras cinco tambem nascem, e cada fraqueza e so dela
@@ -3900,7 +3900,7 @@ public class PovosGameTests {
         com.povosdomundo.rival.InsigniaItem.vender(p, net.minecraft.world.InteractionHand.MAIN_HAND, Race.ELFO);
         igual(h, p.getMainHandItem().isEmpty(), false, "nem o povo amigo");
         com.povosdomundo.rival.InsigniaItem.vender(p, net.minecraft.world.InteractionHand.MAIN_HAND, Race.ANAO);
-        igual(h, p.getInventory().countItem(com.povosdomundo.moeda.Moedas.VINTEM.get()), 20, "vendeu para outro");
+        igual(h, p.getInventory().countItem(com.povosdomundo.moeda.Moedas.DOBRAO.get()), 20, "vendeu para outro");
         p.getInventory().clearContent();
         for (var i : level.getEntitiesOfClass(ItemEntity.class, campo)) i.discard();
         for (var i : level.getEntitiesOfClass(RaceWarrior.class, campo)) i.discard();
@@ -4013,12 +4013,12 @@ public class PovosGameTests {
         });
     }
 
-    /** O Vintem: quem deixa e quanto, o limite por dia, as lojas sem esmeralda e os moradores de mundos antigos. */
+    /** O Dobrao: quem deixa e quanto, o limite por dia, as lojas sem esmeralda e os moradores de mundos antigos. */
     @GameTest(template = VAZIO, batch = "vintem", timeoutTicks = 200)
     public static void moedaDosPovos(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         var sorte = net.minecraft.util.RandomSource.create(5L);
-        var vintem = com.povosdomundo.moeda.Moedas.VINTEM.get();
+        var dobrao = com.povosdomundo.moeda.Moedas.DOBRAO.get();
         java.util.function.BiFunction<EntityType<?>, Integer, int[]> soma = (tipo, vezes) -> {
             var m = (net.minecraft.world.entity.LivingEntity) tipo.create(level);
             int total = 0, menor = Integer.MAX_VALUE;
@@ -4042,8 +4042,8 @@ public class PovosGameTests {
             r.addTrades(ofertas);
             igual(h, com.povosdomundo.moeda.Moedas.antigas(ofertas), false, "sem esmeralda: " + r);
             for (var o : ofertas) {
-                igual(h, o.getBaseCostA().is(vintem) || o.getResult().is(vintem), true, "toda troca usa vintem");
-                if (o.getResult().is(vintem)) igual(h, o.getMaxUses(), 3, "compra poucas vezes por dia");
+                igual(h, o.getBaseCostA().is(dobrao) || o.getResult().is(dobrao), true, "toda troca usa dobrao");
+                if (o.getResult().is(dobrao)) igual(h, o.getMaxUses(), 3, "compra poucas vezes por dia");
             }
         }
         var p = aventureiro(level);
@@ -4058,13 +4058,53 @@ public class PovosGameTests {
 
         p.getInventory().clearContent();
         com.povosdomundo.moeda.Moedas.pagar(p, 150);
-        igual(h, p.getInventory().countItem(vintem), 150, "pagamento grande");
+        igual(h, p.getInventory().countItem(dobrao), 150, "pagamento grande");
         p.getInventory().clearContent();
         var antiga = new net.minecraft.nbt.CompoundTag();
         antiga.putString("Povo", "ORC");
         antiga.putString("Alvo", "minecraft:bread");
         antiga.putInt("Esmeraldas", 9);
         igual(h, Missao.ler(antiga).moedas(), 9, "missao aceita antes da moeda");
+        h.succeed();
+    }
+
+    /** Nenhuma loja dos povos compra algo que os aldeoes ou o mercador ambulante vendem por esmeralda, nem algo que outra loja venda mais barato. */
+    @GameTest(template = VAZIO, batch = "dobrao", timeoutTicks = 200)
+    public static void esmeraldaNaoViraDobrao(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        var dobrao = com.povosdomundo.moeda.Moedas.DOBRAO.get();
+        var aldeao = EntityType.VILLAGER.create(level);
+        var sorte = net.minecraft.util.RandomSource.create(9L);
+        var vendem = new java.util.TreeSet<String>();
+        var listas = new java.util.ArrayList<net.minecraft.world.entity.npc.VillagerTrades.ItemListing[]>(net.minecraft.world.entity.npc.VillagerTrades.WANDERING_TRADER_TRADES.values());
+        net.minecraft.world.entity.npc.VillagerTrades.TRADES.values().forEach(niveis -> listas.addAll(niveis.values()));
+        for (var lista : listas) for (var troca : lista) {
+            if (troca.getClass().getSimpleName().contains("Map") || troca.getClass().getName().endsWith("TreasureMapForEmeralds")) continue;
+            for (int i = 0; i < 20; i++) {
+                var o = troca.getOffer(aldeao, sorte);
+                if (o != null && !o.getResult().is(Items.EMERALD)) vendem.add(String.valueOf(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(o.getResult().getItem())));
+            }
+        }
+        igual(h, vendem.size() > 60 && vendem.contains("minecraft:apple"), true, "itens que os aldeoes vendem: " + vendem.size());
+        java.util.Map<net.minecraft.world.item.Item, Double> compra = new java.util.HashMap<>(), venda = new java.util.HashMap<>();
+        for (Race r : Race.values()) {
+            var ofertas = new net.minecraft.world.item.trading.MerchantOffers();
+            r.addTrades(ofertas);
+            for (var o : ofertas) {
+                if (o.getResult().is(dobrao)) compra.merge(o.getBaseCostA().getItem(), (double) o.getResult().getCount() / o.getBaseCostA().getCount(), Math::max);
+                else venda.merge(o.getResult().getItem(), 0.7D * o.getBaseCostA().getCount() / o.getResult().getCount(), Math::min);
+            }
+        }
+        for (var c : compra.entrySet()) {
+            String id = String.valueOf(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(c.getKey()));
+            igual(h, vendem.contains(id), false, "esmeralda vira dobrao por " + id);
+            igual(h, venda.getOrDefault(c.getKey(), 99.0D) >= c.getValue(), true, "compra barato e vende caro: " + id);
+        }
+        var missoes = new java.util.TreeSet<String>();
+        for (Race r : Race.values()) if (!r.hostil()) for (long dia = 0; dia < 400; dia++) {
+            for (Missao m : Missao.doDia(r, dia, 7L)) if (!m.caca() && vendem.contains(m.alvo())) missoes.add(r.getSerializedName() + ":" + m.alvo());
+        }
+        com.mojang.logging.LogUtils.getLogger().info("MISSOES COM ITEM DE ALDEAO: {}", missoes);
         h.succeed();
     }
 }

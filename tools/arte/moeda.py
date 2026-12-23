@@ -1,5 +1,5 @@
 """
-Vintem, a moeda dos povos: um disco de bronze velho batido a martelo, torto, com um pedaco cortado, azinhavre nas reentrancias e um furo quadrado no meio.
+Dobrao, a moeda dos povos: um disco de bronze velho batido a martelo, torto, com um pedaco cortado, azinhavre nas reentrancias e um furo quadrado no meio.
 """
 import json
 import math
@@ -31,7 +31,7 @@ def _relevo(x, y):
     return 0.0
 
 
-def vintem():
+def dobrao():
     im = np.zeros((N, N, 4))
     rnd = np.random.default_rng(77)
     pontos = rnd.uniform(-1, .5, 15)
@@ -57,9 +57,9 @@ def vintem():
 
 
 def gerar():
-    salvar(vintem(), 'item', 'vintem.png')
+    salvar(dobrao(), 'item', 'vintem.png')
     gravar(os.path.join(ASSETS, 'models/item/vintem.json'), {'parent': 'item/generated', 'textures': {'layer0': MOD + 'item/vintem'}})
-    for lang, nome, frase in (('pt_br', 'Vintém', 'A moeda dos povos. Batida a martelo: nenhuma sai igual à outra.'), ('en_us', 'Pact Penny', 'The coin of the peoples. Struck by hammer: no two are alike.')):
+    for lang, nome, frase in (('pt_br', 'Dobrão', 'A moeda dos povos. Batida a martelo: nenhuma sai igual à outra.'), ('en_us', 'Doubloon', 'The coin of the peoples. Struck by hammer: no two are alike.')):
         p = os.path.join(ASSETS, 'lang', lang + '.json')
         d = json.load(open(p, encoding='utf-8'))
         d.update({'item.povosdomundo.vintem': nome, 'tooltip.povosdomundo.vintem': frase})
