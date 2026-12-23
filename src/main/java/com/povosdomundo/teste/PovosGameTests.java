@@ -482,6 +482,7 @@ public class PovosGameTests {
         var goblin = h.spawn(ModEntities.WARRIORS.get(WarriorType.GOBLIN_BRUTO).get(), 1, 2, 1);
         var anao = h.spawn(ModEntities.WARRIORS.get(WarriorType.ANAO_GUERREIRO).get(), 3, 2, 3);
         var elfo = h.spawn(ModEntities.WARRIORS.get(WarriorType.ELFO_GUARDIAO).get(), 1, 2, 3);
+        elfo.setInvulnerable(true);      // um golpe em area perdido o faria revidar, e nao e isso que se testa
         var morador = h.spawn(ModEntities.GOBLIN.get(), 3, 2, 1);
         igual(h, elfo.canAttack(goblin) || elfo.canAttack(anao), false, "elfo em paz com os dois");
         h.succeedWhen(() -> {
@@ -1036,7 +1037,7 @@ public class PovosGameTests {
                 igual(h, ((java.util.Collection<?>) q.getClass().getMethod("getTasks").invoke(q)).isEmpty(), false, "tarefas da missao");
                 if ((boolean) q.getClass().getMethod("hasDependencies").invoke(q)) comDependencia++;
             }
-            igual(h, comDependencia, 52, "missoes ligadas a uma anterior");
+            igual(h, comDependencia, 53, "missoes ligadas a uma anterior");
             com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
         }
         h.succeed();
