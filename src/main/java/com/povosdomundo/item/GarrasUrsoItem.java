@@ -1,8 +1,8 @@
 package com.povosdomundo.item;
 
+import com.povosdomundo.Sons;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -31,7 +31,7 @@ public class GarrasUrsoItem extends SwordItem {
             jogador.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, DURACAO, 0));
             jogador.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, DURACAO, 1));
             s.sendParticles(ParticleTypes.HAPPY_VILLAGER, jogador.getX(), jogador.getY() + 1.0D, jogador.getZ(), 20, 0.5D, 0.7D, 0.5D, 0.0D);
-            mundo.playSound(null, jogador.getX(), jogador.getY(), jogador.getZ(), SoundEvents.POLAR_BEAR_WARNING, SoundSource.PLAYERS, 1.2F, 0.8F);
+            mundo.playSound(null, jogador.getX(), jogador.getY(), jogador.getZ(), Sons.Voz.URSO.ambiente(), SoundSource.PLAYERS, 1.2F, 1.0F);
             garras.hurtAndBreak(1, jogador, p -> p.broadcastBreakEvent(mao));
             jogador.awardStat(Stats.ITEM_USED.get(this));
         }

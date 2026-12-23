@@ -1,9 +1,9 @@
 package com.povosdomundo.entity.boss;
 
+import com.povosdomundo.Sons;
 import com.povosdomundo.entity.anim.Golpeador;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
@@ -77,7 +77,7 @@ final class InvestidaUrso {
         direcao = ate.normalize();
         urso.getNavigation().stop();
         urso.level().broadcastEntityEvent(urso, Golpeador.EVENTO_ESPECIAL);
-        urso.playSound(SoundEvents.POLAR_BEAR_WARNING, 2.5F, 0.6F);
+        urso.playSound(Sons.Voz.URSO.ambiente(), 2.5F, 0.9F);
     }
 
     private void virar() {

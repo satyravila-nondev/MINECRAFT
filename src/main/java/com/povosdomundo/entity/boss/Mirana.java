@@ -1,5 +1,6 @@
 package com.povosdomundo.entity.boss;
 
+import com.povosdomundo.Sons;
 import com.povosdomundo.ModItems;
 import com.povosdomundo.entity.anim.Golpe;
 import com.povosdomundo.portal.Arena;
@@ -152,7 +153,7 @@ public class Mirana extends BossDaArena {
         relogio = 0;
         this.getNavigation().stop();
         this.level().broadcastEntityEvent(this, EVENTO_ESPECIAL);
-        this.playSound(SoundEvents.OCELOT_HURT, 2.0F, 0.5F);
+        this.playSound(Sons.Voz.MIRANA.ambiente(), 2.0F, 1.1F);
     }
 
     /** O ponto livre a um salto daqui que fica mais longe de todos os jogadores. */
@@ -253,7 +254,7 @@ public class Mirana extends BossDaArena {
         if (relogio == DISPARO) {
             FlechaLunar.doBoss(this, arco, linha.subtract(arco));
             this.swing(InteractionHand.MAIN_HAND);
-            this.playSound(SoundEvents.TRIDENT_RIPTIDE_1, 2.0F, 1.5F);
+            this.playSound(Sons.FLECHA_LUA.get(), 2.0F, 1.0F);
             esperaFlecha = emFuria() ? 130 : 200;
             esperaTiro = 30;
         }
@@ -348,9 +349,8 @@ public class Mirana extends BossDaArena {
         }
     }
 
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.OCELOT_AMBIENT; }
-    @Override protected SoundEvent getHurtSound(DamageSource s) { return SoundEvents.PLAYER_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.OCELOT_DEATH; }
+    @Override protected SoundEvent getAmbientSound() { return Sons.Voz.MIRANA.ambiente(); }
+    @Override protected SoundEvent getHurtSound(DamageSource s) { return Sons.Voz.MIRANA.dor(); }
+    @Override protected SoundEvent getDeathSound() { return Sons.Voz.MIRANA.morte(); }
     @Override protected float getSoundVolume() { return 1.6F; }
-    @Override public float getVoicePitch() { return 0.7F; }
 }

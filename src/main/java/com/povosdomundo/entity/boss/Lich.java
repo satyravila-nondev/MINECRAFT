@@ -1,5 +1,6 @@
 package com.povosdomundo.entity.boss;
 
+import com.povosdomundo.Sons;
 import com.povosdomundo.ModItems;
 import com.povosdomundo.entity.anim.Golpe;
 import net.minecraft.core.particles.ParticleTypes;
@@ -236,7 +237,7 @@ public class Lich extends BossDaArena {
         this.getNavigation().stop();
         if (++relogio == PREPARO) {
             esperaNova = emFuria() ? 100 : 150;
-            this.playSound(SoundEvents.GLASS_BREAK, 3.0F, 0.5F);
+            this.playSound(Sons.GELO.get(), 2.0F, 1.0F);
             if (this.level() instanceof ServerLevel s) s.sendParticles(ParticleTypes.SNOWFLAKE, this.getX(), this.getY() + 1.0D, this.getZ(), 160, 0.6D, 0.6D, 0.6D, 0.45D);
             for (LivingEntity e : inimigos(RAIO_NOVA)) {
                 if (!e.hurt(this.damageSources().indirectMagic(this, this), DANO_NOVA)) continue;
@@ -257,9 +258,8 @@ public class Lich extends BossDaArena {
         return false;
     }
 
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.EVOKER_AMBIENT; }
-    @Override protected SoundEvent getHurtSound(DamageSource s) { return SoundEvents.SKELETON_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.WITHER_DEATH; }
+    @Override protected SoundEvent getAmbientSound() { return Sons.Voz.LICH.ambiente(); }
+    @Override protected SoundEvent getHurtSound(DamageSource s) { return Sons.Voz.LICH.dor(); }
+    @Override protected SoundEvent getDeathSound() { return Sons.Voz.LICH.morte(); }
     @Override protected float getSoundVolume() { return 1.6F; }
-    @Override public float getVoicePitch() { return 0.5F; }
 }

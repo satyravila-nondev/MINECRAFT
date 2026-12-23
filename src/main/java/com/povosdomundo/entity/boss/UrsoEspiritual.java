@@ -1,5 +1,6 @@
 package com.povosdomundo.entity.boss;
 
+import com.povosdomundo.Sons;
 import com.povosdomundo.entity.ModEntities;
 import com.povosdomundo.entity.anim.Golpeador;
 import com.povosdomundo.entity.anim.Movimento;
@@ -8,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -81,7 +81,7 @@ public class UrsoEspiritual extends PathfinderMob implements Golpeador, OwnableE
         urso.irParaPerto();
         mundo.addFreshEntity(urso);
         urso.brilhar(40);
-        urso.playSound(SoundEvents.POLAR_BEAR_WARNING, 2.0F, 0.7F);
+        urso.playSound(Sons.Voz.URSO.ambiente(), 2.0F, 0.9F);
         return urso;
     }
 
@@ -202,10 +202,9 @@ public class UrsoEspiritual extends PathfinderMob implements Golpeador, OwnableE
         return false;
     }
 
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.POLAR_BEAR_AMBIENT; }
-    @Override protected SoundEvent getHurtSound(DamageSource s) { return SoundEvents.POLAR_BEAR_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.POLAR_BEAR_DEATH; }
-    @Override public float getVoicePitch() { return 0.7F; }
+    @Override protected SoundEvent getAmbientSound() { return Sons.Voz.URSO.ambiente(); }
+    @Override protected SoundEvent getHurtSound(DamageSource s) { return Sons.Voz.URSO.dor(); }
+    @Override protected SoundEvent getDeathSound() { return Sons.Voz.URSO.morte(); }
 
     // ------------------------------------------------------------------ animacao
     private final Movimento movimento = new Movimento();

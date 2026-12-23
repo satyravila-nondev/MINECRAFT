@@ -1,5 +1,6 @@
 package com.povosdomundo.guerra;
 
+import com.povosdomundo.Sons;
 import com.povosdomundo.ModItems;
 import com.povosdomundo.PovosDoMundo;
 import com.povosdomundo.entity.ModEntities;
@@ -79,7 +80,7 @@ public final class Ataque {
             barra.addPlayer(p);
             p.displayClientMessage(cidade == null ? texto("horda.comeca") : texto("invasao.comeca", povo(atacante), Lugar.titulo(cidade.tipo(), cidade.nome())), false);
         }
-        tocar(cidade == null ? SoundEvents.SOUL_ESCAPE : SoundEvents.RAID_HORN.get(), cidade == null ? 4.0F : 48.0F, cidade == null ? 0.5F : 1.0F);
+        tocar(cidade == null ? Sons.HORDA.get() : Sons.TROMPA_INVASAO.get(), 8.0F, 1.0F);
     }
 
     // ------------------------------------------------------------------ textos
@@ -179,7 +180,7 @@ public final class Ataque {
         }
         if (cidade != null) {
             aqui.forEach(p -> p.displayClientMessage(texto(onda == ondas ? "invasao.capitao" : "invasao.onda", onda, ondas), true));
-            if (onda > 1) tocar(SoundEvents.RAID_HORN.get(), 48.0F, 1.1F);
+            if (onda > 1) tocar(Sons.TROMPA_INVASAO.get(), 8.0F, 1.1F);
             if (onda == 2) pedirReforco(aqui, alvo);
             for (RaceWarrior guarda : guardas()) if (guarda.getTarget() == null) guarda.setTarget(maisPerto(guarda, vivos));
         }

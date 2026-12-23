@@ -1,5 +1,6 @@
 package com.povosdomundo.entity.montaria;
 
+import com.povosdomundo.Sons;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
@@ -52,7 +53,7 @@ public class CorcelOssudo extends Montaria {
     }
 
     @Override protected SoundEvent passo() { return SoundEvents.SKELETON_STEP; }
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.SKELETON_HORSE_AMBIENT; }
-    @Override protected SoundEvent getHurtSound(DamageSource s) { return SoundEvents.SKELETON_HORSE_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.SKELETON_HORSE_DEATH; }
+    @Override protected SoundEvent getAmbientSound() { return Sons.Voz.CORCEL.ambiente(); }
+    @Override protected SoundEvent getHurtSound(DamageSource s) { return Sons.Voz.CORCEL.dor(); }
+    @Override protected SoundEvent getDeathSound() { return Sons.Voz.CORCEL.morte(); }
 }

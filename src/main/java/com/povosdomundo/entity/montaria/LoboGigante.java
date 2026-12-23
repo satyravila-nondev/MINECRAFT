@@ -1,5 +1,6 @@
 package com.povosdomundo.entity.montaria;
 
+import com.povosdomundo.Sons;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -48,12 +49,11 @@ public class LoboGigante extends Montaria {
     @Override
     protected void habilidade(ServerLevel mundo) {
         mundo.broadcastEntityEvent(this, EVENTO_ESPECIAL);
-        this.playSound(SoundEvents.WOLF_GROWL, 1.0F, 0.7F);
+        this.playSound(Sons.Voz.LOBO.dor(), 1.0F, 0.9F);
     }
 
     @Override protected SoundEvent passo() { return SoundEvents.WOLF_STEP; }
-    @Override protected SoundEvent getAmbientSound() { return this.random.nextInt(4) == 0 ? SoundEvents.WOLF_PANT : SoundEvents.WOLF_AMBIENT; }
-    @Override protected SoundEvent getHurtSound(DamageSource s) { return SoundEvents.WOLF_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.WOLF_DEATH; }
-    @Override public float getVoicePitch() { return super.getVoicePitch() * 0.7F; }
+    @Override protected SoundEvent getAmbientSound() { return Sons.Voz.LOBO.ambiente(); }
+    @Override protected SoundEvent getHurtSound(DamageSource s) { return Sons.Voz.LOBO.dor(); }
+    @Override protected SoundEvent getDeathSound() { return Sons.Voz.LOBO.morte(); }
 }

@@ -1,10 +1,10 @@
 package com.povosdomundo.item;
 
+import com.povosdomundo.Sons;
 import com.povosdomundo.event.Atordoar;
 import com.povosdomundo.event.Inimigos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.EntityTypeTags;
@@ -41,7 +41,7 @@ public class FoiceGeadaItem extends SwordItem {
                 double a = Math.PI * 0.05D * i, r = RAIO * (0.4D + 0.6D * (i % 3) / 2.0D);
                 s.sendParticles(ParticleTypes.SNOWFLAKE, jogador.getX() + Math.cos(a) * r, jogador.getY() + 0.2D, jogador.getZ() + Math.sin(a) * r, 3, 0.2D, 0.1D, 0.2D, 0.02D);
             }
-            mundo.playSound(null, jogador.getX(), jogador.getY(), jogador.getZ(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.2F, 0.5F);
+            mundo.playSound(null, jogador.getX(), jogador.getY(), jogador.getZ(), Sons.GELO.get(), SoundSource.PLAYERS, 1.2F, 1.0F);
             foice.hurtAndBreak(2, jogador, p -> p.broadcastBreakEvent(mao));
             jogador.awardStat(Stats.ITEM_USED.get(this));
         }

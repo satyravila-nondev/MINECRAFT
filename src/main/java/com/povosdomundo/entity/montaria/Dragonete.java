@@ -1,5 +1,6 @@
 package com.povosdomundo.entity.montaria;
 
+import com.povosdomundo.Sons;
 import com.povosdomundo.ModItems;
 import com.povosdomundo.item.OvoDragoneteItem;
 import net.minecraft.ChatFormatting;
@@ -215,8 +216,7 @@ public class Dragonete extends Montaria {
     }
 
     @Override protected SoundEvent passo() { return SoundEvents.PIG_STEP; }
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.PHANTOM_AMBIENT; }
-    @Override protected SoundEvent getHurtSound(DamageSource s) { return SoundEvents.PHANTOM_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.PHANTOM_DEATH; }
-    @Override public float getVoicePitch() { return super.getVoicePitch() * 0.8F; }
+    @Override protected SoundEvent getAmbientSound() { return Sons.Voz.DRAGONETE.ambiente(); }
+    @Override protected SoundEvent getHurtSound(DamageSource s) { return Sons.Voz.DRAGONETE.dor(); }
+    @Override protected SoundEvent getDeathSound() { return Sons.Voz.DRAGONETE.morte(); }
 }

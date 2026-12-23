@@ -1,5 +1,6 @@
 package com.povosdomundo.invocador;
 
+import com.povosdomundo.Sons;
 import com.povosdomundo.PovosDoMundo;
 import com.povosdomundo.entity.ModEntities;
 import com.povosdomundo.entity.anim.Golpe;
@@ -255,7 +256,7 @@ public class Invocador extends BossDaArena {
         recentes.addLast(f);
         while (recentes.size() > (fase() == 1 ? 1 : 4)) recentes.removeFirst();
         this.getNavigation().stop();
-        this.playSound(SoundEvents.EVOKER_PREPARE_SUMMON, 2.0F, 1.3F);
+        this.playSound(Sons.ORBES.get(), 2.0F, 1.0F);
     }
 
     @Nullable
@@ -451,9 +452,8 @@ public class Invocador extends BossDaArena {
         this.setInvisible(false);
     }
 
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.ILLUSIONER_AMBIENT; }
-    @Override protected SoundEvent getHurtSound(DamageSource s) { return SoundEvents.ILLUSIONER_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.ILLUSIONER_DEATH; }
+    @Override protected SoundEvent getAmbientSound() { return Sons.Voz.INVOCADOR.ambiente(); }
+    @Override protected SoundEvent getHurtSound(DamageSource s) { return Sons.Voz.INVOCADOR.dor(); }
+    @Override protected SoundEvent getDeathSound() { return Sons.Voz.INVOCADOR.morte(); }
     @Override protected float getSoundVolume() { return 1.6F; }
-    @Override public float getVoicePitch() { return 0.8F; }
 }

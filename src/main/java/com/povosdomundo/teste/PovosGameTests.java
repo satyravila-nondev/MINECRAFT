@@ -433,6 +433,33 @@ public class PovosGameTests {
         }
     }
 
+    // ------------------------------------------------------------------ sons
+    /** Todo som registrado precisa estar no sounds.json, ter os arquivos .ogg e a legenda. */
+    @GameTest(template = VAZIO)
+    public static void sonsTemArquivo(GameTestHelper h) throws java.io.IOException {
+        String base = "/assets/" + PovosDoMundo.MOD_ID + "/";
+        var sons = lerJson(base + "sounds.json");
+        var legendas = lerJson(base + "lang/pt_br.json");
+        var registrados = com.povosdomundo.Sons.SONS.getEntries();
+        igual(h, registrados.size(), sons.size(), "sons registrados");
+        for (var som : registrados) {
+            var dados = sons.getAsJsonObject(som.getId().getPath());
+            igual(h, dados != null, true, "no sounds.json: " + som.getId());
+            igual(h, legendas.has(dados.get("subtitle").getAsString()), true, "legenda de " + som.getId());
+            for (var arquivo : dados.getAsJsonArray("sounds")) {
+                String nome = arquivo.getAsJsonObject().get("name").getAsString().split(":")[1];
+                igual(h, PovosDoMundo.class.getResource(base + "sounds/" + nome + ".ogg") != null, true, "arquivo " + nome);
+            }
+        }
+        h.succeed();
+    }
+
+    private static com.google.gson.JsonObject lerJson(String caminho) throws java.io.IOException {
+        try (var leitor = new java.io.InputStreamReader(PovosDoMundo.class.getResourceAsStream(caminho), java.nio.charset.StandardCharsets.UTF_8)) {
+            return com.google.gson.JsonParser.parseReader(leitor).getAsJsonObject();
+        }
+    }
+
     // ------------------------------------------------------------------ aliancas, invasoes e hordas
     @GameTest(template = VAZIO)
     public static void aliancasDosPovos(GameTestHelper h) {
@@ -453,7 +480,7 @@ public class PovosGameTests {
         igual(h, elfo.canAttack(goblin) || elfo.canAttack(anao), false, "elfo em paz com os dois");
         h.succeedWhen(() -> {
             igual(h, goblin.getTarget() == anao && anao.getTarget() == goblin, true, "goblin e anao brigam: " + goblin.getTarget() + " " + anao.getTarget());
-            igual(h, elfo.getTarget() == null, true, "elfo so olha");
+            igual(h, elfo.getTarget() == goblin || elfo.getTarget() == anao, false, "elfo entrou na briga");      // pode mirar um monstro de um teste vizinho
             igual(h, morador.isAlive(), true, "morador fora da briga");
         });
     }

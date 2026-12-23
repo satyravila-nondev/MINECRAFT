@@ -1,5 +1,6 @@
 package com.povosdomundo.entity.boss;
 
+import com.povosdomundo.Sons;
 import com.povosdomundo.entity.anim.Golpe;
 import com.povosdomundo.entity.anim.Golpeador;
 import com.povosdomundo.entity.anim.Movimento;
@@ -91,7 +92,7 @@ public abstract class BossDaArena extends Monster implements Golpeador {
     // ------------------------------------------------------------------ despertar
     public void despertar() {
         despertando = DESPERTAR;
-        this.playSound(SoundEvents.RESPAWN_ANCHOR_CHARGE, 2.0F, 0.5F);
+        this.playSound(Sons.BOSS_ACORDA.get(), 3.0F, 1.0F);
     }
 
     public boolean acordado() {
@@ -140,7 +141,7 @@ public abstract class BossDaArena extends Monster implements Golpeador {
     }
 
     private void rugir(ServerLevel mundo) {
-        this.playSound(SoundEvents.RAVAGER_ROAR, 3.0F, 0.6F);
+        this.playSound(Sons.BOSS_FURIA.get(), 2.5F, 1.0F);
         mundo.sendParticles(ParticleTypes.EXPLOSION, this.getX(), this.getY() + this.getBbHeight() * 0.5D, this.getZ(), 6, 1.5D, 1.0D, 1.5D, 0.0D);
     }
 

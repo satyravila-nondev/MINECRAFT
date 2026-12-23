@@ -1,5 +1,6 @@
 package com.povosdomundo.entity.monster;
 
+import com.povosdomundo.Sons;
 import com.povosdomundo.entity.PatrulhaOrc;
 import com.povosdomundo.entity.RaceWarrior;
 import com.povosdomundo.entity.montaria.Montaria;
@@ -77,7 +78,7 @@ public class JavaliGuerra extends Montaria {
     @Override
     protected void habilidade(ServerLevel mundo) {
         mundo.broadcastEntityEvent(this, EVENTO_ESPECIAL);
-        this.playSound(SoundEvents.RAVAGER_ROAR, 0.8F, 1.6F);
+        this.playSound(Sons.Voz.JAVALI.dor(), 1.2F, 0.8F);
     }
 
     @Override
@@ -137,8 +138,8 @@ public class JavaliGuerra extends Montaria {
     }
 
     @Override protected SoundEvent passo() { return SoundEvents.HOGLIN_STEP; }
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.HOGLIN_AMBIENT; }
-    @Override protected SoundEvent getHurtSound(DamageSource s) { return SoundEvents.HOGLIN_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.HOGLIN_DEATH; }
-    @Override public float getVoicePitch() { return super.getVoicePitch() * 0.8F; }
+    @Override protected SoundEvent getAmbientSound() { return Sons.Voz.JAVALI.ambiente(); }
+    @Override protected SoundEvent getHurtSound(DamageSource s) { return Sons.Voz.JAVALI.dor(); }
+    @Override protected SoundEvent getDeathSound() { return Sons.Voz.JAVALI.morte(); }
+    @Override public float getVoicePitch() { return super.getVoicePitch() * 0.88F; }
 }

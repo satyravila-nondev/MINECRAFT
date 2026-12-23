@@ -11,20 +11,14 @@ import net.minecraft.world.item.trading.MerchantOffers;
  * cada raca compra um material tipico e vende materiais da propria cultura.
  */
 public enum Race {
-    GOBLIN(1.45F),
-    KOBOLD(1.6F),
-    LIZARDFOLK(0.75F),
-    ANAO(0.8F),
-    ELFO(1.15F),
-    ORC(0.6F),
-    MORTO(0.55F),
-    EXILADO(0.7F);
-
-    public final float voicePitch;
-
-    Race(float voicePitch) {
-        this.voicePitch = voicePitch;
-    }
+    GOBLIN,
+    KOBOLD,
+    LIZARDFOLK,
+    ANAO,
+    ELFO,
+    ORC,
+    MORTO,
+    EXILADO;
 
     /** Ataca jogadores e os outros povos sem ser provocado. */
     public boolean hostil() {

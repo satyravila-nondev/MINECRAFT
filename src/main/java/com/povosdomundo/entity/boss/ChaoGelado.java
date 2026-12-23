@@ -1,5 +1,6 @@
 package com.povosdomundo.entity.boss;
 
+import com.povosdomundo.Sons;
 import com.povosdomundo.event.Atordoar;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -80,7 +81,7 @@ final class ChaoGelado {
 
     private void congelar() {
         pintar(true);
-        mundo.playSound(null, centro.x, centro.y, centro.z, SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 2.0F, 0.5F);
+        mundo.playSound(null, centro.x, centro.y, centro.z, Sons.GELO.get(), SoundSource.HOSTILE, 1.6F, 1.1F);
         mundo.sendParticles(ParticleTypes.SNOWFLAKE, centro.x, centro.y + 0.6D, centro.z, 90, RAIO * 0.45D, 0.5D, RAIO * 0.45D, 0.08D);
         for (LivingEntity e : dentro()) {
             e.invulnerableTime = 0;      // quem acabou de apanhar de outro golpe tambem fica preso

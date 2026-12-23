@@ -1,5 +1,6 @@
 package com.povosdomundo.entity.montaria;
 
+import com.povosdomundo.Sons;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
@@ -42,8 +43,7 @@ public class CervoReal extends Montaria {
     }
 
     @Override protected SoundEvent passo() { return SoundEvents.HORSE_STEP; }
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.GOAT_AMBIENT; }
-    @Override protected SoundEvent getHurtSound(DamageSource s) { return SoundEvents.GOAT_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.GOAT_DEATH; }
-    @Override public float getVoicePitch() { return super.getVoicePitch() * 0.6F; }
+    @Override protected SoundEvent getAmbientSound() { return Sons.Voz.CERVO.ambiente(); }
+    @Override protected SoundEvent getHurtSound(DamageSource s) { return Sons.Voz.CERVO.dor(); }
+    @Override protected SoundEvent getDeathSound() { return Sons.Voz.CERVO.morte(); }
 }

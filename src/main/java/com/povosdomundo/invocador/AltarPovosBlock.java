@@ -1,5 +1,6 @@
 package com.povosdomundo.invocador;
 
+import com.povosdomundo.Sons;
 import com.povosdomundo.ModItems;
 import com.povosdomundo.entity.ModEntities;
 import com.povosdomundo.entity.Race;
@@ -8,7 +9,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
@@ -122,7 +122,7 @@ public class AltarPovosBlock extends Block {
         boss.despertar();
         mundo.addFreshEntity(boss);
         relampago(mundo, onde);
-        mundo.playSound(null, onde.x, onde.y, onde.z, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 2.0F, 1.3F);
+        mundo.playSound(null, onde.x, onde.y, onde.z, Sons.BOSS_ACORDA.get(), SoundSource.HOSTILE, 3.0F, 1.2F);
         mundo.sendParticles(ParticleTypes.REVERSE_PORTAL, onde.x, onde.y + 1.4D, onde.z, 160, 0.8D, 1.4D, 0.8D, 0.12D);
         for (Player p : mundo.players()) if (p.distanceToSqr(onde) < 96.0D * 96.0D) p.displayClientMessage(texto("chegou"), true);
     }

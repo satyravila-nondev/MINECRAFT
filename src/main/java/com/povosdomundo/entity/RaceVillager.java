@@ -1,8 +1,8 @@
 package com.povosdomundo.entity;
 
+import com.povosdomundo.Sons;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -126,23 +126,27 @@ public class RaceVillager extends AbstractVillager {
     }
 
     @Override
-    public float getVoicePitch() {
-        return super.getVoicePitch() * race.voicePitch;
-    }
-
-    @Override
     protected SoundEvent getAmbientSound() {
-        if (race.hostil()) return SoundEvents.ZOMBIE_VILLAGER_AMBIENT;
-        return this.isTrading() ? SoundEvents.VILLAGER_TRADE : SoundEvents.VILLAGER_AMBIENT;
+        return Sons.de(race).ambiente();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return race.hostil() ? SoundEvents.ZOMBIE_VILLAGER_HURT : SoundEvents.VILLAGER_HURT;
+        return Sons.de(race).dor();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return race.hostil() ? SoundEvents.ZOMBIE_VILLAGER_DEATH : SoundEvents.VILLAGER_DEATH;
+        return Sons.de(race).morte();
+    }
+
+    @Override
+    public SoundEvent getNotifyTradeSound() {
+        return Sons.de(race).ambiente();
+    }
+
+    @Override
+    protected SoundEvent getTradeUpdatedSound(boolean aceitou) {
+        return aceitou ? Sons.de(race).ambiente() : Sons.de(race).dor();
     }
 }

@@ -1,11 +1,11 @@
 package com.povosdomundo.event;
 
+import com.povosdomundo.Sons;
 import com.povosdomundo.PovosDoMundo;
 import com.povosdomundo.SetBonus;
 import com.povosdomundo.entity.Race;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -64,7 +64,7 @@ public final class Conjuntos {
         p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, EXILADO_DURA, 1, false, false, true));
         if (p.level() instanceof ServerLevel nivel) {
             nivel.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY(0.5D), p.getZ(), 40, 0.5D, 0.8D, 0.5D, 0.06D);
-            nivel.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 2.0F, 0.7F);
+            nivel.playSound(null, p.blockPosition(), Sons.ESCUDO_DE_LUZ.get(), SoundSource.PLAYERS, 1.2F, 1.0F);
         }
     }
 

@@ -1,5 +1,6 @@
 package com.povosdomundo.entity.monster;
 
+import com.povosdomundo.Sons;
 import com.povosdomundo.entity.Race;
 import com.povosdomundo.entity.anim.Golpeador;
 import com.povosdomundo.entity.anim.Movimento;
@@ -7,7 +8,6 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -69,7 +69,7 @@ public class Ent extends Monster implements Golpeador {
             rootCooldown = 100;
             preparo = PREPARO;
             this.level().broadcastEntityEvent(this, EVENTO_ESPECIAL);
-            this.playSound(SoundEvents.WOOD_BREAK, 1.5F, 0.4F);
+            this.playSound(Sons.Voz.ENT.dor(), 1.5F, 0.8F);
         } else if (preparo > 0) {
             this.getNavigation().stop();
             if (--preparo > 0 || target == null || this.distanceTo(target) >= 12.0F || !this.hasLineOfSight(target)) return;
@@ -79,7 +79,7 @@ public class Ent extends Monster implements Golpeador {
                 s.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState()),
                         target.getX(), target.getY() + 0.2D, target.getZ(), 40, 0.5D, 0.3D, 0.5D, 0.1D);
             }
-            this.playSound(SoundEvents.ROOTED_DIRT_BREAK, 1.5F, 0.6F);
+            this.playSound(Sons.RAIZES.get(), 1.4F, 1.1F);
         }
     }
 
@@ -91,10 +91,9 @@ public class Ent extends Monster implements Golpeador {
         return super.hurt(source, amount);
     }
 
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.WOOD_BREAK; }
-    @Override protected SoundEvent getHurtSound(DamageSource s) { return SoundEvents.WOOD_HIT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.WOOD_BREAK; }
-    @Override public float getVoicePitch() { return 0.5F; }
+    @Override protected SoundEvent getAmbientSound() { return Sons.Voz.ENT.ambiente(); }
+    @Override protected SoundEvent getHurtSound(DamageSource s) { return Sons.Voz.ENT.dor(); }
+    @Override protected SoundEvent getDeathSound() { return Sons.Voz.ENT.morte(); }
 
     /** Durante o aviso do golpe especial ele nao da golpes comuns: da tempo de sair de perto. */
     @Override

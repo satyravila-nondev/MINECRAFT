@@ -1,5 +1,6 @@
 package com.povosdomundo.entity;
 
+import com.povosdomundo.Sons;
 import com.povosdomundo.Config;
 import com.povosdomundo.cartas.Encaixes;
 import com.povosdomundo.cartas.RaridadeArma;
@@ -427,28 +428,26 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
         return patrulha && distanciaAoQuadrado > PatrulhaOrc.LONGE * PatrulhaOrc.LONGE;
     }
 
+    @Nullable
     @Override
     protected SoundEvent getAmbientSound() {
-        return hostil() ? ossudo() ? SoundEvents.SKELETON_AMBIENT : SoundEvents.ZOMBIE_AMBIENT : SoundEvents.VILLAGER_AMBIENT;
+        return warrior == null ? null : Sons.de(warrior.race).ambiente();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return hostil() ? ossudo() ? SoundEvents.SKELETON_HURT : SoundEvents.ZOMBIE_HURT : SoundEvents.VILLAGER_HURT;
+        return warrior == null ? SoundEvents.GENERIC_HURT : Sons.de(warrior.race).dor();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return hostil() ? ossudo() ? SoundEvents.SKELETON_DEATH : SoundEvents.ZOMBIE_DEATH : SoundEvents.VILLAGER_DEATH;
+        return warrior == null ? SoundEvents.GENERIC_DEATH : Sons.de(warrior.race).morte();
     }
 
-    private boolean ossudo() {
-        return warrior == WarriorType.MORTO_ARQUEIRO;
-    }
-
+    /** Guerreiro fala mais grosso que morador, e Campeao mais ainda. */
     @Override
     public float getVoicePitch() {
-        return super.getVoicePitch() * (warrior == null ? 1.0F : warrior.race.voicePitch);
+        return super.getVoicePitch() * (isChampion() ? 0.76F : 0.92F);
     }
 
     // ------------------------------------------------------------------ animacao

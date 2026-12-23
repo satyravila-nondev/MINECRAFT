@@ -1,0 +1,911 @@
+{
+  "goblin.ambiente": {
+    "subtitle": "legenda.povosdomundo.goblin.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/goblin_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/goblin_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/goblin_ambiente_3"
+      }
+    ]
+  },
+  "goblin.dor": {
+    "subtitle": "legenda.povosdomundo.goblin.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/goblin_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/goblin_dor_2"
+      }
+    ]
+  },
+  "goblin.morte": {
+    "subtitle": "legenda.povosdomundo.goblin.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/goblin_morte"
+      }
+    ]
+  },
+  "kobold.ambiente": {
+    "subtitle": "legenda.povosdomundo.kobold.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/kobold_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/kobold_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/kobold_ambiente_3"
+      }
+    ]
+  },
+  "kobold.dor": {
+    "subtitle": "legenda.povosdomundo.kobold.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/kobold_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/kobold_dor_2"
+      }
+    ]
+  },
+  "kobold.morte": {
+    "subtitle": "legenda.povosdomundo.kobold.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/kobold_morte"
+      }
+    ]
+  },
+  "lizardfolk.ambiente": {
+    "subtitle": "legenda.povosdomundo.lizardfolk.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/lizardfolk_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/lizardfolk_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/lizardfolk_ambiente_3"
+      }
+    ]
+  },
+  "lizardfolk.dor": {
+    "subtitle": "legenda.povosdomundo.lizardfolk.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/lizardfolk_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/lizardfolk_dor_2"
+      }
+    ]
+  },
+  "lizardfolk.morte": {
+    "subtitle": "legenda.povosdomundo.lizardfolk.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/lizardfolk_morte"
+      }
+    ]
+  },
+  "anao.ambiente": {
+    "subtitle": "legenda.povosdomundo.anao.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/anao_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/anao_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/anao_ambiente_3"
+      }
+    ]
+  },
+  "anao.dor": {
+    "subtitle": "legenda.povosdomundo.anao.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/anao_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/anao_dor_2"
+      }
+    ]
+  },
+  "anao.morte": {
+    "subtitle": "legenda.povosdomundo.anao.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/anao_morte"
+      }
+    ]
+  },
+  "elfo.ambiente": {
+    "subtitle": "legenda.povosdomundo.elfo.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/elfo_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/elfo_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/elfo_ambiente_3"
+      }
+    ]
+  },
+  "elfo.dor": {
+    "subtitle": "legenda.povosdomundo.elfo.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/elfo_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/elfo_dor_2"
+      }
+    ]
+  },
+  "elfo.morte": {
+    "subtitle": "legenda.povosdomundo.elfo.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/elfo_morte"
+      }
+    ]
+  },
+  "orc.ambiente": {
+    "subtitle": "legenda.povosdomundo.orc.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/orc_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/orc_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/orc_ambiente_3"
+      }
+    ]
+  },
+  "orc.dor": {
+    "subtitle": "legenda.povosdomundo.orc.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/orc_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/orc_dor_2"
+      }
+    ]
+  },
+  "orc.morte": {
+    "subtitle": "legenda.povosdomundo.orc.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/orc_morte"
+      }
+    ]
+  },
+  "morto.ambiente": {
+    "subtitle": "legenda.povosdomundo.morto.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/morto_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/morto_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/morto_ambiente_3"
+      }
+    ]
+  },
+  "morto.dor": {
+    "subtitle": "legenda.povosdomundo.morto.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/morto_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/morto_dor_2"
+      }
+    ]
+  },
+  "morto.morte": {
+    "subtitle": "legenda.povosdomundo.morto.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/morto_morte"
+      }
+    ]
+  },
+  "exilado.ambiente": {
+    "subtitle": "legenda.povosdomundo.exilado.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/exilado_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/exilado_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/exilado_ambiente_3"
+      }
+    ]
+  },
+  "exilado.dor": {
+    "subtitle": "legenda.povosdomundo.exilado.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/exilado_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/exilado_dor_2"
+      }
+    ]
+  },
+  "exilado.morte": {
+    "subtitle": "legenda.povosdomundo.exilado.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/exilado_morte"
+      }
+    ]
+  },
+  "javali.ambiente": {
+    "subtitle": "legenda.povosdomundo.javali.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/javali_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/javali_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/javali_ambiente_3"
+      }
+    ]
+  },
+  "javali.dor": {
+    "subtitle": "legenda.povosdomundo.javali.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/javali_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/javali_dor_2"
+      }
+    ]
+  },
+  "javali.morte": {
+    "subtitle": "legenda.povosdomundo.javali.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/javali_morte"
+      }
+    ]
+  },
+  "aranha.ambiente": {
+    "subtitle": "legenda.povosdomundo.aranha.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/aranha_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/aranha_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/aranha_ambiente_3"
+      }
+    ]
+  },
+  "aranha.dor": {
+    "subtitle": "legenda.povosdomundo.aranha.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/aranha_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/aranha_dor_2"
+      }
+    ]
+  },
+  "aranha.morte": {
+    "subtitle": "legenda.povosdomundo.aranha.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/aranha_morte"
+      }
+    ]
+  },
+  "crocodilo.ambiente": {
+    "subtitle": "legenda.povosdomundo.crocodilo.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/crocodilo_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/crocodilo_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/crocodilo_ambiente_3"
+      }
+    ]
+  },
+  "crocodilo.dor": {
+    "subtitle": "legenda.povosdomundo.crocodilo.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/crocodilo_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/crocodilo_dor_2"
+      }
+    ]
+  },
+  "crocodilo.morte": {
+    "subtitle": "legenda.povosdomundo.crocodilo.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/crocodilo_morte"
+      }
+    ]
+  },
+  "troll.ambiente": {
+    "subtitle": "legenda.povosdomundo.troll.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/troll_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/troll_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/troll_ambiente_3"
+      }
+    ]
+  },
+  "troll.dor": {
+    "subtitle": "legenda.povosdomundo.troll.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/troll_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/troll_dor_2"
+      }
+    ]
+  },
+  "troll.morte": {
+    "subtitle": "legenda.povosdomundo.troll.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/troll_morte"
+      }
+    ]
+  },
+  "ent.ambiente": {
+    "subtitle": "legenda.povosdomundo.ent.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/ent_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/ent_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/ent_ambiente_3"
+      }
+    ]
+  },
+  "ent.dor": {
+    "subtitle": "legenda.povosdomundo.ent.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/ent_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/ent_dor_2"
+      }
+    ]
+  },
+  "ent.morte": {
+    "subtitle": "legenda.povosdomundo.ent.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/ent_morte"
+      }
+    ]
+  },
+  "lobo.ambiente": {
+    "subtitle": "legenda.povosdomundo.lobo.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/lobo_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/lobo_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/lobo_ambiente_3"
+      }
+    ]
+  },
+  "lobo.dor": {
+    "subtitle": "legenda.povosdomundo.lobo.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/lobo_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/lobo_dor_2"
+      }
+    ]
+  },
+  "lobo.morte": {
+    "subtitle": "legenda.povosdomundo.lobo.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/lobo_morte"
+      }
+    ]
+  },
+  "cervo.ambiente": {
+    "subtitle": "legenda.povosdomundo.cervo.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/cervo_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/cervo_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/cervo_ambiente_3"
+      }
+    ]
+  },
+  "cervo.dor": {
+    "subtitle": "legenda.povosdomundo.cervo.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/cervo_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/cervo_dor_2"
+      }
+    ]
+  },
+  "cervo.morte": {
+    "subtitle": "legenda.povosdomundo.cervo.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/cervo_morte"
+      }
+    ]
+  },
+  "corcel.ambiente": {
+    "subtitle": "legenda.povosdomundo.corcel.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/corcel_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/corcel_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/corcel_ambiente_3"
+      }
+    ]
+  },
+  "corcel.dor": {
+    "subtitle": "legenda.povosdomundo.corcel.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/corcel_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/corcel_dor_2"
+      }
+    ]
+  },
+  "corcel.morte": {
+    "subtitle": "legenda.povosdomundo.corcel.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/corcel_morte"
+      }
+    ]
+  },
+  "dragonete.ambiente": {
+    "subtitle": "legenda.povosdomundo.dragonete.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/dragonete_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/dragonete_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/dragonete_ambiente_3"
+      }
+    ]
+  },
+  "dragonete.dor": {
+    "subtitle": "legenda.povosdomundo.dragonete.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/dragonete_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/dragonete_dor_2"
+      }
+    ]
+  },
+  "dragonete.morte": {
+    "subtitle": "legenda.povosdomundo.dragonete.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/dragonete_morte"
+      }
+    ]
+  },
+  "urso.ambiente": {
+    "subtitle": "legenda.povosdomundo.urso.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/urso_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/urso_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/urso_ambiente_3"
+      }
+    ]
+  },
+  "urso.dor": {
+    "subtitle": "legenda.povosdomundo.urso.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/urso_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/urso_dor_2"
+      }
+    ]
+  },
+  "urso.morte": {
+    "subtitle": "legenda.povosdomundo.urso.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/urso_morte"
+      }
+    ]
+  },
+  "pudge.ambiente": {
+    "subtitle": "legenda.povosdomundo.pudge.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/pudge_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/pudge_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/pudge_ambiente_3"
+      }
+    ]
+  },
+  "pudge.dor": {
+    "subtitle": "legenda.povosdomundo.pudge.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/pudge_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/pudge_dor_2"
+      }
+    ]
+  },
+  "pudge.morte": {
+    "subtitle": "legenda.povosdomundo.pudge.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/pudge_morte"
+      }
+    ]
+  },
+  "axe.ambiente": {
+    "subtitle": "legenda.povosdomundo.axe.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/axe_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/axe_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/axe_ambiente_3"
+      }
+    ]
+  },
+  "axe.dor": {
+    "subtitle": "legenda.povosdomundo.axe.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/axe_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/axe_dor_2"
+      }
+    ]
+  },
+  "axe.morte": {
+    "subtitle": "legenda.povosdomundo.axe.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/axe_morte"
+      }
+    ]
+  },
+  "mirana.ambiente": {
+    "subtitle": "legenda.povosdomundo.mirana.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/mirana_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/mirana_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/mirana_ambiente_3"
+      }
+    ]
+  },
+  "mirana.dor": {
+    "subtitle": "legenda.povosdomundo.mirana.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/mirana_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/mirana_dor_2"
+      }
+    ]
+  },
+  "mirana.morte": {
+    "subtitle": "legenda.povosdomundo.mirana.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/mirana_morte"
+      }
+    ]
+  },
+  "druida.ambiente": {
+    "subtitle": "legenda.povosdomundo.druida.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/druida_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/druida_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/druida_ambiente_3"
+      }
+    ]
+  },
+  "druida.dor": {
+    "subtitle": "legenda.povosdomundo.druida.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/druida_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/druida_dor_2"
+      }
+    ]
+  },
+  "druida.morte": {
+    "subtitle": "legenda.povosdomundo.druida.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/druida_morte"
+      }
+    ]
+  },
+  "lich.ambiente": {
+    "subtitle": "legenda.povosdomundo.lich.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/lich_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/lich_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/lich_ambiente_3"
+      }
+    ]
+  },
+  "lich.dor": {
+    "subtitle": "legenda.povosdomundo.lich.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/lich_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/lich_dor_2"
+      }
+    ]
+  },
+  "lich.morte": {
+    "subtitle": "legenda.povosdomundo.lich.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/lich_morte"
+      }
+    ]
+  },
+  "invocador.ambiente": {
+    "subtitle": "legenda.povosdomundo.invocador.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/invocador_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/invocador_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/invocador_ambiente_3"
+      }
+    ]
+  },
+  "invocador.dor": {
+    "subtitle": "legenda.povosdomundo.invocador.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/invocador_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/invocador_dor_2"
+      }
+    ]
+  },
+  "invocador.morte": {
+    "subtitle": "legenda.povosdomundo.invocador.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/invocador_morte"
+      }
+    ]
+  },
+  "evento.trompa_invasao": {
+    "subtitle": "legenda.povosdomundo.evento.trompa_invasao",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/trompa_invasao",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "evento.horda": {
+    "subtitle": "legenda.povosdomundo.evento.horda",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/horda",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "evento.rugido_campeao": {
+    "subtitle": "legenda.povosdomundo.evento.rugido_campeao",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/rugido_campeao",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "evento.boss_acorda": {
+    "subtitle": "legenda.povosdomundo.evento.boss_acorda",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/boss_acorda",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "evento.boss_furia": {
+    "subtitle": "legenda.povosdomundo.evento.boss_furia",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/boss_furia",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "evento.corrente": {
+    "subtitle": "legenda.povosdomundo.evento.corrente",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/corrente",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "evento.grito_axe": {
+    "subtitle": "legenda.povosdomundo.evento.grito_axe",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/grito_axe",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "evento.flecha_lua": {
+    "subtitle": "legenda.povosdomundo.evento.flecha_lua",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/flecha_lua",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "evento.raizes": {
+    "subtitle": "legenda.povosdomundo.evento.raizes",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/raizes",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "evento.gelo": {
+    "subtitle": "legenda.povosdomundo.evento.gelo",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/gelo",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "evento.orbes": {
+    "subtitle": "legenda.povosdomundo.evento.orbes",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/orbes",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "evento.escudo_de_luz": {
+    "subtitle": "legenda.povosdomundo.evento.escudo_de_luz",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/escudo_de_luz",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "evento.pancada": {
+    "subtitle": "legenda.povosdomundo.evento.pancada",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/pancada",
+        "attenuation_distance": 40
+      }
+    ]
+  }
+}

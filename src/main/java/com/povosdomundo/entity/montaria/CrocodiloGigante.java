@@ -1,5 +1,6 @@
 package com.povosdomundo.entity.montaria;
 
+import com.povosdomundo.Sons;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -72,7 +73,7 @@ public class CrocodiloGigante extends Montaria {
     @Override
     protected void habilidade(ServerLevel mundo) {
         this.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
-        this.playSound(SoundEvents.RAVAGER_ATTACK, 0.9F, 1.3F);
+        this.playSound(Sons.Voz.CROCODILO.dor(), 1.2F, 0.9F);
     }
 
     /** Velocidade na agua, em blocos por tick; cresce com a velocidade herdada. */
@@ -105,8 +106,8 @@ public class CrocodiloGigante extends Montaria {
     }
 
     @Override protected SoundEvent passo() { return SoundEvents.TURTLE_SHAMBLE; }
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.TURTLE_AMBIENT_LAND; }
-    @Override protected SoundEvent getHurtSound(DamageSource s) { return SoundEvents.TURTLE_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.TURTLE_DEATH; }
-    @Override public float getVoicePitch() { return super.getVoicePitch() * 0.6F; }
+    @Override protected SoundEvent getAmbientSound() { return Sons.Voz.CROCODILO.ambiente(); }
+    @Override protected SoundEvent getHurtSound(DamageSource s) { return Sons.Voz.CROCODILO.dor(); }
+    @Override protected SoundEvent getDeathSound() { return Sons.Voz.CROCODILO.morte(); }
+    @Override public float getVoicePitch() { return super.getVoicePitch() * 0.82F; }
 }

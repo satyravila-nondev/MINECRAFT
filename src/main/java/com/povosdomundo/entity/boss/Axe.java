@@ -1,5 +1,6 @@
 package com.povosdomundo.entity.boss;
 
+import com.povosdomundo.Sons;
 import com.povosdomundo.ModItems;
 import com.povosdomundo.entity.anim.Golpe;
 import net.minecraft.core.particles.ParticleTypes;
@@ -112,7 +113,7 @@ public class Axe extends BossDaArena {
                 } else if (esperaExecucao == 0 && comPoucaVida(alvo) && this.onGround() && this.distanceTo(alvo) < ALCANCE_EXECUCAO && this.hasLineOfSight(alvo)) {
                     saltar(alvo);
                 } else if (esperaGrito == 0 && serve(alvo) && this.distanceTo(alvo) < ALCANCE_GRITO && this.hasLineOfSight(alvo)) {
-                    comecar(Especial.PROVOCACAO, EVENTO_PROVOCAR, SoundEvents.PIGLIN_BRUTE_ANGRY);
+                    comecar(Especial.PROVOCACAO, EVENTO_PROVOCAR, Sons.Voz.AXE.ambiente());
                 }
             }
         }
@@ -146,7 +147,7 @@ public class Axe extends BossDaArena {
             }
             var armadura = this.getAttribute(Attributes.ARMOR);
             if (!armadura.hasModifier(PELE_DURA)) armadura.addTransientModifier(PELE_DURA);
-            this.playSound(SoundEvents.RAVAGER_ROAR, 3.0F, 0.9F);
+            this.playSound(Sons.GRITO_AXE.get(), 2.5F, 1.0F);
             anel(ParticleTypes.ANGRY_VILLAGER, alcance * 0.5D, 18, 1.6D);
             anel(ParticleTypes.CLOUD, alcance, 40, 0.2D);
         }
@@ -213,7 +214,7 @@ public class Axe extends BossDaArena {
     }
 
     private void saltar(LivingEntity alvo) {
-        comecar(Especial.EXECUCAO, EVENTO_ESPECIAL, SoundEvents.PIGLIN_BRUTE_ANGRY);
+        comecar(Especial.EXECUCAO, EVENTO_ESPECIAL, Sons.Voz.AXE.ambiente());
         condenado = alvo;
         double dx = alvo.getX() - this.getX(), dz = alvo.getZ() - this.getZ(), longe = Math.max(0.1D, Math.sqrt(dx * dx + dz * dz));
         double passo = Math.max(0.0D, longe - 1.8D) / 7.6D;
@@ -242,7 +243,7 @@ public class Axe extends BossDaArena {
     private void comemorar() {
         this.heal(CURA_EXECUCAO);
         this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 120, 1), this);
-        this.playSound(SoundEvents.RAVAGER_CELEBRATE, 3.0F, 0.7F);
+        this.playSound(Sons.Voz.AXE.ambiente(), 3.0F, 0.9F);
         anel(ParticleTypes.HEART, 1.0D, 6, 3.0D);
     }
 
@@ -272,9 +273,8 @@ public class Axe extends BossDaArena {
         }
     }
 
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.PIGLIN_BRUTE_AMBIENT; }
-    @Override protected SoundEvent getHurtSound(DamageSource s) { return SoundEvents.PIGLIN_BRUTE_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.PIGLIN_BRUTE_DEATH; }
+    @Override protected SoundEvent getAmbientSound() { return Sons.Voz.AXE.ambiente(); }
+    @Override protected SoundEvent getHurtSound(DamageSource s) { return Sons.Voz.AXE.dor(); }
+    @Override protected SoundEvent getDeathSound() { return Sons.Voz.AXE.morte(); }
     @Override protected float getSoundVolume() { return 1.6F; }
-    @Override public float getVoicePitch() { return 0.6F; }
 }

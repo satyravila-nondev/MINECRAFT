@@ -1,5 +1,6 @@
 package com.povosdomundo.entity.boss;
 
+import com.povosdomundo.Sons;
 import com.povosdomundo.ModItems;
 import com.povosdomundo.entity.anim.Golpe;
 import com.povosdomundo.event.Atordoar;
@@ -123,7 +124,7 @@ public class LoneDruid extends BossDaArena {
         virar();
         brotando = 0;
         raizes.clear();
-        this.playSound(SoundEvents.POLAR_BEAR_WARNING, 3.0F, 0.5F);
+        this.playSound(Sons.Voz.URSO.ambiente(), 3.0F, 0.7F);
         if (this.level() instanceof ServerLevel s) s.sendParticles(FOLHAS, this.getX(), this.getY() + 1.3D, this.getZ(), 160, 1.0D, 1.0D, 1.0D, 0.1D);
     }
 
@@ -202,7 +203,7 @@ public class LoneDruid extends BossDaArena {
         if (raizes.isEmpty()) return;
         brotando = BROTAR;
         this.level().broadcastEntityEvent(this, EVENTO_ESPECIAL);
-        this.playSound(SoundEvents.ROOTED_DIRT_BREAK, 3.0F, 0.6F);
+        this.playSound(Sons.RAIZES.get(), 2.0F, 1.0F);
         this.playSound(SoundEvents.EVOKER_CAST_SPELL, 2.0F, 0.6F);
     }
 
@@ -236,9 +237,12 @@ public class LoneDruid extends BossDaArena {
         esperaRaizes = 170;
     }
 
-    @Override protected SoundEvent getAmbientSound() { return virouUrso() ? SoundEvents.POLAR_BEAR_AMBIENT : SoundEvents.PILLAGER_AMBIENT; }
-    @Override protected SoundEvent getHurtSound(DamageSource s) { return virouUrso() ? SoundEvents.POLAR_BEAR_HURT : SoundEvents.PILLAGER_HURT; }
-    @Override protected SoundEvent getDeathSound() { return virouUrso() ? SoundEvents.POLAR_BEAR_DEATH : SoundEvents.PILLAGER_DEATH; }
+    @Override protected SoundEvent getAmbientSound() { return voz().ambiente(); }
+    @Override protected SoundEvent getHurtSound(DamageSource s) { return voz().dor(); }
+    @Override protected SoundEvent getDeathSound() { return voz().morte(); }
     @Override protected float getSoundVolume() { return 1.6F; }
-    @Override public float getVoicePitch() { return 0.6F; }
+
+    private Sons.Voz voz() {
+        return virouUrso() ? Sons.Voz.URSO : Sons.Voz.DRUIDA;
+    }
 }

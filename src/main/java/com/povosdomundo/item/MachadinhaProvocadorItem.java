@@ -1,9 +1,9 @@
 package com.povosdomundo.item;
 
+import com.povosdomundo.Sons;
 import com.povosdomundo.entity.RaceWarrior;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -38,7 +38,7 @@ public class MachadinhaProvocadorItem extends SwordItem {
                 servidor.sendParticles(ParticleTypes.ANGRY_VILLAGER, m.getX(), m.getY() + m.getBbHeight() + 0.3D, m.getZ(), 2, 0.2D, 0.1D, 0.2D, 0.0D);
             }
             jogador.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, RESISTE, 1));
-            mundo.playSound(null, jogador.getX(), jogador.getY(), jogador.getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.PLAYERS, 1.0F, 1.2F);
+            mundo.playSound(null, jogador.getX(), jogador.getY(), jogador.getZ(), Sons.GRITO_AXE.get(), SoundSource.PLAYERS, 1.0F, 1.1F);
             arma.hurtAndBreak(1, jogador, p -> p.broadcastBreakEvent(mao));
             jogador.awardStat(Stats.ITEM_USED.get(this));
         }

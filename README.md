@@ -1,6 +1,23 @@
-# Povos do Mundo – v0.25.0 (Forge 1.20.1)
+# Povos do Mundo – v0.29.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.29.0:
+- Sons próprios: vozes para os oito povos, monstros, montarias e bosses, mais trompa de invasão, horda, rugidos, corrente, gelo, raízes e orbes. São 85 sons com legenda. Tudo é criado por `tools/arte/sons.py`, sem gravações de terceiros.
+
+Novidades da v0.28.0:
+- Alianças: guerreiros de povos inimigos se atacam ao se ver, e os amigos se ajudam. Elfos se dão com todos os vivos; os mortos, com ninguém.
+- Invasões: um povo inimigo ataca a cidade em que você está, em 3 ondas, com capitão, reforço de um povo amigo e prêmio para quem defende. Nada é destruído.
+- Hordas: à noite, longe das cidades, os mortos vêm atrás de você.
+- Tudo começa depois do primeiro Campeão. Frequência e alianças ficam na seção `guerra` da config. Para testar: `/povos invasao [povo]` e `/povos horda`.
+
+Novidades da v0.27.0:
+- Armaduras completas dos oito povos (32 peças), com bônus ao vestir as quatro.
+- Oito materiais, deixados pelos guerreiros e vendidos pelos moradores, e oito bússolas que apontam para a cidade mais próxima de cada povo.
+- Receitas das armaduras, das bússolas e das 25 armas de classe, sempre misturando itens do mod e do jogo.
+
+Novidades da v0.26.0:
+- Montarias e armas redesenhadas: mais rústicas, com rachaduras, ferrugem e mais cores.
+
 Novidades da v0.25.0:
 - Crocodilo gigante, montaria dos lizardfolk: pântanos e mangues, doma com peixe cru. Lento na terra e o mais rápido na água; mergulha para onde você olha e morde com a tecla de pulo.
 - Dragonete, montaria dos kobolds: voa por uns 25 segundos e descansa no chão. Nasce do Ovo de Dragonete, raro, que choca em cima de um bloco de magma.

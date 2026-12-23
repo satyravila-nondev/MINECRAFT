@@ -1,10 +1,10 @@
 package com.povosdomundo.entity.monster;
 
+import com.povosdomundo.Sons;
 import com.povosdomundo.entity.Race;
 import com.povosdomundo.entity.anim.Golpeador;
 import com.povosdomundo.entity.anim.Movimento;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -85,9 +85,9 @@ public class Crocodilo extends Monster implements Golpeador {
         return hit;
     }
 
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.TURTLE_AMBIENT_LAND; }
-    @Override protected SoundEvent getHurtSound(DamageSource s) { return SoundEvents.TURTLE_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.TURTLE_DEATH; }
+    @Override protected SoundEvent getAmbientSound() { return Sons.Voz.CROCODILO.ambiente(); }
+    @Override protected SoundEvent getHurtSound(DamageSource s) { return Sons.Voz.CROCODILO.dor(); }
+    @Override protected SoundEvent getDeathSound() { return Sons.Voz.CROCODILO.morte(); }
 
     // ------------------------------------------------------------------ animacao
     private final Movimento movimento = new Movimento();

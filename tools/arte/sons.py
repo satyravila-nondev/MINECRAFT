@@ -1,0 +1,775 @@
+"""
+Vozes e sons proprios do mod, criados do zero por sintese (nada e gravado nem copiado).
+
+Uma voz e uma fonte (pregas vocais asperas ou limpas) passando por formantes de vogais; bichos, madeira, cristal e osso
+usam ruido, estalos e ressonancias. Rodar: python tools/arte/sons.py   (precisa do ffmpeg)
+"""
+import json
+import math
+import os
+import subprocess
+
+import numpy as np
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+ASSETS = os.path.join(ROOT, 'src/main/resources/assets/povosdomundo')
+SR = 32000
+VOGAL = {'a': (730, 1090, 2440), 'e': (530, 1840, 2480), 'i': (270, 2290, 3010), 'o': (570, 840, 2410), 'u': (300, 870, 2240),
+         'r': (420, 1250, 1700), 'm': (250, 1100, 2100)}
+
+
+class Som:
+    """Um pedaco de audio em construcao; as sementes deixam tudo sempre igual."""
+
+    def __init__(self, dur, seed):
+        self.n = int(dur * SR)
+        self.t = np.arange(self.n) / SR
+        self.r = np.random.default_rng(seed)
+        self.x = np.zeros(self.n)
+
+    # -------------------------------------------------- fontes
+    def ruido(self, lo, hi, n=None):
+        n = n or self.n
+        s = np.fft.rfft(self.r.standard_normal(n))
+        f = np.fft.rfftfreq(n, 1 / SR)
+        s *= 1 / (1 + (lo / np.maximum(f, 1)) ** 6) / (1 + (f / hi) ** 6)
+        y = np.fft.irfft(s, n)
+        return y / (np.abs(y).max() + 1e-9)
+
+    def lento(self, hz, n):
+        """Curva aleatoria suave entre -1 e 1."""
+        k = max(4, int(n / SR * hz) + 3)
+        return np.interp(np.linspace(0, k - 1, n), np.arange(k), self.r.uniform(-1, 1, k))
+
+    def soma(self, y, em=0.0, ganho=1.0):
+        a = int(em * SR)
+        b = min(self.n, a + len(y))
+        if b > a:
+            self.x[a:b] += y[:b - a] * ganho
+
+    def fala(self, em, dur, vogais, f0, forca=1.0, aspero=0.2, sopro=0.1, corpo=1.0, sub=0.0, ataque=0.03, solta=0.35, tremor=0.0):
+        """Uma silaba. vogais: 'oa' muda de o para a. f0: lista de alturas ao longo da silaba. corpo: >1 garganta pequena."""
+        n = int(dur * SR)
+        u = np.linspace(0, 1, n)
+        alt = np.interp(u, np.linspace(0, 1, len(f0)), f0)
+        alt = alt * (1 + 0.012 * self.lento(18, n) + aspero * 0.10 * self.lento(70, n) + tremor * np.sin(2 * np.pi * 7 * u * dur))
+        fase = np.cumsum(alt / SR)
+        p = fase % 1.0
+        pulso = np.where(p < 0.62, np.sin(np.pi * p / 0.62) ** 2, 0.0)
+        fonte = np.diff(pulso, prepend=0.0) * SR / np.maximum(alt, 20) / 6
+        if sub:                                                      # prega dobrada: um pulso sim, um nao
+            fonte *= 1 - sub * (np.floor(fase) % 2)
+        fonte *= 1 + aspero * 0.9 * self.lento(110, n)
+        fonte = fonte + sopro * self.ruido(300, 9000, n) * (0.5 + 0.5 * pulso)
+        env = np.minimum(1, u * dur / ataque) * np.minimum(1, (1 - u) / solta) ** 1.3
+        y = self.formantes(fonte * env, vogais, corpo)
+        self.soma(np.tanh(y * (1 + 2.5 * aspero)) / np.tanh(1 + 2.5 * aspero), em, forca)
+
+    def formantes(self, x, vogais, corpo):
+        N, H = 1024, 256
+        jan = np.hanning(N)
+        f = np.fft.rfftfreq(N, 1 / SR)
+        y, peso = np.zeros(len(x) + 2 * N), np.zeros(len(x) + 2 * N)
+        x = np.concatenate([np.zeros(N), x, np.zeros(N)])
+        total = max(1, len(x) - N)
+        for a in range(0, total, H):
+            q = min(1.0, max(0.0, (a - N / 2) / max(1, total - N))) * (len(vogais) - 1)
+            i = min(len(vogais) - 1, int(q))
+            v0, v1 = VOGAL[vogais[i]], VOGAL[vogais[min(len(vogais) - 1, i + 1)]]
+            g = 0.02 / (1 + (f / 3000) ** 2)
+            for k in range(3):
+                c = (v0[k] + (v1[k] - v0[k]) * (q - i)) * corpo
+                larg = (90, 120, 190)[k] * (0.7 + 0.3 * corpo)
+                g = g + (1.0, 0.62, 0.30)[k] / (1 + ((f - c) / larg) ** 2)
+            g = g + 0.10 / (1 + ((f - 3600 * corpo) / 500) ** 2)
+            y[a:a + N] += np.fft.irfft(np.fft.rfft(x[a:a + N] * jan) * g, N) * jan
+            peso[a:a + N] += jan ** 2
+        y = y / np.maximum(peso, 1e-3)
+        y = y[N:-N]
+        return y / (np.abs(y).max() + 1e-9)
+
+    def chiado(self, em, dur, lo, hi, forca=0.5, ataque=0.05, rufar=0.0, hz=30):
+        n = int(dur * SR)
+        u = np.linspace(0, 1, n)
+        y = self.ruido(lo, hi, n) * np.minimum(1, u * dur / ataque) * (1 - u) ** 1.2
+        if rufar:
+            y *= 1 - rufar * (0.5 + 0.5 * np.sin(2 * np.pi * hz * u * dur))
+        self.soma(y, em, forca)
+
+    def estalo(self, em, freqs, dura=0.05, forca=0.6, ruido=0.3):
+        """Batida seca com ressonancias: osso, madeira, pedra."""
+        n = int(max(0.03, dura * 5) * SR)
+        t = np.arange(n) / SR
+        y = sum(np.sin(2 * np.pi * f * t + i) * np.exp(-t / (dura / (1 + 0.4 * i))) for i, f in enumerate(freqs))
+        y = y / len(freqs) + ruido * self.ruido(800, 9000, n) * np.exp(-t / 0.006)
+        self.soma(y, em, forca)
+
+    def cristal(self, em, f, dura=0.5, forca=0.4):
+        """Sino de vidro: parciais que nao sao multiplos."""
+        n = int(min(dura * 4, 2.2) * SR)
+        t = np.arange(n) / SR
+        y = sum(a * np.sin(2 * np.pi * f * m * t + m) * np.exp(-t * m ** 0.7 / dura) for m, a in ((1, 1), (2.76, 0.55), (5.40, 0.30), (8.93, 0.16)) if f * m < SR / 2.2)
+        self.soma(y * np.minimum(1, t / 0.002) * 0.5, em, forca)
+
+    def ronco(self, em, dur, f0, forca=1.0, lo=60, hi=1400, vogais='or', corpo=0.75, solta=0.4, ataque=0.08):
+        """Rosnado: voz bem baixa, dobrada e com muito ar."""
+        self.fala(em, dur, vogais, f0, forca, aspero=0.95, sopro=0.45, corpo=corpo, sub=0.65, ataque=ataque, solta=solta)
+        n = int(dur * SR)
+        u = np.linspace(0, 1, n)
+        fase = np.cumsum(np.interp(u, np.linspace(0, 1, len(f0)), f0) / SR)
+        self.soma(self.ruido(lo, hi, n) * (0.35 + 0.65 * (fase % 1.0 < 0.4)) * np.minimum(1, u * dur / ataque) * np.minimum(1, (1 - u) / solta), em, forca * 0.35)
+
+    def ranger(self, em, dur, de, ate, freqs, forca=0.6):
+        """Madeira ou couro rangendo: estalinhos cada vez mais (ou menos) juntos."""
+        t = 0.0
+        while t < dur:
+            q = t / dur
+            self.estalo(em + t, [f * (1 + 0.05 * self.r.uniform(-1, 1)) for f in freqs], 0.012, forca * (0.4 + 0.6 * math.sin(math.pi * q)) * self.r.uniform(0.6, 1), 0.15)
+            t += 1 / (de + (ate - de) * q) * self.r.uniform(0.85, 1.15)
+
+    def bolhas(self, em, dur, quantas, lo=180, hi=700, forca=0.5):
+        for _ in range(quantas):
+            a, f = self.r.uniform(0, dur), self.r.uniform(lo, hi)
+            n = int(self.r.uniform(0.03, 0.09) * SR)
+            t = np.arange(n) / SR
+            self.soma(np.sin(2 * np.pi * (f * t + f * 6 * t * t)) * np.sin(np.pi * np.arange(n) / n), em + a, forca * self.r.uniform(0.4, 1))
+
+    # -------------------------------------------------- acabamento
+    def sala(self, dur=0.8, mistura=0.25, brilho=5000):
+        n = int(dur * SR)
+        cauda = self.ruido(150, brilho, n) * np.exp(-np.arange(n) / SR * 6.0 / dur)
+        m = len(self.x) + n
+        y = np.fft.irfft(np.fft.rfft(self.x, m) * np.fft.rfft(cauda, m), m)
+        seco = np.concatenate([self.x, np.zeros(n)])
+        self.x = seco * (1 - mistura) + y / (np.abs(y).max() + 1e-9) * np.abs(seco).max() * mistura * 1.6
+        self.n = len(self.x)
+        return self
+
+    def coro(self, atraso=0.013, desafina=0.006, mistura=0.6):
+        i = np.arange(self.n)
+        for k in (1, -1):
+            pos = i - atraso * SR * (1 + 0.3 * k) - desafina * SR * np.sin(2 * np.pi * 0.9 * i / SR + k)
+            self.x = self.x + mistura * np.interp(pos, i, self.x, left=0) * 0.6
+        return self
+
+    def pronto(self, volume=0.5):
+        x = self.x - self.x.mean()
+        vivo = np.where(np.abs(x) > 0.004 * np.abs(x).max())[0]
+        x = x[max(0, vivo[0] - 64):vivo[-1] + 1]
+        rms = np.sqrt(np.mean(np.sort(x ** 2)[-max(1, len(x) // 2):]))        # volume pela metade mais forte
+        x = np.tanh(x / (rms + 1e-9) * 0.24 * volume / 0.5)
+        fim = min(len(x), int(0.02 * SR))
+        x[-fim:] *= np.linspace(1, 0, fim)
+        return x * min(1.0, 0.92 / (np.abs(x).max() + 1e-9))
+
+
+# ==================================================================================
+#  Vozes: cada funcao recebe o numero da variacao e devolve o som pronto
+# ==================================================================================
+def _silabas(s, lista, base, em=0.02, **o):
+    """lista: (vogais, duracao, altura no comeco e no fim em relacao a base, forca, pausa depois)."""
+    for v, d, a, b, f, pausa in lista:
+        s.fala(em, d, v, [base * a, base * (a + b) / 2 * 1.03, base * b], f, **o)
+        em += d + pausa
+
+
+FRASES = {   # jeito de falar de cada povo
+    'goblin': [[('ie', .09, 1.0, 1.3, .8, .02), ('ea', .10, 1.3, 1.0, 1, .02), ('i', .08, 1.5, 1.2, .8, .03), ('ae', .16, 1.1, .8, 1, 0)],
+               [('e', .07, 1.3, 1.1, 1, .035), ('e', .07, 1.25, 1.05, .9, .035), ('e', .07, 1.15, 1.0, .8, .035), ('ei', .18, 1.1, .85, .8, 0)],
+               [('au', .13, .9, 1.4, 1, .03), ('ia', .15, 1.5, 1.0, .9, 0)]],
+    'kobold': [[('ae', .08, 1.0, 1.5, 1, .05), ('ai', .10, 1.2, 1.6, .9, .02), ('e', .07, 1.4, 1.1, .8, 0)],
+               [('r', .16, .5, .6, .8, .02), ('ia', .10, 1.3, 1.7, 1, 0)], [('i', .06, 1.5, 1.7, .8, .03), ('i', .06, 1.6, 1.8, .8, .03), ('ea', .14, 1.6, 1.0, 1, 0)]],
+    'anao': [[('mo', .20, 1.0, 1.1, .8, .04), ('ra', .22, 1.2, .9, 1, .03), ('u', .16, .95, .8, .8, 0)], [('m', .26, 1.0, 1.15, .7, .03), ('m', .22, 1.1, .85, .7, 0)],
+             [('oa', .16, 1.2, 1.0, 1, .04), ('ro', .26, 1.05, .8, 1, 0)]],
+    'elfo': [[('ie', .20, 1.0, 1.25, .7, .03), ('a', .26, 1.25, 1.12, .8, .02), ('ie', .28, 1.33, 1.0, .7, 0)], [('m', .34, 1.0, 1.2, .6, .02), ('ia', .30, 1.2, 1.5, .7, 0)],
+             [('ea', .22, 1.33, 1.12, .8, .04), ('io', .34, 1.12, 1.0, .7, 0)]],
+    'orc': [[('ou', .20, 1.0, .9, 1, .05), ('oa', .16, 1.3, 1.1, 1, .02), ('r', .22, 1.0, .75, .8, 0)], [('uo', .30, .9, 1.2, 1, 0)],
+            [('a', .13, 1.3, 1.1, 1, .05), ('ur', .34, 1.0, .7, .9, 0)]],
+    'exilado': [[('au', .28, 1.0, 1.12, .8, .04), ('ie', .22, 1.2, 1.1, .8, .02), ('oa', .34, 1.0, .85, .9, 0)], [('oe', .40, .9, 1.1, .8, .02), ('u', .30, 1.1, .8, .7, 0)],
+                [('i', .16, 1.3, 1.2, .7, .03), ('ao', .40, 1.12, .8, .9, 0)]],
+}
+TIMBRE = {'goblin': dict(base=300, aspero=.45, sopro=.14, corpo=1.32), 'kobold': dict(base=330, aspero=.35, sopro=.10, corpo=1.45, sub=.25),
+          'anao': dict(base=108, aspero=.50, sopro=.12, corpo=.94), 'elfo': dict(base=215, aspero=.03, sopro=.26, corpo=1.08, tremor=.010),
+          'orc': dict(base=82, aspero=.85, sopro=.22, corpo=.80, sub=.45), 'exilado': dict(base=118, aspero=.12, sopro=.12, corpo=.92, tremor=.008)}
+
+
+def _povo(nome):
+    t = dict(TIMBRE[nome])
+    base = t.pop('base')
+
+    def acaba(s):
+        if nome == 'exilado':
+            s.coro()
+            s.cristal(0.05, 1240, 0.35, 0.10)
+            s.sala(0.7, 0.28)
+        if nome == 'elfo':
+            s.sala(0.6, 0.22)
+        return s
+
+    def ambiente(v):
+        s = Som(1.7, 100 + v)
+        _silabas(s, FRASES[nome][v % 3], base * (1 + 0.05 * (v - 1)), **t)
+        return acaba(s).pronto(0.42)
+
+    def dor(v):
+        s = Som(0.7, 200 + v)
+        s.fala(0.01, 0.20 + 0.06 * v, 'ae' if v else 'oa', [base * 1.5, base * 1.75, base * 1.15], 1, **{**t, 'aspero': t['aspero'] + .25, 'ataque': .008})
+        return acaba(s).pronto(0.5)
+
+    def morte(v):
+        s = Som(1.6, 300)
+        s.fala(0.01, 0.85, 'aeou', [base * 1.55, base * 1.35, base * .9, base * .55], 1, **{**t, 'aspero': t['aspero'] + .2, 'ataque': .01, 'solta': .6})
+        s.chiado(0.75, 0.5, 300, 3000, 0.10)
+        return acaba(s).pronto(0.5)
+    return ambiente, dor, morte
+
+
+def _lagarto(corpo=1.0, grave=1.0):
+    def ambiente(v):
+        s = Som(1.5, 110 + v)
+        s.chiado(0.0, 0.55 + 0.1 * v, 2200, 7500, 0.55, 0.12, 0.5, 26 + 6 * v)
+        s.fala(0.30, 0.35, 'ra' if v else 'uo', [70 * grave, 92 * grave, 60 * grave], 0.9, aspero=.8, sopro=.4, corpo=corpo, sub=.6)
+        if v == 2:
+            for k in range(5):
+                s.estalo(0.75 + k * 0.06, [700 * grave, 1500 * grave], 0.012, 0.5)
+        return s.pronto(0.42)
+
+    def dor(v):
+        s = Som(0.7, 210 + v)
+        s.chiado(0.0, 0.32, 1800, 8000, 0.8, 0.01)
+        s.fala(0.01, 0.25, 'ea', [160 * grave, 190 * grave, 110 * grave], 1, aspero=.9, sopro=.4, corpo=corpo, sub=.4, ataque=.01)
+        return s.pronto(0.5)
+
+    def morte(v):
+        s = Som(1.7, 310)
+        s.fala(0.0, 0.9, 'aou', [150 * grave, 110 * grave, 48 * grave], 1, aspero=.95, sopro=.5, corpo=corpo, sub=.6, ataque=.02, solta=.7)
+        s.chiado(0.35, 1.1, 1500, 6500, 0.55, 0.3)
+        return s.pronto(0.5)
+    return ambiente, dor, morte
+
+
+def _morto():
+    def ambiente(v):
+        s = Som(2.0, 120 + v)
+        s.fala(0.0, 1.0 + .15 * v, ('uou', 'oae', 'mou')[v], ([70, 84, 62], [92, 74, 58], [60, 66, 80])[v], 1, aspero=.55, sopro=.75, corpo=.95, sub=.3, ataque=.25, solta=.6)
+        s.chiado(0.15, 1.2, 1200, 5200, 0.22, 0.4)
+        for k in range(3 + v):
+            s.estalo(0.2 + s.r.uniform(0, .9), [s.r.uniform(900, 1700), s.r.uniform(2100, 3200)], 0.010, 0.35)
+        return s.sala(0.9, 0.35, 3000).pronto(0.42)
+
+    def dor(v):
+        s = Som(0.8, 220 + v)
+        s.fala(0.0, 0.32, 'ao', [120, 140, 84], 1, aspero=.9, sopro=.7, corpo=1.0, sub=.4, ataque=.01)
+        for k in range(4):
+            s.estalo(k * .035, [1100 + 300 * k, 2600], 0.012, 0.5)
+        return s.sala(0.6, 0.25, 3000).pronto(0.5)
+
+    def morte(v):
+        s = Som(2.0, 320)
+        s.fala(0.0, 1.1, 'aou', [120, 90, 45], 1, aspero=.8, sopro=.9, corpo=.95, sub=.5, ataque=.03, solta=.8)
+        for k in range(9):
+            s.estalo(0.55 + k * .07 * (1 + k * .06), [s.r.uniform(700, 1900), s.r.uniform(2100, 3300)], 0.014, 0.55 - .04 * k)
+        return s.sala(1.0, 0.35, 3000).pronto(0.5)
+    return ambiente, dor, morte
+
+
+def _javali():
+    def ambiente(v):
+        s = Som(1.2, 130 + v)
+        for k in range(2 + v % 2):
+            s.ronco(0.02 + k * .26, 0.20, [86 + 10 * v, 70], 1, 150, 2600, 'or', .95, .5, .02)
+            s.chiado(0.16 + k * .26, 0.12, 700, 4200, 0.35, 0.01)
+        return s.pronto(0.45)
+
+    def dor(v):
+        s = Som(0.8, 230 + v)
+        s.fala(0.0, 0.34, 'ie', [520, 860 + 90 * v, 430], 1, aspero=.85, sopro=.3, corpo=1.25, sub=.3, ataque=.01)
+        return s.pronto(0.5)
+
+    def morte(v):
+        s = Som(1.6, 330)
+        s.fala(0.0, 0.6, 'iea', [620, 780, 300], 1, aspero=.9, sopro=.35, corpo=1.2, sub=.3, ataque=.01, solta=.5)
+        s.ronco(0.55, 0.7, [95, 52], .9, 100, 1800, 'ou', .9)
+        return s.pronto(0.5)
+    return ambiente, dor, morte
+
+
+def _aranha():
+    def ambiente(v):
+        s = Som(1.3, 140 + v)
+        t = 0.0
+        while t < 0.8:
+            s.estalo(t, [s.r.uniform(2400, 4200), s.r.uniform(5200, 7600)], 0.006, s.r.uniform(.4, .9), .6)
+            t += s.r.uniform(.018, .06)
+        s.cristal(0.25 + .1 * v, 1900 + 240 * v, .22, .35)
+        s.chiado(0.0, 0.8, 3000, 9000, .16, .2, .7, 40)
+        return s.pronto(0.36)
+
+    def dor(v):
+        s = Som(0.7, 240 + v)
+        s.chiado(0.0, 0.25, 2500, 9500, .8, .005, .6, 70)
+        s.cristal(0.0, 2500 + 400 * v, .12, .7)
+        return s.pronto(0.45)
+
+    def morte(v):
+        s = Som(1.7, 340)
+        s.chiado(0.0, 0.5, 2000, 9000, .7, .01, .7, 50)
+        for k in range(14):
+            s.cristal(0.12 + k * .04 + s.r.uniform(0, .03), s.r.uniform(1500, 5200), .16, .45)
+        return s.pronto(0.5)
+    return ambiente, dor, morte
+
+
+def _bicho(seed, f_amb, f_dor, f_morte, corpo, vog='or', chiado=None, amb_dur=0.9):
+    """Bicho grande de rosnado: troll, urso, lobo, pudge por baixo..."""
+    def ambiente(v):
+        s = Som(2.0, seed + v)
+        s.ronco(0.0, amb_dur * (1 + .15 * v), [f * (1 + .08 * (v - 1)) for f in f_amb], 1, vogais=vog, corpo=corpo)
+        if chiado:
+            s.chiado(0.1, amb_dur, *chiado, 0.25, 0.2)
+        return s.pronto(0.45)
+
+    def dor(v):
+        s = Som(0.9, seed + 10 + v)
+        s.ronco(0.0, 0.36 + .06 * v, [f * (1 + .1 * v) for f in f_dor], 1, 100, 2600, 'ao', corpo, .5, .012)
+        return s.pronto(0.5)
+
+    def morte(v):
+        s = Som(2.4, seed + 20)
+        s.ronco(0.0, 1.4, f_morte, 1, 80, 2200, 'aou', corpo, .7, .03)
+        s.chiado(1.0, 0.8, 200, 1800, .25, .2)
+        return s.pronto(0.52)
+    return ambiente, dor, morte
+
+
+def _ent():
+    F = [210, 480, 910]
+
+    def ambiente(v):
+        s = Som(2.0, 150 + v)
+        s.ranger(0.0, 1.1 + .15 * v, 16 + 5 * v, 46, [f * (1 + .12 * v) for f in F], .8)
+        s.fala(0.3, 0.9, 'uo', [44, 52, 38], .5, aspero=.7, sopro=.5, corpo=.6, sub=.4, ataque=.3, solta=.5)
+        s.chiado(0.0, 1.4, 2500, 8000, .10, .5, .5, 5)
+        return s.pronto(0.42)
+
+    def dor(v):
+        s = Som(0.8, 250 + v)
+        s.estalo(0.0, [190, 420, 860], .05, 1, .6)
+        s.ranger(0.05, 0.35, 60, 24, [300, 640, 1200], .7)
+        return s.pronto(0.5)
+
+    def morte(v):
+        s = Som(2.6, 350)
+        s.ranger(0.0, 1.2, 14, 70, F, .9)
+        s.estalo(1.2, [90, 200, 420], .10, 1.3, .9)
+        s.chiado(1.2, 1.0, 1500, 8000, .5, .02, .4, 9)
+        for k in range(7):
+            s.estalo(1.3 + k * .09, [s.r.uniform(260, 700), s.r.uniform(900, 1700)], .02, .5)
+        return s.pronto(0.52)
+    return ambiente, dor, morte
+
+
+def _lobo():
+    grave = _bicho(160, [62, 74, 60], [300, 340, 180], [260, 190, 80], .85, 'or', (300, 3000), .8)
+
+    def ambiente(v):
+        if v == 0:
+            return grave[0](1)
+        s = Som(2.4, 165 + v)
+        if v == 1:                                                   # uivo rouco
+            s.fala(0.0, 1.7, 'uou', [210, 330, 345, 330, 240], 1, aspero=.22, sopro=.16, corpo=.95, ataque=.2, solta=.5, tremor=.006)
+            return s.sala(1.0, .3, 3500).pronto(0.42)
+        for k in range(2):
+            s.fala(0.02 + k * .30, 0.16, 'ao', [170, 250, 130], 1, aspero=.95, sopro=.5, corpo=.95, sub=.5, ataque=.008)
+        return s.pronto(0.45)
+    return ambiente, grave[1], grave[2]
+
+
+def _cervo():
+    def ambiente(v):
+        s = Som(2.0, 170 + v)
+        if v < 2:                                                    # bramido: sobe, assobia e cai
+            s.fala(0.0, 1.2, 'oieo', [260, 640 + 80 * v, 900, 720, 300], 1, aspero=.35, sopro=.22, corpo=1.05, ataque=.1, solta=.4, tremor=.01)
+        else:
+            s.chiado(0.0, .22, 500, 4200, .9, .01)
+            s.ronco(0.05, .2, [90, 74], .6, corpo=.9)
+        return s.sala(.7, .2).pronto(0.4)
+
+    def dor(v):
+        s = Som(.8, 270 + v)
+        s.fala(0.0, .30, 'ea', [420, 560 + 60 * v, 300], 1, aspero=.55, sopro=.3, corpo=1.1, ataque=.01)
+        return s.pronto(.48)
+
+    def morte(v):
+        s = Som(1.8, 370)
+        s.fala(0.0, 1.0, 'eao', [560, 420, 150], 1, aspero=.5, sopro=.4, corpo=1.05, ataque=.02, solta=.7)
+        return s.sala(.7, .2).pronto(.5)
+    return ambiente, dor, morte
+
+
+def _corcel():
+    def relincho(s, em, dur, alto, forca=1):
+        s.fala(em, dur, 'iea', [alto, alto * 1.15, alto * .8, alto * .5], forca, aspero=.5, sopro=.5, corpo=1.1, sub=.2, ataque=.03, solta=.5, tremor=.11)
+
+    def ossos(s, em, n, passo=.06):
+        for k in range(n):
+            s.estalo(em + k * passo * s.r.uniform(.8, 1.2), [s.r.uniform(700, 1500), s.r.uniform(1900, 3000)], .013, s.r.uniform(.35, .7))
+
+    def ambiente(v):
+        s = Som(1.8, 180 + v)
+        if v == 1:
+            ossos(s, 0.0, 9)
+            s.chiado(.1, .5, 400, 2600, .5, .05)
+        else:
+            relincho(s, 0.0, 1.0, 430 + 90 * v, .9)
+            ossos(s, .7, 4)
+        return s.sala(1.0, .38, 3500).pronto(.4)
+
+    def dor(v):
+        s = Som(.9, 280 + v)
+        relincho(s, 0, .36, 560 + 60 * v)
+        ossos(s, 0, 4, .04)
+        return s.sala(.7, .3, 3500).pronto(.48)
+
+    def morte(v):
+        s = Som(2.2, 380)
+        relincho(s, 0, 1.1, 520)
+        ossos(s, .7, 14, .065)
+        return s.sala(1.1, .4, 3500).pronto(.5)
+    return ambiente, dor, morte
+
+
+def _dragonete():
+    def ambiente(v):
+        s = Som(1.6, 190 + v)
+        if v == 1:
+            s.ronco(0, .9, [88, 110, 80], 1, 120, 3000, 'or', 1.0)
+            for k in range(10):
+                s.estalo(.1 + s.r.uniform(0, .8), [s.r.uniform(1500, 4000)], .004, .4, 1)
+        else:
+            s.fala(0, .5, 'ae', [380, 760 + 120 * v, 520], 1, aspero=.8, sopro=.35, corpo=1.25, sub=.35, ataque=.03)
+            s.chiado(.35, .5, 700, 5000, .35, .05, .4, 22)
+        return s.pronto(.42)
+
+    def dor(v):
+        s = Som(.8, 290 + v)
+        s.fala(0, .30, 'ia', [820, 1050 + 90 * v, 560], 1, aspero=.8, sopro=.3, corpo=1.3, sub=.3, ataque=.008)
+        return s.pronto(.48)
+
+    def morte(v):
+        s = Som(2.0, 390)
+        s.fala(0, 1.0, 'aeo', [900, 680, 210], 1, aspero=.85, sopro=.4, corpo=1.2, sub=.4, ataque=.02, solta=.6)
+        s.chiado(.7, 1.0, 300, 3500, .5, .2, .5, 16)
+        return s.pronto(.5)
+    return ambiente, dor, morte
+
+
+def _pudge():
+    b = _bicho(400, [58, 66, 50], [110, 130, 74], [120, 80, 38], .72, 'ou')
+
+    def ambiente(v):
+        s = Som(2.0, 400 + v)
+        s.ronco(0, .9 + .2 * v, [56, 70, 48], 1, 60, 1200, ('ou', 'ua', 'mo')[v], .72)
+        s.bolhas(.1, 1.1, 14 + 4 * v, 90, 420, .55)
+        return s.pronto(.48)
+
+    def dor(v):
+        s = Som(.9, 412 + v)
+        s.ronco(0, .4, [115, 135, 80], 1, 80, 2000, 'ao', .74, .5, .012)
+        s.bolhas(.1, .3, 6, 120, 500, .5)
+        return s.pronto(.5)
+    return ambiente, dor, b[2]
+
+
+def _axe():
+    def ambiente(v):
+        s = Som(1.5, 420 + v)
+        l = ([('a', .14, 1.4, 1.2, 1, .06), ('a', .14, 1.35, 1.1, 1, .06), ('a', .22, 1.3, .9, 1, 0)], [('oa', .50, .9, 1.5, 1, 0)], [('r', .5, .8, 1.0, .9, .03), ('a', .20, 1.6, 1.1, 1, 0)])[v]
+        _silabas(s, l, 104, aspero=.8, sopro=.2, corpo=.86, sub=.3)
+        return s.pronto(.5)
+
+    def dor(v):
+        s = Som(.7, 430 + v)
+        s.fala(0, .26, 'ao', [190, 215 + 20 * v, 130], 1, aspero=.95, sopro=.25, corpo=.86, sub=.35, ataque=.008)
+        return s.pronto(.5)
+
+    def morte(v):
+        s = Som(2.0, 440)
+        s.fala(0, 1.3, 'aou', [215, 190, 120, 58], 1, aspero=.9, sopro=.3, corpo=.84, sub=.4, ataque=.02, solta=.6)
+        return s.sala(.8, .2).pronto(.55)
+    return ambiente, dor, morte
+
+
+def _mirana():
+    felino = _bicho(450, [78, 96, 70], [220, 260, 150], [240, 170, 70], 1.0, 'ra', (500, 4500), .7)
+
+    def dor(v):
+        s = Som(.6, 456 + v)
+        s.fala(0, .20 + .04 * v, 'ae', [330, 410, 270], 1, aspero=.3, sopro=.25, corpo=1.12, ataque=.008)
+        return s.sala(.5, .15).pronto(.46)
+
+    def morte(v):
+        s = Som(2.0, 460)
+        s.fala(0, .9, 'aeo', [400, 330, 200], .9, aspero=.25, sopro=.4, corpo=1.12, ataque=.02, solta=.7)
+        s.ronco(.5, .9, [150, 110, 60], .6, vogais='ou', corpo=.95)
+        return s.sala(1.0, .3).pronto(.5)
+    return felino[0], dor, morte
+
+
+def _druida():
+    def ambiente(v):
+        s = Som(1.7, 470 + v)
+        l = ([('m', .36, 1.0, .9, .8, .05), ('ur', .34, .95, .75, .8, 0)], [('ao', .22, 1.2, 1.0, .9, .06), ('re', .20, 1.1, 1.0, .8, .03), ('u', .30, .9, .7, .8, 0)], [('mo', .6, .8, 1.0, .8, 0)])[v]
+        _silabas(s, l, 96, aspero=.62, sopro=.34, corpo=.95, sub=.2)
+        return s.pronto(.44)
+
+    def dor(v):
+        s = Som(.7, 480 + v)
+        s.fala(0, .28, 'oa', [150, 175 + 15 * v, 110], 1, aspero=.8, sopro=.35, corpo=.95, ataque=.01)
+        return s.pronto(.5)
+
+    def morte(v):
+        s = Som(2.0, 490)
+        s.fala(0, 1.2, 'oau', [160, 120, 58], 1, aspero=.8, sopro=.6, corpo=.92, sub=.3, ataque=.03, solta=.7)
+        return s.sala(.9, .25).pronto(.5)
+    return ambiente, dor, morte
+
+
+def _lich():
+    def ambiente(v):
+        s = Som(2.2, 500 + v)
+        s.fala(0, 1.2, ('ue', 'ai', 'ou')[v], ([104, 92, 78], [80, 98, 88], [90, 72, 64])[v], .8, aspero=.25, sopro=.95, corpo=.95, ataque=.2, solta=.6)
+        s.chiado(.1, 1.3, 2600, 8000, .30, .3, .35, 7)
+        s.cristal(.5, 1480 + 170 * v, .6, .30)
+        return s.coro(.021, .008, .5).sala(1.3, .42).pronto(.42)
+
+    def dor(v):
+        s = Som(.9, 510 + v)
+        s.cristal(0, 1700 + 300 * v, .18, .8)
+        s.fala(0, .30, 'ea', [190, 220, 130], .8, aspero=.5, sopro=.8, corpo=1.0, ataque=.01)
+        return s.sala(.9, .32).pronto(.48)
+
+    def morte(v):
+        s = Som(2.8, 520)
+        s.fala(0, 1.5, 'aou', [230, 150, 60], 1, aspero=.4, sopro=1.0, corpo=.95, ataque=.03, solta=.8)
+        for k in range(20):
+            s.cristal(.5 + k * .06, s.r.uniform(1100, 4600), .3, .35)
+        return s.coro().sala(1.5, .4).pronto(.52)
+    return ambiente, dor, morte
+
+
+def _invocador():
+    def ambiente(v):
+        s = Som(1.8, 530 + v)
+        l = ([('ea', .10, 1.5, 1.3, .9, .05), ('a', .10, 1.4, 1.2, .9, .05), ('a', .11, 1.3, 1.1, .8, .05), ('a', .20, 1.15, .85, .8, 0)],
+             [('m', .30, 1.0, 1.2, .7, .03), ('ie', .20, 1.3, 1.1, .8, .02), ('o', .26, 1.0, .85, .8, 0)], [('au', .24, 1.25, 1.0, .9, .05), ('ei', .30, 1.0, 1.3, .8, 0)])[v]
+        _silabas(s, l, 146, aspero=.08, sopro=.12, corpo=1.0, tremor=.004)
+        s.cristal(.1, 990 + 330 * v, .7, .12)
+        return s.sala(1.0, .3).pronto(.44)
+
+    def dor(v):
+        s = Som(.7, 540 + v)
+        s.fala(0, .24, 'ea', [230, 270 + 25 * v, 180], 1, aspero=.25, sopro=.2, corpo=1.0, ataque=.008)
+        return s.sala(.6, .2).pronto(.48)
+
+    def morte(v):
+        s = Som(2.8, 550)
+        s.fala(0, 1.5, 'aeou', [290, 300, 210, 80], 1, aspero=.35, sopro=.3, corpo=1.0, ataque=.02, solta=.6)
+        for k, f in enumerate((1320, 990, 660)):
+            s.cristal(.5 + .35 * k, f, .9, .5)
+        return s.coro().sala(1.6, .4).pronto(.52)
+    return ambiente, dor, morte
+
+
+VOZES = {   # nome: (tres funcoes, legenda pt, legenda en)
+    'goblin': (_povo('goblin'), 'Goblin', 'Goblin'), 'kobold': (_povo('kobold'), 'Kobold', 'Kobold'), 'lizardfolk': (_lagarto(), 'Lizardfolk', 'Lizardfolk'),
+    'anao': (_povo('anao'), 'Anão', 'Dwarf'), 'elfo': (_povo('elfo'), 'Elfo', 'Elf'), 'orc': (_povo('orc'), 'Orc', 'Orc'), 'morto': (_morto(), 'Morto-vivo', 'Undead'),
+    'exilado': (_povo('exilado'), 'Exilado', 'Exile'),
+    'javali': (_javali(), 'Javali', 'Boar'), 'aranha': (_aranha(), 'Aranha de Cristal', 'Crystal Spider'), 'crocodilo': (_lagarto(.62, .62), 'Crocodilo', 'Crocodile'),
+    'troll': (_bicho(600, [46, 58, 42], [92, 108, 60], [100, 74, 34], .66, 'uo'), 'Troll', 'Troll'), 'ent': (_ent(), 'Ent', 'Ent'),
+    'lobo': (_lobo(), 'Lobo Gigante', 'Dire Wolf'), 'cervo': (_cervo(), 'Cervo Real', 'Royal Deer'), 'corcel': (_corcel(), 'Corcel Ossudo', 'Bone Steed'),
+    'dragonete': (_dragonete(), 'Dragonete', 'Dragonling'), 'urso': (_bicho(650, [58, 72, 54], [130, 160, 90], [150, 105, 45], .78, 'oa', (200, 2200), 1.0), 'Urso', 'Bear'),
+    'pudge': (_pudge(), 'Pudge', 'Pudge'), 'axe': (_axe(), 'Axe', 'Axe'), 'mirana': (_mirana(), 'Mirana', 'Mirana'), 'druida': (_druida(), 'Lone Druid', 'Lone Druid'),
+    'lich': (_lich(), 'Lich', 'Lich'), 'invocador': (_invocador(), 'Invoker', 'Invoker'),
+}
+
+
+# ==================================================================================
+#  Sons de acontecimento
+# ==================================================================================
+def _trompa(s, em, dur, f, forca=1.0):
+    n = int(dur * SR)
+    u = np.linspace(0, 1, n)
+    alt = f * np.interp(u, [0, .08, .8, 1], [.93, 1, 1.01, .96]) * (1 + .004 * np.sin(2 * np.pi * 5 * u * dur))
+    fase = 2 * np.pi * np.cumsum(alt) / SR
+    env = np.interp(u, [0, .06, .3, .85, 1], [0, .8, 1, .85, 0])
+    y = sum(np.sin(k * fase) * (env ** (1 + k * .35)) / k ** .75 for k in range(1, 15) if f * k < SR / 2.3)
+    s.soma(y / 3.2 + .05 * s.ruido(200, 2500, n) * env, em, forca)
+
+
+def trompa_invasao():
+    s = Som(4.2, 700)
+    _trompa(s, 0, 1.0, 98)
+    _trompa(s, 1.05, 2.4, 147)
+    _trompa(s, 1.08, 2.3, 98, .6)
+    return s.sala(1.8, .34, 3000).pronto(.6)
+
+
+def horda():
+    s = Som(4.0, 710)
+    n = s.n
+    s.soma(s.ruido(25, 120) * np.interp(s.t, [0, .8, 2.5, 4], [0, 1, .8, 0]), 0, 1.2)
+    for k in range(5):
+        s.fala(.4 + .5 * k, 1.4, 'uoa'[::(-1) ** k], [55 + 9 * k, 74 + 7 * k, 50], .5, aspero=.7, sopro=.8, corpo=.9, sub=.4, ataque=.3, solta=.6)
+    for k in range(16):
+        s.estalo(.5 + s.r.uniform(0, 2.8), [s.r.uniform(600, 1700), s.r.uniform(2000, 3000)], .012, .4)
+    return s.sala(1.6, .4, 2500).pronto(.58)
+
+
+def rugido_campeao():
+    s = Som(2.4, 720)
+    s.ronco(0, 1.5, [70, 130, 120, 62], 1, 80, 3000, 'oao', .74, .4, .05)
+    s.fala(0.03, 1.4, 'oao', [105, 190, 170, 80], .8, aspero=.95, sopro=.35, corpo=.78, sub=.4, ataque=.05, solta=.4)
+    return s.sala(1.0, .25, 3500).pronto(.62)
+
+
+def boss_acorda():
+    s = Som(4.6, 730)
+    s.soma(s.ruido(20, 90) * np.interp(s.t, [0, 1.6, 1.8, 4.6], [0, .8, 1.3, 0]), 0, 1.2)
+    s.ranger(0, 1.6, 8, 60, [120, 270, 520], .6)
+    s.estalo(1.7, [55, 92, 160], .35, 1.8, .7)
+    _trompa(s, 1.75, 2.4, 65, .9)
+    _trompa(s, 1.75, 2.4, 92, .6)
+    return s.sala(2.0, .4, 2500).pronto(.65)
+
+
+def boss_furia():
+    s = Som(2.8, 740)
+    s.ronco(0, 1.9, [60, 150, 140, 90, 50], 1, 60, 3500, 'oaeo', .68, .4, .05)
+    s.estalo(0, [60, 110], .25, 1.2, .6)
+    return s.sala(1.3, .32, 3000).pronto(.65)
+
+
+def corrente():
+    s = Som(1.1, 750)
+    for k in range(13):
+        f = s.r.uniform(1500, 3400)
+        s.cristal(k * .055 + s.r.uniform(0, .02), f, .035, .7)
+        s.estalo(k * .055, [f * .4, f * .73], .012, .5, .8)
+    return s.pronto(.5)
+
+
+def grito_axe():
+    s = Som(2.0, 760)
+    s.fala(0, 1.2, 'oaa', [120, 235, 245, 190], 1, aspero=.9, sopro=.2, corpo=.84, sub=.3, ataque=.04, solta=.25)
+    return s.sala(1.2, .3).pronto(.65)
+
+
+def flecha_lua():
+    s = Som(1.7, 770)
+    u = s.t / s.t[-1]
+    s.soma(s.ruido(900, 8000) * np.exp(-((u - .25) / .16) ** 2), 0, .7)
+    for k, f in enumerate((880, 1320, 1760, 2640)):
+        s.cristal(.05 * k, f, .5, .5)
+    return s.sala(1.0, .3).pronto(.52)
+
+
+def raizes():
+    s = Som(1.8, 780)
+    s.ranger(0, 1.0, 20, 80, [160, 390, 760], .9)
+    s.soma(s.ruido(30, 400) * np.interp(s.t, [0, .5, 1.8], [0, 1, 0]), 0, .8)
+    for k in range(12):
+        s.estalo(.2 + s.r.uniform(0, .9), [s.r.uniform(120, 420), s.r.uniform(500, 1100)], .03, .6, .8)
+    return s.pronto(.55)
+
+
+def gelo():
+    s = Som(2.0, 790)
+    for k in range(26):
+        s.cristal(.015 * k + s.r.uniform(0, .25), s.r.uniform(900, 5200), .22, .4)
+    s.chiado(0, 1.3, 2500, 9500, .5, .02, .4, 11)
+    s.estalo(0, [180, 340], .06, .8, 1)
+    return s.sala(1.1, .3).pronto(.52)
+
+
+def orbes():
+    s = Som(1.6, 800)
+    for k, f in enumerate((523, 784, 1175)):
+        s.cristal(.09 * k, f, .6, .6)
+    u = s.t / s.t[-1]
+    s.soma(np.sin(2 * np.pi * np.cumsum(180 + 900 * u ** 2) / SR) * np.interp(u, [0, .5, .7, 1], [0, .5, .2, 0]), 0, .5)
+    return s.coro().sala(1.2, .35).pronto(.5)
+
+
+def escudo_luz():
+    s = Som(1.6, 810)
+    for k, f in enumerate((660, 990, 1485, 1980)):
+        s.cristal(.04 * k, f, .55, .5)
+    s.chiado(0, .7, 3000, 9000, .25, .1)
+    return s.coro().sala(1.0, .3).pronto(.5)
+
+
+def pancada():
+    """O chao tremendo: golpe sismico e pisadas dos grandes."""
+    s = Som(1.4, 820)
+    n = s.n
+    s.soma(np.sin(2 * np.pi * np.cumsum(95 * np.exp(-s.t * 9) + 34) / SR) * np.exp(-s.t * 5), 0, 1.5)
+    s.soma(s.ruido(40, 900) * np.exp(-s.t * 11), 0, 1)
+    for k in range(10):
+        s.estalo(.08 + s.r.uniform(0, .5), [s.r.uniform(250, 900)], .015, .3, 1)
+    return s.pronto(.62)
+
+
+EVENTOS = {   # nome: (funcao, legenda pt, legenda en, alcance em blocos)
+    'trompa_invasao': (trompa_invasao, 'Trompa de guerra toca', 'War horn sounds', 96), 'horda': (horda, 'Os mortos se levantam', 'The dead rise', 64),
+    'rugido_campeao': (rugido_campeao, 'Campeão ruge', 'Champion roars', 40), 'boss_acorda': (boss_acorda, 'Um deus desperta', 'A god awakens', 96),
+    'boss_furia': (boss_furia, 'Um deus se enfurece', 'A god rages', 64), 'corrente': (corrente, 'Corrente gira', 'Chain spins', 32),
+    'grito_axe': (grito_axe, 'Axe provoca', 'Axe taunts', 64), 'flecha_lua': (flecha_lua, 'Flecha da lua voa', 'Moon arrow flies', 48),
+    'raizes': (raizes, 'Raízes rasgam o chão', 'Roots tear the ground', 40), 'gelo': (gelo, 'Gelo estoura', 'Ice bursts', 40),
+    'orbes': (orbes, 'Orbes se alinham', 'Orbs align', 48), 'escudo_de_luz': (escudo_luz, 'Escudo de luz se abre', 'Shield of light opens', 24),
+    'pancada': (pancada, 'O chão treme', 'The ground shakes', 40),
+}
+ACAO = {'ambiente': ('%s resmunga', '%s mutters', 3), 'dor': ('%s se fere', '%s hurts', 2), 'morte': ('%s morre', '%s dies', 1)}
+
+
+def ogg(x, caminho):
+    os.makedirs(os.path.dirname(caminho), exist_ok=True)
+    pcm = (np.clip(x, -1, 1) * 32767).astype('<i2').tobytes()
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-map_metadata', '-1', '-fflags', '+bitexact',
+                    '-flags:a', '+bitexact', '-c:a', 'libvorbis', '-q:a', '2', caminho], input=pcm, check=True)
+
+
+def gerar(pasta=None, so=None):
+    pasta = pasta or os.path.join(ASSETS, 'sounds')
+    lista, legendas = {}, {'pt_br': {}, 'en_us': {}}
+
+    def registrar(evento, arquivos, pt, en, alcance=None):
+        chave = 'legenda.povosdomundo.' + evento
+        lista[evento] = {'subtitle': chave, 'sounds': [{'name': f'povosdomundo:{a}', **({'attenuation_distance': alcance} if alcance else {})} for a in arquivos]}
+        legendas['pt_br'][chave], legendas['en_us'][chave] = pt, en
+
+    for nome, (fs, pt, en) in VOZES.items():
+        for (acao, (l_pt, l_en, n)), f in zip(ACAO.items(), fs):
+            arquivos = []
+            for v in range(n):
+                arq = f'voz/{nome}_{acao}_{v + 1}' if n > 1 else f'voz/{nome}_{acao}'
+                if so is None or nome in so:
+                    ogg(f(v), os.path.join(pasta, arq + '.ogg'))
+                arquivos.append(arq)
+            registrar(f'{nome}.{acao}', arquivos, l_pt % pt, l_en % en)
+    for nome, (f, pt, en, alcance) in EVENTOS.items():
+        if so is None or nome in so:
+            ogg(f(), os.path.join(pasta, f'evento/{nome}.ogg'))
+        registrar('evento.' + nome, [f'evento/{nome}'], pt, en, alcance)
+    return lista, legendas
+
+
+if __name__ == '__main__':
+    lista, legendas = gerar()
+    json.dump(lista, open(os.path.join(ASSETS, 'sounds.json'), 'w', encoding='utf-8'), indent=2)
+    for lang, t in legendas.items():
+        p = os.path.join(ASSETS, 'lang', lang + '.json')
+        d = {k: v for k, v in json.load(open(p, encoding='utf-8')).items() if not k.startswith('legenda.')}
+        d.update(t)
+        json.dump(d, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+    print(len(lista), 'sons')

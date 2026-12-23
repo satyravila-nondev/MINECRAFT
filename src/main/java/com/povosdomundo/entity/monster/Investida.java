@@ -1,9 +1,9 @@
 package com.povosdomundo.entity.monster;
 
+import com.povosdomundo.Sons;
 import com.povosdomundo.entity.anim.Golpeador;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
@@ -50,7 +50,7 @@ final class Investida {
                 correndo = 25;
                 espera = 80;
                 javali.level().broadcastEntityEvent(javali, Golpeador.EVENTO_ESPECIAL);
-                javali.playSound(SoundEvents.RAVAGER_ROAR, 0.8F, 1.6F);
+                javali.playSound(Sons.Voz.JAVALI.dor(), 1.2F, 0.9F);
             }
         }
     }

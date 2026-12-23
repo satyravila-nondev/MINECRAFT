@@ -1,10 +1,12 @@
 package com.povosdomundo.entity.monster;
 
+import com.povosdomundo.Sons;
 import com.povosdomundo.entity.Race;
 import com.povosdomundo.entity.anim.Golpeador;
 import com.povosdomundo.entity.anim.Movimento;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -83,4 +85,8 @@ public class AranhaCristal extends Spider implements Golpeador {
         super.swing(mao, avisar);
         if (this.level().isClientSide) movimento.golpear(this.tickCount);
     }
+
+    @Override protected SoundEvent getAmbientSound() { return Sons.Voz.ARANHA.ambiente(); }
+    @Override protected SoundEvent getHurtSound(DamageSource s) { return Sons.Voz.ARANHA.dor(); }
+    @Override protected SoundEvent getDeathSound() { return Sons.Voz.ARANHA.morte(); }
 }

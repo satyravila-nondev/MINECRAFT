@@ -34,6 +34,7 @@ public class PovosDoMundo {
     public PovosDoMundo() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ModItems.ITEMS.register(modBus);
+        Sons.todos().register(modBus);
         ModEntities.ENTITIES.register(modBus);
         com.povosdomundo.cartas.Cartas.iniciar(modBus);
         com.povosdomundo.forja.Forja.iniciar(modBus);

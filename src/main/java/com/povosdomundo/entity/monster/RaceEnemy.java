@@ -1,5 +1,6 @@
 package com.povosdomundo.entity.monster;
 
+import com.povosdomundo.Sons;
 import com.povosdomundo.entity.Race;
 import com.povosdomundo.entity.RaceVillager;
 import com.povosdomundo.entity.RaceWarrior;
@@ -45,8 +46,7 @@ public final class RaceEnemy {
             e.hurtMarked = true;
         }
         level.sendParticles(ParticleTypes.EXPLOSION, mob.getX(), mob.getY() + 0.2D, mob.getZ(), 3, radius * 0.4D, 0.1D, radius * 0.4D, 0.0D);
-        level.playSound(null, mob.blockPosition(), net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE,
-                net.minecraft.sounds.SoundSource.HOSTILE, 0.6F, 0.7F);
+        level.playSound(null, mob.blockPosition(), Sons.PANCADA.get(), net.minecraft.sounds.SoundSource.HOSTILE, 1.2F, 1.0F);
     }
 
     public static boolean inSunlight(Mob mob) {

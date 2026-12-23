@@ -1,12 +1,12 @@
 package com.povosdomundo.entity;
 
+import com.povosdomundo.Sons;
 import com.povosdomundo.entity.monster.JavaliGuerra;
 import com.povosdomundo.entity.monster.RaceEnemy;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -74,7 +74,7 @@ public class RaceChampion extends RaceWarrior {
             slamCooldown = enraged ? 90 : 140;
             preparo = PREPARO;
             this.level().broadcastEntityEvent(this, EVENTO_ESPECIAL);
-            this.playSound(SoundEvents.RAVAGER_ROAR, 0.7F, 1.5F);
+            this.playSound(Sons.de(povo()).dor(), 1.6F, 0.7F);
         } else if (preparo > 0) {
             this.getNavigation().stop();
             if (--preparo == 0) RaceEnemy.slam(this, 4.5D, 4.0F + champion.tier * 1.5F, 1.1D,
@@ -84,7 +84,7 @@ public class RaceChampion extends RaceWarrior {
             enraged = true;
             this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20 * 60 * 10, 0));
             this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 60 * 10, 0));
-            this.playSound(SoundEvents.RAVAGER_ROAR, 1.5F, 1.2F);
+            this.playSound(Sons.RUGIDO_CAMPEAO.get(), 1.8F, 1.0F);
         }
     }
 

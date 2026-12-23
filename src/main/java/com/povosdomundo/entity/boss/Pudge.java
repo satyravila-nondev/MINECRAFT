@@ -1,5 +1,6 @@
 package com.povosdomundo.entity.boss;
 
+import com.povosdomundo.Sons;
 import com.povosdomundo.ModItems;
 import com.povosdomundo.entity.anim.Golpe;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -103,8 +104,8 @@ public class Pudge extends BossDaArena {
                 && this.onGround() && this.hasLineOfSight(alvo)) {
             preparo = PREPARO;
             this.level().broadcastEntityEvent(this, EVENTO_ESPECIAL);
-            this.playSound(SoundEvents.CHAIN_PLACE, 2.0F, 0.6F);
-            this.playSound(SoundEvents.HOGLIN_ANGRY, 2.0F, 0.6F);
+            this.playSound(Sons.CORRENTE.get(), 2.0F, 0.9F);
+            this.playSound(Sons.Voz.PUDGE.ambiente(), 2.0F, 1.1F);
         }
         nuvem(alvo);
     }
@@ -224,9 +225,8 @@ public class Pudge extends BossDaArena {
         return efeito.getEffect() != MobEffects.POISON && super.canBeAffected(efeito);
     }
 
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.HOGLIN_AMBIENT; }
-    @Override protected SoundEvent getHurtSound(DamageSource s) { return SoundEvents.HOGLIN_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.RAVAGER_DEATH; }
+    @Override protected SoundEvent getAmbientSound() { return Sons.Voz.PUDGE.ambiente(); }
+    @Override protected SoundEvent getHurtSound(DamageSource s) { return Sons.Voz.PUDGE.dor(); }
+    @Override protected SoundEvent getDeathSound() { return Sons.Voz.PUDGE.morte(); }
     @Override protected float getSoundVolume() { return 1.6F; }
-    @Override public float getVoicePitch() { return 0.55F; }
 }
