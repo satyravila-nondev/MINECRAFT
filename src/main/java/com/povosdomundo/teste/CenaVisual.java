@@ -480,7 +480,7 @@ final class CenaVisual {
         var w = com.povosdomundo.rival.Rivais.emboscar(p);
         if (w == null) return;
         w.setNoAi(true);
-        p.teleportTo(p.serverLevel(), w.getX(), w.getY(), w.getZ() - 5.0D, 0.0F, 2.0F);
+        p.teleportTo(p.serverLevel(), w.getX(), w.getY(), w.getZ() - 3.4D, 0.0F, 2.0F);
         w.setYRot(180.0F);
         w.setYBodyRot(180.0F);
         w.setYHeadRot(180.0F);
@@ -501,7 +501,7 @@ final class CenaVisual {
             w.marcas(i == 4 ? 15 : 1 << i);
             p.serverLevel().addFreshEntity(w);
         }
-        p.teleportTo(p.serverLevel(), XL, y + 0.3D, Z - 3.2D, 0.0F, 5.0F);
+        p.teleportTo(p.serverLevel(), XL, y + 0.3D, Z - 4.6D, 0.0F, 5.0F);
     }
 
     static void boitataDePerto(ServerPlayer p) {

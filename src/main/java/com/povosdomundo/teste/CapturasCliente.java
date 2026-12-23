@@ -584,11 +584,7 @@ public final class CapturasCliente {
             new Tela("rival_volta", () -> { }),
             new Tela("rival_marcas_0", () -> servidor(CenaVisual::rivalMarcas)),
             new Tela("rival_marcas", () -> { }),
-            new Tela("rival_marcas_2", () -> {
-                for (var e : Minecraft.getInstance().level.entitiesForRendering()) if (e instanceof com.povosdomundo.entity.RaceWarrior w) System.out.println("MARCAS cliente " + w.getType() + " " + w.marcas() + " " + w.isNoAi());
-                servidor(p -> { for (var w : p.serverLevel().getEntitiesOfClass(com.povosdomundo.entity.RaceWarrior.class, p.getBoundingBox().inflate(20.0D))) { System.out.println("MARCAS servidor " + w.getType() + " " + w.marcas()); w.marcas(w.marcas() == 15 ? 7 : 15); } });
-            }),
-            new Tela("rival_marcas_3", () -> { }),
+            new Tela("rival_marcas_2", () -> { }),
             new Tela("rival_livro", () -> GuiaScreen.abrir(14, 7)),
             new Tela("montaria_familia_0", () -> {
                 Minecraft.getInstance().setScreen(null);

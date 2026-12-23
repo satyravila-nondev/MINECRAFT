@@ -13,13 +13,13 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Mob;
 
-/** As cicatrizes do rival, uma camada por cima da pele para cada tipo de golpe que quase o matou. */
+/** As cicatrizes do rival, uma camada um fio acima da pele (senao ela some de longe) para cada tipo de golpe que quase o matou. */
 public class MarcasLayer<T extends Mob, M extends EntityModel<T>> extends RenderLayer<T, M> {
 
     private static final RenderType[] PELES = new RenderType[Cicatriz.values().length];
 
     static {
-        for (Cicatriz c : Cicatriz.values()) PELES[c.ordinal()] = RenderType.entityTranslucent(new ResourceLocation(PovosDoMundo.MOD_ID, "textures/entity/cicatriz_" + c.id() + ".png"));
+        for (Cicatriz c : Cicatriz.values()) PELES[c.ordinal()] = RenderType.entityCutoutNoCullZOffset(new ResourceLocation(PovosDoMundo.MOD_ID, "textures/entity/cicatriz_" + c.id() + ".png"));
     }
 
     public MarcasLayer(RenderLayerParent<T, M> pai) {
