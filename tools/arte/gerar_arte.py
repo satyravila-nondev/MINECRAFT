@@ -35,6 +35,7 @@ import blocos_3d as BL
 import altar as AT
 import reputacao as RP
 import alfas as AF
+import covil as CV
 import cidades as CI                                      # noqa: E402
 import acampamento_orc as AO                              # noqa: E402
 import catacumbas_mortos as CM                            # noqa: E402
@@ -197,6 +198,8 @@ def gerar():
             mob.texs.append(img)
             if isinstance(mob, CK.Bicho) and mob.luz[..., 3].any():
                 save_png(mob.luz, os.path.join(ENTITY_TEX, f'{mob.name}_{v}_brilho.png'))
+        if fn is CV.guardiao_caverna:
+            save_png(mob.luz, os.path.join(ENTITY_TEX, 'guardiao_caverna_luz.png'))
         if fn is JK.jakiro:
             save_png(mob.olhos(mob.texs[0]), os.path.join(ENTITY_TEX, 'jakiro_olhos.png'))
         if mob.name in AF.ESPECIES:
@@ -247,6 +250,7 @@ def gerar():
     AT.gerar()
     RP.gerar()
     AF.gerar()
+    out['covil'] = CV.gerar()
     return out
 
 

@@ -18,7 +18,7 @@ public final class Sons {
     public enum Voz {
         GOBLIN, KOBOLD, LIZARDFOLK, ANAO, ELFO, ORC, MORTO, EXILADO,
         JAVALI, ARANHA, CROCODILO, TROLL, ENT, LOBO, CERVO, CORCEL, DRAGONETE, URSO,
-        PUDGE, AXE, MIRANA, DRUIDA, LICH, INVOCADOR;
+        PUDGE, AXE, MIRANA, DRUIDA, LICH, INVOCADOR, GUARDIAO;
 
         private final RegistryObject<SoundEvent> ambiente = registrar(id() + ".ambiente"), dor = registrar(id() + ".dor"), morte = registrar(id() + ".morte");
 

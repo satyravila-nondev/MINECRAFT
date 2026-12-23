@@ -231,6 +231,53 @@ final class CenaVisual {
         com.povosdomundo.reputacao.Rede.estado(p);
     }
 
+    private static final int XC = X + 400;
+    private static final BlockPos NINHO = new BlockPos(XC, 63, Z);
+
+    /** O covil inteiro, longe das outras cenas. */
+    static void covil(ServerPlayer p) {
+        limpar(p, 18000L);
+        ServerLevel m = p.serverLevel();
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) m.getChunk((XC >> 4) + dx, (Z >> 4) + dz);
+        BlockPos canto = NINHO.offset(-24, -3, -24);
+        m.getStructureManager().getOrCreate(new net.minecraft.resources.ResourceLocation("povosdomundo", "covil/covil_guardiao"))
+                .placeInWorld(m, canto, canto, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), m.getRandom(), 2);
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 6000, 0, false, false, false));
+        p.teleportTo(m, XC + 11.5D, 67.0D, Z - 11.5D, 45.0F, 16.0F);
+    }
+
+    static void guardiao(ServerPlayer p, boolean perto) {
+        ServerLevel m = p.serverLevel();
+        p.removeEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
+        for (Mob b : m.getEntitiesOfClass(Mob.class, new AABB(NINHO).inflate(40.0D))) b.discard();
+        Mob g = fera(p, ModEntities.GUARDIAO_CAVERNA.get(), 1.0D, 0.0D, 0, 0.0D, 180.0F);
+        g.moveTo(XC + 0.5D, 62.0D, Z - 4.5D, 190.0F, 0.0F);
+        g.setYBodyRot(190.0F);
+        g.setYHeadRot(180.0F);
+        p.teleportTo(m, XC + (perto ? 1.5D : 0.5D), perto ? 62.3D : 62.6D, Z - (perto ? 9.0D : 13.0D), perto ? 12.0F : 0.0F, perto ? -12.0F : -2.0F);
+    }
+
+    /** Vencido ha pouco: a barra com o tempo que falta. */
+    static void covilVazio(ServerPlayer p) {
+        ServerLevel m = p.serverLevel();
+        for (Mob b : m.getEntitiesOfClass(Mob.class, new AABB(NINHO).inflate(40.0D))) b.discard();
+        com.povosdomundo.covil.Covis.de(m).caiu(m, NINHO, List.of(p));
+        com.povosdomundo.covil.Covis.de(m).adiantar(NINHO, 60000L);
+        p.setGameMode(GameType.CREATIVE);
+        p.teleportTo(m, XC + 3.5D, 62.0D, Z - 5.5D, 32.0F, 20.0F);
+    }
+
+    static void itensDoCovil(ServerPlayer p) {
+        p.setGameMode(GameType.SPECTATOR);
+        SimpleContainer caixa = new SimpleContainer(27);
+        caixa.setItem(10, new ItemStack(com.povosdomundo.covil.Covil.AEGIS.get()));
+        caixa.setItem(12, new ItemStack(com.povosdomundo.covil.Covil.QUEIJO.get(), 3));
+        caixa.setItem(14, new ItemStack(com.povosdomundo.covil.Covil.BUSSOLA.get()));
+        caixa.setItem(16, new ItemStack(com.povosdomundo.covil.Covil.NINHO.get()));
+        caixa.setItem(17, new ItemStack(com.povosdomundo.covil.Covil.OVO.get()));
+        p.openMenu(new SimpleMenuProvider((id, inv, quem) -> ChestMenu.threeRows(id, inv, caixa), Component.literal("Covil do Guardião")));
+    }
+
     static List<EntityType<? extends Mob>> terra() {
         return List.of(ModEntities.LOBO_GIGANTE.get(), ModEntities.CERVO_REAL.get(), ModEntities.CORCEL_OSSUDO.get());
     }

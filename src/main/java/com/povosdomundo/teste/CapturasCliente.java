@@ -415,6 +415,29 @@ public final class CapturasCliente {
             }),
             new Tela("alfa_livro_montar", () -> GuiaScreen.abrir(15, 1)),
             new Tela("alfa_livro_indice", () -> GuiaScreen.abrir(-1, 0)),
+            new Tela("covil_dentro_0", () -> {
+                Minecraft.getInstance().setScreen(null);
+                Minecraft.getInstance().options.hideGui = true;
+                servidor(CenaVisual::covil);
+            }),
+            new Tela("covil_dentro_1", () -> { }),
+            new Tela("covil_dentro", () -> { }),
+            new Tela("covil_guardiao_0", () -> servidor(p -> CenaVisual.guardiao(p, false))),
+            new Tela("covil_guardiao", () -> { }),
+            new Tela("covil_perto_0", () -> servidor(p -> CenaVisual.guardiao(p, true))),
+            new Tela("covil_perto", () -> { }),
+            new Tela("covil_espera_0", () -> {
+                Minecraft.getInstance().options.hideGui = false;
+                servidor(CenaVisual::covilVazio);
+            }),
+            new Tela("covil_espera", () -> { }),
+            new Tela("covil_livro", () -> GuiaScreen.abrir(15, 2)),
+            new Tela("covil_livro_guardiao", () -> GuiaScreen.abrir(15, 3)),
+            new Tela("covil_livro_aegis", () -> GuiaScreen.abrir(15, 4)),
+            new Tela("covil_itens", () -> {
+                Minecraft.getInstance().setScreen(null);
+                servidor(CenaVisual::itensDoCovil);
+            }),
             new Tela("montaria_familia_0", () -> {
                 Minecraft.getInstance().setScreen(null);
                 servidor(CenaMontaria::familia);

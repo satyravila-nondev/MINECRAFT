@@ -791,6 +791,39 @@
       }
     ]
   },
+  "guardiao.ambiente": {
+    "subtitle": "legenda.povosdomundo.guardiao.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/guardiao_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/guardiao_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/guardiao_ambiente_3"
+      }
+    ]
+  },
+  "guardiao.dor": {
+    "subtitle": "legenda.povosdomundo.guardiao.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/guardiao_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/guardiao_dor_2"
+      }
+    ]
+  },
+  "guardiao.morte": {
+    "subtitle": "legenda.povosdomundo.guardiao.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/guardiao_morte"
+      }
+    ]
+  },
   "evento.trompa_invasao": {
     "subtitle": "legenda.povosdomundo.evento.trompa_invasao",
     "sounds": [

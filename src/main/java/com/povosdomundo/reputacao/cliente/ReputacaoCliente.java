@@ -65,6 +65,16 @@ public final class ReputacaoCliente {
         PONTOS[m.povo().ordinal()] = m.agora();
     }
 
+    /** O mesmo que o jogo faz com o totem. */
+    public static void ativou(Rede.Ativou m) {
+        Minecraft mc = Minecraft.getInstance();
+        net.minecraft.world.entity.Entity quem = mc.level == null ? null : mc.level.getEntity(m.quem());
+        if (quem == null) return;
+        mc.particleEngine.createTrackingEmitter(quem, net.minecraft.core.particles.ParticleTypes.TOTEM_OF_UNDYING, 30);
+        mc.level.playLocalSound(quem.getX(), quem.getY(), quem.getZ(), net.minecraft.sounds.SoundEvents.TOTEM_USE, quem.getSoundSource(), 1.0F, 1.0F, false);
+        if (quem == mc.player) mc.gameRenderer.displayItemActivation(m.item());
+    }
+
     public static List<Missao> missoes() {
         return missoes;
     }

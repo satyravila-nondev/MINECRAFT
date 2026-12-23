@@ -126,6 +126,9 @@ public final class ModEntities {
     // boss final, chamado no altar (invocador/AltarPovosBlock)
     public static final RegistryObject<EntityType<Invocador>> INVOCADOR = ENTITIES.register("invocador",
             () -> EntityType.Builder.of(Invocador::new, MobCategory.MONSTER).sized(1.1F, 2.9F).fireImmune().immuneTo(net.minecraft.world.level.block.Blocks.POWDER_SNOW).clientTrackingRange(12).build("invocador"));
+    // dono do covil, sai do ninho (covil/NinhoBlock). Alcance curto: a barra dele nao aparece para quem passa la em cima
+    public static final RegistryObject<EntityType<com.povosdomundo.entity.boss.Guardiao>> GUARDIAO_CAVERNA = ENTITIES.register("guardiao_caverna",
+            () -> EntityType.Builder.of(com.povosdomundo.entity.boss.Guardiao::new, MobCategory.MONSTER).sized(2.4F, 3.6F).fireImmune().clientTrackingRange(4).build("guardiao_caverna"));
     public static final RegistryObject<EntityType<Magia>> MAGIA = ENTITIES.register("magia",
             () -> EntityType.Builder.<Magia>of(Magia::new, MobCategory.MISC).sized(0.5F, 0.5F).fireImmune().noSave().noSummon().clientTrackingRange(8).updateInterval(1).build("magia"));
     public static final RegistryObject<EntityType<EspiritoForja>> ESPIRITO_FORJA = ENTITIES.register("espirito_forja",
@@ -184,6 +187,7 @@ public final class ModEntities {
         event.put(LICH.get(), Lich.createAttributes().build());
         event.put(INVOCADOR.get(), Invocador.createAttributes().build());
         event.put(ESPIRITO_FORJA.get(), EspiritoForja.createAttributes().build());
+        event.put(GUARDIAO_CAVERNA.get(), com.povosdomundo.entity.boss.Guardiao.createAttributes().build());
         event.put(PUDGE.get(), Pudge.createAttributes().build());
         event.put(JAVALI_GUERRA.get(), JavaliGuerra.createAttributes().build());
         event.put(LOBO_GIGANTE.get(), LoboGigante.createAttributes().build());

@@ -34,6 +34,8 @@ public class RaceRenderer<T extends Mob> extends MobRenderer<T, RaceModel<T>> {
         this.scale = scale;
         var olhos = com.povosdomundo.alfa.cliente.OlhosAlfa.de(this, context, id);
         if (olhos != null) this.addLayer(olhos);
+        var luz = com.povosdomundo.alfa.cliente.OlhosAlfa.sempre(this, context, id);
+        if (luz != null) this.addLayer(luz);
         this.addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()));
     }
 
@@ -103,6 +105,7 @@ public class RaceRenderer<T extends Mob> extends MobRenderer<T, RaceModel<T>> {
         event.registerEntityRenderer(ModEntities.TROLL.get(), ctx -> new RaceRenderer<>(ctx, "troll", 2, 1.55F));
         // bosses
         event.registerEntityRenderer(ModEntities.PUDGE.get(), ctx -> new RaceRenderer<>(ctx, "pudge", 1, 1.75F));
+        event.registerEntityRenderer(ModEntities.GUARDIAO_CAVERNA.get(), ctx -> new RaceRenderer<>(ctx, "guardiao_caverna", 1, 1.25F));
         event.registerEntityRenderer(ModEntities.AXE.get(), ctx -> new RaceRenderer<>(ctx, "axe", 1, 1.6F));
         event.registerEntityRenderer(ModEntities.MIRANA.get(), MiranaRenderer::new);
         event.registerEntityRenderer(ModEntities.LONE_DRUID.get(), LoneDruidRenderer::new);

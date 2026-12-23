@@ -67,10 +67,30 @@ class Mob:
             if x + fw > TEX:
                 x, y, rowh = 0, y + rowh, 0
             if y + fh > TEX:
-                raise RuntimeError(f'{self.name}: textura cheia em {c.name}')
+                return self.encaixar()
             c.uv = (x, y)
             x += fw
             rowh = max(rowh, fh)
+
+    def encaixar(self):
+        """Bicho com muita peca: cada caixa vai para o menor canto livre onde cabe (maximal rectangles)."""
+        livres = [(0, 0, TEX, TEX)]
+        for c in sorted(self.cubes, key=lambda c: -(c.size[0] + c.size[2]) * (c.size[1] + c.size[2])):
+            w, h, d = c.size
+            fw, fh = 2 * (w + d), d + h
+            cabem = [(min(lw - fw, lh - fh), y, x) for x, y, lw, lh in livres if lw >= fw and lh >= fh]
+            if not cabem:
+                raise RuntimeError(f'{self.name}: textura cheia em {c.name}')
+            _, y, x = min(cabem)
+            c.uv = (x, y)
+            novos = []
+            for lx, ly, lw, lh in livres:
+                if x >= lx + lw or x + fw <= lx or y >= ly + lh or y + fh <= ly:
+                    novos.append((lx, ly, lw, lh))
+                    continue
+                novos += [r for r in ((lx, ly, x - lx, lh), (x + fw, ly, lx + lw - x - fw, lh), (lx, ly, lw, y - ly), (lx, y + fh, lw, ly + lh - y - fh)) if r[2] > 0 and r[3] > 0]
+            novos = list(dict.fromkeys(novos))
+            livres = [r for r in novos if not any(o != r and o[0] <= r[0] and o[1] <= r[1] and o[0] + o[2] >= r[0] + r[2] and o[1] + o[3] >= r[1] + r[3] for o in novos)]
 
     def ramp(self, role, v):
         if role in self.palettes[v]:

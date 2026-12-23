@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "brasa=0": {
+      "model": "povosdomundo:block/ninho_guardiao_0"
+    },
+    "brasa=1": {
+      "model": "povosdomundo:block/ninho_guardiao_1"
+    },
+    "brasa=2": {
+      "model": "povosdomundo:block/ninho_guardiao_2"
+    },
+    "brasa=3": {
+      "model": "povosdomundo:block/ninho_guardiao_3"
+    },
+    "brasa=4": {
+      "model": "povosdomundo:block/ninho_guardiao_4"
+    }
+  }
+}

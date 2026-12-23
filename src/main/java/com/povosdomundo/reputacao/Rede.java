@@ -22,7 +22,7 @@ import java.util.function.Supplier;
 /** O que a tela do jogador precisa saber, e os botoes do quadro. */
 public final class Rede {
 
-    private static final String VERSAO = "1";
+    private static final String VERSAO = "2";
     private static final SimpleChannel CANAL = NetworkRegistry.newSimpleChannel(new ResourceLocation(PovosDoMundo.MOD_ID, "reputacao"), () -> VERSAO, VERSAO::equals, VERSAO::equals);
 
     /** Pontos com todos os povos, os limites dos niveis e as missoes aceitas. */
@@ -38,6 +38,13 @@ public final class Rede {
 
     public record Botao(BlockPos quadro, long dia, int vaga, Acao acao) {}
 
+    /** Um Aegis salvou alguem: a animacao do totem, com o desenho dele. */
+    public record Ativou(int quem, net.minecraft.world.item.ItemStack item) {}
+
+    public static void ativou(net.minecraft.world.entity.LivingEntity quem, net.minecraft.world.item.ItemStack item) {
+        if (!(quem instanceof FakePlayer)) CANAL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> quem), new Ativou(quem.getId(), item));
+    }
+
     public static void iniciar() {
         CANAL.registerMessage(0, Estado.class, (m, b) -> b.writeNbt(m.dados), b -> new Estado(b.readNbt()),
                 (m, c) -> tratar(c, () -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.povosdomundo.reputacao.cliente.ReputacaoCliente.receber(m))), paraCliente());
@@ -45,6 +52,8 @@ public final class Rede {
                 (m, c) -> tratar(c, () -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.povosdomundo.reputacao.cliente.ReputacaoCliente.mudou(m))), paraCliente());
         CANAL.registerMessage(2, Quadro.class, (m, b) -> b.writeNbt(m.dados), b -> new Quadro(b.readNbt()),
                 (m, c) -> tratar(c, () -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.povosdomundo.reputacao.cliente.QuadroScreen.receber(m.dados))), paraCliente());
+        CANAL.registerMessage(4, Ativou.class, (m, b) -> b.writeVarInt(m.quem).writeItem(m.item), b -> new Ativou(b.readVarInt(), b.readItem()),
+                (m, c) -> tratar(c, () -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.povosdomundo.reputacao.cliente.ReputacaoCliente.ativou(m))), paraCliente());
         CANAL.registerMessage(3, Botao.class, Rede::escrever, b -> new Botao(b.readBlockPos(), b.readVarLong(), b.readVarInt(), b.readEnum(Acao.class)),
                 (m, c) -> tratar(c, () -> QuadroBlock.apertou(c.get().getSender(), m)), Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }

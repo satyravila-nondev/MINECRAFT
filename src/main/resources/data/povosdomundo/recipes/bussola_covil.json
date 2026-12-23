@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LML",
+    "MCM",
+    "LML"
+  ],
+  "key": {
+    "L": {
+      "item": "povosdomundo:lingote_runico"
+    },
+    "M": {
+      "item": "minecraft:magma_block"
+    },
+    "C": {
+      "item": "minecraft:compass"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:bussola_covil"
+  }
+}

@@ -73,6 +73,8 @@ public final class ClientSetup {
                     ItemProperties.register(bussola.get(), new ResourceLocation("angle"),
                             new CompassItemPropertyFunction((level, stack, entity) -> BussolaItem.alvo(stack)));
                 }
+                ItemProperties.register(com.povosdomundo.covil.Covil.BUSSOLA.get(), new ResourceLocation("angle"),
+                        new CompassItemPropertyFunction((level, stack, entity) -> BussolaItem.alvo(stack)));
                 ItemProperties.register(ModItems.ESCUDO_GOBLIN.get(), new ResourceLocation("blocking"),
                         (stack, level, entity, seed) ->
                                 entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);

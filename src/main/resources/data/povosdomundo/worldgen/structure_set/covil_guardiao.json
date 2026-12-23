@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "povosdomundo:covil_guardiao",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 64,
+    "separation": 36,
+    "salt": 60271815
+  }
+}

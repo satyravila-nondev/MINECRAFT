@@ -464,6 +464,11 @@ def _dragonete():
     return ambiente, dor, morte
 
 
+def _guardiao():
+    """Garganta enorme e pedra raspando em pedra."""
+    return _bicho(910, [38, 47, 32], [74, 88, 48], [84, 60, 26], .92, 'ou', (90, 900), 1.35)
+
+
 def _pudge():
     b = _bicho(400, [58, 66, 50], [110, 130, 74], [120, 80, 38], .72, 'ou')
 
@@ -591,6 +596,7 @@ VOZES = {   # nome: (tres funcoes, legenda pt, legenda en)
     'dragonete': (_dragonete(), 'Dragonete', 'Dragonling'), 'urso': (_bicho(650, [58, 72, 54], [130, 160, 90], [150, 105, 45], .78, 'oa', (200, 2200), 1.0), 'Urso', 'Bear'),
     'pudge': (_pudge(), 'Pudge', 'Pudge'), 'axe': (_axe(), 'Axe', 'Axe'), 'mirana': (_mirana(), 'Mirana', 'Mirana'), 'druida': (_druida(), 'Lone Druid', 'Lone Druid'),
     'lich': (_lich(), 'Lich', 'Lich'), 'invocador': (_invocador(), 'Invoker', 'Invoker'),
+    'guardiao': (_guardiao(), 'Guardião da Caverna', 'Cave Guardian'),
 }
 
 

@@ -430,7 +430,9 @@ def invocador():
     return MB.Mob('invocador', 'invocador', piv, cubes, pal, scale=(1.4, 1.4, 1.4), hitbox=(1.1, 2.9))
 
 
-BOSSES = [pudge, axe, mirana, felino, lone_druid, urso_espiritual, lich, invocador]      # o felino so existe embaixo da Mirana
+from covil import guardiao_caverna
+
+BOSSES = [pudge, axe, mirana, felino, lone_druid, urso_espiritual, lich, invocador, guardiao_caverna]      # o felino so existe embaixo da Mirana
 
 # id: (pt, en, descricao, drops [(item, min, max)])
 FICHAS = {
@@ -447,4 +449,6 @@ FICHAS = {
     'invocador': ('Invoker', 'Invoker', 'Três orbes, dez magias e nenhum amigo. Olhe a cor das orbes antes de ele levantar as mãos.',
                   [('povosdomundo:carta_invocador', 1, 1), ('povosdomundo:orbe_quas', 1, 1), ('povosdomundo:orbe_wex', 1, 1), ('povosdomundo:orbe_exort', 1, 1),
                    ('minecraft:nether_star', 1, 1), ('minecraft:netherite_ingot', 3, 5), ('minecraft:experience_bottle', 16, 32)]),
+    'guardiao_caverna': ('Guardião da Caverna', 'Cave Guardian', 'Mora no fundo do mundo e não fica morto. Volta depois de um tempo, mais forte.',
+                         [('povosdomundo:aegis', 1, 1), ('minecraft:magma_block', 6, 12), ('minecraft:diamond', 4, 8), ('minecraft:netherite_scrap', 1, 2), ('minecraft:experience_bottle', 8, 16)]),
 }

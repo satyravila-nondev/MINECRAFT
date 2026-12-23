@@ -184,6 +184,22 @@ PAGINAS = {
                     'Olhe para onde quer ir e ande para a frente. Ele dá coices e puxa para os lados, então corrija o rumo.\n\n'
                     'Jogue o Alfa contra paredes: cada batida tira boa parte da vida dele. Contra outros monstros também funciona, e eles saem voando.\n\n'
                     'Quando o tempo acaba, ele derruba você e volta à luta. Para descer antes, agache.'),
+    'covil': ('O Covil',
+              'Bem fundo, perto de onde as pedras são mais duras, há poucas grutas redondas com o chão rachado de magma. São longe umas das outras, como as Cidades Antigas.\n\n'
+              'No meio fica um ninho que não se quebra. Quando você chega perto, o dono sai dele.\n\n'
+              '§lComo achar§r\na Bússola do Covil aponta para o mais próximo e mostra a altura. Ela é feita com 1 bússola, 4 Lingotes Rúnicos e 4 blocos de magma.\n\n'
+              '§lRenascimento§r\ndepois de vencido, ele volta em 2 horas com o mundo aberto. Perto do ninho aparece quanto falta, e a brasa vai acendendo. Quem lutou recebe um aviso na hora em que ele renasce.\n\n'
+              'Cada covil tem o seu tempo, então dá para ir a outro enquanto espera.'),
+    'guardiao_caverna': (None,
+                         'Os anões dizem que ele já estava aqui quando a pedra ainda era mole. Não guarda nada para ninguém. Só não gosta de visita.\n\n'
+                         '§lPancada§r\nele levanta os dois punhos e bate no chão. Pule na hora em que os punhos descem.\n\n'
+                         '§lDesabamento§r\na poeira mostra onde o teto vai cair. Saia de baixo.\n\n'
+                         '§lCouraça§r\na cada 5 segundos ela segura a primeira flecha ou magia. Gaste uma flecha qualquer antes do tiro bom.\n\n'
+                         'A cada vitória no seu mundo ele volta com mais vida e mais força, até a décima.'),
+    'aegis': ('Aegis e Queijo',
+              'O Guardião sempre deixa um §lAegis§r. Com ele em qualquer uma das mãos, um golpe mortal não mata: o escudo se parte e você continua de pé, como com o Totem da Imortalidade.\n\n'
+              'Só não salva de cair no vazio.\n\n'
+              'Da segunda vitória em diante ele deixa também um §lQueijo§r. Uma mordida devolve a vida toda na hora, e não precisa estar com fome. Guarde para o pior momento.'),
     'materiais': ('Materiais',
                   'Os guerreiros de cada povo deixam o material dele, e os moradores vendem.\n\n'
                   'Goblins: Sucata Torta\nKobolds: Escama de Mina\nLizardfolk: Couro Escamado\nAnões: Lingote Rúnico\n'
@@ -728,6 +744,10 @@ def missoes():
     quest('Que olho grande você tem', -2, 2, ['De vez em quando nasce um que não parou de crescer. Os olhos dele acendem no escuro, e os seus deveriam ir para o outro lado.', '',
           'Vença um Alfa. Quando ele cansar, suba nas costas dele com o botão direito.'], [{'id': novo(), 'type': 'advancement', 'advancement': MOD + 'alfa', 'criterion': ''}],
           [item('minecraft:golden_apple', 2), xp(400)], [inicio], MOD + 'trofeu_alfa', 'diamond', 1.5)
+    quests[-1]['optional'] = True
+    quest('Não acorde o dono', -2, 4, ['Os anões têm um mapa do fundo do mundo. Em três lugares dele alguém escreveu a mesma palavra: "não".', '',
+          'Faça a Bússola do Covil, desça e vença o Guardião da Caverna. Ele volta depois. Você também pode voltar.'], [item_tarefa(MOD + 'bussola_covil'), matar('guardiao_caverna', 1)],
+          [item('minecraft:golden_apple', 4), item('minecraft:diamond', 4), xp(1000)], [bussola], MOD + 'aegis', 'diamond', 1.5)
     quests[-1]['optional'] = True
     capitulo = {'id': capitulo_id, 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Povos do Mundo', 'icon': MOD + 'emblema_elfo',
                 'subtitle': ['O Pacto Quebrado'], 'default_quest_shape': '', 'default_hide_dependency_lines': False, 'quests': quests, 'quest_links': []}

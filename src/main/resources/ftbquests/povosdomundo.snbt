@@ -2190,6 +2190,56 @@
 			]
 			optional: true
 		}
+		{
+			id: "50564D0000000117"
+			title: "Não acorde o dono"
+			x: -2.0d
+			y: 4.0d
+			icon: "povosdomundo:aegis"
+			shape: "diamond"
+			size: 1.5d
+			description: [
+				"Os anões têm um mapa do fundo do mundo. Em três lugares dele alguém escreveu a mesma palavra: \"não\"."
+				""
+				"Faça a Bússola do Covil, desça e vença o Guardião da Caverna. Ele volta depois. Você também pode voltar."
+			]
+			dependencies: [
+				"50564D00000000FE"
+			]
+			tasks: [
+				{
+					id: "50564D0000000112"
+					type: "item"
+					item: "povosdomundo:bussola_covil"
+				}
+				{
+					id: "50564D0000000113"
+					type: "kill"
+					entity: "povosdomundo:guardiao_caverna"
+					value: 1L
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000114"
+					type: "item"
+					item: "minecraft:golden_apple"
+					count: 4
+				}
+				{
+					id: "50564D0000000115"
+					type: "item"
+					item: "minecraft:diamond"
+					count: 4
+				}
+				{
+					id: "50564D0000000116"
+					type: "xp"
+					xp: 1000
+				}
+			]
+			optional: true
+		}
 	]
 	quest_links: []
 }

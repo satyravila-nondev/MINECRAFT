@@ -1,0 +1,17 @@
+{
+  "parent": "povosdomundo:block/ninho_guardiao_4",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    }
+  }
+}

@@ -1031,13 +1031,13 @@ public class PovosGameTests {
             }
             igual(h, capitulo != null, true, "capitulo carregado pelo FTB Quests");
             var lista = (java.util.List<?>) capitulo.getClass().getMethod("getQuests").invoke(capitulo);
-            igual(h, lista.size(), 54, "missoes carregadas");
+            igual(h, lista.size(), 55, "missoes carregadas");
             int comDependencia = 0;
             for (Object q : lista) {
                 igual(h, ((java.util.Collection<?>) q.getClass().getMethod("getTasks").invoke(q)).isEmpty(), false, "tarefas da missao");
                 if ((boolean) q.getClass().getMethod("hasDependencies").invoke(q)) comDependencia++;
             }
-            igual(h, comDependencia, 53, "missoes ligadas a uma anterior");
+            igual(h, comDependencia, 54, "missoes ligadas a uma anterior");
             com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
         }
         h.succeed();
@@ -2842,5 +2842,113 @@ public class PovosGameTests {
             for (BlockPos q : BlockPos.betweenClosed(b.offset(-4, 0, 18), b.offset(4, 4, 18))) level.removeBlock(q, false);
             h.succeed();
         });
+    }
+
+    // ------------------------------------------------------------------ Guardiao da Caverna
+    /** O ninho solta um Guardiao por vez; vencido, espera duas horas, e volta mais forte e com o queijo. */
+    @GameTest(template = VAZIO, batch = "covil_ninho", timeoutTicks = 400)
+    public static void ninhoRenasceMaisForte(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        limpar(h);
+        BlockPos b = pista(h).offset(0, 0, 4);
+        level.setBlock(b, com.povosdomundo.covil.Covil.NINHO.get().defaultBlockState(), 3);
+        var ninho = (com.povosdomundo.covil.NinhoBlock.Ninho) level.getBlockEntity(b);
+        var covis = com.povosdomundo.covil.Covis.de(level);
+        AABB area = new AABB(b).inflate(20.0D);
+        igual(h, covis.vitorias(), 0, "ninguem o venceu ainda");
+        var p = aventureiro(level);
+        p.setPos(b.getX() + 0.5D, b.getY(), b.getZ() - 6.5D);
+        ninho.cuidar(level, java.util.List.of());
+        igual(h, level.getEntitiesOfClass(com.povosdomundo.entity.boss.Guardiao.class, area).size(), 0, "sem ninguem perto ele dorme");
+        ninho.cuidar(level, java.util.List.of(p));
+        ninho.cuidar(level, java.util.List.of(p));
+        var g = level.getEntitiesOfClass(com.povosdomundo.entity.boss.Guardiao.class, area);
+        igual(h, g.size(), 1, "um so");
+        igual(h, g.get(0).getMaxHealth(), 300.0F, "vida da primeira vez");
+        h.runAfterDelay(70, () -> {
+            igual(h, g.get(0).hurt(level.damageSources().arrow(new net.minecraft.world.entity.projectile.Arrow(level, p), p), 10.0F), false, "a couraca segura a primeira flecha");
+            g.get(0).hurt(level.damageSources().playerAttack(p), 100000.0F);
+            igual(h, g.get(0).isAlive(), false, "caiu");
+            igual(h, covis.vitorias(), 1, "vitoria contada");
+            igual(h, covis.falta(level, b), 144000L, "volta em duas horas");
+            igual(h, com.povosdomundo.covil.Covis.tempo(covis.falta(level, b)), "2 h", "texto do tempo");
+            igual(h, contar(level, area, com.povosdomundo.covil.Covil.AEGIS.get()), 1, "Aegis");
+            igual(h, contar(level, area, com.povosdomundo.covil.Covil.QUEIJO.get()), 0, "queijo so na segunda");
+            ninho.cuidar(level, java.util.List.of(p));
+            igual(h, level.getEntitiesOfClass(com.povosdomundo.entity.boss.Guardiao.class, area, net.minecraft.world.entity.LivingEntity::isAlive).size(), 0, "esperando");
+            igual(h, level.getBlockState(b).getValue(com.povosdomundo.covil.NinhoBlock.BRASA), 0, "ninho frio");
+            covis.adiantar(b, 72000L);
+            ninho.cuidar(level, java.util.List.of(p));
+            igual(h, level.getBlockState(b).getValue(com.povosdomundo.covil.NinhoBlock.BRASA), 2, "ninho morno na metade");
+            covis.adiantar(b, 72000L);
+            ninho.cuidar(level, java.util.List.of(p));
+            var volta = level.getEntitiesOfClass(com.povosdomundo.entity.boss.Guardiao.class, area, net.minecraft.world.entity.LivingEntity::isAlive);
+            igual(h, volta.size(), 1, "renasceu");
+            igual(h, volta.get(0).getMaxHealth(), 345.0F, "mais forte");
+            h.runAfterDelay(70, () -> {
+                volta.get(0).hurt(level.damageSources().playerAttack(p), 100000.0F);
+                igual(h, contar(level, area, com.povosdomundo.covil.Covil.AEGIS.get()), 2, "outro Aegis");
+                igual(h, contar(level, area, com.povosdomundo.covil.Covil.QUEIJO.get()), 1, "agora com queijo");
+                level.removeBlock(b, false);
+                level.getEntitiesOfClass(ItemEntity.class, area).forEach(net.minecraft.world.entity.Entity::discard);
+                h.succeed();
+            });
+        });
+    }
+
+    private static int contar(ServerLevel level, AABB area, net.minecraft.world.item.Item item) {
+        return level.getEntitiesOfClass(ItemEntity.class, area, i -> i.getItem().is(item)).stream().mapToInt(i -> i.getItem().getCount()).sum();
+    }
+
+    /** O Aegis segura a morte uma vez, menos no vazio, e o queijo devolve a vida inteira. */
+    @GameTest(template = VAZIO, batch = "covil_aegis")
+    public static void aegisSeguraAMorte(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos b = pista(h);
+        ItemStack aegis = new ItemStack(com.povosdomundo.covil.Covil.AEGIS.get());
+        var porco = porco(level, b);
+        porco.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, aegis.copy());
+        porco.hurt(level.damageSources().generic(), 5000.0F);
+        igual(h, porco.isAlive(), true, "salvo");
+        igual(h, porco.getHealth(), 1.0F, "por um fio");
+        igual(h, porco.getOffhandItem().isEmpty(), true, "o Aegis se gasta");
+        igual(h, porco.hasEffect(MobEffects.REGENERATION) && porco.hasEffect(MobEffects.ABSORPTION) && porco.hasEffect(MobEffects.FIRE_RESISTANCE), true, "efeitos do totem");
+        ItemStack queijo = new ItemStack(com.povosdomundo.covil.Covil.QUEIJO.get(), 2);
+        queijo.finishUsingItem(level, porco);
+        igual(h, porco.getHealth(), 1000.0F, "vida inteira");
+        igual(h, queijo.getCount(), 1, "um queijo gasto");
+        porco.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, aegis.copy());
+        porco.hurt(level.damageSources().fellOutOfWorld(), 100000.0F);
+        igual(h, porco.isAlive(), false, "o vazio nao perdoa");
+        level.getEntitiesOfClass(ItemEntity.class, new AABB(b).inflate(8.0D)).forEach(net.minecraft.world.entity.Entity::discard);
+        h.succeed();
+    }
+
+    /** O covil gerado pelo mundo fica fundo, tem o ninho onde a bussola aponta e nao cria monstros comuns. */
+    @GameTest(template = VAZIO, batch = "covil_mundo", timeoutTicks = 200)
+    public static void covilTemNinhoNoMeio(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        var estrutura = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).get(new net.minecraft.resources.ResourceLocation("povosdomundo", "covil_guardiao"));
+        igual(h, estrutura != null, true, "estrutura registrada");
+        igual(h, estrutura.spawnOverrides().get(net.minecraft.world.entity.MobCategory.MONSTER).spawns().isEmpty(), true, "sem monstros comuns");
+        var gerador = level.getChunkSource().getGenerator();
+        for (int i = 0; i < 4; i++) {
+            int cx = 14000 + i * 160, cz = 14000;
+            chunks(level, cx, cz, 4, true);
+            var inicio = estrutura.generate(level.registryAccess(), gerador, gerador.getBiomeSource(), level.getChunkSource().randomState(), level.getStructureManager(), level.getSeed(), new ChunkPos(new BlockPos(cx, 0, cz)), 0, level, b -> true);
+            igual(h, inicio.isValid(), true, "covil gerado");
+            var area = inicio.getBoundingBox();
+            igual(h, area.minY() >= -60 && area.maxY() <= 0, true, "bem fundo: " + area);
+            for (int x = area.minX() >> 4; x <= area.maxX() >> 4; x++) for (int z = area.minZ() >> 4; z <= area.maxZ() >> 4; z++) {
+                ChunkPos c = new ChunkPos(x, z);
+                inicio.placeInChunk(level, level.structureManager(), gerador, level.getRandom(), new net.minecraft.world.level.levelgen.structure.BoundingBox(c.getMinBlockX(), level.getMinBuildHeight(), c.getMinBlockZ(), c.getMaxBlockX(), level.getMaxBuildHeight(), c.getMaxBlockZ()), c);
+            }
+            BlockPos ninho = com.povosdomundo.covil.BussolaCovilItem.ninhoDe(area);
+            igual(h, level.getBlockState(ninho).is(com.povosdomundo.covil.Covil.NINHO.get()), true, "ninho em " + ninho + ", achei " + level.getBlockState(ninho));
+            igual(h, level.noCollision(new AABB(ninho.above()).inflate(1.0D, 0.0D, 1.0D).expandTowards(0.0D, 3.0D, 0.0D)), true, "espaco para ele sair");
+        }
+        chunks(level, 14000, 14000, 4, false);
+        for (int i = 1; i < 4; i++) chunks(level, 14000 + i * 160, 14000, 4, false);
+        h.succeed();
     }
 }
