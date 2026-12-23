@@ -3494,6 +3494,8 @@ public class PovosGameTests {
         int[] golpes = {1, 3, 6};
         for (int i = 0; i < 3; i++) {
             var porco = porco(level, b.offset(2, 0, 2));
+            porco.setHealth(10.0F);
+            porco.getAttribute(Attributes.MAX_HEALTH).setBaseValue(10.0D);
             for (int k = 1; k < golpes[i]; k++) {
                 porco.invulnerableTime = 0;
                 porco.hurt(level.damageSources().playerAttack(p), 0.5F);
@@ -3505,6 +3507,7 @@ public class PovosGameTests {
         igual(h, p.getMainHandItem().getDamageValue(), 3, "a faca gastou");
         p.setItemInHand(mao, ItemStack.EMPTY);
         var solto = porco(level, b.offset(2, 0, 2));
+        solto.getAttribute(Attributes.MAX_HEALTH).setBaseValue(10.0D);
         var perfeita = com.povosdomundo.fera.PeleItem.de(solto, 2);
         perfeita.setCount(5);
         solto.getPersistentData().putBoolean("povos_criado", true);

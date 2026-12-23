@@ -163,7 +163,7 @@ public class LacoBlock extends BaseEntityBlock {
             for (Player p : mundo.players()) if (!p.isSpectator() && p.distanceToSqr(worldPosition.getCenter()) < (p.isCrouching() ? 16.0D : 64.0D)) return;      // com gente por perto ninguem chega
             int r = FerasConfig.LACO_RAIO.get();
             for (Mob m : mundo.getEntitiesOfClass(Mob.class, new AABB(worldPosition).inflate(r, 5.0D, r), m -> Feras.prende(m) && gosta(m, isca) && m.getTarget() == null)) {
-                m.getNavigation().moveTo(worldPosition.getX() + 0.5D, worldPosition.getY(), worldPosition.getZ() + 0.5D, 1.0D);
+                m.getNavigation().moveTo(m.getNavigation().createPath(worldPosition, 0), 1.0D);      // ate pisar em cima, e nao ate o bloco vizinho
             }
         }
 
