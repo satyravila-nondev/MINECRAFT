@@ -27,6 +27,7 @@ public class PovosDoMundo {
                 ModItems.ITEMS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.forja.Forja.ITENS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.invocador.Altar.ITENS.getEntries().forEach(item -> output.accept(item.get()));
+                com.povosdomundo.alfa.Alfas.especies().keySet().forEach(e -> output.accept(com.povosdomundo.alfa.TrofeuBlock.de(e, 2.0F, "")));
                 com.povosdomundo.portal.Portal.ITENS.getEntries().forEach(item -> output.accept(item.get()));
             })
             .build());
@@ -43,6 +44,7 @@ public class PovosDoMundo {
         com.povosdomundo.lugares.Chegada.iniciar();
         com.povosdomundo.reputacao.Rede.iniciar();
         com.povosdomundo.reputacao.QuadroBlock.BLOCOS.register(modBus);
+        com.povosdomundo.alfa.Alfas.iniciar(modBus);
         ModItems.EFEITOS.register(modBus);
         TABS.register(modBus);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);

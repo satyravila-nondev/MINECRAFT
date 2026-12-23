@@ -78,6 +78,7 @@ public final class Rede {
         for (Race r : Race.values()) t.putInt(Reputacao.chave(r), Reputacao.pontos(p, r));
         t.putIntArray("Niveis", new int[]{ReputacaoConfig.INIMIGO.get(), ReputacaoConfig.AMIGO.get(), ReputacaoConfig.ALIADO.get()});
         t.put("Missoes", Missao.escrever(Missao.aceitas(p)));
+        t.put("Alfas", com.povosdomundo.alfa.Alfas.recordes(p).copy());
         mandar(p, new Estado(t));
     }
 

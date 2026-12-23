@@ -34,6 +34,7 @@ import forja as FO
 import blocos_3d as BL
 import altar as AT
 import reputacao as RP
+import alfas as AF
 import cidades as CI                                      # noqa: E402
 import acampamento_orc as AO                              # noqa: E402
 import catacumbas_mortos as CM                            # noqa: E402
@@ -198,6 +199,8 @@ def gerar():
                 save_png(mob.luz, os.path.join(ENTITY_TEX, f'{mob.name}_{v}_brilho.png'))
         if fn is JK.jakiro:
             save_png(mob.olhos(mob.texs[0]), os.path.join(ENTITY_TEX, 'jakiro_olhos.png'))
+        if mob.name in AF.ESPECIES:
+            save_png(AF.olhos(mob), os.path.join(ENTITY_TEX, f'{mob.name}_alfa.png'))
         monstros.append(mob)
     write_monstros(data_root=os.path.join(ROOT, 'src/main/resources/data'))
     out['monstros'] = monstros
@@ -243,6 +246,7 @@ def gerar():
     BL.gerar()
     AT.gerar()
     RP.gerar()
+    AF.gerar()
     return out
 
 

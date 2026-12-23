@@ -91,6 +91,13 @@ public class Ent extends Monster implements Golpeador {
         return super.hurt(source, amount);
     }
 
+    /** Quem monta no Alfa cansado senta nos ombros. */
+    @Override
+    public double getPassengersRidingOffset() {
+        return this.getBbHeight() * 0.88D;
+    }
+
+    @Override public float getVoicePitch() { return super.getVoicePitch() * com.povosdomundo.alfa.Alfas.voz(this); }
     @Override protected SoundEvent getAmbientSound() { return Sons.Voz.ENT.ambiente(); }
     @Override protected SoundEvent getHurtSound(DamageSource s) { return Sons.Voz.ENT.dor(); }
     @Override protected SoundEvent getDeathSound() { return Sons.Voz.ENT.morte(); }

@@ -315,7 +315,7 @@ public abstract class Montaria extends AbstractHorse implements Golpeador {
     // ------------------------------------------------------------------ montado
     @Override
     public double getPassengersRidingOffset() {
-        return assento() - (this.getFirstPassenger() instanceof Player ? 0.24D : 0.0D);      // o jogador senta mais alto que os orcs
+        return assento() * com.povosdomundo.alfa.Alfas.tamanho(this) - (this.getFirstPassenger() instanceof Player ? 0.24D : 0.0D);      // o jogador senta mais alto que os orcs
     }
 
     /** Altura do desenho inteiro, com pescoco, chifres e cauda, para caber na pagina do livro. */
@@ -423,6 +423,11 @@ public abstract class Montaria extends AbstractHorse implements Golpeador {
     @Override
     protected void playJumpSound() {
         this.playSound(passo(), 0.8F, 0.7F);
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return super.getVoicePitch() * com.povosdomundo.alfa.Alfas.voz(this);
     }
 
     // ------------------------------------------------------------------ gravacao

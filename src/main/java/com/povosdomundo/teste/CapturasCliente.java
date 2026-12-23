@@ -390,6 +390,31 @@ public final class CapturasCliente {
             }),
             new Tela("repu_companheiro_0", () -> servidor(CenaVisual::companheiro)),
             new Tela("repu_companheiro", () -> { }),
+            new Tela("alfa_dia_0", () -> {
+                Minecraft.getInstance().setScreen(null);
+                Minecraft.getInstance().options.hideGui = true;
+                servidor(p -> CenaVisual.alfas(p, 5000L, false));
+            }),
+            new Tela("alfa_dia", () -> { }),
+            new Tela("alfa_altos_0", () -> servidor(p -> CenaVisual.alfas(p, 5000L, true))),
+            new Tela("alfa_altos", () -> { }),
+            new Tela("alfa_noite_0", () -> servidor(p -> CenaVisual.alfas(p, 18000L, false))),
+            new Tela("alfa_noite", () -> { }),
+            new Tela("alfa_trofeus_0", () -> servidor(CenaVisual::trofeus)),
+            new Tela("alfa_trofeus", () -> { }),
+            new Tela("alfa_montado_0", () -> {
+                Minecraft.getInstance().options.hideGui = false;
+                Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+                servidor(CenaVisual::montarAlfa);
+            }),
+            new Tela("alfa_montado", () -> { }),
+            new Tela("alfa_montado_costas", () -> Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK)),
+            new Tela("alfa_livro", () -> {
+                Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+                GuiaScreen.abrir(15, 0);
+            }),
+            new Tela("alfa_livro_montar", () -> GuiaScreen.abrir(15, 1)),
+            new Tela("alfa_livro_indice", () -> GuiaScreen.abrir(-1, 0)),
             new Tela("montaria_familia_0", () -> {
                 Minecraft.getInstance().setScreen(null);
                 servidor(CenaMontaria::familia);

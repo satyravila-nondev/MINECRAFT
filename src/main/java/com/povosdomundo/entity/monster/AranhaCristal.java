@@ -86,6 +86,7 @@ public class AranhaCristal extends Spider implements Golpeador {
         if (this.level().isClientSide) movimento.golpear(this.tickCount);
     }
 
+    @Override public float getVoicePitch() { return super.getVoicePitch() * com.povosdomundo.alfa.Alfas.voz(this); }
     @Override protected SoundEvent getAmbientSound() { return Sons.Voz.ARANHA.ambiente(); }
     @Override protected SoundEvent getHurtSound(DamageSource s) { return Sons.Voz.ARANHA.dor(); }
     @Override protected SoundEvent getDeathSound() { return Sons.Voz.ARANHA.morte(); }

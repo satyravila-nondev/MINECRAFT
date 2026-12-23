@@ -87,6 +87,13 @@ public class Troll extends Monster implements Golpeador {
         }
     }
 
+    /** Quem monta no Alfa cansado senta nos ombros. */
+    @Override
+    public double getPassengersRidingOffset() {
+        return this.getBbHeight() * 0.88D;
+    }
+
+    @Override public float getVoicePitch() { return super.getVoicePitch() * com.povosdomundo.alfa.Alfas.voz(this); }
     @Override protected SoundEvent getAmbientSound() { return Sons.Voz.TROLL.ambiente(); }
     @Override protected SoundEvent getHurtSound(DamageSource s) { return Sons.Voz.TROLL.dor(); }
     @Override protected SoundEvent getDeathSound() { return Sons.Voz.TROLL.morte(); }

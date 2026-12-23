@@ -18,7 +18,7 @@ public class CreatureRenderer<T extends Mob> extends MobRenderer<T, CreatureMode
 
     private final ResourceLocation[] textures;
     private final RenderType[] brilhos;
-    private final float scale;
+    private final float scale, sombra;
 
     public CreatureRenderer(EntityRendererProvider.Context context, String id, int variants, float scale, float shadow) {
         super(context, new CreatureModel<>(id, context.bakeLayer(GeneratedModels.layer(id)), GeneratedModels.anim(id)), shadow);
@@ -27,6 +27,7 @@ public class CreatureRenderer<T extends Mob> extends MobRenderer<T, CreatureMode
             textures[v] = new ResourceLocation(PovosDoMundo.MOD_ID, "textures/entity/" + id + "_" + v + ".png");
         }
         this.scale = scale;
+        this.sombra = shadow;
         boolean brilha = false;
         this.brilhos = new RenderType[variants];
         for (int v = 0; v < variants; v++) {
@@ -36,6 +37,8 @@ public class CreatureRenderer<T extends Mob> extends MobRenderer<T, CreatureMode
             brilha = true;
         }
         if (brilha) this.addLayer(new Brilho());
+        var olhos = com.povosdomundo.alfa.cliente.OlhosAlfa.de(this, context, id);
+        if (olhos != null) this.addLayer(olhos);
     }
 
     private int cor(T entity) {
@@ -64,7 +67,8 @@ public class CreatureRenderer<T extends Mob> extends MobRenderer<T, CreatureMode
 
     @Override
     protected void scale(T entity, PoseStack poseStack, float partialTick) {
-        float k = entity.isBaby() ? scale * 0.55F : scale;
+        float alfa = com.povosdomundo.alfa.Alfas.tamanho(entity), k = (entity.isBaby() ? scale * 0.55F : scale) * alfa;
+        this.shadowRadius = sombra * alfa;
         poseStack.scale(k, k, k);
     }
 }

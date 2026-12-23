@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "povosdomundo:bancada_cartas"
+    "povosdomundo:bancada_cartas",
+    "povosdomundo:trofeu_alfa"
   ]
 }

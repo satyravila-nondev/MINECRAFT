@@ -369,7 +369,7 @@ def bancada():
            "G": {"item": "minecraft:gold_ingot"}, "T": {"tag": "minecraft:planks"}}, "result": {"item": "povosdomundo:bancada_cartas"}})
     gravar(os.path.join(DATA, 'loot_tables/blocks/bancada_cartas.json'), {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [
         {"type": "minecraft:item", "name": "povosdomundo:bancada_cartas"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
-    gravar(os.path.join(RES, 'data/minecraft/tags/blocks/mineable/axe.json'), {"replace": False, "values": ["povosdomundo:bancada_cartas"]})
+    gravar(os.path.join(RES, 'data/minecraft/tags/blocks/mineable/axe.json'), {"replace": False, "values": ["povosdomundo:bancada_cartas", "povosdomundo:trofeu_alfa"]})
 
     # tela: 176x180, posicoes iguais as de BancadaCartasMenu
     from cartas_fundo import gema, riscos, rgb, ruido

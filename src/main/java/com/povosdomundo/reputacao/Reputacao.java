@@ -29,7 +29,7 @@ public final class Reputacao {
     private static final int LEMBRA = 1200, LEMBRA_TRAICAO = 6000;
 
     /** Uma caixa de dados do jogador que sobrevive a morte. */
-    static CompoundTag caixa(Player p, String nome) {
+    public static CompoundTag caixa(Player p, String nome) {
         CompoundTag dados = p.getPersistentData();
         if (!dados.contains(Player.PERSISTED_NBT_TAG, Tag.TAG_COMPOUND)) dados.put(Player.PERSISTED_NBT_TAG, new CompoundTag());
         CompoundTag salvos = dados.getCompound(Player.PERSISTED_NBT_TAG);

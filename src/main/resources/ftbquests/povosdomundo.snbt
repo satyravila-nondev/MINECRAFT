@@ -2151,6 +2151,45 @@
 			]
 			optional: true
 		}
+		{
+			id: "50564D0000000111"
+			title: "Que olho grande você tem"
+			x: -2.0d
+			y: 2.0d
+			icon: "povosdomundo:trofeu_alfa"
+			shape: "diamond"
+			size: 1.5d
+			description: [
+				"De vez em quando nasce um que não parou de crescer. Os olhos dele acendem no escuro, e os seus deveriam ir para o outro lado."
+				""
+				"Vença um Alfa. Quando ele cansar, suba nas costas dele com o botão direito."
+			]
+			dependencies: [
+				"50564D0000000004"
+			]
+			tasks: [
+				{
+					id: "50564D000000010E"
+					type: "advancement"
+					advancement: "povosdomundo:alfa"
+					criterion: ""
+				}
+			]
+			rewards: [
+				{
+					id: "50564D000000010F"
+					type: "item"
+					item: "minecraft:golden_apple"
+					count: 2
+				}
+				{
+					id: "50564D0000000110"
+					type: "xp"
+					xp: 400
+				}
+			]
+			optional: true
+		}
 	]
 	quest_links: []
 }

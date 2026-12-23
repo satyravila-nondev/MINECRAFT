@@ -32,6 +32,8 @@ public class RaceRenderer<T extends Mob> extends MobRenderer<T, RaceModel<T>> {
             textures[v] = new ResourceLocation(PovosDoMundo.MOD_ID, "textures/entity/" + id + "_" + v + ".png");
         }
         this.scale = scale;
+        var olhos = com.povosdomundo.alfa.cliente.OlhosAlfa.de(this, context, id);
+        if (olhos != null) this.addLayer(olhos);
         this.addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()));
     }
 
@@ -53,7 +55,9 @@ public class RaceRenderer<T extends Mob> extends MobRenderer<T, RaceModel<T>> {
 
     @Override
     protected void scale(T entity, PoseStack poseStack, float partialTick) {
-        poseStack.scale(scale, scale, scale);
+        float alfa = com.povosdomundo.alfa.Alfas.tamanho(entity), k = scale * alfa;
+        this.shadowRadius = 0.4F * k;
+        poseStack.scale(k, k, k);
     }
 
     /** No golpe de giro, o corpo inteiro roda. */

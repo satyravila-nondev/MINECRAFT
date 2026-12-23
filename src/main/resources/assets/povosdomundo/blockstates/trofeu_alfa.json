@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "povosdomundo:block/trofeu_alfa"
+    },
+    "facing=east": {
+      "model": "povosdomundo:block/trofeu_alfa",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "povosdomundo:block/trofeu_alfa",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "povosdomundo:block/trofeu_alfa",
+      "y": 270
+    }
+  }
+}

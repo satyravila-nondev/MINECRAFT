@@ -52,7 +52,7 @@ INTERFACE = {
               T + 'capitulo.comeco': 'O começo', T + 'capitulo.goblin': 'Goblins', T + 'capitulo.kobold': 'Kobolds',
               T + 'capitulo.lizardfolk': 'Lizardfolk', T + 'capitulo.anao': 'Anões', T + 'capitulo.elfo': 'Elfos',
               T + 'capitulo.orc': 'Orcs', T + 'capitulo.morto': 'Mortos-vivos', T + 'capitulo.exilado': 'Exilados', T + 'capitulo.fim': 'O último inimigo', T + 'capitulo.arena': 'A arena',
-              T + 'capitulo.cartas': 'Cartas', T + 'capitulo.montarias': 'Montarias', T + 'capitulo.itens': 'Armaduras e bússolas', T + 'capitulo.guerra': 'Paz e guerra',
+              T + 'capitulo.cartas': 'Cartas', T + 'capitulo.montarias': 'Montarias', T + 'capitulo.itens': 'Armaduras e bússolas', T + 'capitulo.guerra': 'Paz e guerra', T + 'capitulo.cacada': 'A caçada',
               'montaria.povosdomundo.sem_sela': 'Coloque uma sela primeiro. Agachado, você abre a bagagem.',
               'montaria.povosdomundo.selvagem.lobo_gigante': 'Ele fareja a sua mão. Ofereça carne crua.',
               'montaria.povosdomundo.selvagem.javali_guerra': 'Ele bufa. Ofereça cenoura, batata ou beterraba.',
@@ -95,7 +95,7 @@ INTERFACE = {
               T + 'capitulo.comeco': 'The beginning', T + 'capitulo.goblin': 'Goblins', T + 'capitulo.kobold': 'Kobolds',
               T + 'capitulo.lizardfolk': 'Lizardfolk', T + 'capitulo.anao': 'Dwarves', T + 'capitulo.elfo': 'Elves',
               T + 'capitulo.orc': 'Orcs', T + 'capitulo.morto': 'Undead', T + 'capitulo.exilado': 'Exiles', T + 'capitulo.arena': 'The arena', T + 'capitulo.fim': 'The last enemy',
-              T + 'capitulo.cartas': 'Cards', T + 'capitulo.montarias': 'Mounts', T + 'capitulo.itens': 'Armour and compasses', T + 'capitulo.guerra': 'Peace and war',
+              T + 'capitulo.cartas': 'Cards', T + 'capitulo.montarias': 'Mounts', T + 'capitulo.itens': 'Armour and compasses', T + 'capitulo.guerra': 'Peace and war', T + 'capitulo.cacada': 'The hunt',
               'montaria.povosdomundo.sem_sela': 'It needs a saddle first. Sneak to open its inventory.',
               'montaria.povosdomundo.selvagem.lobo_gigante': 'It sniffs your hand. Offer raw meat.',
               'montaria.povosdomundo.selvagem.javali_guerra': 'It snorts. Offer a carrot, potato or beetroot.',
@@ -172,6 +172,18 @@ PAGINAS = {
                'São pelo menos 5, quase todos carniçais. O bando cresce com o número de Campeões que você já venceu e com os amigos por perto.\n\n'
                'Eles queimam ao sol, então resistir até o amanhecer também serve. Debaixo da terra eles não acham você.\n\n'
                'É um bom jeito de juntar Osso Maldito.\n\nComo as invasões, só acontece depois do primeiro Campeão.'),
+    'alfas': ('Alfas',
+              'Uma em cada 60 criaturas selvagens nasce gigante, com os olhos em brasa. É um Alfa.\n\n'
+              'Monstros chegam a duas vezes e meia o tamanho normal. Quanto maior, mais vida, mais força e mais longe você voa. Eles também derrubam as folhas do caminho.\n\n'
+              '§lO que ele deixa§r\nmais itens, o dobro de experiência ou mais, quatro vezes mais chance de carta e sempre um Troféu, com a miniatura dele para pôr em casa.\n\n'
+              'A lista acima guarda o maior de cada um que você venceu.\n\n'
+              '§lMontarias Alfa§r\nsão mansas e se domam como as outras. Vêm com até uma vez e meia o tamanho, e continuam assim.'),
+    'montar_alfa': ('Nas costas do Alfa',
+                    'Com pouca vida, o monstro Alfa perde o fôlego e para por 10 segundos.\n\n'
+                    'Chegue perto e use o botão direito nele. Você tem 20 segundos lá em cima.\n\n'
+                    'Olhe para onde quer ir e ande para a frente. Ele dá coices e puxa para os lados, então corrija o rumo.\n\n'
+                    'Jogue o Alfa contra paredes: cada batida tira boa parte da vida dele. Contra outros monstros também funciona, e eles saem voando.\n\n'
+                    'Quando o tempo acaba, ele derruba você e volta à luta. Para descer antes, agache.'),
     'materiais': ('Materiais',
                   'Os guerreiros de cada povo deixam o material dele, e os moradores vendem.\n\n'
                   'Goblins: Sucata Torta\nKobolds: Escama de Mina\nLizardfolk: Couro Escamado\nAnões: Lingote Rúnico\n'
@@ -712,6 +724,10 @@ def missoes():
     quest('Amigo de verdade', 2, 4, ['Quem vira aliado dos goblins pode comprar a trompa deles. Alguém sempre atende.', '',
           'Nem sempre é quem você queria. Mas atende.'], [item_tarefa(MOD + 'trompa_goblin')],
           [item('minecraft:golden_apple', 2), xp(500)], [recado], MOD + 'trompa_goblin', 'diamond', 1.5)
+    quests[-1]['optional'] = True
+    quest('Que olho grande você tem', -2, 2, ['De vez em quando nasce um que não parou de crescer. Os olhos dele acendem no escuro, e os seus deveriam ir para o outro lado.', '',
+          'Vença um Alfa. Quando ele cansar, suba nas costas dele com o botão direito.'], [{'id': novo(), 'type': 'advancement', 'advancement': MOD + 'alfa', 'criterion': ''}],
+          [item('minecraft:golden_apple', 2), xp(400)], [inicio], MOD + 'trofeu_alfa', 'diamond', 1.5)
     quests[-1]['optional'] = True
     capitulo = {'id': capitulo_id, 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Povos do Mundo', 'icon': MOD + 'emblema_elfo',
                 'subtitle': ['O Pacto Quebrado'], 'default_quest_shape': '', 'default_hide_dependency_lines': False, 'quests': quests, 'quest_links': []}

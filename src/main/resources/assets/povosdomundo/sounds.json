@@ -899,6 +899,24 @@
       }
     ]
   },
+  "evento.alfa_ruge": {
+    "subtitle": "legenda.povosdomundo.evento.alfa_ruge",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/alfa_ruge",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "evento.alfa_cansa": {
+    "subtitle": "legenda.povosdomundo.evento.alfa_cansa",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/alfa_cansa",
+        "attenuation_distance": 40
+      }
+    ]
+  },
   "evento.pancada": {
     "subtitle": "legenda.povosdomundo.evento.pancada",
     "sounds": [

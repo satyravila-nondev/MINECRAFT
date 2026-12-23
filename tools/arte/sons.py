@@ -720,6 +720,24 @@ def pancada():
     return s.pronto(.62)
 
 
+def alfa_ruge():
+    s = Som(3.0, 830)
+    s.ronco(0, 2.0, [42, 84, 78, 60, 34], 1.1, 50, 2400, 'oaou', .6, .5, .08)
+    s.fala(.05, 1.7, 'oao', [70, 128, 110, 46], .7, aspero=1.0, sopro=.5, corpo=.6, sub=.6, ataque=.08, solta=.5)
+    s.soma(s.ruido(25, 110) * np.interp(s.t, [0, .4, 1.6, 3], [0, 1, .5, 0]), 0, .9)
+    return s.sala(1.6, .34, 2600).pronto(.64)
+
+
+def alfa_cansa():
+    """Tres folegos pesados e um gemido."""
+    s = Som(2.8, 840)
+    for k in range(3):
+        s.soma(s.ruido(250, 1900) * np.exp(-((s.t - .35 - .6 * k) / .17) ** 2), 0, .7 - .12 * k)
+        s.ronco(.2 + .6 * k, .4, [70 - 8 * k, 58 - 8 * k], .6, 60, 1200, 'o', .62, .5, .1)
+    s.fala(1.9, .8, 'uo', [82, 50], .6, aspero=.6, sopro=.7, corpo=.6, sub=.5, ataque=.15, solta=.4)
+    return s.sala(.8, .2, 2600).pronto(.55)
+
+
 EVENTOS = {   # nome: (funcao, legenda pt, legenda en, alcance em blocos)
     'trompa_invasao': (trompa_invasao, 'Trompa de guerra toca', 'War horn sounds', 96), 'horda': (horda, 'Os mortos se levantam', 'The dead rise', 64),
     'rugido_campeao': (rugido_campeao, 'Campeão ruge', 'Champion roars', 40), 'boss_acorda': (boss_acorda, 'Um deus desperta', 'A god awakens', 96),
@@ -727,6 +745,7 @@ EVENTOS = {   # nome: (funcao, legenda pt, legenda en, alcance em blocos)
     'grito_axe': (grito_axe, 'Axe provoca', 'Axe taunts', 64), 'flecha_lua': (flecha_lua, 'Flecha da lua voa', 'Moon arrow flies', 48),
     'raizes': (raizes, 'Raízes rasgam o chão', 'Roots tear the ground', 40), 'gelo': (gelo, 'Gelo estoura', 'Ice bursts', 40),
     'orbes': (orbes, 'Orbes se alinham', 'Orbs align', 48), 'escudo_de_luz': (escudo_luz, 'Escudo de luz se abre', 'Shield of light opens', 24),
+    'alfa_ruge': (alfa_ruge, 'Alfa ruge', 'Alpha roars', 64), 'alfa_cansa': (alfa_cansa, 'Alfa perde o fôlego', 'Alpha runs out of breath', 40),
     'pancada': (pancada, 'O chão treme', 'The ground shakes', 40),
 }
 ACAO = {'ambiente': ('%s resmunga', '%s mutters', 3), 'dor': ('%s se fere', '%s hurts', 2), 'morte': ('%s morre', '%s dies', 1)}

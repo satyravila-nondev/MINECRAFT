@@ -2749,4 +2749,96 @@ public class PovosGameTests {
             h.succeed();
         });
     }
+
+    // ------------------------------------------------------------------ Alfas
+    private static Javali javaliAlfa(ServerLevel level, BlockPos b, double tamanho) {
+        Javali j = ModEntities.JAVALI.get().create(level);
+        j.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 2.5D, 0.0F, 0.0F);
+        com.povosdomundo.alfa.Alfas.tornar(j, tamanho);
+        level.addFreshEntity(j);
+        return j;
+    }
+
+    /** O tamanho muda hitbox, vida e dano, fica gravado e, na derrota, vira trofeu e recorde. */
+    @GameTest(template = VAZIO, batch = "alfa_tamanho", timeoutTicks = 200)
+    public static void alfaGrandeETrofeu(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos b = pista(h);
+        var p = aventureiro(level);
+        Javali j = javaliAlfa(level, b, 2.0D);
+        igual(h, Math.abs(j.getBbWidth() - 2.2F) < 0.02F && Math.abs(j.getBbHeight() - 2.0F) < 0.02F, true, "hitbox: " + j.getBbWidth() + " x " + j.getBbHeight());
+        igual(h, j.getMaxHealth(), 75.0F, "vida");
+        igual(h, j.getAttributeValue(Attributes.ATTACK_DAMAGE), 7.5D, "dano");
+        igual(h, com.povosdomundo.alfa.Alfas.sorteDeCarta(j), 4.0D, "sorte de carta");
+        var nbt = new net.minecraft.nbt.CompoundTag();
+        j.saveWithoutId(nbt);
+        Javali outro = ModEntities.JAVALI.get().create(level);
+        igual(h, com.povosdomundo.alfa.Alfas.alfa(outro), false, "o comum nao e Alfa");
+        outro.load(nbt);
+        igual(h, com.povosdomundo.alfa.Alfas.tamanho(outro), 2.0F, "tamanho gravado");
+        igual(h, outro.getMaxHealth(), 75.0F, "vida gravada");
+        h.runAfterDelay(5, () -> {
+            igual(h, j.getHealth(), 75.0F, "nasce com a vida cheia");
+            j.hurt(level.damageSources().playerAttack(p), 1000.0F);
+            var perto = level.getEntitiesOfClass(ItemEntity.class, new AABB(b).inflate(12.0D), i -> i.getItem().is(com.povosdomundo.alfa.TrofeuBlock.ITEM.get()));
+            igual(h, perto.size(), 1, "um trofeu");
+            igual(h, com.povosdomundo.alfa.Alfas.recordes(p).getFloat("javali"), 2.0F, "recorde");
+            // no chao e de volta para a mochila
+            ItemStack item = perto.get(0).getItem();
+            BlockPos onde = b.offset(3, 0, 0);
+            level.setBlock(onde, com.povosdomundo.alfa.TrofeuBlock.BLOCO.get().defaultBlockState(), 3);
+            net.minecraft.world.item.BlockItem.updateCustomBlockEntityTag(level, null, onde, item);
+            var volta = net.minecraft.world.level.block.Block.getDrops(level.getBlockState(onde), level, onde, level.getBlockEntity(onde));
+            igual(h, volta.size() == 1 && ItemStack.isSameItemSameTags(volta.get(0), item), true, "o trofeu guarda a criatura: " + volta);
+            level.removeBlock(onde, false);
+            level.getEntitiesOfClass(ItemEntity.class, new AABB(b).inflate(12.0D)).forEach(net.minecraft.world.entity.Entity::discard);
+            h.succeed();
+        });
+    }
+
+    /** Cansado ele para e deixa subir; guiado, atropela o monstro, bate na parede, se fere e no fim derruba o jogador. */
+    @GameTest(template = VAZIO, batch = "alfa_montada", timeoutTicks = 700)
+    public static void alfaCansadoLevaJogador(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos b = pista(h);
+        for (BlockPos q : BlockPos.betweenClosed(b.offset(-4, 0, 18), b.offset(4, 4, 18))) level.setBlock(q, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+        var p = aventureiro(level);
+        p.setPos(b.getX() + 0.5D, b.getY(), b.getZ() - 1.5D);
+        Javali j = javaliAlfa(level, b, 2.0D);
+        var zumbi = EntityType.HUSK.create(level);
+        zumbi.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 9.5D, 0.0F, 0.0F);
+        zumbi.setNoAi(true);
+        level.addFreshEntity(zumbi);
+        float[] vida = {0.0F, zumbi.getHealth()};
+        h.runAfterDelay(5, () -> {
+            igual(h, com.povosdomundo.alfa.Montada.cansado(j), false, "ainda inteiro");
+            j.hurt(level.damageSources().magic(), 52.0F);
+            igual(h, com.povosdomundo.alfa.Montada.cansado(j), true, "cansou com " + j.getHealth());
+            j.setTarget(zumbi);
+            igual(h, j.getTarget() == null, true, "cansado nao ataca");
+            p.setYRot(0.0F);
+            igual(h, com.povosdomundo.alfa.Montada.subir(p, j), true, "subiu");
+            vida[0] = j.getHealth();
+        });
+        h.onEachTick(() -> {
+            if (p.getVehicle() == j) p.zza = 1.0F;
+        });
+        h.runAfterDelay(110, () -> {
+            igual(h, zumbi.getHealth() < vida[1], true, "atropelou: " + zumbi.getHealth());
+            igual(h, j.getHealth() < vida[0] - 5.0F, true, "bateu na parede: " + vida[0] + " > " + j.getHealth());
+            if (j.isAlive()) j.setHealth(j.getMaxHealth());      // para ver o fim do tempo
+        });
+        h.onEachTick(() -> {
+            if (j.isAlive() && vida[0] > 0.0F && j.getHealth() < 20.0F && p.getVehicle() == j && j.tickCount > 130) j.setHealth(j.getMaxHealth());
+        });
+        h.runAfterDelay(430, () -> {
+            igual(h, p.isPassenger(), false, "derrubado no fim do tempo");
+            igual(h, com.povosdomundo.alfa.Montada.montado(j), false, "livre de novo");
+            p.zza = 0.0F;
+            j.discard();
+            zumbi.discard();
+            for (BlockPos q : BlockPos.betweenClosed(b.offset(-4, 0, 18), b.offset(4, 4, 18))) level.removeBlock(q, false);
+            h.succeed();
+        });
+    }
 }

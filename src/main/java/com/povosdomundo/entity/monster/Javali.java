@@ -56,6 +56,7 @@ public class Javali extends Monster implements Golpeador {
         investida.tick();
     }
 
+    @Override public float getVoicePitch() { return super.getVoicePitch() * com.povosdomundo.alfa.Alfas.voz(this); }
     @Override protected SoundEvent getAmbientSound() { return Sons.Voz.JAVALI.ambiente(); }
     @Override protected SoundEvent getHurtSound(DamageSource s) { return Sons.Voz.JAVALI.dor(); }
     @Override protected SoundEvent getDeathSound() { return Sons.Voz.JAVALI.morte(); }

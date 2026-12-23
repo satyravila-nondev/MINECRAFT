@@ -1,6 +1,12 @@
-# Povos do Mundo – v0.30.0 (Forge 1.20.1)
+# Povos do Mundo – v0.31.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.31.0:
+- Alfas: uma em cada 60 criaturas selvagens do mod nasce gigante (monstros de 1,5 a 2,5 vezes, montarias de 1,25 a 1,5), com olhos em brasa, mais vida e golpes que jogam longe.
+- Com pouca vida o monstro Alfa cansa: suba nas costas dele com o botão direito e jogue-o contra paredes e outros monstros por 20 segundos.
+- Deixa mais itens, mais experiência, quatro vezes mais chance de carta e o Troféu do Alfa, um pedestal com a miniatura dele. O maior de cada espécie fica no Livro dos Povos.
+- Valores na seção `alfas` da config. Para testar: `/povos alfa <criatura> [tamanho]`.
+
 Novidades da v0.30.0:
 - Reputação com cada povo (menos os mortos-vivos), de Inimigo a Aliado. A tecla K abre a lista; a barra aparece na tela quando muda. Todos os valores ficam na seção `reputacao` da config.
 - Quadro de recompensas e caixa de entrega a uns 20 blocos de cada cidade, também nas de mundos já criados, com três missões por dia e área neutra em volta.

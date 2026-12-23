@@ -98,7 +98,8 @@ def javali():
              Part('cauda', (0, 10, 8), rot=(0.5, 0, 0), kind='tail')]
     cubes = [C('body', 'torso', (-5, -4, -8), (10, 9, 16), 'fur'),
              C('body', 'corcova', (-4, -6, -7), (8, 2, 9), 'fur'),
-             C('body', 'crina', (-1, -8, -7), (2, 2, 13), 'mane'),
+             C('body', 'crina_frente', (-1, -8, -7), (2, 2, 9), 'mane'),
+             C('body', 'crina_tras', (-1, -5, 2), (2, 1, 5), 'mane'),
              C('head', 'cranio', (-4, -3, -6), (8, 7, 6), 'fur', face={'south': eyes}),
              C('head', 'focinho', (-2.5, 0, -9), (5, 4, 3), 'snout', face={'south': snout}),
              C('head', 'presa_e', (-3.5, -1, -8.5), (1, 4, 1), 'bone', pose=(0, 0, 0, -0.35, 0, 0)),
@@ -123,7 +124,7 @@ def javali():
 # ==================================================================================
 def javali_guerra():
     base = javali()
-    cubes = [c for c in base.cubes if c.name != 'crina']
+    cubes = [c for c in base.cubes if not c.name.startswith('crina')]
     marca = (["R...R", ".R.R.", "..R..", ".R.R."], {'R': ('feather', 2)})
     cubes += [C('body', 'crina_frente', (-1, -8, -8), (2, 3, 5), 'mane'),
               C('body', 'crina_tras', (-1, -5.5, 5), (2, 2, 3), 'mane'),

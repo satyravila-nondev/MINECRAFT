@@ -85,6 +85,7 @@ public class Crocodilo extends Monster implements Golpeador {
         return hit;
     }
 
+    @Override public float getVoicePitch() { return super.getVoicePitch() * com.povosdomundo.alfa.Alfas.voz(this); }
     @Override protected SoundEvent getAmbientSound() { return Sons.Voz.CROCODILO.ambiente(); }
     @Override protected SoundEvent getHurtSound(DamageSource s) { return Sons.Voz.CROCODILO.dor(); }
     @Override protected SoundEvent getDeathSound() { return Sons.Voz.CROCODILO.morte(); }

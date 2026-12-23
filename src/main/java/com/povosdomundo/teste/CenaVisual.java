@@ -179,6 +179,58 @@ final class CenaVisual {
         p.addEffect(new net.minecraft.world.effect.MobEffectInstance(ModItems.TREGUA.get(), 300, 0, false, false, true));
     }
 
+    private static Mob fera(ServerPlayer p, EntityType<? extends Mob> tipo, double tamanho, double x, double y, double z, float giro) {
+        Mob b = tipo.create(p.serverLevel());
+        b.moveTo(X + x, y, Z + z, giro, 0.0F);
+        b.setYBodyRot(giro);
+        b.setYHeadRot(giro + 12.0F);
+        if (tamanho > 1.0D) com.povosdomundo.alfa.Alfas.tornar(b, tamanho);
+        b.setNoAi(true);
+        b.setSilent(true);
+        p.serverLevel().addFreshEntity(b);
+        return b;
+    }
+
+    /** O comum ao lado do Alfa. */
+    static void alfas(ServerPlayer p, long hora, boolean altos) {
+        int y = limpar(p, hora);
+        if (altos) {
+            fera(p, ModEntities.TROLL.get(), 1.0D, 6.5D, y, 0.0D, 165.0F);
+            fera(p, ModEntities.TROLL.get(), 2.2D, 2.5D, y, 3.0D, 165.0F);
+            fera(p, ModEntities.ENT.get(), 2.0D, -4.0D, y, 3.0D, 195.0F);
+        } else {
+            fera(p, ModEntities.JAVALI.get(), 1.0D, 6.0D, y, -1.0D, 150.0F);
+            fera(p, ModEntities.JAVALI.get(), 2.5D, 2.6D, y, 2.0D, 150.0F);
+            fera(p, ModEntities.CROCODILO.get(), 2.2D, -2.2D, y, 1.0D, 160.0F);
+            fera(p, ModEntities.LOBO_GIGANTE.get(), 1.5D, -6.0D, y, 2.0D, 200.0F);
+        }
+        p.teleportTo(p.serverLevel(), X + 0.3D, y + (altos ? 1.4D : 0.8D), Z - (altos ? 9.0D : 7.0D), 0.0F, altos ? -4.0F : 4.0F);
+    }
+
+    static void trofeus(ServerPlayer p) {
+        int y = limpar(p, 5000L);
+        String[] quem = {"javali", "troll", "crocodilo", "ent", "cervo_real"};
+        for (int i = 0; i < quem.length; i++) {
+            BlockPos onde = new BlockPos(X + 2 - i, y, Z);
+            p.serverLevel().setBlock(onde.below(), Blocks.STONE_BRICKS.defaultBlockState(), 2);
+            p.serverLevel().setBlock(onde, com.povosdomundo.alfa.TrofeuBlock.BLOCO.get().defaultBlockState(), 3);
+            net.minecraft.world.item.BlockItem.updateCustomBlockEntityTag(p.serverLevel(), null, onde, com.povosdomundo.alfa.TrofeuBlock.de(quem[i], 2.2F, "Luis"));
+        }
+        p.teleportTo(p.serverLevel(), X + 0.5D, y - 0.3D, Z - 2.6D, 0.0F, 12.0F);
+    }
+
+    static void montarAlfa(ServerPlayer p) {
+        int y = limpar(p, 5000L);
+        for (int i = 0; i < 5; i++) p.serverLevel().setBlock(new BlockPos(X + 2 - i, y, Z), Blocks.AIR.defaultBlockState(), 2);
+        p.setGameMode(GameType.CREATIVE);
+        p.teleportTo(p.serverLevel(), X, y, Z, 0.0F, 10.0F);
+        Mob j = fera(p, ModEntities.JAVALI.get(), 2.2D, 0.0D, y, 0.0D, 0.0F);
+        j.setNoAi(false);
+        com.povosdomundo.alfa.Montada.subir(p, j);
+        for (String e : new String[]{"javali", "crocodilo", "troll", "lobo_gigante"}) com.povosdomundo.alfa.Alfas.recordes(p).putFloat(e, 1.3F + e.length() * 0.08F);
+        com.povosdomundo.reputacao.Rede.estado(p);
+    }
+
     static List<EntityType<? extends Mob>> terra() {
         return List.of(ModEntities.LOBO_GIGANTE.get(), ModEntities.CERVO_REAL.get(), ModEntities.CORCEL_OSSUDO.get());
     }

@@ -39,6 +39,7 @@ public final class ReputacaoCliente {
     private static final int[] PONTOS = new int[Race.values().length];
     private static int inimigo = -30, amigo = 30, aliado = 70;
     private static List<Missao> missoes = List.of();
+    private static CompoundTag alfas = new CompoundTag();
     private static Rede.Mudou ultima;
     private static int idade;
 
@@ -54,6 +55,7 @@ public final class ReputacaoCliente {
         List<Missao> l = new ArrayList<>();
         for (Tag x : t.getList("Missoes", Tag.TAG_COMPOUND)) l.add(Missao.ler((CompoundTag) x));
         missoes = l;
+        alfas = t.getCompound("Alfas");
     }
 
     public static void mudou(Rede.Mudou m) {
@@ -132,6 +134,16 @@ public final class ReputacaoCliente {
         }
     }
 
+    /** O maior Alfa vencido de cada especie, para o Livro dos Povos. */
+    public static void alfasNoLivro(GuiGraphics g, Font fonte, int x, int y) {
+        for (String especie : com.povosdomundo.alfa.Alfas.especies().keySet()) {
+            float k = alfas.getFloat(especie);
+            miudo(g, fonte, Component.translatable("entity.povosdomundo." + especie), x, y, k > 0.0F ? 0xFF3A2A1C : 0xFF9A8660, 0.75F);
+            miudo(g, fonte, k > 0.0F ? com.povosdomundo.alfa.Alfas.texto("vezes", com.povosdomundo.alfa.Alfas.numero(k)) : Component.literal("?"), x + 96, y, k > 0.0F ? 0xFF8A4A10 : 0xFF9A8660, 0.75F);
+            y += 8;
+        }
+    }
+
     static void miudo(GuiGraphics g, Font fonte, Component texto, int x, int y, int cor, float k) {
         g.pose().pushPose();
         g.pose().translate(x, y, 0);
@@ -185,6 +197,7 @@ public final class ReputacaoCliente {
         public static void aoSair(ClientPlayerNetworkEvent.LoggingOut event) {
             java.util.Arrays.fill(PONTOS, 0);
             missoes = List.of();
+            alfas = new CompoundTag();
             ultima = null;
         }
     }

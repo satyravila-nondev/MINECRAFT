@@ -196,6 +196,10 @@ public class GuiaScreen extends Screen {
             if (folha == 0) ReputacaoCliente.noLivro(g, font, x + DIR, y + 32);
             ty = 104;
         }
+        if (p.id().equals("alfas")) {
+            if (folha == 0) ReputacaoCliente.alfasNoLivro(g, font, x + DIR, y + 32);
+            ty = 124;
+        }
         // a primeira folha de uma criatura tem menos espaco, por causa da ilustracao
         List<FormattedCharSequence> linhas = font.split(Component.translatable(p.texto()), (int) (LARG / LETRA));
         int primeira = (int) ((TEXTO_Y1 - ty) / (9 * LETRA)), demais = (int) ((TEXTO_Y1 - LISTA_Y + 1) / (9 * LETRA));
