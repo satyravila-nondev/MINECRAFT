@@ -88,7 +88,7 @@ public class BoitataRenderer extends EntityRenderer<Boitata> {
             desenhar(pose, buffer, claro, tinta, i > GOMOS ? cauda : gomo);
             pose.popPose();
         }
-        clarao(e, idade, some, pose, buffer);
+        if (!e.rastro.isEmpty()) clarao(e, idade, some, pose, buffer);
         super.render(e, giro, parcial, pose, buffer, luz);
     }
 
@@ -107,7 +107,7 @@ public class BoitataRenderer extends EntityRenderer<Boitata> {
 
     /** Cresce com a distancia: perto e so um halo, longe e a luz que chama os curiosos. */
     private void clarao(Boitata e, float idade, float some, PoseStack pose, MultiBufferSource buffer) {
-        float longe = (float) Math.sqrt(this.entityRenderDispatcher.distanceToSqr(e)), k = (1.3F + Mth.clamp((longe - 10.0F) / 14.0F, 0.0F, 3.2F)) * some * (1.0F + 0.08F * Mth.sin(idade * 0.31F));
+        float longe = (float) Math.sqrt(this.entityRenderDispatcher.distanceToSqr(e)), k = (1.3F + Mth.clamp((longe - 10.0F) / 9.0F, 0.0F, 6.0F)) * some * (1.0F + 0.08F * Mth.sin(idade * 0.31F));
         int forca = (int) (255.0F * Mth.clamp(0.30F + (longe - 8.0F) / 40.0F, 0.30F, 1.0F));
         pose.pushPose();
         pose.translate(0.0F, 0.7F, 0.0F);

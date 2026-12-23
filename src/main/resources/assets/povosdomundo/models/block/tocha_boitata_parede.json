@@ -1,7 +1,7 @@
 {
  "parent": "minecraft:block/block",
  "textures": {
-  "d": "povosdomundo:block/tocha_boitata_parede_detalhe",
+  "d": "povosdomundo:block/tocha_boitata_detalhe",
   "particle": "povosdomundo:block/tocha_boitata_detalhe"
  },
  "elements": [

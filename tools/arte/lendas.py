@@ -185,7 +185,7 @@ def tocha():
     """Tocha da agua: haste de osso e cipo com uma lasca de escama que nao apaga. Em pe e na parede."""
     uv = BL.folha('tocha_boitata_detalhe', dict(cabo='darkwood', cipo='musgo', osso='bone', placa='breu', fogo='flame'))
     for nome, base in (('tocha_boitata', None), ('tocha_boitata_parede', ('x', -22.5))):
-        b = BL.Bloco(nome, uv, {'particle': BL.P + 'tocha_boitata_detalhe'})
+        b = BL.Bloco(nome, uv, {'particle': BL.P + 'tocha_boitata_detalhe', 'd': BL.P + 'tocha_boitata_detalhe'})
         y, z = (0, 8) if base is None else (3.5, 14)
 
         def cx(x0, y0, z0, x1, y1, z1, mat, **k):

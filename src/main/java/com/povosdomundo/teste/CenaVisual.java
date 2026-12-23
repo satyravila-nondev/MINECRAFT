@@ -351,13 +351,13 @@ final class CenaVisual {
             c.setNoAi(true);
             m.addFreshEntity(c);
         }
-        for (int i = 0; i < 9; i++) com.povosdomundo.mata.Caca.pegada(m, XL + 2.2D - i * 0.55D, y, Z - 1.0D + (i % 2) * 0.32D, 90.0F);
         p.teleportTo(m, XL + 0.8D, y + 0.6D, Z - 3.6D, 0.0F, 12.0F);
     }
 
     static void curupiraCostas(ServerPlayer p) {
         int y = p.serverLevel().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, XL, Z);
-        p.teleportTo(p.serverLevel(), XL + 3.4D, y + 0.8D, Z - 2.2D, 50.0F, 18.0F);
+        p.teleportTo(p.serverLevel(), XL + 3.4D, y + 1.2D, Z - 2.6D, 50.0F, 28.0F);
+        for (int i = 0; i < 9; i++) com.povosdomundo.mata.Caca.pegada(p.serverLevel(), XL + 2.6D - i * 0.55D, y, Z - 1.0D + (i % 2) * 0.32D, 90.0F);
     }
 
     static void boitata(ServerPlayer p) {
@@ -366,8 +366,18 @@ final class CenaVisual {
         var c = ModEntities.BOITATA.get().create(m);
         c.moveTo(XL + 0.5D, y, Z + 6.5D, 90.0F, 0.0F);
         c.setPersistenceRequired();
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
         m.addFreshEntity(c);
         p.teleportTo(m, XL + 0.5D, y + 3.0D, Z - 5.0D, 0.0F, 18.0F);
+    }
+
+    static void boitataDePerto(ServerPlayer p) {
+        ServerLevel m = p.serverLevel();
+        var c = m.getEntitiesOfClass(com.povosdomundo.mata.Boitata.class, new AABB(XL - 80, -64, Z - 80, XL + 80, 300, Z + 80)).get(0);
+        var f = net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, c.getYRot());
+        var onde = c.position().add(f.scale(7.5D)).add(-f.z * 3.5D, 1.6D, f.x * 3.5D);
+        var olha = c.position().subtract(onde);
+        p.teleportTo(m, onde.x, onde.y, onde.z, (float) Math.toDegrees(Math.atan2(olha.z, olha.x)) - 90.0F, 14.0F);
     }
 
     static void boitataDeLonge(ServerPlayer p) {
