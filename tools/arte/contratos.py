@@ -97,10 +97,11 @@ def gerar():
     salvar(cartaz(), 'item', 'cartaz_contrato.png')
     gravar(os.path.join(ASSETS, 'models/item/cartaz_contrato.json'), {'parent': 'item/generated', 'textures': {'layer0': MOD + 'item/cartaz_contrato'}})
     gravar(os.path.join(DATA, 'advancements/contrato.json'), {'criteria': {'cumpriu': {'trigger': 'minecraft:impossible'}}})
-    despojos = json.load(open(os.path.join(DATA, 'loot_tables/entities/troll.json')))      # o mesmo que um troll deixa
-    gravar(os.path.join(DATA, 'loot_tables/entities/rasga_monte.json'), {**despojos, 'pools': [q for q in despojos['pools'] if 'ovo_troll' not in json.dumps(q)]})
+    for fera, especie in (('rasga_monte', 'troll'), ('viuva', 'aranha_cristal'), ('mordida', 'crocodilo'), ('quebra_cerca', 'javali'), ('raiz_negra', 'ent'), ('conde', 'morto_cavaleiro')):      # o mesmo que a especie deixa
+        despojos = json.load(open(os.path.join(DATA, f'loot_tables/entities/{especie}.json')))
+        gravar(os.path.join(DATA, f'loot_tables/entities/{fera}.json'), {**despojos, 'pools': [q for q in despojos['pools'] if 'ovo_' not in json.dumps(q)]})
     for lang, t in TEXTOS.items():
-        t['entity.povosdomundo.rasga_monte'] = t[V + 'rasga_monte']
+        t.update({'entity.povosdomundo.' + fera: t[V + fera] for fera in PT})
         p = os.path.join(ASSETS, 'lang', lang + '.json')
         d = json.load(open(p, encoding='utf-8'))
         d.update(t)

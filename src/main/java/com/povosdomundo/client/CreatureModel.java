@@ -81,11 +81,11 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
         float golpe = pico(f, 0.22F, 0.42F, 1.0F);      // acerta e volta
         float cabeca = 0.0F, boca = 0.0F, patas = 0.0F, rabo = 0.0F;
         switch (id) {
-            case "javali", "javali_guerra", "auroque" -> {
+            case "javali", "javali_guerra", "auroque", "quebra_cerca" -> {
                 cabeca = bote * 0.45F - golpe * 0.75F + corrida * 0.50F;
                 inclinar(bote * 0.10F - golpe * 0.16F + corrida * 0.10F, 0.0F, 0.0F);
             }
-            case "aranha_cristal" -> {
+            case "aranha_cristal", "viuva" -> {
                 inclinar(-bote * 0.60F + golpe * 0.12F, 0.0F, 0.0F);
                 patas = bote * 0.90F - golpe * 0.35F;
                 boca = bote * 0.60F;

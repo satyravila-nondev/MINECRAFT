@@ -2,7 +2,6 @@ package com.povosdomundo.contrato;
 
 import com.povosdomundo.cartas.TipoCarta;
 import com.povosdomundo.entity.ModEntities;
-import com.povosdomundo.entity.WarriorType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -23,11 +22,11 @@ import java.util.function.Supplier;
 /** Uma fera com nome proprio: quem ela e, o que a faz aparecer e o que a machuca de verdade. */
 public enum Contrato {
     RASGA_MONTE("rasga_monte", ModEntities.RASGA_MONTE::get, 1.9D, TipoCarta.TROLL, Gatilho.REBANHO, 12, true, (m, s) -> s.is(DamageTypeTags.IS_FIRE) || m.isOnFire()),
-    VIUVA("viuva", ModEntities.ARANHA_CRISTAL::get, 2.2D, TipoCarta.ARANHA_CRISTAL, Gatilho.CAVERNA, 15, false, (m, s) -> naMao(s).getItem() instanceof PickaxeItem),
-    MORDIDA("mordida", ModEntities.CROCODILO::get, 2.0D, TipoCarta.CROCODILO, Gatilho.PESCA, 4, false, (m, s) -> !m.isInWater()),
-    QUEBRA_CERCA("quebra_cerca", ModEntities.JAVALI::get, 2.4D, TipoCarta.JAVALI, Gatilho.COLHEITA, 24, true, (m, s) -> s.is(DamageTypeTags.IS_PROJECTILE)),
-    RAIZ_NEGRA("raiz_negra", ModEntities.ENT::get, 1.8D, TipoCarta.ENT, Gatilho.LENHA, 16, true, (m, s) -> naMao(s).getItem() instanceof AxeItem),
-    CONDE("conde", () -> ModEntities.WARRIORS.get(WarriorType.MORTO_CAVALEIRO).get(), 1.5D, TipoCarta.MORTO_CAVALEIRO, Gatilho.SINO, 1, false,
+    VIUVA("viuva", ModEntities.VIUVA::get, 2.2D, TipoCarta.ARANHA_CRISTAL, Gatilho.CAVERNA, 15, false, (m, s) -> naMao(s).getItem() instanceof PickaxeItem),
+    MORDIDA("mordida", ModEntities.MORDIDA::get, 2.0D, TipoCarta.CROCODILO, Gatilho.PESCA, 4, false, (m, s) -> !m.isInWater()),
+    QUEBRA_CERCA("quebra_cerca", ModEntities.QUEBRA_CERCA::get, 2.4D, TipoCarta.JAVALI, Gatilho.COLHEITA, 24, true, (m, s) -> s.is(DamageTypeTags.IS_PROJECTILE)),
+    RAIZ_NEGRA("raiz_negra", ModEntities.RAIZ_NEGRA::get, 1.8D, TipoCarta.ENT, Gatilho.LENHA, 16, true, (m, s) -> naMao(s).getItem() instanceof AxeItem),
+    CONDE("conde", ModEntities.CONDE::get, 1.5D, TipoCarta.MORTO_CAVALEIRO, Gatilho.SINO, 1, false,
             (m, s) -> naMao(s).getItem() instanceof TieredItem t && t.getTier() == Tiers.GOLD);
 
     /** O que o jogador precisa fazer, que o cartaz conta em forma de charada. */

@@ -118,7 +118,7 @@ public final class Feras {
 
     public static boolean temPele(Mob m) {
         if (m instanceof Animal) return !(m instanceof Chicken || m instanceof Parrot || m instanceof Turtle || m instanceof Frog || m instanceof Capivara || m instanceof com.povosdomundo.bicho.Bichinho b && !b.temPelo() || m.isBaby());
-        return m.getType() == ModEntities.JAVALI.get() || m.getType() == ModEntities.CROCODILO.get();
+        return m instanceof com.povosdomundo.entity.monster.Javali || m instanceof com.povosdomundo.entity.monster.Crocodilo;
     }
 
     /** 0 comum, 1 boa, 2 perfeita. Bicho maior aguenta mais golpes sem estragar; fogo estraga sempre. */

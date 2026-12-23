@@ -41,6 +41,7 @@ public class RaceModel<T extends Mob> extends HumanoidModel<T> {
     public RaceModel(String id, ModelPart root, String[][] variants, String[][] animated) {
         super(root);
         this.andar = Andar.de(id);
+        this.conde = "conde".equals(id);
         this.parts = new ModelPart[]{head, hat, body, rightArm, leftArm, rightLeg, leftLeg};
         this.pivots = new float[parts.length][];
         for (int i = 0; i < parts.length; i++) {
@@ -54,6 +55,15 @@ public class RaceModel<T extends Mob> extends HumanoidModel<T> {
             ModelPart p = root.getChild(a[0]).getChild(a[1]);
             anims.add(new Anim(p, a[2], Float.parseFloat(a[3]), p.xRot, p.yRot, p.zRot));
         }
+    }
+
+    /** O Conde tem o braco mais comprido, e a espada acompanha o tamanho dele. */
+    @Override
+    public void translateToHand(net.minecraft.world.entity.HumanoidArm lado, com.mojang.blaze3d.vertex.PoseStack pose) {
+        super.translateToHand(lado, pose);
+        if (!conde) return;
+        pose.translate(0.0F, 0.2F, 0.0F);
+        pose.scale(1.5F, 1.5F, 1.5F);
     }
 
     public void setVariant(int variant) {
@@ -126,6 +136,8 @@ public class RaceModel<T extends Mob> extends HumanoidModel<T> {
         rightLeg.setRotation(-1.0F, 0.50F, 0.42F);
         leftLeg.setRotation(-1.0F, -0.50F, -0.42F);
     }
+
+    private final boolean conde;
 
     /** Quanto da pose de combate vale agora (0 a 1). Preenchido por {@link #combate}. */
     private float peso;
@@ -238,6 +250,8 @@ public class RaceModel<T extends Mob> extends HumanoidModel<T> {
         EXILADO(0.60F, 0.10F, 0.04F, 0.10F, 0.05F, 0.1F, 0.045F),
         TROLL(0.75F, 0.18F, 0.16F, 0.16F, 0.12F, 0.4F, 0.05F),
         RASGA_MONTE(0.70F, 0.10F, 0.24F, 0.14F, 0.16F, 0.3F, 0.045F),
+        RAIZ_NEGRA(0.40F, 0.12F, 0.06F, 0.05F, 0.10F, 0.0F, 0.03F),
+        CONDE(0.40F, 0.09F, 0.08F, 0.06F, 0.06F, 0.0F, 0.03F),
         MIRANA(0.20F, 0.05F, 0.10F, 0.03F, 0.02F, 0.6F, 0.06F),
         LONE_DRUID(0.55F, 0.14F, 0.10F, 0.10F, 0.10F, 0.1F, 0.04F),
         LICH(0.10F, 0.16F, 0.12F, 0.02F, 0.02F, 0.0F, 0.04F),

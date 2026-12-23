@@ -465,18 +465,26 @@ final class CenaVisual {
         if (c != null) c.setNoAi(true);
     }
 
-    /** Uma fera de contrato de cada vez, de dia, para ver o corpo inteiro. */
+    /** Uma fera de contrato de cada vez, para ver o corpo inteiro. */
     static void feraDeDia(ServerPlayer p, com.povosdomundo.contrato.Contrato qual) {
-        int y = palco(p, 6000L);
+        fera(p, qual, 6000L, 155.0F);
+    }
+
+    static void fera(ServerPlayer p, com.povosdomundo.contrato.Contrato qual, long hora, float giro) {
+        int y = palco(p, hora);
         ServerLevel m = p.serverLevel();
-        double longe = qual == com.povosdomundo.contrato.Contrato.RAIZ_NEGRA || qual == com.povosdomundo.contrato.Contrato.RASGA_MONTE ? 7.5D : 5.5D;
+        double longe = switch (qual) {
+            case RAIZ_NEGRA, RASGA_MONTE -> 7.5D;
+            case CONDE -> 4.4D;
+            default -> 4.9D;
+        };
         p.teleportTo(m, XL + 0.5D, y + 1.0D, Z - longe, 0.0F, 3.0F);
         var c = com.povosdomundo.contrato.Contratos.surgir(p, qual, new BlockPos(XL, y, Z + 1));
         if (c == null) return;
         c.setNoAi(true);
-        c.setYRot(155.0F);
-        c.setYBodyRot(155.0F);
-        c.setYHeadRot(165.0F);
+        c.setYRot(giro);
+        c.setYBodyRot(giro);
+        c.setYHeadRot(giro + 10.0F);
     }
 
     static void cartazes(ServerPlayer p) {

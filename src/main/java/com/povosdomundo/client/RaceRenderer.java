@@ -106,6 +106,11 @@ public class RaceRenderer<T extends Mob> extends MobRenderer<T, RaceModel<T>> {
         event.registerEntityRenderer(ModEntities.TROLL.get(), ctx -> new RaceRenderer<>(ctx, "troll", 2, 1.55F));
         // bosses
         event.registerEntityRenderer(ModEntities.RASGA_MONTE.get(), ctx -> new RaceRenderer<>(ctx, "rasga_monte", 1, 1.0F));
+        event.registerEntityRenderer(ModEntities.QUEBRA_CERCA.get(), ctx -> new CreatureRenderer<>(ctx, "quebra_cerca", 1, 0.5F, 0.7F));
+        event.registerEntityRenderer(ModEntities.MORDIDA.get(), ctx -> new CreatureRenderer<>(ctx, "mordida", 1, 0.55F, 0.8F));
+        event.registerEntityRenderer(ModEntities.VIUVA.get(), ctx -> new CreatureRenderer<>(ctx, "viuva", 1, 0.62F, 0.8F));
+        event.registerEntityRenderer(ModEntities.RAIZ_NEGRA.get(), ctx -> new RaceRenderer<>(ctx, "raiz_negra", 1, 0.72F));
+        event.registerEntityRenderer(ModEntities.CONDE.get(), ctx -> new RaceRenderer<>(ctx, "conde", 1, 0.72F));
         event.registerEntityRenderer(ModEntities.PUDGE.get(), ctx -> new RaceRenderer<>(ctx, "pudge", 1, 1.75F));
         event.registerEntityRenderer(ModEntities.GUARDIAO_CAVERNA.get(), ctx -> new RaceRenderer<>(ctx, "guardiao_caverna", 1, 1.25F));
         event.registerEntityRenderer(ModEntities.AXE.get(), ctx -> new RaceRenderer<>(ctx, "axe", 1, 1.6F));

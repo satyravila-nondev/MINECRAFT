@@ -3817,6 +3817,8 @@ public class PovosGameTests {
         for (var c : com.povosdomundo.contrato.Contrato.values()) {
             var outra = com.povosdomundo.contrato.Contratos.surgir(p, c, b.offset(-6, 0, -6));
             igual(h, outra != null, true, "surgiu " + c.id);
+            igual(h, EntityType.getKey(outra.getType()).getPath(), c.id, "corpo proprio de " + c.id);
+            igual(h, level.getServer().getLootData().getLootTable(outra.getType().getDefaultLootTable()) != net.minecraft.world.level.storage.loot.LootTable.EMPTY, true, "despojos de " + c.id);
             var item = switch (c) {
                 case VIUVA -> net.minecraft.world.item.Items.IRON_PICKAXE;
                 case RAIZ_NEGRA -> net.minecraft.world.item.Items.STONE_AXE;

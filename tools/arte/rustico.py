@@ -241,7 +241,7 @@ def pintar_bicho(img, rect, mat, face, seed, papel='', padrao=None, chao=0.0, br
             if brilho and f > 0.72:
                 bloco[y, x, :3] = cor(brilho, 0.25 + 0.5 * f * medio[y, x])
                 luz[y0 + y, x0 + x] = (*(bloco[y, x, :3] * 0.8), 255)
-    if brilho and tipo in ('scales', 'pele', 'membrana', 'pelo') and w * h >= 60:      # pintas acesas, em cachos
+    if brilho and papel != 'lenho' and tipo in ('scales', 'pele', 'membrana', 'pelo') and w * h >= 60:      # pintas acesas, em cachos
         for _ in range(w * h // 170):
             cx, cy = rnd.randrange(w), rnd.randrange(h)
             for _ in range(rnd.randint(1, 4)):

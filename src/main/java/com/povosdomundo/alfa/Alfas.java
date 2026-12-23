@@ -107,7 +107,7 @@ public final class Alfas {
 
     private static void aoDarAtributos(EntityAttributeModificationEvent event) {
         especies().values().forEach(t -> event.add(t, TAMANHO.get()));
-        event.add(ModEntities.RASGA_MONTE.get(), TAMANHO.get());
+        for (var c : com.povosdomundo.contrato.Contrato.values()) event.add(c.tipo(), TAMANHO.get());
         ModEntities.WARRIORS.values().forEach(t -> event.add(t.get(), TAMANHO.get()));
     }
 

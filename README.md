@@ -1,6 +1,10 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.42.0:
+- As outras cinco feras de contrato ganharam corpo próprio, e o desenho de cada uma dá uma pista da fraqueza. A luta não mudou.
+- Quebra-Cerca arrasta um pedaço de cerca e tem flechas velhas no lombo. Velho Mordida carrega nas costas o barco que afundou, a âncora e as linhas de pesca. A Viúva de Vidro é transparente e já está trincada. A Raiz Negra é uma árvore queimada por dentro, com machados cravados. O Conde sem Reino leva o trono nas costas, o sino no peito e o ouro da coroa derretido no crânio.
+
 Novidades da v0.41.0:
 - Sete bichos pequenos que só combinam com o lugar onde vivem, sem ligação com povos, reputação ou contratos: Caranguejo (praia e mangue), Tatu-bola (savana), Marreco (rio e pântano), Esquilo (floresta), Pinguim (praia gelada e gelo), Escorpião (deserto e ermos, à noite) e Ratazana (cavernas).
 - Cada um tem um jeito: o caranguejo belisca de volta, o tatu vira bola e só leva um quarto do dano, o esquilo foge e sobe em árvore, o escorpião envenena por 3 segundos e a ratazana foge de gato.
