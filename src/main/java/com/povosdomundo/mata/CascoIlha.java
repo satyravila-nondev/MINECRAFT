@@ -285,10 +285,19 @@ public class CascoIlha extends Mob {
         if (leva.lengthSqr() > 1.0E-9D && leva.lengthSqr() < 4.0D && !this.level().getBlockCollisions(p, p.getBoundingBox().move(leva)).iterator().hasNext()) {
             p.setPos(p.getX() + leva.x, p.getY() + leva.y, p.getZ() + leva.z);
         }
-        if (noCipo(p) < 0) return;
+        int degrau = noCipo(p);
+        if (degrau < 0) return;
         Vec3 v = p.getDeltaMovement();
         double y = p.zza > 0.0F ? SUBIDA : p.isShiftKeyDown() ? 0.0D : p.onGround() ? v.y : Math.max(v.y, -0.13D);
-        p.setDeltaMovement(Mth.clamp(v.x, -0.15D, 0.15D), y, Mth.clamp(v.z, -0.15D, 0.15D));
+        v = new Vec3(Mth.clamp(v.x, -0.15D, 0.15D), y, Mth.clamp(v.z, -0.15D, 0.15D));
+        Vec3 no = noCorpo(p.position());
+        if (no.y < DEGRAUS[degrau][2]) {      // ate passar da beirada ele fica do lado de fora do casco, senao iria parar debaixo da barriga
+            boolean lado = Math.abs(no.z) < CIPO_LARGO && Math.abs(Math.abs(no.x) - DEGRAUS[degrau][0]) < 1.1D;
+            Vec3 fora = noMundo(lado ? new Vec3(Math.signum(no.x), 0.0D, 0.0D) : new Vec3(0.0D, 0.0D, -1.0D)).subtract(this.position());
+            double falta = DEGRAUS[degrau][0] + 0.45D - (lado ? Math.abs(no.x) : -no.z), indo = v.dot(fora);
+            if (falta > -0.1D && indo < falta * 0.5D) v = v.add(fora.scale(Math.min(falta * 0.5D, 0.3D) - indo));
+        }
+        p.setDeltaMovement(v);
         p.resetFallDistance();
     }
 

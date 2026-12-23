@@ -323,10 +323,36 @@ final class CenaVisual {
         p.teleportTo(p.serverLevel(), ilha.getX(), ilha.getY(), ilha.getZ() - 8.2D, 0.0F, 0.0F);
     }
 
+    static void ilhaAlto(ServerPlayer p) {
+        net.minecraft.world.phys.Vec3 v = ilha.noMundo(new net.minecraft.world.phys.Vec3(1.6D, com.povosdomundo.mata.CascoIlha.TOPO + 0.1D, -2.6D));
+        p.teleportTo(p.serverLevel(), v.x, v.y, v.z, 20.0F, 8.0F);
+    }
+
+    /** O mesmo lobo duas vezes: normal e depois do fruto. */
+    static void montariaGrande(ServerPlayer p) {
+        ServerLevel m = p.serverLevel();
+        p.setGameMode(GameType.SPECTATOR);
+        ilha.discard();
+        int y = m.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, XI, Z);
+        for (int i = 0; i < 2; i++) {
+            var lobo = ModEntities.LOBO_GIGANTE.get().create(m);
+            lobo.moveTo(XI - 1.0D + i * 3.4D, y, Z + 0.5D, 180.0F, 0.0F);
+            lobo.setYBodyRot(180.0F);
+            lobo.setYHeadRot(180.0F);
+            lobo.setNoAi(true);
+            lobo.setTamed(true);
+            lobo.setOwnerUUID(p.getUUID());
+            m.addFreshEntity(lobo);
+            if (i == 1) com.povosdomundo.mata.FrutoItem.dar(m, p, lobo);
+        }
+        p.teleportTo(m, XI + 1.0D, y + 1.0D, Z - 5.5D, 0.0F, 8.0F);
+    }
+
     static void medir(String quando) {
         var p = net.minecraft.client.Minecraft.getInstance().player;
         for (var e : net.minecraft.client.Minecraft.getInstance().level.entitiesForRendering()) {
             if (e instanceof com.povosdomundo.mata.CascoIlha c) com.mojang.logging.LogUtils.getLogger().info("Casco-Ilha, {}: jogador {} acima do chao dela e {} do meio, ela em z {}", quando, p.getY() - c.getY(), p.position().subtract(c.position()).horizontalDistance(), c.getZ());
+            if (e instanceof com.povosdomundo.mata.CascoIlha c && p.getY() - c.getY() > 10.0D) net.minecraft.client.Minecraft.getInstance().options.keyUp.setDown(false);
         }
     }
 

@@ -483,19 +483,29 @@ public final class CapturasCliente {
                 Minecraft.getInstance().options.keyUp.setDown(true);
             }),
             new Tela("ilha_sobe", () -> CenaVisual.medir("subindo")),
-            new Tela("ilha_sobe_2", () -> { }),
+            new Tela("ilha_sobe_2", () -> CenaVisual.medir("subindo 2")),
             new Tela("ilha_sobe_3", () -> CenaVisual.medir("subindo mais")),
-            new Tela("ilha_sobe_4", () -> { }),
+            new Tela("ilha_sobe_4", () -> CenaVisual.medir("subindo 4")),
             new Tela("ilha_alto", () -> {
                 Minecraft.getInstance().options.keyUp.setDown(false);
                 CenaVisual.medir("no alto");
             }),
-            new Tela("ilha_alto_1", () -> Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON)),
+            new Tela("ilha_alto_1", () -> {
+                Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+                servidor(CenaVisual::ilhaAlto);
+            }),
             new Tela("ilha_alto_2", () -> CenaVisual.medir("no alto, um pouco depois")),
             new Tela("ilha_mapa", () -> {
                 Minecraft.getInstance().options.hideGui = false;
-                Minecraft.getInstance().player.setXRot(20.0F);
+                var p = Minecraft.getInstance().player;
+                p.setXRot(65.0F);
+                for (int i = 0; i < 9; i++) if (p.getInventory().getItem(i).is(net.minecraft.world.item.Items.FILLED_MAP)) p.getInventory().selected = i;
             }),
+            new Tela("ilha_grande_0", () -> {
+                Minecraft.getInstance().options.hideGui = true;
+                servidor(CenaVisual::montariaGrande);
+            }),
+            new Tela("ilha_grande", () -> { }),
             new Tela("ilha_livro", () -> GuiaScreen.abrir(16, 0)),
             new Tela("ilha_livro_2", () -> GuiaScreen.abrir(16, 1)),
             new Tela("ilha_livro_3", () -> GuiaScreen.abrir(16, 2)),
