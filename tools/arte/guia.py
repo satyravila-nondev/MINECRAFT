@@ -261,6 +261,17 @@ PAGINAS = {
                 'Ferido, ele corre atrás de comida para se curar. Lute longe do rebanho.\n\n'
                 '§lBucho sem Fundo§r\nsó o adulto deixa. Engole a comida da mochila e alimenta você sozinho.\n\n'
                 '§lMaça de Dentes§r\ncinco dentes, bloco de ferro e uma Presa de Guerra. Fica mais forte a cada 30 mortes, até +4 de dano.'),
+    'contratos': ('Contratos de fera',
+                  'Cada quadro tem um cartaz especial, trocado a cada 4 dias do jogo. Ele procura uma fera com nome e traz uma charada: é o que você precisa fazer para ela aparecer. Use o cartaz para saber como vai a caçada.\n\n'
+                  'Algumas surgem ali mesmo. Outras deixam um rastro: siga as pegadas por três pistas até a toca.\n\n'
+                  'O couro delas segura quase metade do dano. Use a fraqueza:\n\n'
+                  '§lRasga-Monte§r\nfogo. Em chamas, qualquer golpe entra.\n\n'
+                  '§lViúva de Vidro§r\nvidro se quebra com picareta.\n\n'
+                  '§lVelho Mordida§r\nsó é duro dentro da água. Traga-o para a margem.\n\n'
+                  '§lQuebra-Cerca§r\nflechas e outros tiros.\n\n'
+                  '§lRaiz Negra§r\nmachado.\n\n'
+                  '§lConde sem Reino§r\narmas de ouro, que ele não pode mais ter.\n\n'
+                  'Paga 24 esmeraldas e 30 de reputação, e ela sempre deixa a carta rara da espécie. Amigos por perto com o mesmo cartaz também recebem.'),
     'materiais': ('Materiais',
                   'Os guerreiros de cada povo deixam o material dele, e os moradores vendem.\n\n'
                   'Goblins: Sucata Torta\nKobolds: Escama de Mina\nLizardfolk: Couro Escamado\nAnões: Lingote Rúnico\n'
@@ -863,6 +874,10 @@ def missoes():
     quest('Que bichinho fofo', -8, 8.5, ['Tem um filhote roendo a sua cerca. Está com fome, coitado.', '',
           'Vença o Devorador adulto e traga o bucho dele. Ou resolva o problema enquanto ele cabe no colo, e não ganhe nada.'], [matar('devorador', 1), item_tarefa(MOD + 'bucho_devorador')],
           [item('minecraft:diamond', 6), item('minecraft:emerald', 24), xp(1200)], [caca], MOD + 'bucho_devorador', 'diamond', 1.5)
+    quests[-1]['optional'] = True
+    quest('Procura-se com nome', -10, 7, ['O cartaz maior do quadro não pede couro nem pão. Pede uma cabeça, e em versos.', '',
+          'Pegue um contrato de fera, decifre a charada, vença a fera e volte para receber.'], [{'id': novo(), 'type': 'advancement', 'advancement': MOD + 'contrato', 'criterion': ''}],
+          [item('minecraft:diamond', 3), item('minecraft:emerald', 12), xp(800)], [caca], MOD + 'cartaz_contrato', 'diamond', 1.5)
     quests[-1]['optional'] = True
     capitulo = {'id': capitulo_id, 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Povos do Mundo', 'icon': MOD + 'emblema_elfo',
                 'subtitle': ['O Pacto Quebrado'], 'default_quest_shape': '', 'default_hide_dependency_lines': False, 'quests': quests, 'quest_links': []}

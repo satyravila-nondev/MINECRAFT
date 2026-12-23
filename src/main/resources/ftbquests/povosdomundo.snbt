@@ -2639,6 +2639,51 @@
 			]
 			optional: true
 		}
+		{
+			id: "50564D000000014C"
+			title: "Procura-se com nome"
+			x: -10.0d
+			y: 7.0d
+			icon: "povosdomundo:cartaz_contrato"
+			shape: "diamond"
+			size: 1.5d
+			description: [
+				"O cartaz maior do quadro não pede couro nem pão. Pede uma cabeça, e em versos."
+				""
+				"Pegue um contrato de fera, decifre a charada, vença a fera e volte para receber."
+			]
+			dependencies: [
+				"50564D0000000137"
+			]
+			tasks: [
+				{
+					id: "50564D0000000148"
+					type: "advancement"
+					advancement: "povosdomundo:contrato"
+					criterion: ""
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000149"
+					type: "item"
+					item: "minecraft:diamond"
+					count: 3
+				}
+				{
+					id: "50564D000000014A"
+					type: "item"
+					item: "minecraft:emerald"
+					count: 12
+				}
+				{
+					id: "50564D000000014B"
+					type: "xp"
+					xp: 800
+				}
+			]
+			optional: true
+		}
 	]
 	quest_links: []
 }

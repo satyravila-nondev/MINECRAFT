@@ -69,6 +69,10 @@ public class QuadroScreen extends PainelScreen {
         ReputacaoCliente.barra(g, pontos, x + 82, y + 27, 138, 7, 1.0F);
         letra(g, Component.literal(ReputacaoCliente.conta(pontos)), x + 226, y + 26, 34, FRACO, 0.9F, true);
         for (int i = 0; i < VISIVEIS && primeira + i < linhas.size(); i++) linha(g, linhas.get(primeira + i), y + TOPO + i * LINHA, mx, my);
+        for (int i = 0; i < VISIVEIS && primeira + i < linhas.size(); i++) {      // a charada do cartaz especial
+            var c = linhas.get(primeira + i).missao.contrato();
+            if (c != null && mx >= x + 16 && mx < x + 190 && my >= y + TOPO + i * LINHA && my < y + TOPO + i * LINHA + FOLHA_A) g.renderTooltip(font, font.split(c.charada(), 170), mx, my);
+        }
         if (linhas.size() > VISIVEIS) letra(g, Component.literal((primeira + 1) + "-" + Math.min(linhas.size(), primeira + VISIVEIS) + "/" + linhas.size()), x + L - 44, y + A - 13, 30, FRACO, 0.75F, true);
     }
 
@@ -83,9 +87,11 @@ public class QuadroScreen extends PainelScreen {
         g.pose().popPose();
         letra(g, m.titulo(), px + 44, ly + 7, 178, TINTA, 1.0F, false);
         int feito = Minecraft.getInstance().player == null ? 0 : m.andamento(Minecraft.getInstance().player);
-        if (l.aceita) {
+        if (m.contrato() != null && !l.entregue && feito == 0) {
+            letra(g, com.povosdomundo.contrato.Contratos.texto(l.aceita ? "quadro.aceito" : "quadro.leia"), px + 44, ly + 18, 134, Nivel.INIMIGO.tinta, 0.8F, false);
+        } else if (l.aceita) {
             letra(g, Reputacao.texto("quadro." + (m.caca() ? "cacados" : "na_mochila"), feito, m.quantos()), px + 44, ly + 18, 110, feito >= m.quantos() ? Nivel.AMIGO.tinta : 0xFF6B5638, 0.8F, false);
-        } else if (m.dia() != dia) {
+        } else if (m.contrato() == null && m.dia() != dia) {
             letra(g, Reputacao.texto("quadro.antiga"), px + 44, ly + 18, 110, 0xFF6B5638, 0.8F, false);
         }
         letra(g, Component.literal("+" + m.pontos()).append(" ").append(Reputacao.texto("quadro.reputacao")), px + 44, ly + 30, 70, Nivel.AMIGO.tinta, 0.85F, false);

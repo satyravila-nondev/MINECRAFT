@@ -2,6 +2,10 @@ package com.povosdomundo.reputacao;
 
 import com.povosdomundo.ModItems;
 import com.povosdomundo.PovosDoMundo;
+import com.povosdomundo.contrato.CartazItem;
+import com.povosdomundo.contrato.Contrato;
+import com.povosdomundo.contrato.ContratoConfig;
+import com.povosdomundo.contrato.Contratos;
 import com.povosdomundo.entity.Race;
 import com.povosdomundo.entity.RaceWarrior;
 import com.povosdomundo.guerra.Aliancas;
@@ -22,6 +26,7 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -32,8 +37,8 @@ import java.util.Locale;
  */
 public record Missao(Race povo, long dia, int vaga, boolean caca, String alvo, int quantos, int pontos, int esmeraldas, int feito) {
 
-    public static final int POR_DIA = 3, MAXIMO_ACEITAS = 6;
-    private static final String ACEITAS = "PovosMissoes", LISTA = "Lista", FEITAS = "PovosMissoesFeitas", POVO = "povo:";
+    public static final int POR_DIA = 3, MAXIMO_ACEITAS = 6, VAGA_CONTRATO = 3;
+    private static final String ACEITAS = "PovosMissoes", LISTA = "Lista", FEITAS = "PovosMissoesFeitas", POVO = "povo:", CONTRATO = "contrato:";
 
     private record Pedido(String alvo, int quantos) {
         static Pedido de(ItemLike item, int quantos) {
@@ -50,6 +55,19 @@ public record Missao(Race povo, long dia, int vaga, boolean caca, String alvo, i
         return List.of(new Missao(povo, dia, 0, false, comum.alvo, comum.quantos, ReputacaoConfig.MISSAO_ENTREGA.get(), 4, 0),
                 new Missao(povo, dia, 1, true, caca.alvo, caca.quantos, ReputacaoConfig.MISSAO_CACA.get(), 6, 0),
                 new Missao(povo, dia, 2, false, raro.alvo, raro.quantos, ReputacaoConfig.MISSAO_RARA.get(), 9, 0));
+    }
+
+    /** O cartaz especial: uma fera com nome, trocada a cada poucos dias. O dia guardado e o do comeco do periodo. */
+    public static Missao contratoDe(Race povo, long dia, long semente) {
+        long periodo = dia / ContratoConfig.DIAS.get();
+        Contrato c = Contrato.sortear(povo.ordinal(), periodo, semente);
+        return new Missao(povo, periodo * ContratoConfig.DIAS.get(), VAGA_CONTRATO, true, CONTRATO + c.id, 1, ContratoConfig.REPUTACAO.get(), ContratoConfig.ESMERALDAS.get(), 0);
+    }
+
+    /** A fera deste cartaz, ou nulo se for uma missao comum. */
+    @Nullable
+    public Contrato contrato() {
+        return alvo.startsWith(CONTRATO) ? Contrato.de(alvo.substring(CONTRATO.length())) : null;
     }
 
     private static Pedido um(RandomSource sorte, List<Pedido> lista) {
@@ -100,12 +118,14 @@ public record Missao(Race povo, long dia, int vaga, boolean caca, String alvo, i
 
     public Component nomeDoAlvo() {
         if (!caca) return new ItemStack(item()).getHoverName();
+        if (contrato() != null) return contrato().nome();
         if (alvo.startsWith(POVO)) return Component.translatable("missao.povosdomundo.guerreiros", Ataque.povo(povoCacado()));
         var tipo = ForgeRegistries.ENTITY_TYPES.getValue(new ResourceLocation(alvo));
         return tipo == null ? Component.literal(alvo) : tipo.getDescription();
     }
 
     public Component titulo() {
+        if (contrato() != null) return Contratos.texto("titulo", contrato().nome());
         return Component.translatable("missao.povosdomundo." + (caca ? "caca" : "entrega"), quantos, nomeDoAlvo());
     }
 
@@ -115,6 +135,7 @@ public record Missao(Race povo, long dia, int vaga, boolean caca, String alvo, i
 
     public ItemStack icone() {
         if (!caca) return new ItemStack(item());
+        if (contrato() != null) return CartazItem.de(contrato());
         if (alvo.startsWith(POVO)) return new ItemStack(ModItems.MATERIAIS.get(povoCacado()).get());
         var tipo = ForgeRegistries.ENTITY_TYPES.getValue(new ResourceLocation(alvo));
         SpawnEggItem ovo = tipo == null ? null : ForgeSpawnEggItem.fromEntityType(tipo);
@@ -159,6 +180,7 @@ public record Missao(Race povo, long dia, int vaga, boolean caca, String alvo, i
 
     private boolean conta(LivingEntity morto) {
         if (!caca) return false;
+        if (contrato() != null) return morto.getPersistentData().getString(Contratos.FERA).equals(contrato().id);
         if (alvo.startsWith(POVO)) return morto instanceof RaceWarrior w && w.povo() == povoCacado() && w.dono() == null;
         return alvo.equals(String.valueOf(ForgeRegistries.ENTITY_TYPES.getKey(morto.getType())));
     }
@@ -232,6 +254,7 @@ public record Missao(Race povo, long dia, int vaga, boolean caca, String alvo, i
     /** O alvo existe mesmo? */
     public boolean valida() {
         if (!caca) return item() != null && item() != Items.AIR;
+        if (alvo.startsWith(CONTRATO)) return contrato() != null;
         return alvo.startsWith(POVO) ? povoCacado() != povo : ForgeRegistries.ENTITY_TYPES.containsKey(new ResourceLocation(alvo));
     }
 }

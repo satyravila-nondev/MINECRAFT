@@ -457,6 +457,19 @@ final class CenaVisual {
         d.comecarASugar();
     }
 
+    static void feraDeContrato(ServerPlayer p) {
+        int y = palco(p, 13500L);
+        ServerLevel m = p.serverLevel();
+        p.teleportTo(m, XL + 0.5D, y + 1.6D, Z - 7.0D, 0.0F, 6.0F);
+        var c = com.povosdomundo.contrato.Contratos.surgir(p, com.povosdomundo.contrato.Contrato.RASGA_MONTE, new BlockPos(XL, y, Z + 1));
+        if (c != null) c.setNoAi(true);
+    }
+
+    static void cartazes(ServerPlayer p) {
+        p.getInventory().clearContent();
+        for (var c : com.povosdomundo.contrato.Contrato.values()) p.getInventory().add(com.povosdomundo.contrato.CartazItem.de(c));
+    }
+
     static void boitataDePerto(ServerPlayer p) {
         ServerLevel m = p.serverLevel();
         var c = m.getEntitiesOfClass(com.povosdomundo.mata.Boitata.class, new AABB(XL - 80, -64, Z - 80, XL + 80, 300, Z + 80)).get(0);

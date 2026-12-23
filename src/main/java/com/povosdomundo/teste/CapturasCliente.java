@@ -561,6 +561,21 @@ public final class CapturasCliente {
             new Tela("devora_suga_2", () -> { }),
             new Tela("devora_livro_1", () -> GuiaScreen.abrir(17, 5)),
             new Tela("devora_livro_2", () -> GuiaScreen.abrir(17, 6)),
+            new Tela("contrato_fera_0", () -> {
+                Minecraft.getInstance().setScreen(null);
+                Minecraft.getInstance().options.hideGui = false;
+                servidor(CenaVisual::feraDeContrato);
+            }),
+            new Tela("contrato_fera", () -> { }),
+            new Tela("contrato_fera_2", () -> { }),
+            new Tela("contrato_quadro", () -> servidor(CenaVisual::abrirQuadro)),
+            new Tela("contrato_quadro_2", () -> { }),
+            new Tela("contrato_livro", () -> GuiaScreen.abrir(17, 7)),
+            new Tela("contrato_mochila_0", () -> {
+                Minecraft.getInstance().setScreen(null);
+                servidor(CenaVisual::cartazes);
+            }),
+            new Tela("contrato_mochila", () -> { }),
             new Tela("montaria_familia_0", () -> {
                 Minecraft.getInstance().setScreen(null);
                 servidor(CenaMontaria::familia);

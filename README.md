@@ -1,6 +1,12 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.38.0:
+- Contratos de fera: cada quadro ganhou um cartaz especial, trocado a cada 4 dias do jogo, com uma fera de nome próprio e uma charada em versos. Resolver a charada faz a fera aparecer, ali mesmo ou no fim de um rastro com três pistas.
+- Seis feras: Rasga-Monte, Viúva de Vidro, Velho Mordida, Quebra-Cerca, Raiz Negra e Conde sem Reino. O couro delas segura 40% do dano, menos o da fraqueza, que está no livro.
+- Paga 24 esmeraldas, 30 de reputação e a carta rara garantida. Quem estiver junto com o mesmo cartaz também recebe.
+- Valores na seção `contratos` da config. Para testar: `/povos contrato <fera>`.
+
 Novidades da v0.37.0:
 - Devorador: um filhote do tamanho de um cachorro aparece perto dos rebanhos, no máximo um por vez. A cada 4 bichos que come ele sobe um estágio, até o quinto. Cedo é fácil e não rende quase nada; adulto é um quase-chefe com a barriga cheia de tesouros.
 - Do terceiro estágio em diante ele suga tudo o que está na frente. Jogue baiacu, olho de aranha, batata venenosa, magma ou dinamite para ele engasgar e apanhar em dobro.

@@ -1,0 +1,7 @@
+{
+  "criteria": {
+    "cumpriu": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

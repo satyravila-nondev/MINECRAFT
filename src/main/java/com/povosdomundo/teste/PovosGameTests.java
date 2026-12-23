@@ -1038,13 +1038,13 @@ public class PovosGameTests {
             }
             igual(h, capitulo != null, true, "capitulo carregado pelo FTB Quests");
             var lista = (java.util.List<?>) capitulo.getClass().getMethod("getQuests").invoke(capitulo);
-            igual(h, lista.size(), 64, "missoes carregadas");
+            igual(h, lista.size(), 65, "missoes carregadas");
             int comDependencia = 0;
             for (Object q : lista) {
                 igual(h, ((java.util.Collection<?>) q.getClass().getMethod("getTasks").invoke(q)).isEmpty(), false, "tarefas da missao");
                 if ((boolean) q.getClass().getMethod("hasDependencies").invoke(q)) comDependencia++;
             }
-            igual(h, comDependencia, 63, "missoes ligadas a uma anterior");
+            igual(h, comDependencia, 64, "missoes ligadas a uma anterior");
             com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
         }
         h.succeed();
@@ -3750,6 +3750,86 @@ public class PovosGameTests {
         maca.getOrCreateTag().putInt("Mortes", 9000);
         igual(h, com.povosdomundo.devorador.MacaDentesItem.bonus(maca), 4, "tem limite");
         p.getInventory().clearContent();
+        h.succeed();
+    }
+
+    /** Contrato: sai do quadro, conta a charada, deixa rastro, a fera surge com nome, so a fraqueza entra bem, e o quadro paga. */
+    @GameTest(template = VAZIO, batch = "contratos", timeoutTicks = 300)
+    public static void contratoDeFera(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        limpar(h);
+        BlockPos b = pista(h);
+        piso(level, b, 24);
+        var p = aventureiro(level);
+        p.getInventory().clearContent();
+        p.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+        long semente = level.getSeed();
+        var vistos = new java.util.HashSet<String>();
+        for (Race r : Race.values()) {
+            if (r.hostil()) continue;
+            var a = Missao.contratoDe(r, 8L, semente);
+            igual(h, a.valida() && a.contrato() != null && !a.icone().isEmpty(), true, "cartaz de " + r);
+            igual(h, a.equals(Missao.contratoDe(r, 11L, semente)) && a.dia() == 8L, true, "o mesmo por quatro dias");
+            for (long d = 0; d < 80; d += 4) vistos.add(Missao.contratoDe(r, d, semente).alvo());
+        }
+        igual(h, vistos.size(), com.povosdomundo.contrato.Contrato.values().length, "todas as feras aparecem");
+
+        // charada do rebanho: trocar de bicho zera a conta
+        var troll = com.povosdomundo.contrato.Contrato.RASGA_MONTE;
+        for (var velha : new java.util.ArrayList<>(Missao.aceitas(p))) if (velha.contrato() != null) QuadroBlock.entregar(p, velha);
+        var m = new Missao(Race.ELFO, 1000L, Missao.VAGA_CONTRATO, true, "contrato:" + troll.id, 1, 30, 24, 0);
+        igual(h, QuadroBlock.pegar(p, m), true, "pegou o cartaz");
+        igual(h, com.povosdomundo.contrato.CartazItem.contrato(p.getInventory().getItem(0)) == troll, true, "cartaz na mochila");
+        var g = com.povosdomundo.contrato.Contrato.Gatilho.REBANHO;
+        for (int i = 0; i < 5; i++) com.povosdomundo.contrato.Contratos.contar(p, g, "vaca", b);
+        com.povosdomundo.contrato.Contratos.contar(p, g, "porco", b);
+        igual(h, com.povosdomundo.contrato.Contratos.conta(p, troll), 1, "recomecou no porco");
+        for (int i = 0; i < 11; i++) com.povosdomundo.contrato.Contratos.contar(p, g, "porco", b);
+        igual(h, com.povosdomundo.contrato.Contratos.passo(p, troll), 1, "comecou o rastro");
+        com.povosdomundo.contrato.Contratos.situacao(p, troll);
+        com.povosdomundo.contrato.Contratos.seguir(p, troll);
+        com.povosdomundo.contrato.Contratos.esquecer(p, troll);
+
+        var fera = com.povosdomundo.contrato.Contratos.surgir(p, troll, b.offset(6, 0, 6));
+        igual(h, fera != null && com.povosdomundo.alfa.Alfas.tamanho(fera) > 1.8F, true, "surgiu grande");
+        fera.setNoAi(true);
+        igual(h, fera.getName().getString().equals(troll.nome().getString()), true, "com o nome dela: " + fera.getName().getString());
+        float[] tirou = new float[2];
+        for (int i = 0; i < 2; i++) {
+            fera.setHealth(fera.getMaxHealth());
+            fera.invulnerableTime = 0;
+            fera.hurt(i == 0 ? level.damageSources().playerAttack(p) : level.damageSources().onFire(), 20.0F);
+            tirou[i] = fera.getMaxHealth() - fera.getHealth();
+        }
+        igual(h, tirou[1] > tirou[0] * 2.0F, true, "fogo entra melhor: " + tirou[0] + " e " + tirou[1]);
+        fera.invulnerableTime = 0;
+        fera.hurt(level.damageSources().playerAttack(p), 1.0F);
+        fera.setHealth(1.0F);
+        fera.invulnerableTime = 0;
+        fera.hurt(level.damageSources().playerAttack(p), 100.0F);
+        igual(h, contar(level, new AABB(b).inflate(24.0D), com.povosdomundo.cartas.Cartas.item(com.povosdomundo.cartas.TipoCarta.TROLL, com.povosdomundo.cartas.NivelCarta.RARA)) >= 1, true, "carta rara garantida");
+        int antes = p.getInventory().countItem(net.minecraft.world.item.Items.EMERALD);
+        igual(h, QuadroBlock.entregar(p, m), true, "o quadro pagou");
+        igual(h, p.getInventory().countItem(net.minecraft.world.item.Items.EMERALD) - antes, 24, "esmeraldas");
+        igual(h, p.getInventory().countItem(com.povosdomundo.contrato.Contratos.CARTAZ.get()), 0, "o cartaz foi recolhido");
+
+        // as outras cinco tambem nascem, e cada fraqueza e so dela
+        for (var c : com.povosdomundo.contrato.Contrato.values()) {
+            var outra = com.povosdomundo.contrato.Contratos.surgir(p, c, b.offset(-6, 0, -6));
+            igual(h, outra != null, true, "surgiu " + c.id);
+            var item = switch (c) {
+                case VIUVA -> net.minecraft.world.item.Items.IRON_PICKAXE;
+                case RAIZ_NEGRA -> net.minecraft.world.item.Items.STONE_AXE;
+                case CONDE -> net.minecraft.world.item.Items.GOLDEN_SWORD;
+                default -> net.minecraft.world.item.Items.STICK;
+            };
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(item));
+            boolean pela = c != troll && c != com.povosdomundo.contrato.Contrato.QUEBRA_CERCA;
+            igual(h, c.fraco(outra, level.damageSources().playerAttack(p)), pela, "fraqueza de " + c.id);
+            outra.discard();
+        }
+        p.getInventory().clearContent();
+        for (var i : level.getEntitiesOfClass(ItemEntity.class, new AABB(b).inflate(24.0D))) i.discard();
         h.succeed();
     }
 }

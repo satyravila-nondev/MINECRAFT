@@ -1,6 +1,7 @@
 package com.povosdomundo.reputacao;
 
 import com.povosdomundo.PovosDoMundo;
+import com.povosdomundo.contrato.Contratos;
 import com.povosdomundo.entity.Race;
 import com.povosdomundo.guerra.Ataque;
 import net.minecraft.ChatFormatting;
@@ -85,7 +86,9 @@ public class QuadroBlock extends HorizontalDirectionalBlock {
     /** As missoes de hoje e as antigas deste povo que o jogador ainda carrega. */
     public static List<Missao> lista(ServerPlayer p, Race povo) {
         List<Missao> l = new ArrayList<>(), aceitas = Missao.aceitas(p);
-        for (Missao m : Missao.doDia(povo, Reputacao.dia(p), p.serverLevel().getSeed())) l.add(aceitas.stream().filter(m::mesma).findFirst().orElse(m));
+        List<Missao> hoje = new ArrayList<>(List.of(Missao.contratoDe(povo, Reputacao.dia(p), p.serverLevel().getSeed())));
+        hoje.addAll(Missao.doDia(povo, Reputacao.dia(p), p.serverLevel().getSeed()));
+        for (Missao m : hoje) l.add(aceitas.stream().filter(m::mesma).findFirst().orElse(m));
         for (Missao a : aceitas) if (a.povo() == povo && l.stream().noneMatch(a::mesma)) l.add(a);
         return l;
     }
@@ -133,6 +136,7 @@ public class QuadroBlock extends HorizontalDirectionalBlock {
         }
         aceitas.add(m);
         Missao.guardar(p, aceitas);
+        if (m.contrato() != null) Contratos.pegou(p, m.contrato());
         som(p, SoundEvents.BOOK_PAGE_TURN, 1.0F);
         return true;
     }
@@ -154,7 +158,8 @@ public class QuadroBlock extends HorizontalDirectionalBlock {
         Missao.guardar(p, aceitas);
         Missao.marcarFeita(p, minha);
         p.getInventory().placeItemBackInInventory(new ItemStack(Items.EMERALD, minha.esmeraldas()));
-        p.giveExperiencePoints(15 + 5 * minha.vaga());
+        p.giveExperiencePoints(minha.contrato() != null ? 150 : 15 + 5 * minha.vaga());
+        if (minha.contrato() != null) Contratos.entregou(p, minha.contrato());
         som(p, SoundEvents.VILLAGER_WORK_CARTOGRAPHER, 1.0F);
         Reputacao.mudar(p, minha.povo(), minha.pontos(), true);
         return true;

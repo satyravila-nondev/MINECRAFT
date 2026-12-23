@@ -41,6 +41,7 @@ import mata as MA
 import lendas as LE
 import feras as FR
 import devorador as DV
+import contratos as CO
 import cidades as CI                                      # noqa: E402
 import acampamento_orc as AO                              # noqa: E402
 import catacumbas_mortos as CM                            # noqa: E402
@@ -260,6 +261,7 @@ def gerar():
     LE.gerar()
     FR.gerar()
     DV.gerar()
+    CO.gerar()
     FE.gerar(next(m for m in out['monstros'] if m.name == 'boneco_sucata'))
     return out
 
