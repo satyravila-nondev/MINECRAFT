@@ -33,7 +33,7 @@ public final class Cartas {
 
     public static final RegistryObject<Block> BANCADA = BLOCOS.register("bancada_cartas",
             () -> new BancadaCartasBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(2.5F)
-                    .sound(SoundType.WOOD).lightLevel(s -> 6)));
+                    .sound(SoundType.WOOD).lightLevel(s -> 9).noOcclusion()));
     public static final RegistryObject<MenuType<BancadaCartasMenu>> BANCADA_MENU = MENUS.register("bancada_cartas",
             () -> new MenuType<>(BancadaCartasMenu::new, FeatureFlags.DEFAULT_FLAGS));
 

@@ -67,7 +67,7 @@ class Creature(MB.Mob):
             fl = [x0 * sx, (24 - y1) * sy, -z1 * sz]
             tl = [x1 * sx, (24 - y0) * sy, -z0 * sz]
             faces = S2.box_faces(c.uv[0], c.uv[1], w, h, d)
-            uvs = {k: (a, b, a + cw, b + ch) for k, (a, b, cw, ch) in faces.items()}
+            uvs = {k: tuple(q * self.HD for q in (a, b, a + cw, b + ch)) for k, (a, b, cw, ch) in faces.items()}
             if c.mirror:
                 uvs['west'], uvs['east'] = uvs['east'], uvs['west']
                 uvs = {k: (q[2], q[1], q[0], q[3]) for k, q in uvs.items()}
@@ -79,6 +79,11 @@ class Creature(MB.Mob):
                 rot = dict(axis=axis, angle=ang, origin=[o[0] * sx, (24 - o[1]) * sy, -o[2] * sz])
             out.append(dict(f=fl, t=tl, uv=uvs, tex=tex_key, rotation=rot))
         return out
+
+
+class Bicho(Creature):
+    """Fera: pintura mais suja, com falhas, cicatrizes e rachaduras."""
+    FERA = True
 
 
 # ==================================================================================
@@ -98,13 +103,19 @@ def javali():
              C('head', 'focinho', (-2.5, 0, -9), (5, 4, 3), 'snout', face={'south': snout}),
              C('head', 'presa_e', (-3.5, -1, -8.5), (1, 4, 1), 'bone', pose=(0, 0, 0, -0.35, 0, 0)),
              C('head', 'presa_d', (2.5, -1, -8.5), (1, 4, 1), 'bone', pose=(0, 0, 0, -0.35, 0, 0)),
-             C('head', 'orelha_e', (-4.5, -5, -2), (2, 2, 1), 'fur'),
-             C('head', 'orelha_d', (2.5, -5, -2), (2, 2, 1), 'fur'),
+             C('head', 'presa_torta', (-4.5, 0, -8), (1, 3, 1), 'bone', pose=(0, 0, 0, 0, 0, 0.5)),
+             C('head', 'queixada', (-2, 3.5, -8.5), (4, 2, 5), 'snout'),
+             C('head', 'verruga_1', (1.5, -1, -9.5), (1, 1, 1), 'snout'),
+             C('head', 'verruga_2', (-3, -3.5, -6.5), (2, 1, 1), 'fur'),
+             C('body', 'tufo_e', (-5.5, 1, -6), (1, 5, 6), 'mane'),
+             C('body', 'tufo_d', (4.5, 2, -3), (1, 4, 5), 'mane'),
+             C('head', 'orelha_e', (-5, -5, -2), (2, 3, 1), 'fur', pose=(0, 0, 0, 0, 0, -0.3)),
+             C('head', 'orelha_d', (2.5, -4, -2), (2, 1, 1), 'fur'),
              C('cauda', 'rabo', (-0.5, 0, 0), (1, 4, 1), 'mane')]
     for leg in ('perna_fe', 'perna_fd', 'perna_te', 'perna_td'):
         cubes += [C(leg, 'perna', (-1.5, 0, -1.5), (3, 5, 3), 'fur'), C(leg, 'casco', (-1.5, 5, -1.5), (3, 1, 3), 'black')]
     pal = [dict(fur='beardbrown', mane='black', snout='dwarfskin'), dict(fur='brownleather', mane='beardgrey', snout='dwarfskin')]
-    return Creature('javali', 'javali', parts, cubes, pal, scale=(1.0, 1.0, 1.0), hitbox=(1.1, 1.0))
+    return Bicho('javali', 'javali', parts, cubes, pal, scale=(1.0, 1.0, 1.0), hitbox=(1.1, 1.0))
 
 
 # ==================================================================================
@@ -131,7 +142,7 @@ def javali_guerra():
     pal = [dict(fur='elfhairdark', mane='black', snout='dwarfskin', cloth='redcloth', metal='ferrugem'),
            dict(fur='beardbrown', mane='beardgrey', snout='dwarfskin', cloth='leather', metal='dsteel'),
            dict(fur='beardgrey', mane='elfhairdark', snout='dwarfskin', cloth='redcloth', metal='steel')]
-    return Creature('javali_guerra', 'javaliGuerra', partes, cubes, pal, scale=(1.25, 1.25, 1.25), hitbox=(1.4, 1.4))
+    return Bicho('javali_guerra', 'javaliGuerra', partes, cubes, pal, scale=(1.25, 1.25, 1.25), hitbox=(1.4, 1.4))
 
 
 # ==================================================================================
@@ -159,7 +170,7 @@ def aranha_cristal():
             else:
                 cubes.append(C(name, 'segmento', (0, -0.5, -0.5), (12, 1, 1), 'leg', mirror=True))
     pal = [dict(carapace='dsteel', crystal='amethyst', leg='koboldskin'), dict(carapace='lizardbrown', crystal='amethyst', leg='black')]
-    return Creature('aranha_cristal', 'aranhaCristal', parts, cubes, pal, scale=(1.0, 1.0, 1.0), hitbox=(1.4, 0.9))
+    return Bicho('aranha_cristal', 'aranhaCristal', parts, cubes, pal, scale=(1.0, 1.0, 1.0), hitbox=(1.4, 0.9))
 
 
 # ==================================================================================
@@ -185,12 +196,17 @@ def crocodilo():
         cubes.append(C(leg, 'pata', (-1.5 + sx * 0.5, 0, -1.5), (3, 3, 3), 'skin'))
     pal = [dict(skin='lizardskin', ridge='scales', belly='lizardsand', eyes='eye'),
            dict(skin='swampwood', ridge='lizardbrown', belly='bone', eyes='eye')]
-    return Creature('crocodilo', 'crocodilo', parts, cubes, pal, scale=(1.1, 1.1, 1.1), hitbox=(1.3, 0.7))
+    return Bicho('crocodilo', 'crocodilo', parts, cubes, pal, scale=(1.1, 1.1, 1.1), hitbox=(1.3, 0.7))
 
 
 # ==================================================================================
 #  Humanoides grandes (usam o RaceModel): TROLL DA MONTANHA e ENT CORROMPIDO
 # ==================================================================================
+class Selvagem(MB.Mob):
+    """Humanoide selvagem, pintado como fera."""
+    FERA = True
+
+
 def troll():
     face = (["........", ".EE..EE.", "........", "........", "..MMMM..", "..T..T.."],
             {'E': ('eye', 0), 'M': ('black', 0), 'T': ('bone', -1)})
@@ -215,7 +231,7 @@ def troll():
     pal = [dict(skin='bluecloth', moss='leaves', hide='brownleather'), dict(skin='steel', moss='leaves', hide='leather')]
     piv = {'head': (0, 3, -2), 'body': (0, 3, 0), 'right_arm': (-7.5, 4, 0), 'left_arm': (7.5, 4, 0),
            'right_leg': (-3, 17, 0), 'left_leg': (3, 17, 0)}
-    return MB.Mob('troll', 'troll', piv, cubes, pal, scale=(1.55, 1.55, 1.55), hitbox=(1.4, 2.6))
+    return Selvagem('troll', 'troll', piv, cubes, pal, scale=(1.55, 1.55, 1.55), hitbox=(1.4, 2.6))
 
 
 def ent():
@@ -245,7 +261,7 @@ def ent():
            dict(bark='swampwood', moss='leaves', leafy='purplecloth', shroom='amethyst')]
     piv = {'head': (0, 0, 0), 'body': (0, 0, 0), 'right_arm': (-6, 1.5, 0), 'left_arm': (6, 1.5, 0),
            'right_leg': (-2.5, 12, 0), 'left_leg': (2.5, 12, 0)}
-    return MB.Mob('ent', 'ent', piv, cubes, pal, scale=(1.45, 1.45, 1.45), hitbox=(1.0, 2.9))
+    return Selvagem('ent', 'ent', piv, cubes, pal, scale=(1.45, 1.45, 1.45), hitbox=(1.0, 2.9))
 
 
 CRIATURAS = [javali, aranha_cristal, crocodilo, javali_guerra]

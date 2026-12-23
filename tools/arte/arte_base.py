@@ -115,6 +115,18 @@ RAMPS_HEX = {
     'orcbrown':   ['261C14', '3C2D20', '554331', '6F5A43', '8B7459', 'A99173'],
     'orcgrey':    ['1C2226', '2D363B', '414D52', '58666B', '728287', '93A3A6'],
     'ferrugem':   ['1A1614', '2E2622', '463832', '604A40', '7C5F50', '9C7D6A'],
+    'couroasa':   ['1E0F0B', '381B12', '54291A', '733A22', '8F4E2C', 'A8683E'],
+    'couroazul':  ['0F151C', '1B2630', '2A3A46', '3D515D', '556B76', '74898F'],
+    'courobrejo': ['14180E', '252C18', '394225', '505A34', '6A7347', '888F62'],
+    'courobreu':  ['100A12', '1D1420', '2D2030', '403042', '554356', '6E5B6E'],
+    'dragbarro':  ['1E0E0A', '351A12', '4E2A1B', '683C27', '815238', '9C6E50'],
+    'dragardosia': ['0F151E', '1B2532', '2B3948', '3E4F60', '54687A', '708597'],
+    'dragmusgo':  ['11170E', '1F2A18', '313E24', '455533', '5C6D46', '7A8960'],
+    'dragbreu':   ['0A080C', '161218', '241E26', '342C36', '473D49', '5E525F'],
+    'lobocinza':  ['17161A', '29282C', '3E3C40', '565357', '726E70', '928D8C'],
+    'lobobarro':  ['1A110A', '2E1F13', '45301E', '5E442C', '785A3E', '967656'],
+    'cervomato':  ['1B1109', '302012', '47311D', '61452A', '7C5B3A', '997750'],
+    'crocolodo':  ['10160F', '1D271A', '2E3B27', '425137', '5A694A', '778463'],
     'hoodgreen':  ['0E1C10', '16301A', '204426', '2C5A32', '3A7240', '4E8C54'],
 }
 RAMPS = {k: [hx(c) for c in v] for k, v in RAMPS_HEX.items()}
@@ -162,6 +174,7 @@ class Model3D:
         self.ppu = ppu                      # pixels de textura por unidade do modelo
         self.rotation = rotation            # rotacao comum a todos os elementos (pose de item na mao)
         self.elements = []
+        self.pintor = paint_face            # quem pinta as faces sem pintor proprio
 
     def box(self, name, f, t, mat, hide=(), painter=None, rotation=None):
         self.elements.append(dict(name=name, f=[float(v) for v in f], t=[float(v) for v in t], mat=mat,
@@ -200,7 +213,7 @@ class Model3D:
         atlas = np.zeros((A, A, 4))
         for (i, face), (x, y, w, h) in placed.items():
             e = self.elements[i]
-            painter = e['painter'] or paint_face
+            painter = e['painter'] or self.pintor
             atlas[y:y + h, x:x + w] = painter(e['mat'], face, w, h, i * 7 + FACES.index(face), e)
             e['uv'][face] = (x, y, x + w, y + h)
         self.atlas = atlas

@@ -8,6 +8,8 @@ import os
 
 import numpy as np
 
+from rustico import envelhecer
+
 from forja import ASSETS, DATA, gravar, rgb, salvar
 
 ID = 'povosdomundo:altar_povos'
@@ -164,7 +166,7 @@ def bloco():
         for (u, v), n in zip(((0, 0), (1, 0), (0, 1), (1, 1)), (4, 2, 2, 1)):
             topo[y + v, x + u, :3] = rgb(cores[n])
     for n, t in (('base', base), ('coluna', coluna), ('mesa', mesa), ('topo', topo)):
-        salvar(t, 'block', f'altar_povos_{n}.png')
+        salvar(envelhecer(t, 60 + len(n)), 'block', f'altar_povos_{n}.png')
 
     def caixa(de, ate, lado, cima='pedra', baixo='pedra'):
         larg, alt = ate[0] - de[0], ate[1] - de[1]

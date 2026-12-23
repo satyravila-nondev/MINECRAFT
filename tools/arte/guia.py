@@ -10,6 +10,8 @@ import os
 import numpy as np
 from PIL import Image, ImageDraw
 
+from rustico import envelhecer
+
 from cartas import ASSETS, DATA, RES, ROOT, gravar, hx
 import json
 
@@ -352,6 +354,7 @@ def livro():
     g = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
     d = ImageDraw.Draw(g)
     d.polygon([(262, 4), (270, 4), (270, 24), (266, 20), (262, 24)], fill=hx('A02828'))      # fita
+    g = Image.fromarray(envelhecer(np.array(g), 33, tom=0.90, rachas=0.12).astype(np.uint8), 'RGBA')
     g.save(os.path.join(ASSETS, 'textures/gui/livro_dos_povos.png'))
 
 

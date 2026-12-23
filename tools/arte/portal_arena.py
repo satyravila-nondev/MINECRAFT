@@ -12,6 +12,8 @@ import random
 import numpy as np
 from PIL import Image
 
+from rustico import envelhecer
+
 import cidades as CI
 import estruturas as ES
 from casas_racas import wpick
@@ -44,6 +46,8 @@ def gravar_json(p, d):
 
 
 def gravar_png(nome, a, anim=None):
+    if nome.startswith(('selo_portao', 'pedra_runica')) and not nome.endswith('_marca'):
+        a = envelhecer(a, sum(map(ord, nome)), tom=0.88, quadros=a.shape[0] // a.shape[1])
     p = os.path.join(RES, 'assets/povosdomundo/textures/block', nome + '.png')
     os.makedirs(os.path.dirname(p), exist_ok=True)
     Image.fromarray(np.clip(a, 0, 255).astype('uint8'), 'RGBA' if a.shape[2] == 4 else 'RGB').save(p)

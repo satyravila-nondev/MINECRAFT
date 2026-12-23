@@ -364,7 +364,7 @@ def urso_espiritual():
                   C('perna_' + p, 'pe_' + p, (-3.5, 11, -4.5), (7, 2, 8), 'claro')]
         cubes += [C('perna_' + p, f'garra_{k}_{p}', (x, 11.75, -5.75), (1, 1, 2), 'bone') for k, x in enumerate((-3, -0.5, 2))]
     pal = [dict(pelo='ursopelo', claro='ursoclaro', casca='swampwood', folha='leaves')]
-    return CK.Creature('urso_espiritual', 'ursoEspiritual', parts, cubes, pal, scale=(1.45, 1.45, 1.45), hitbox=(2.0, 2.1))
+    return CK.Bicho('urso_espiritual', 'ursoEspiritual', parts, cubes, pal, scale=(1.45, 1.45, 1.45), hitbox=(2.0, 2.1))
 
 
 def invocador():

@@ -19,6 +19,8 @@ PAPEL = {'fogo': dict(couro='jakfogo', barriga='jakbrasa', chifre='jakchifre', a
 
 
 class Dragao(CK.Creature):
+    HD = 1               # tem pintura propria
+
     def allocate(self):
         x, y, alto = 0, 0, 0
         for c in sorted(self.cubes, key=lambda c: -(c.size[2] + c.size[1])):

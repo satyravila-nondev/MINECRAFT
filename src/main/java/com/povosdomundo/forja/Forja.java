@@ -39,7 +39,7 @@ public final class Forja {
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, PovosDoMundo.MOD_ID);
 
     public static final RegistryObject<Block> BLOCO = BLOCOS.register("forja_povos",
-            () -> new ForjaBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(4.0F, 12.0F).sound(SoundType.DEEPSLATE_BRICKS).lightLevel(s -> 11)));
+            () -> new ForjaBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(4.0F, 12.0F).sound(SoundType.DEEPSLATE_BRICKS).lightLevel(s -> 11).noOcclusion()));
     public static final RegistryObject<MenuType<ForjaMenu>> MENU = MENUS.register("forja_povos", () -> new MenuType<>(ForjaMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
     static {

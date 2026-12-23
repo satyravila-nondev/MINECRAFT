@@ -1,6 +1,7 @@
 """Fichas dos itens 3D. Cada funcao devolve um Model3D montado na vertical; a rotacao -45 em Z
 coloca o item na mesma diagonal dos itens vanilla, entao as poses de mao padrao funcionam."""
 from arte_base import Model3D, RAMPS, paint_face
+from rustico import pintar_gasto
 import numpy as np
 
 DIAG = dict(angle=-45, axis='z', origin=[8, 8, 8])
@@ -47,7 +48,7 @@ def martelo_kobold():
 # ------------------------------------------------------------------ Machado Runico Anao
 def rune_painter(mat, face, w, h, seed, e=None):
     """Placa de aco escuro com runa brilhante gravada."""
-    img = paint_face('dsteel', face, w, h, seed)
+    img = pintar_gasto('dsteel', face, w, h, seed)
     glyph = ["..#..",
              ".###.",
              "#.#.#",

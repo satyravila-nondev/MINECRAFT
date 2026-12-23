@@ -9,6 +9,8 @@ import os
 import numpy as np
 from PIL import Image, ImageDraw
 
+from rustico import envelhecer
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 RES = os.path.join(ROOT, 'src/main/resources')
 ASSETS = os.path.join(RES, 'assets/povosdomundo')
@@ -87,11 +89,9 @@ def bloco():
         topo[3:13, x, :3] = ferro[1]; topo[3, x, :3] = ferro[2]
     for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
         topo[y, x, :3] = rgb('FFD0A8')
-    salvar(lado, 'block', 'forja_povos_lado.png')
-    salvar(topo, 'block', 'forja_povos_topo.png')
+    salvar(envelhecer(lado, 51), 'block', 'forja_povos_lado.png')
+    salvar(envelhecer(topo, 52), 'block', 'forja_povos_topo.png')
     gravar(os.path.join(ASSETS, 'blockstates/forja_povos.json'), {'variants': {'': {'model': 'povosdomundo:block/forja_povos'}}})
-    gravar(os.path.join(ASSETS, 'models/block/forja_povos.json'), {'parent': 'minecraft:block/cube_bottom_top', 'textures': {
-        'top': 'povosdomundo:block/forja_povos_topo', 'bottom': 'minecraft:block/deepslate_bricks', 'side': 'povosdomundo:block/forja_povos_lado'}})
     gravar(os.path.join(ASSETS, 'models/item/forja_povos.json'), {'parent': 'povosdomundo:block/forja_povos'})
     gravar(os.path.join(DATA, 'recipes/forja_povos.json'), {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ['III', 'CBC', 'DDD'], 'key': {
         'I': {'item': 'minecraft:iron_ingot'}, 'C': {'item': 'minecraft:copper_ingot'}, 'B': {'item': 'minecraft:anvil'},
@@ -101,6 +101,7 @@ def bloco():
 
 
 def tela():
+    from cartas import tela_gasta
     from cartas_fundo import riscos, ruido
     r = np.random.default_rng(17)
     larg, alt = 176, 180
@@ -129,7 +130,10 @@ def tela():
     d.line((21, 83, 154, 83), fill=(255, 236, 150, 255))
     d.rectangle((14, 24, 161, 80), fill=(40, 32, 36, 255)); d.rectangle((14, 24, 161, 80), outline=(20, 14, 16, 255)); d.line((15, 81, 161, 81), fill=(150, 90, 60, 255))
 
+    espacos = []
+
     def espaco(x, y, claro=(176, 104, 70, 255)):
+        espacos.append((x, y))
         d.rectangle((x - 2, y - 2, x + 17, y + 17), fill=(24, 18, 22, 255)); d.rectangle((x - 1, y - 1, x + 17, y + 17), fill=claro)
         d.rectangle((x - 1, y - 1, x + 16, y + 16), fill=(38, 30, 34, 255)); d.rectangle((x, y, x + 15, y + 15), fill=(98, 88, 92, 255))
     for i, (x, y) in enumerate(POS):
@@ -147,7 +151,7 @@ def tela():
     for c in range(9):
         espaco(cx(c), 156)
     os.makedirs(os.path.join(ASSETS, 'textures/gui'), exist_ok=True)
-    g.save(os.path.join(ASSETS, 'textures/gui/forja_povos.png'))
+    tela_gasta(g, espacos, 22, 0.86).save(os.path.join(ASSETS, 'textures/gui/forja_povos.png'))
 
 
 def textos():

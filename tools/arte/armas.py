@@ -7,101 +7,256 @@ from itens_3d import DIAG, tool_display
 import sprites_2d as S2
 
 
-def lamina(name, cabo, guarda, lamina, comprimento, largura=2, ponta='silver', serrilhada=False, pomo='gold', gui=0.78):
+def _dos_dois_lados(m, nome, x0, y0, x1, y1, frente, mat, fundo=0.15):
+    """Enfeite fino colado nas duas faces da arma. frente: z da face da frente."""
+    m.box(nome + '_f', [x0, y0, frente], [x1, y1, frente + fundo], mat, hide=('north',))
+    m.box(nome + '_t', [x0, y0, 16 - frente - fundo], [x1, y1, 16 - frente], mat, hide=('south',))
+
+
+def _enfaixado(m, y0, y1, mat, quantas, meia=0.95):
+    """Tiras enroladas no cabo, uma mais grossa que a outra."""
+    passo = (y1 - y0) / quantas
+    for i in range(quantas):
+        g = meia + (0.12 if i % 2 else 0.0)
+        m.box(f'tira_{i}', [8 - g, y0 + i * passo, 8 - g], [8 + g, y0 + i * passo + passo * 0.8, 8 + g], mat)
+
+
+def adaga_serrilhada(name, gui=0.82):
+    """Pedaco de serra velha amarrado num osso, com fita e um dente pendurado."""
     m = Model3D(name, rotation=DIAG)
-    m.box('pomo', [7, -2.5, 7], [9, -1, 9], pomo)
-    m.box('cabo', [7.25, -1, 7.25], [8.75, 4, 8.75], cabo, hide=('up', 'down'))
-    m.box('guarda', [5, 4, 7], [11, 5.5, 9], guarda)
-    w = largura / 2
-    m.box('lamina', [8 - w, 5.5, 7.5], [8 + w, 5.5 + comprimento, 8.5], lamina, hide=('down',))
-    m.box('fio', [8 - w - 0.5, 6, 7.65], [8 - w, 5.5 + comprimento - 1, 8.35], ponta, hide=('east',))
-    m.box('ponta', [8 - w * 0.5, 5.5 + comprimento, 7.7], [8 + w * 0.5, 7 + comprimento, 8.3], ponta, hide=('down',))
-    if serrilhada:
-        for i in range(int(comprimento // 2)):
-            y = 6.5 + i * 2
-            m.box(f'dente_{i}', [8 + w, y, 7.7], [8 + w + 0.75, y + 0.9, 8.3], lamina, hide=('west',))
+    m.box('no_osso_1', [6.3, -3, 7.2], [8, -1.4, 8.8], 'bone')
+    m.box('no_osso_2', [8, -3.3, 7.2], [9.7, -1.7, 8.8], 'bone')
+    m.box('cabo', [7.2, -1.7, 7.2], [8.8, 4, 8.8], 'bone', hide=('up',))
+    _enfaixado(m, -0.6, 3.4, 'leather', 3)
+    m.box('guarda_torta', [4.6, 3.9, 7.1], [10.2, 5.2, 8.9], 'ferrugem')
+    m.box('guarda_ponta', [9.6, 4.6, 7.3], [11, 6.4, 8.7], 'ferrugem')
+    m.box('lamina_1', [6.6, 5.2, 7.5], [9.4, 9, 8.5], 'goblinsteel')
+    m.box('lamina_2', [6.9, 9, 7.5], [9.4, 12, 8.5], 'goblinsteel')
+    m.box('lamina_3', [7.5, 12, 7.6], [9.2, 13.8, 8.4], 'goblinsteel')
+    m.box('ponta', [8.2, 13.8, 7.65], [9.1, 15.2, 8.35], 'steel')
+    for i, y in enumerate((5.8, 7.7, 9.6, 11.4)):
+        m.box(f'dente_{i}', [5.7 + 0.12 * i, y, 7.7], [6.9, y + 1.1, 8.3], 'steel')
+    m.box('fio', [9.4, 6, 7.7], [9.9, 11.5, 8.3], 'steel')
+    _dos_dois_lados(m, 'furo_1', 7.6, 6.6, 8.5, 7.5, 8.5, 'black', 0.06)
+    _dos_dois_lados(m, 'furo_2', 7.9, 9.7, 8.7, 10.5, 8.5, 'black', 0.06)
+    m.box('fita', [10.2, 2.2, 7.7], [11, 5, 8.3], 'redcloth')
+    m.box('dente_pendurado', [10.3, 1, 7.75], [10.9, 2.2, 8.25], 'bone')
     return m, tool_display(gui)
+
+
+def adaga_kobold(name, gui=0.82):
+    """Lasca de cristal presa em garras de cobre azinhavrado."""
+    m = Model3D(name, rotation=DIAG)
+    m.box('pomo', [7, -3, 7], [9, -1.4, 9], 'amethyst')
+    m.box('pomo_aro', [6.8, -1.6, 6.8], [9.2, -0.8, 9.2], 'copper')
+    m.box('cabo', [7.25, -0.8, 7.25], [8.75, 4, 8.75], 'darkwood', hide=('up', 'down'))
+    _enfaixado(m, -0.4, 3.6, 'brownleather', 4, 0.9)
+    m.box('guarda', [5, 3.8, 6.9], [11, 5.2, 9.1], 'copper')
+    m.box('garra_1', [4.4, 4.6, 7.3], [5.6, 7.2, 8.7], 'copper')
+    m.box('garra_2', [10.4, 4.6, 7.3], [11.6, 6.6, 8.7], 'copper')
+    m.box('lamina_1', [6.4, 5.2, 7.4], [9.6, 8.5, 8.6], 'copper')
+    m.box('lamina_2', [6.9, 8.5, 7.5], [9.4, 11, 8.5], 'copper')
+    m.box('lamina_3', [7.4, 11, 7.6], [8.9, 13, 8.4], 'gold')
+    m.box('ponta', [7.8, 13, 7.7], [8.6, 14.2, 8.3], 'gold')
+    m.box('fio', [5.9, 5.8, 7.7], [6.9, 10.5, 8.3], 'gold')
+    _dos_dois_lados(m, 'veio', 7.5, 5.6, 8.4, 10.6, 8.55, 'amethyst', 0.25)
+    m.box('cristal_solto', [9.4, 7.2, 7.6], [10.5, 9.2, 8.4], 'amethyst')
+    return m, tool_display(gui)
+
+
+def adaga_elfica(name, gui=0.8):
+    """Folha de prata curva com nervura verde e um broto na guarda."""
+    m = Model3D(name, rotation=DIAG)
+    m.box('pomo', [7.1, -3, 7.1], [8.9, -1.5, 8.9], 'emerald')
+    m.box('pomo_folha', [6.6, -1.7, 6.9], [9.4, -0.9, 9.1], 'gold')
+    m.box('cabo', [7.3, -0.9, 7.3], [8.7, 4, 8.7], 'swampwood', hide=('up', 'down'))
+    _enfaixado(m, -0.5, 3.6, 'hoodgreen', 4, 0.9)
+    m.box('guarda', [6, 4, 7], [10, 5.2, 9], 'gold')
+    m.box('ramo_1', [4.4, 4.8, 7.4], [6, 5.8, 8.6], 'gold')
+    m.box('ramo_2', [10, 3.4, 7.4], [11.6, 4.4, 8.6], 'gold')
+    m.box('folha_guarda_1', [3.4, 5.6, 7.5], [5, 7, 8.5], 'leaves')
+    m.box('folha_guarda_2', [11, 2.4, 7.5], [12.4, 3.8, 8.5], 'leaves')
+    for i, (a, b, y0, y1) in enumerate(((6.8, 9.2, 5.2, 8), (6.5, 9.3, 8, 11), (6.8, 9.1, 11, 13.2), (7.3, 8.7, 13.2, 15), (7.7, 8.4, 15, 16.4))):
+        m.box(f'lamina_{i}', [a, y0, 7.5], [b, y1, 8.5], 'silver')
+    m.box('fio', [5.9, 6.4, 7.7], [6.8, 11.6, 8.3], 'luar')
+    _dos_dois_lados(m, 'nervura', 7.7, 5.6, 8.2, 13, 8.5, 'emerald', 0.12)
+    _dos_dois_lados(m, 'veio_1', 7, 7.4, 7.7, 7.9, 8.5, 'emerald', 0.1)
+    _dos_dois_lados(m, 'veio_2', 8.2, 9.4, 8.9, 9.9, 8.5, 'emerald', 0.1)
+    return m, tool_display(gui)
+
+
+def espada_elfica(name, gui=0.7):
+    """Espada longa de folha: guarda de galhos dourados, sulco escuro e runas verdes."""
+    m = Model3D(name, rotation=DIAG)
+    m.box('pomo', [7, -5, 7], [9, -3.2, 9], 'emerald')
+    m.box('pomo_garra', [6.7, -3.6, 6.7], [9.3, -2.6, 9.3], 'gold')
+    m.box('cabo', [7.25, -2.6, 7.25], [8.75, 4, 8.75], 'swampwood', hide=('up', 'down'))
+    _enfaixado(m, -2.2, 3.6, 'brownleather', 5, 0.92)
+    m.box('guarda', [5.4, 4, 6.9], [10.6, 5.6, 9.1], 'gold')
+    m.box('galho_1', [3.4, 4.8, 7.3], [5.4, 6, 8.7], 'gold')
+    m.box('galho_2', [10.6, 4.8, 7.3], [12.6, 6, 8.7], 'gold')
+    m.box('galho_1_ponta', [2.6, 5.8, 7.4], [3.8, 8.2, 8.6], 'gold')
+    m.box('galho_2_ponta', [12.2, 5.8, 7.4], [13.4, 7.4, 8.6], 'gold')
+    m.box('folha_1', [3.8, 7, 7.5], [5, 8.4, 8.5], 'leaves')
+    _dos_dois_lados(m, 'gema', 7.2, 4.2, 8.8, 5.4, 9.1, 'emerald', 0.25)
+    for i, (a, b, y0, y1) in enumerate(((6.9, 9.1, 5.6, 9), (6.6, 9.4, 9, 14), (6.8, 9.2, 14, 17.5), (7.2, 8.8, 17.5, 19.6), (7.6, 8.4, 19.6, 21.2))):
+        m.box(f'lamina_{i}', [a, y0, 7.5], [b, y1, 8.5], 'silver')
+    m.box('fio_1', [6.1, 8, 7.7], [6.8, 15, 8.3], 'luar')
+    m.box('fio_2', [9.2, 9, 7.7], [9.9, 16, 8.3], 'luar')
+    _dos_dois_lados(m, 'sulco', 7.6, 5.8, 8.4, 16, 8.5, 'dsteel', 0.06)
+    for i, y in enumerate((7, 10, 13)):
+        _dos_dois_lados(m, f'runa_{i}', 7.55, y, 8.45, y + 1.3, 8.54, 'emerald', 0.1)
+    return m, tool_display(gui)
+
+
+# o que cada povo amarra na haste do cajado: tiras, fita e penduricalho
+HASTE = {'cristal': ('leather', 'copper', 'amethyst'), 'cranio': ('leather', 'redcloth', 'bone'), 'presas': ('brownleather', 'redcloth', 'bone'),
+         'almas': ('mortalha', 'mortalha', 'bone'), 'luz': ('purplecloth', 'gold', 'prisma'), 'totem': ('scales', 'lizardcrest', 'bone'),
+         'folha': ('hoodgreen', 'leaves', 'emerald')}
 
 
 def cajado(name, haste, topo, gema, estilo='cristal', gui=0.6):
     m = Model3D(name, rotation=DIAG)
-    m.box('base', [7.25, -9, 7.25], [8.75, -8, 8.75], topo)
-    m.box('haste', [7.4, -8, 7.4], [8.6, 16, 8.6], haste, hide=('up', 'down'))
-    m.box('anel', [7, 14, 7], [9, 15, 9], topo)
+    tira, fita, pendente = HASTE[estilo]
+    m.box('ponteira', [7.5, -10.2, 7.5], [8.5, -9, 8.5], topo)
+    m.box('base', [7, -9, 7], [9, -7.4, 9], topo)
+    if estilo == 'luz':                            # reta e trabalhada
+        m.box('haste', [7.35, -7.4, 7.35], [8.65, 15, 8.65], haste, hide=('up', 'down'))
+        for i, y in enumerate((-4, 5, 11)):
+            m.box(f'aro_{i}', [7, y, 7], [9, y + 1, 9], 'gold')
+    else:                                          # galho torto, em pedacos desencontrados
+        for i, (y0, y1, dx, dz) in enumerate(((-7.4, -2.6, 0.0, 0.15), (-2.8, 2.6, 0.3, -0.1), (2.4, 7.6, -0.05, -0.25), (7.4, 11.6, -0.35, 0.1), (11.4, 15, 0.0, 0.0))):
+            m.box(f'haste_{i}', [7.3 + dx, y0, 7.3 + dz], [8.7 + dx, y1, 8.7 + dz], haste)
+        m.box('no_1', [6.8, 7, 7.2], [8.4, 8.4, 9], haste)
+        m.box('no_2', [8.4, -3.2, 7.1], [9.5, -1.8, 8.4], haste)
+        m.box('toco', [9, 2.6, 7.5], [10.4, 3.5, 8.4], haste)
+    for i in range(4):
+        g = 0.98 + (0.14 if i % 2 else 0)
+        m.box(f'pega_{i}', [8.1 - g, -1.4 + i * 1.05, 7.95 - g], [8.1 + g, -0.5 + i * 1.05, 7.95 + g], tira)
+    m.box('cordao', [6.3, 9.6, 7.7], [7.2, 10.4, 8.3], tira)
+    m.box('fita', [6.1, 5.6, 7.75], [6.9, 9.8, 8.25], fita)
+    m.box('pendente', [5.9, 4.2, 7.6], [7.1, 5.6, 8.4], pendente)
+    m.box('anel', [6.8, 13.6, 6.8], [9.2, 15, 9.2], topo)
+    m.box('anel_tira', [7, 12.4, 7], [9, 13.6, 9], tira)
     if estilo == 'cristal':
-        m.box('garra_1', [6, 15, 7.5], [7, 18, 8.5], topo)
-        m.box('garra_2', [9, 15, 7.5], [10, 18, 8.5], topo)
-        m.box('cristal', [7, 15.5, 7], [9, 20.5, 9], gema)
-        m.box('cristal_ponta', [7.5, 20.5, 7.5], [8.5, 22, 8.5], gema, hide=('down',))
+        for i, (x, z) in enumerate(((5.7, 7.4), (9.2, 7.4), (7.4, 5.7), (7.4, 9.2))):
+            m.box(f'garra_{i}', [x, 14.6, z], [x + 1.1, 18.2 - 0.5 * i, z + 1.1], topo)
+        m.box('cristal', [6.8, 15, 6.8], [9.2, 20, 9.2], gema)
+        m.box('cristal_2', [7.3, 20, 7.3], [8.8, 22, 8.8], gema, hide=('down',))
+        m.box('cristal_ponta', [7.7, 22, 7.7], [8.5, 23.2, 8.5], gema, hide=('down',))
+        m.box('lasca_1', [5.6, 18.4, 7.6], [6.8, 20.8, 8.5], gema)
+        m.box('lasca_2', [9.2, 18, 7.2], [10.2, 19.8, 8.1], gema)
     elif estilo == 'cranio':
-        m.box('cranio', [6.5, 15, 6.5], [9.5, 18, 9.5], topo)
-        m.box('olho_1', [6.9, 16.25, 9.5], [7.9, 17.25, 9.6], gema, hide=('north',))
-        m.box('olho_2', [8.1, 16.25, 9.5], [9.1, 17.25, 9.6], gema, hide=('north',))
-        m.box('chifre_1', [5.5, 17, 7.6], [6.5, 19.5, 8.4], 'bone')
-        m.box('chifre_2', [9.5, 17, 7.6], [10.5, 19.5, 8.4], 'bone')
-        m.box('pena', [7.6, 18, 7.6], [8.4, 21, 8.4], 'redcloth')
+        m.box('cranio', [6.25, 15.6, 6.25], [9.75, 19, 9.75], topo)
+        m.box('mandibula', [6.6, 14.6, 7], [9.4, 15.6, 10.2], topo)
+        m.box('nariz', [7.6, 16, 9.75], [8.4, 16.7, 9.85], 'black', hide=('north',))
+        m.box('olho_1', [6.6, 16.9, 9.75], [7.7, 18, 9.9], gema, hide=('north',))
+        m.box('olho_2', [8.3, 16.9, 9.75], [9.4, 18, 9.9], gema, hide=('north',))
+        m.box('dente_1', [6.9, 15.4, 9.75], [7.5, 16.1, 10.2], 'bone')
+        m.box('dente_2', [8.6, 15.4, 9.75], [9.2, 16.3, 10.2], 'bone')
+        m.box('chifre_1', [5, 17.6, 7.4], [6.25, 19, 8.6], 'ursoclaro')
+        m.box('chifre_1_ponta', [4.4, 18.6, 7.6], [5.4, 21.2, 8.4], 'ursoclaro')
+        m.box('chifre_2_quebrado', [9.75, 17.6, 7.4], [11.2, 19, 8.6], 'ursoclaro')
+        m.box('pena_1', [7, 19, 7.7], [7.8, 22.6, 8.3], 'feather')
+        m.box('pena_2', [8.1, 19, 7.4], [8.9, 21.4, 8], 'hoodgreen')
+        m.box('costura', [8.6, 18.2, 9.75], [9, 19, 9.85], 'black', hide=('north',))
     elif estilo == 'presas':
         m.box('cranio', [6.25, 15, 6.25], [9.75, 18.5, 9.75], topo)
+        m.box('testa', [6, 18.2, 6.4], [10, 19.2, 10.2], topo)
         m.box('focinho', [7, 15, 9.75], [9, 16.75, 11.5], topo, hide=('north',))
         m.box('olho_1', [6.6, 16.75, 9.75], [7.6, 17.75, 9.85], gema, hide=('north',))
         m.box('olho_2', [8.4, 16.75, 9.75], [9.4, 17.75, 9.85], gema, hide=('north',))
+        m.box('pintura', [7.7, 17, 9.75], [8.3, 19.2, 10.3], 'redcloth')
         for lado, x in (('e', 4.75), ('d', 9.75)):
             m.box(f'presa_{lado}', [x, 15.5, 7.4], [x + 1.5, 16.75, 8.6], 'bone')
             fora = x - 1 if lado == 'e' else x + 1.5
             m.box(f'presa_{lado}_2', [fora, 15.75, 7.5], [fora + 1, 19.5, 8.5], 'bone')
             m.box(f'presa_{lado}_3', [fora + (0.75 if lado == 'e' else -0.75), 19.5, 7.6], [fora + (1.75 if lado == 'e' else 0.25), 21, 8.4], 'bone')
-        m.box('pena_1', [6.2, 9, 7.7], [7.2, 13.5, 8.3], 'feather')
-        m.box('pena_2', [8.8, 10, 7.7], [9.8, 13.5, 8.3], 'redcloth')
+        m.box('pena_1', [8.8, 8, 7.7], [9.8, 13.5, 8.3], 'feather')
+        m.box('pena_2', [9.3, 9.4, 8.2], [10.2, 13.2, 8.6], 'straw')
     elif estilo == 'almas':
-        m.box('garra_base', [6.5, 14.5, 6.5], [9.5, 15.5, 9.5], topo)
+        m.box('garra_base', [6.3, 14.5, 6.3], [9.7, 15.7, 9.7], topo)
         for k, (x, z) in enumerate(((5.75, 5.75), (9.25, 5.75), (5.75, 9.25), (9.25, 9.25))):
-            m.box(f'garra_{k}', [x, 15, z], [x + 1, 19.5, z + 1], topo)
+            alto = (19.5, 18.6, 20.2, 19)[k]
+            m.box(f'garra_{k}', [x, 15, z], [x + 1, alto, z + 1], topo)
             dx, dz = (0.75 if x < 8 else -0.75), (0.75 if z < 8 else -0.75)
-            m.box(f'garra_ponta_{k}', [x + dx, 19.5, z + dz], [x + dx + 1, 21, z + dz + 1], topo)
+            m.box(f'garra_ponta_{k}', [x + dx, alto, z + dz], [x + dx + 1, alto + 1.5, z + dz + 1], topo)
         m.box('alma', [6.75, 16, 6.75], [9.25, 18.75, 9.25], gema)
         m.box('alma_topo', [7.4, 18.75, 7.4], [8.6, 20.25, 8.6], gema)
-        m.box('vertebra_1', [6.8, 11, 6.8], [9.2, 12, 9.2], topo)
-        m.box('vertebra_2', [6.8, 8, 6.8], [9.2, 9, 9.2], topo)
-        m.box('trapo', [8.7, 6, 7.7], [9.9, 11, 8.3], 'mortalha')
+        m.box('alma_fiapo', [8, 20.25, 7.8], [8.6, 22, 8.4], gema)
+        for k, y in enumerate((11, 8.6, -5.4)):
+            m.box(f'vertebra_{k}', [6.8, y, 6.8], [9.2, y + 0.9, 9.2], topo)
+            m.box(f'vertebra_{k}_osso', [7.5, y + 0.1, 9.2], [8.5, y + 0.8, 10.2], topo)
+        m.box('trapo_1', [8.9, 6, 7.7], [9.9, 11, 8.3], 'mortalha')
+        m.box('trapo_2', [9.6, 4.6, 8], [10.4, 8.6, 8.5], 'purplecloth')
     elif estilo == 'luz':
-        m.box('base_gema', [6.5, 14.5, 6.5], [9.5, 15.5, 9.5], topo)
+        m.box('base_gema', [6.3, 14.5, 6.3], [9.7, 15.7, 9.7], topo)
         m.box('arco_1', [4, 15, 7.4], [5.25, 20, 8.6], topo)
         m.box('arco_2', [10.75, 15, 7.4], [12, 20, 8.6], topo)
         m.box('arco_base', [5.25, 15, 7.4], [10.75, 16, 8.6], topo)
         m.box('arco_ponta_1', [5, 20, 7.6], [6.25, 21.5, 8.4], topo)
         m.box('arco_ponta_2', [9.75, 20, 7.6], [11, 21.5, 8.4], topo)
+        m.box('gema_1', [3.7, 17, 7.7], [4.2, 18.2, 8.3], 'orbewex')
+        m.box('gema_2', [11.8, 17, 7.7], [12.3, 18.2, 8.3], 'orbewex')
         m.box('cristal', [6.9, 16.75, 6.9], [9.1, 21, 9.1], gema)
         m.box('cristal_ponta', [7.4, 21, 7.4], [8.6, 23, 8.6], gema)
+        m.box('lasca', [9.1, 16.2, 7.4], [10, 18.6, 8.3], gema)
         m.box('luz', [7.5, 17.5, 9.1], [8.5, 20, 9.2], 'luz', hide=('north',))
-        m.box('fita', [8.7, 8, 7.7], [9.9, 14, 8.3], 'purplecloth')
+        m.box('fita_2', [8.7, 8, 7.7], [9.9, 14, 8.3], 'purplecloth')
     elif estilo == 'totem':
-        m.box('totem', [6.75, 14.5, 6.75], [9.25, 19, 9.25], topo)
-        m.box('olhos', [7, 17, 9.25], [9, 17.75, 9.4], gema, hide=('north',))
-        m.box('penas_1', [5.75, 18, 7.6], [6.75, 21, 8.4], 'lizardcrest')
-        m.box('penas_2', [9.25, 18, 7.6], [10.25, 21, 8.4], 'emerald')
+        m.box('totem_1', [6.5, 14.8, 6.5], [9.5, 17, 9.5], haste)
+        m.box('totem_2', [6.3, 17, 6.3], [9.7, 20, 9.7], topo)
+        m.box('boca', [6.9, 15.4, 9.5], [9.1, 16.4, 9.65], 'black', hide=('north',))
+        for i, x in enumerate((6.9, 7.7, 8.5)):
+            m.box(f'dente_{i}', [x, 15.9 - 0.4 * (i % 2), 9.6], [x + 0.5, 16.5, 9.8], 'bone')
+        m.box('olho_1', [6.7, 18, 9.7], [7.7, 18.9, 9.85], gema, hide=('north',))
+        m.box('olho_2', [8.3, 18, 9.7], [9.3, 18.9, 9.85], gema, hide=('north',))
+        m.box('pintura', [6.2, 17, 7], [6.3, 19.4, 9], 'lizardcrest', hide=('east',))
+        for i, (x, y, c) in enumerate(((5.2, 22, 'lizardcrest'), (6.4, 23.4, 'feather'), (7.6, 24.2, 'straw'), (8.8, 23, 'patina'), (10, 21.6, 'emerald'))):
+            m.box(f'pena_{i}', [x - 0.1, 19, 7.6 + 0.12 * (i % 2)], [x + 0.9, y, 8.2 + 0.12 * (i % 2)], c)
     elif estilo == 'folha':
-        m.box('galho_1', [6, 15, 7.6], [7, 19, 8.4], haste)
-        m.box('galho_2', [9, 15, 7.6], [10, 18.5, 8.4], haste)
-        m.box('orbe', [7, 16.5, 7], [9, 18.5, 9], gema)
-        m.box('folha_1', [5, 18.5, 7.7], [6.5, 20, 8.3], 'leaves')
-        m.box('folha_2', [9.5, 18, 7.7], [11, 19.5, 8.3], 'leaves')
+        m.box('galho_1', [5.8, 14.6, 7.5], [7, 19, 8.5], haste)
+        m.box('galho_1_ponta', [5, 18.6, 7.6], [6.2, 21.6, 8.4], haste)
+        m.box('galho_2', [9, 14.6, 7.5], [10.2, 18.5, 8.5], haste)
+        m.box('galho_2_ponta', [9.8, 18.2, 7.6], [10.8, 20.6, 8.4], haste)
+        m.box('galho_3', [7.4, 14.6, 5.8], [8.5, 17.6, 7], haste)
+        m.box('orbe', [6.9, 16.3, 6.9], [9.1, 18.7, 9.1], gema)
+        m.box('orbe_topo', [7.4, 18.7, 7.4], [8.6, 19.3, 8.6], gema)
+        for i, (x, y, z, c) in enumerate(((3.8, 20.8, 7.4, 'leaves'), (5.4, 21.6, 7.8, 'hoodgreen'), (10.2, 20.2, 7.5, 'leaves'), (4.8, 17, 7.7, 'leaves'), (9.4, 5.8, 7.6, 'leaves'), (10, 16.8, 7.6, 'straw'))):
+            m.box(f'folha_{i}', [x, y, z], [x + 1.5, y + 1.3, z + 0.7], c)
     return m, tool_display(gui)
 
 
 def martelo(name, cabo, cabeca, detalhe, grande=False, gui=0.72):
     m = Model3D(name, rotation=DIAG)
-    m.box('pomo', [7, -3, 7], [9, -1.5, 9], detalhe)
-    m.box('cabo', [7.3, -1.5, 7.3], [8.7, 13, 8.7], cabo, hide=('up', 'down'))
-    m.box('empunhadura', [7.05, -1, 7.05], [8.95, 4, 8.95], 'brownleather')
+    m.box('pomo', [6.9, -3.6, 6.9], [9.1, -1.7, 9.1], detalhe)
+    m.box('cabo', [7.3, -1.7, 7.3], [8.7, 13, 8.7], cabo, hide=('up', 'down'))
+    _enfaixado(m, -1.2, 4.2, 'brownleather', 5, 0.94)
+    m.box('aro', [7, 6.4, 7], [9, 7.4, 9], detalhe)
     if grande:
-        m.box('cabeca', [3.5, 12, 6], [12.5, 17, 10], cabeca)
-        m.box('face_1', [2.75, 11.5, 5.5], [3.5, 17.5, 10.5], detalhe, hide=('east',))
-        m.box('face_2', [12.5, 11.5, 5.5], [13.25, 17.5, 10.5], detalhe, hide=('west',))
-        m.box('runa', [6.5, 13, 10], [9.5, 16, 10.25], 'rune', hide=('north',))
-    else:
-        m.box('cabeca', [5, 12, 6.5], [11, 15.5, 9.5], cabeca)
-        m.box('face_1', [4.25, 11.75, 6.25], [5, 15.75, 9.75], detalhe, hide=('east',))
-        m.box('bico', [11, 12.75, 7.25], [13, 14.75, 8.75], cabeca, hide=('west',))
+        m.box('gola', [6.6, 10.4, 6.6], [9.4, 12, 9.4], detalhe)
+        m.box('cabeca', [3.8, 12, 6], [12.2, 17, 10], cabeca)
+        m.box('cinta', [7, 11.7, 5.8], [9, 17.4, 10.2], 'dsteel')
+        for lado, (a, b, c, d) in (('e', (2.4, 3.8, 1.7, 2.4)), ('d', (12.2, 13.6, 13.6, 14.3))):
+            m.box(f'face_{lado}', [a, 11.4, 5.4], [b, 17.6, 10.6], detalhe)
+            m.box(f'bate_{lado}', [c, 12.2, 6.2], [d, 16.8, 9.8], 'dsteel')
+        for i, x in enumerate((4.6, 10.4)):
+            _dos_dois_lados(m, f'runa_{i}', x - 0.2, 13, x + 1.4, 16, 10, 'rune', 0.2)
+        _dos_dois_lados(m, 'rebite_1', 7.6, 12.4, 8.4, 13.2, 10.2, detalhe, 0.25)
+        _dos_dois_lados(m, 'rebite_2', 7.6, 15.8, 8.4, 16.6, 10.2, detalhe, 0.25)
+        m.box('topo', [7.2, 17.4, 7.2], [8.8, 18.8, 8.8], detalhe)
+        m.box('trapo', [9, 4.6, 7.6], [9.9, 8.4, 8.2], 'redcloth')
+    else:                                          # o do ferreiro: queimado de brasa, com pinca e chaveiro
+        m.box('gola', [6.7, 10.8, 6.7], [9.3, 12, 9.3], 'ferrugem')
+        m.box('cabeca', [5, 12, 6.4], [11, 15.6, 9.6], cabeca)
+        m.box('cinta', [7, 11.8, 6.2], [9, 15.9, 9.8], detalhe)
+        m.box('face_1', [3.7, 11.5, 6], [5, 16.1, 10], 'steel')
+        m.box('brasa', [3.3, 12.4, 6.9], [3.7, 15.2, 9.1], 'flame')
+        m.box('bico_1', [11, 12.5, 7], [12.6, 15, 9], cabeca)
+        m.box('bico_2', [12.6, 13, 7.3], [14.2, 14.4, 8.7], 'steel')
+        m.box('cunha', [7.4, 15.9, 7.4], [8.6, 16.8, 8.6], 'wood')
+        m.box('corrente', [9, 5.4, 7.7], [9.7, 7.6, 8.3], 'steel')
+        m.box('chave', [9, 3.4, 7.8], [10.2, 5.4, 8.2], 'gold')
     return m, tool_display(gui)
 
 
@@ -254,35 +409,73 @@ def foice_geada(name, gui=0.56):
 
 
 def clava(name, cabo, cabeca, pregos, gui=0.75):
+    """Toco de madeira com ferro-velho pregado de qualquer jeito: chapa, serra e corrente."""
     m = Model3D(name, rotation=DIAG)
-    m.box('cabo', [7.3, -3, 7.3], [8.7, 8, 8.7], cabo, hide=('up',))
-    m.box('cabeca_1', [6.25, 8, 6.25], [9.75, 13, 9.75], cabeca)
-    m.box('cabeca_2', [5.75, 13, 5.75], [10.25, 17, 10.25], cabeca)
-    for i, (x, y, z) in enumerate([(5.25, 14, 7.5), (10.25, 15, 7.5), (7.5, 15.5, 5.25), (7.5, 14, 10.25), (5.75, 10, 7.6), (9.75, 11, 7.6)]):
-        m.box(f'prego_{i}', [x, y, z], [x + 0.6, y + 0.6, z + 0.6] if False else [x + 0.75, y + 0.75, z + 0.75], pregos)
+    m.box('cabo', [7.2, -4, 7.2], [8.8, 8, 8.8], cabo, hide=('up',))
+    m.box('cabo_no', [6.9, -4.6, 6.9], [9.1, -3.2, 9.1], cabo)
+    _enfaixado(m, -2.6, 2.6, 'leather', 4, 1.0)
+    m.box('cabeca_1', [6.25, 8, 6.25], [9.75, 12.6, 9.75], cabeca)
+    m.box('cabeca_2', [5.6, 12.4, 5.8], [10.2, 17, 10.4], cabeca)
+    m.box('cabeca_3', [6.4, 17, 6.2], [9.6, 18.2, 9.8], cabo)
+    m.box('chapa', [5.3, 13, 10.4], [9, 16.4, 10.8], 'ferrugem')
+    m.box('cinta_1', [6, 9.4, 6], [10, 10.6, 10], pregos)
+    m.box('cinta_2', [5.4, 12.2, 5.6], [10.4, 13, 10.6], 'ferrugem')
+    m.box('serra', [10.2, 12.8, 7.7], [11.6, 16.6, 8.2], pregos)
+    for i, y in enumerate((13, 14.6, 16)):
+        m.box(f'serra_dente_{i}', [11.6, y, 7.75], [12.5, y + 0.8, 8.15], 'steel')
+    for i, (x, y, z, dx, dz) in enumerate(((3.8, 15.2, 7.4, 1.9, 0.5), (4.2, 13.4, 9, 1.5, 0.5), (7.2, 16, 4, 0.5, 1.9), (9.2, 14, 4.4, 0.5, 1.5), (4.9, 9, 7.6, 1.4, 0.5), (8.6, 11, 10, 0.5, 1.6))):
+        m.box(f'prego_{i}', [x, y, z], [x + dx, y + 0.5, z + dz], 'steel')
+    for i in range(3):
+        m.box(f'elo_{i}', [9.3 + 0.2 * i, 6.6 - i * 1.7, 7.6], [10.3 + 0.2 * i, 8.4 - i * 1.7, 8.3], pregos)
+    m.box('sangue', [5.5, 15, 5.7], [8, 17.05, 5.85], 'tripa', hide=('south',))
     return m, tool_display(gui)
 
 
 def lanca(name, haste, ponta, amarra, gui=0.58):
+    """Haste remendada, ponta de cobre em degraus com farpas e um cristal preso na amarra."""
     m = Model3D(name, rotation=DIAG)
-    m.box('ponteira', [7.1, -9, 7.1], [8.9, -7.5, 8.9], ponta)
-    m.box('haste', [7.3, -7.5, 7.3], [8.7, 16, 8.7], haste, hide=('up', 'down'))
-    m.box('amarra', [7.05, 13, 7.05], [8.95, 16, 8.95], amarra)
-    m.box('ponta_1', [6.25, 16, 7.5], [9.75, 19, 8.5], ponta)
-    m.box('ponta_2', [6.75, 19, 7.6], [9.25, 22, 8.4], ponta, hide=('down',))
-    m.box('ponta_3', [7.4, 22, 7.7], [8.6, 24.5, 8.3], ponta, hide=('down',))
+    m.box('ponteira', [7.4, -10.4, 7.4], [8.6, -9, 8.6], 'amethyst')
+    m.box('ponteira_aro', [7, -9, 7], [9, -7.5, 9], ponta)
+    m.box('haste_1', [7.3, -7.5, 7.3], [8.7, 4.4, 8.7], haste, hide=('up', 'down'))
+    m.box('haste_2', [7.5, 4, 7.2], [8.9, 16, 8.6], haste, hide=('up', 'down'))
+    m.box('remendo', [7, 3, 6.9], [9.1, 5.4, 9], ponta)
+    _enfaixado(m, -2.4, 2.4, amarra, 4, 0.95)
+    m.box('amarra_1', [7.05, 11.6, 7], [9.1, 12.6, 8.95], amarra)
+    m.box('amarra_2', [6.9, 13.2, 6.85], [9.25, 14.2, 9.1], amarra)
+    m.box('amarra_3', [7.05, 14.6, 7], [9.1, 15.8, 8.95], amarra)
+    m.box('trapo', [9.1, 9, 7.7], [10, 13, 8.2], 'redcloth')
+    m.box('trapo_2', [6.2, 10.4, 7.8], [7, 13.4, 8.2], 'purplecloth')
+    m.box('cruz', [5.6, 15.8, 7.2], [10.6, 17, 8.8], 'ferrugem')
+    m.box('farpa_1', [4.8, 14.4, 7.5], [6, 16.6, 8.5], ponta)
+    m.box('farpa_2', [10.2, 14.8, 7.5], [11.3, 16.6, 8.5], ponta)
+    m.box('ponta_1', [6.2, 17, 7.4], [9.9, 19.4, 8.6], ponta)
+    m.box('ponta_2', [6.6, 19.4, 7.5], [9.4, 22, 8.5], ponta, hide=('down',))
+    m.box('ponta_3', [7.2, 22, 7.6], [8.9, 24.2, 8.4], ponta, hide=('down',))
+    m.box('ponta_4', [7.7, 24.2, 7.7], [8.5, 25.8, 8.3], 'gold', hide=('down',))
+    m.box('fio', [5.6, 18, 7.7], [6.6, 21.4, 8.3], 'gold')
+    _dos_dois_lados(m, 'cristal', 7.4, 17.6, 8.6, 20.8, 8.55, 'amethyst', 0.3)
     return m, tool_display(gui)
 
 
 def maca(name, cabo, cabeca, detalhe, gui=0.72):
+    """Casco de tartaruga gigante atravessado no cabo, com espinhos de osso e algas."""
     m = Model3D(name, rotation=DIAG)
-    m.box('cabo', [7.3, -3, 7.3], [8.7, 11, 8.7], cabo, hide=('up',))
-    m.box('empunhadura', [7.05, -2.5, 7.05], [8.95, 2, 8.95], 'brownleather')
-    m.box('cabeca', [5.5, 11, 5.5], [10.5, 16, 10.5], cabeca)
-    for i, (a, b2) in enumerate((([4.75, 12.5, 7.25], [5.5, 14.5, 8.75]), ([10.5, 12.5, 7.25], [11.25, 14.5, 8.75]),
-                                 ([7.25, 12.5, 4.75], [8.75, 14.5, 5.5]), ([7.25, 12.5, 10.5], [8.75, 14.5, 11.25]),
-                                 ([7.25, 16, 7.25], [8.75, 17, 8.75]))):
-        m.box(f'espinho_{i}', a, b2, detalhe)
+    m.box('no', [6.9, -4.2, 6.9], [9.1, -2.8, 9.1], detalhe)
+    m.box('cabo', [7.3, -2.8, 7.3], [8.7, 11, 8.7], cabo, hide=('up', 'down'))
+    _enfaixado(m, -2.2, 2.8, 'brownleather', 4, 0.97)
+    m.box('alga_1', [8.7, 5.4, 7.6], [9.6, 10.6, 8.1], 'leaves')
+    m.box('alga_2', [6.4, 7, 7.9], [7.3, 10.8, 8.4], 'hoodgreen')
+    m.box('cipo', [7, 9.6, 7], [9, 11, 9], 'straw')
+    m.box('cabeca', [5.4, 11, 5.4], [10.6, 16.4, 10.6], cabeca)
+    m.box('casco_aba', [4.9, 12.8, 4.9], [11.1, 14, 11.1], 'lizardbrown')
+    m.box('casco_topo', [6.3, 16.4, 6.3], [9.7, 17.6, 9.7], cabeca)
+    _dos_dois_lados(m, 'placa_1', 6, 14.4, 7.7, 16, 10.6, 'patina', 0.3)
+    _dos_dois_lados(m, 'placa_2', 8.3, 11.4, 10, 12.6, 10.6, 'patina', 0.3)
+    m.box('placa_3', [10.6, 14.4, 6.4], [10.9, 16, 8.4], 'patina')
+    m.box('placa_4', [5.1, 11.3, 7.4], [5.4, 12.6, 9.4], 'patina')
+    for i, (a, b) in enumerate((([3, 13, 7.3], [4.9, 14.2, 8.7]), ([11.1, 13, 7.3], [13, 14.2, 8.7]), ([7.3, 12.8, 3.2], [8.7, 14, 4.9]), ([7.3, 12.8, 11.1], [8.7, 14, 12.8]),
+                                ([7.2, 17.6, 7.2], [8.8, 19.2, 8.8]), ([2, 13.3, 7.6], [3, 14, 8.4]), ([13, 13.3, 7.6], [13.8, 14, 8.4]), ([7.6, 19.2, 7.6], [8.4, 20.4, 8.4]))):
+        m.box(f'espinho_{i}', a, b, detalhe)
     return m, tool_display(gui)
 
 
@@ -444,18 +637,18 @@ def gancho_ponta(name):
 
 
 ARMAS_3D = [
-    ('adaga_serrilhada', lambda: lamina('adaga_serrilhada', 'leather', 'copper', 'goblinsteel', 6, serrilhada=True, pomo='bone')),
+    ('adaga_serrilhada', lambda: adaga_serrilhada('adaga_serrilhada')),
     ('clava_sucata', lambda: clava('clava_sucata', 'darkwood', 'wood', 'goblinsteel')),
     ('cajado_osso', lambda: cajado('cajado_osso', 'darkwood', 'bone', 'emerald', 'cranio')),
     ('lanca_cobre', lambda: lanca('lanca_cobre', 'wood', 'copper', 'leather')),
     ('cajado_cristal', lambda: cajado('cajado_cristal', 'darkwood', 'copper', 'amethyst', 'cristal')),
-    ('adaga_kobold', lambda: lamina('adaga_kobold', 'brownleather', 'copper', 'copper', 5, ponta='gold', pomo='amethyst')),
+    ('adaga_kobold', lambda: adaga_kobold('adaga_kobold')),
     ('cajado_totem', lambda: cajado('cajado_totem', 'swampwood', 'bone', 'emerald', 'totem')),
     ('maca_casco', lambda: maca('maca_casco', 'swampwood', 'scales', 'bone')),
     ('martelo_forja', lambda: martelo('martelo_forja', 'darkwood', 'dsteel', 'gold')),
     ('martelo_guerra', lambda: martelo('martelo_guerra', 'darkwood', 'steel', 'gold', grande=True)),
-    ('adaga_elfica', lambda: lamina('adaga_elfica', 'cloth', 'silver', 'silver', 7, largura=2, ponta='emerald', pomo='emerald')),
-    ('espada_elfica', lambda: lamina('espada_elfica', 'brownleather', 'gold', 'silver', 12, largura=2, ponta='silver', pomo='emerald', gui=0.7)),
+    ('adaga_elfica', lambda: adaga_elfica('adaga_elfica')),
+    ('espada_elfica', lambda: espada_elfica('espada_elfica')),
     ('machado_orc', lambda: machado('machado_orc', 'darkwood', 'ferrugem', 'steel', 'bone')),
     ('machado_duplo', lambda: machado('machado_duplo', 'darkwood', 'dsteel', 'silver', 'bone', duplo=True, gui=0.62)),
     ('cajado_presas', lambda: cajado('cajado_presas', 'darkwood', 'bone', 'rune', 'presas')),

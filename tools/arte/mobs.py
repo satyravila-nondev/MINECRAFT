@@ -14,6 +14,7 @@ import random
 import numpy as np
 
 from arte_base import RAMPS
+import rustico as RU
 import sprites_2d as S2
 
 TEX = 128
@@ -51,6 +52,9 @@ def mirrored(c, part):
 
 
 class Mob:
+    HD = 2              # pixels de textura por unidade do modelo
+    FERA = False
+
     def __init__(self, name, java, pivots, cubes, palettes, scale, hitbox):
         self.name, self.java, self.pivots, self.cubes = name, java, pivots, cubes
         self.palettes, self.scale, self.hitbox = palettes, scale, hitbox
@@ -79,20 +83,64 @@ class Mob:
         raise KeyError(f'{self.name}: papel de cor sem rampa: {role}')
 
     def texture(self, v):
-        img = np.zeros((TEX, TEX, 4))
-        for k, c in enumerate(self.cubes):
+        k = self.HD
+        img, self.luz = np.zeros((TEX * k, TEX * k, 4)), np.zeros((TEX * k, TEX * k, 4))
+        brilho = self.palettes[v].get('brilho')
+        for i, c in enumerate(self.cubes):
             w, h, d = c.size
             mat = self.ramp(c.role, v)
-            faces = S2.box_faces(c.uv[0], c.uv[1], w, h, d)
+            faces = {f: tuple(a * k for a in r) for f, r in S2.box_faces(c.uv[0], c.uv[1], w, h, d).items()}
+            chao = 0.75 if c.name.startswith(('casco', 'pata')) else 0.45 if c.name.startswith(('canela', 'perna')) else 0.0
             for j, (face, rect) in enumerate(faces.items()):
                 if rect[2] > 0 and rect[3] > 0:
-                    shade_face(img, rect, mat, face, seed=k * 11 + j, pattern=c.pattern)
-            for face, (rows, legend) in c.face.items():
-                draw_design(img, faces[face], rows, {ch: (self.ramp(r, v), i) for ch, (r, i) in legend.items()})
-            for face, (hx, hy, hw, hh) in c.holes.items():
-                x0, y0, fw, fh = faces[face]
+                    RU.pintar_bicho(img, rect, mat, face, i * 11 + j + v * 1013, c.role, c.pattern, chao, brilho, self.luz, self.FERA)
+            for face, (x0, y0, a, b) in ((f, faces[f]) for f in c.holes):
+                hx, hy, hw, hh = (q * k for q in c.holes[face])
                 img[y0 + hy:y0 + hy + hh, x0 + hx:x0 + hx + hw, 3] = 0
+            for face, (linhas, legenda) in c.face.items():
+                self.desenho(img, faces[face], linhas, {ch: (self.ramp(r, v), n) for ch, (r, n) in legenda.items()})
+            if c.pattern == 'membrana':
+                self.rasgos(img, faces, i + v * 31)
+            if c.role == 'fogo':                   # fogo de alma acende inteiro
+                for x0, y0, a, b in faces.values():
+                    self.luz[y0:y0 + b, x0:x0 + a] = img[y0:y0 + b, x0:x0 + a] * (0.6, 0.6, 0.6, 1)
+            for face, (linhas, legenda) in c.face.items():       # olhos
+                self.desenho(self.luz, faces[face], linhas, {ch: (self.ramp(r, v), n) for ch, (r, n) in legenda.items() if r in ('flame', 'alma', 'redcloth')})
+        self.luz[img[..., 3] == 0] = 0
         return img
+
+    def desenho(self, img, rect, linhas, legenda):
+        """Desenha 'linhas' no meio da face, com cada ponto virando HD x HD pixels. legenda: char -> (rampa, indice)."""
+        k = self.HD
+        x0, y0, w, h = rect
+        oy = max(0, (h // k - len(linhas)) // 2)
+        for r, linha in enumerate(linhas):
+            ox = max(0, (w // k - len(linha)) // 2)
+            for q, ch in enumerate(linha):
+                if ch in legenda and r + oy < h // k and q + ox < w // k:
+                    mat, i = legenda[ch]
+                    y, x = y0 + (oy + r) * k, x0 + (ox + q) * k
+                    img[y:y + k, x:x + k, :3] = RAMPS[mat][i]
+                    img[y:y + k, x:x + k, 3] = 255
+
+    def rasgos(self, img, faces, seed):
+        """Asa gasta: beira de tras irregular e buracos. Em 'up' e 'down' a primeira linha e a beira de tras."""
+        rnd = np.random.RandomState(seed)
+        _, _, w, h = faces['up']
+        fora = np.zeros((h, w), bool)
+        beira = RU.mancha(w, 1, seed * 7 + 1, 2.2)[0]
+        for x in range(w):
+            fora[:int(1 + beira[x] * 7), x] = True
+        for _ in range(2):
+            cx, cy, r = rnd.randint(2, w - 2), rnd.randint(8, h - 4), rnd.uniform(0.9, 1.9)
+            yy, xx = np.mgrid[0:h, 0:w]
+            fora |= (xx - cx) ** 2 + ((yy - cy) * 0.7) ** 2 < r * r
+        for face in ('up', 'down'):
+            x0, y0, _, _ = faces[face]
+            img[y0:y0 + h, x0:x0 + w, 3][fora] = 0
+        for face in ('north', 'east', 'west'):       # a espessura apareceria como um risco nos buracos
+            x0, y0, a, b = faces[face]
+            img[y0:y0 + b, x0:x0 + a, 3] = 0
 
     # ---------------- Java ----------------
     def java_method(self):
@@ -154,7 +202,7 @@ class Mob:
             fl = [x0 * sx, (24 - y1) * sy, -z1 * sz]
             tl = [x1 * sx, (24 - y0) * sy, -z0 * sz]
             faces = S2.box_faces(c.uv[0], c.uv[1], w, h, d)
-            uvs = {k: (a, b, a + cw, b + ch) for k, (a, b, cw, ch) in faces.items()}
+            uvs = {k: tuple(q * self.HD for q in (a, b, a + cw, b + ch)) for k, (a, b, cw, ch) in faces.items()}
             if c.mirror:
                 uvs['west'], uvs['east'] = uvs['east'], uvs['west']
                 uvs = {k: (q[2], q[1], q[0], q[3]) for k, q in uvs.items()}

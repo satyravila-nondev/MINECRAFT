@@ -19,6 +19,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from arte_base import raycast, save_sprite, view          # noqa: E402
+import rustico as RU                                      # noqa: E402
 import itens_3d as I3                                     # noqa: E402
 import sprites_2d as S2                                   # noqa: E402
 import entidades as EN                                    # noqa: E402
@@ -30,6 +31,7 @@ import montarias as MO
 import bosses as BO
 import jakiro as JK
 import forja as FO
+import blocos_3d as BL
 import altar as AT
 import cidades as CI                                      # noqa: E402
 import acampamento_orc as AO                              # noqa: E402
@@ -88,9 +90,11 @@ def gerar():
     # ---------- 3D ----------
     for fn in I3.ALL_3D:
         m, display = fn()
+        m.pintor = RU.pintar_gasto
         m.write(MODELS, TEXTURES, display)
         out['3d'].append(m)
     shield, display, blocking = I3.escudo_goblin()
+    shield.pintor = RU.pintar_gasto
     shield.write(MODELS, TEXTURES, display, parent=None, extra_models={
         "overrides": [{"predicate": {"blocking": 1}, "model": "povosdomundo:item/escudo_goblin_blocking"}]})
     write_json(os.path.join(MODELS, 'escudo_goblin_blocking.json'),
@@ -99,6 +103,7 @@ def gerar():
     out['armas'] = []
     for name, fn in AR.ARMAS_3D:
         m, display = fn()
+        m.pintor = RU.pintar_gasto
         m.write(MODELS, TEXTURES, display)
         out['armas'].append(m)
     for name, fn in AR.ARCOS_2D.items():
@@ -196,6 +201,8 @@ def gerar():
             img = mob.texture(v)
             save_png(img, os.path.join(ENTITY_TEX, f'{mob.name}_{v}.png'))
             mob.texs.append(img)
+            if isinstance(mob, CK.Bicho) and mob.luz[..., 3].any():
+                save_png(mob.luz, os.path.join(ENTITY_TEX, f'{mob.name}_{v}_brilho.png'))
         if fn is JK.jakiro:
             save_png(mob.olhos(mob.texs[0]), os.path.join(ENTITY_TEX, 'jakiro_olhos.png'))
         monstros.append(mob)
@@ -239,6 +246,7 @@ def gerar():
     out['arena'] = PA.gerar()
     PA.textos()
     FO.gerar()
+    BL.gerar()
     AT.gerar()
     return out
 

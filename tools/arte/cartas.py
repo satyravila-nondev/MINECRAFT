@@ -14,6 +14,7 @@ from PIL import Image, ImageDraw
 
 import classes as CL
 import criaturas as CK
+from rustico import envelhecer
 import bosses as BO
 import jakiro as JK
 import cartas_fundo
@@ -329,6 +330,14 @@ def gravar(caminho, dados):
         json.dump(dados, fp, ensure_ascii=False, indent=2)
 
 
+def tela_gasta(g, espacos, seed, tom):
+    """Tela em dobro de resolucao, gasta e rachada; os espacos dos itens ficam sem rachadura, para ler bem."""
+    livre = np.zeros((g.height, g.width), bool)
+    for x, y in espacos:
+        livre[y - 1:y + 17, x - 1:x + 17] = True
+    return Image.fromarray(envelhecer(np.array(g), seed, tom=tom, rachas=0.45, poupar=livre).astype(np.uint8), 'RGBA')
+
+
 def bancada():
     """Bloco, textura da tela, receita, drop e tag da Bancada de Cartas."""
     rnd = np.random.default_rng(7)
@@ -344,15 +353,14 @@ def bancada():
     topo[1:15, 1:15, :3] = np.array(hx('5B2A86')[:3]) * (1 + 0.08 * (rnd.random((14, 14, 1)) - 0.5))
     for k in range(1, 15):
         topo[1, k, :3] = topo[14, k, :3] = topo[k, 1, :3] = topo[k, 14, :3] = hx('E0A020')[:3]
+    mesa = topo.copy()                                                                                  # a mesa vazia; as cartas sao pecas do modelo
     for x0, y0, c in ((3, 4, 'D8D8D0'), (6, 3, '3A86D0'), (9, 4, 'E0A020')):                             # tres cartas na mesa
         topo[y0:y0 + 7, x0:x0 + 4, :3] = hx('2A2420')[:3]
         topo[y0 + 1:y0 + 6, x0 + 1:x0 + 3, :3] = hx(c)[:3]
     base = os.path.join(ASSETS, 'textures/block'); os.makedirs(base, exist_ok=True)
-    for nome, t in (('lado', lado), ('topo', topo)):
-        Image.fromarray(np.clip(t, 0, 255).astype(np.uint8), 'RGBA').save(os.path.join(base, f'bancada_cartas_{nome}.png'))
+    for nome, t in (('lado', lado), ('topo', mesa), ('cartas', topo)):
+        Image.fromarray(envelhecer(t, 40 + len(nome)).astype(np.uint8), 'RGBA').save(os.path.join(base, f'bancada_cartas_{nome}.png'))
     gravar(os.path.join(ASSETS, 'blockstates/bancada_cartas.json'), {"variants": {"": {"model": "povosdomundo:block/bancada_cartas"}}})
-    gravar(os.path.join(ASSETS, 'models/block/bancada_cartas.json'), {"parent": "minecraft:block/cube_bottom_top", "textures": {
-        "top": "povosdomundo:block/bancada_cartas_topo", "bottom": "minecraft:block/dark_oak_planks", "side": "povosdomundo:block/bancada_cartas_lado"}})
     gravar(os.path.join(ASSETS, 'models/item/bancada_cartas.json'), {"parent": "povosdomundo:block/bancada_cartas"})
     gravar(os.path.join(DATA, 'recipes/bancada_cartas.json'), {"type": "minecraft:crafting_shaped", "category": "misc",
            "pattern": ["PPP", "AGA", "TTT"], "key": {"P": {"item": "minecraft:paper"}, "A": {"item": "minecraft:amethyst_shard"},
@@ -397,7 +405,10 @@ def bancada():
     for k in range(20):                                                                                     # runas no aro
         a_ = k * np.pi / 10; g.putpixel((round(56 + 13.4 * np.cos(a_)), round(68 + 13.4 * np.sin(a_))), hx('7A4A08'))
 
+    espacos = []
+
     def espaco(x, y):
+        espacos.append((x, y))
         d.rectangle((x - 1, y - 1, x + 16, y + 16), fill=(74, 52, 30, 255)); d.rectangle((x, y, x + 16, y + 16), fill=(240, 224, 184, 255))
         d.rectangle((x, y, x + 15, y + 15), fill=(158, 134, 98, 255))
     for x, y in pos + [(48, 60), (116, 48), (148, 48)]:
@@ -409,7 +420,7 @@ def bancada():
     for c in range(9):
         espaco(8 + c * 18, 156)
     os.makedirs(os.path.join(ASSETS, 'textures/gui'), exist_ok=True)
-    g.save(os.path.join(ASSETS, 'textures/gui/bancada_cartas.png'))
+    tela_gasta(g, espacos, 21, 0.80).save(os.path.join(ASSETS, 'textures/gui/bancada_cartas.png'))
 
 
 def gerar():

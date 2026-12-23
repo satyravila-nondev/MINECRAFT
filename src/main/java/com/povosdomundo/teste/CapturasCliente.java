@@ -295,6 +295,35 @@ public final class CapturasCliente {
             new Tela("livro_corcel", () -> GuiaScreen.abrir(12, 3)),
             new Tela("livro_dragonete", () -> GuiaScreen.abrir(12, 5)),
             new Tela("livro_crocodilo_gigante", () -> GuiaScreen.abrir(12, 4)),
+            new Tela("visual_blocos_0", () -> {
+                Minecraft.getInstance().setScreen(null);
+                Minecraft.getInstance().options.hideGui = true;
+                servidor(CenaVisual::blocos);
+            }),
+            new Tela("visual_blocos", () -> { }),
+            new Tela("visual_terra_0", () -> servidor(p -> {
+                CenaVisual.semBlocos(p);
+                CenaVisual.bichos(p, 5000L, CenaVisual.terra());
+            })),
+            new Tela("visual_terra", () -> { }),
+            new Tela("visual_raros_0", () -> servidor(p -> CenaVisual.bichos(p, 5000L, CenaVisual.raros()))),
+            new Tela("visual_raros", () -> { }),
+            new Tela("visual_selvagens_0", () -> servidor(p -> CenaVisual.bichos(p, 5000L, CenaVisual.selvagens()))),
+            new Tela("visual_selvagens", () -> { }),
+            new Tela("visual_noite_0", () -> servidor(p -> CenaVisual.bichos(p, 18000L, CenaVisual.raros()))),
+            new Tela("visual_noite", () -> { }),
+            new Tela("visual_noite_terra_0", () -> servidor(p -> CenaVisual.bichos(p, 18000L, CenaVisual.terra()))),
+            new Tela("visual_noite_terra", () -> { }),
+            new Tela("visual_bancada", () -> {
+                Minecraft.getInstance().options.hideGui = false;
+                servidor(p -> p.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inv, quem) -> new com.povosdomundo.cartas.BancadaCartasMenu(id, inv),
+                        net.minecraft.network.chat.Component.translatable("block.povosdomundo.bancada_cartas"))));
+            }),
+            new Tela("visual_livro", () -> GuiaScreen.abrir(12, 5)),
+            new Tela("visual_livro_guerreiro", () -> GuiaScreen.abrir(6, 2)),
+            new Tela("visual_mao_adaga", () -> naMao(ModItems.ADAGA_SERRILHADA.get())),
+            new Tela("visual_mao_cajado", () -> naMao(ModItems.CAJADO_TOTEM.get())),
+            new Tela("visual_mao_clava", () -> naMao(ModItems.CLAVA_SUCATA.get())),
             new Tela("montaria_familia_0", () -> {
                 Minecraft.getInstance().setScreen(null);
                 servidor(CenaMontaria::familia);
