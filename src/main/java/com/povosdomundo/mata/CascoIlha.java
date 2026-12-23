@@ -269,7 +269,7 @@ public class CascoIlha extends Mob {
         if (p.isSpectator() || p.getAbilities().flying || p.isPassenger()) return -1;
         Vec3 v = noCorpo(p.position());
         for (int i = 0; i < DEGRAUS.length; i++) {
-            double r = DEGRAUS[i][0], baixo = i == 0 ? 0.0D : DEGRAUS[i][1] - 0.1D, cima = DEGRAUS[i][2] + 0.05D;
+            double r = DEGRAUS[i][0], baixo = i == 0 ? 0.0D : DEGRAUS[i][1] - 0.1D, cima = DEGRAUS[i][2] + 0.6D;
             if (v.y < baixo || v.y > cima) continue;
             boolean lado = Math.abs(v.z) < CIPO_LARGO && Math.abs(Math.abs(v.x) - r) < 1.1D, atras = Math.abs(v.x) < CIPO_LARGO && Math.abs(-v.z - r) < 1.1D;
             if (lado || atras) return i;
@@ -287,17 +287,25 @@ public class CascoIlha extends Mob {
         }
         int degrau = noCipo(p);
         if (degrau < 0) return;
-        Vec3 v = p.getDeltaMovement();
-        double y = p.zza > 0.0F ? SUBIDA : p.isShiftKeyDown() ? 0.0D : p.onGround() ? v.y : Math.max(v.y, -0.13D);
-        v = new Vec3(Mth.clamp(v.x, -0.15D, 0.15D), y, Mth.clamp(v.z, -0.15D, 0.15D));
-        Vec3 no = noCorpo(p.position());
-        if (no.y < DEGRAUS[degrau][2]) {      // ate passar da beirada ele fica do lado de fora do casco, senao iria parar debaixo da barriga
-            boolean lado = Math.abs(no.z) < CIPO_LARGO && Math.abs(Math.abs(no.x) - DEGRAUS[degrau][0]) < 1.1D;
-            Vec3 fora = noMundo(lado ? new Vec3(Math.signum(no.x), 0.0D, 0.0D) : new Vec3(0.0D, 0.0D, -1.0D)).subtract(this.position());
-            double falta = DEGRAUS[degrau][0] + 0.45D - (lado ? Math.abs(no.x) : -no.z), indo = v.dot(fora);
+        Vec3 no = noCorpo(p.position()), v = p.getDeltaMovement();
+        double r = DEGRAUS[degrau][0], cima = DEGRAUS[degrau][2];
+        boolean lado = Math.abs(no.z) < CIPO_LARGO && Math.abs(Math.abs(no.x) - r) < 1.1D;
+        Vec3 fora = noMundo(lado ? new Vec3(Math.signum(no.x), 0.0D, 0.0D) : new Vec3(0.0D, 0.0D, -1.0D)).subtract(this.position());
+        double falta = r + 0.45D - (lado ? Math.abs(no.x) : -no.z), indo = v.dot(fora);
+        boolean sobe = p.zza > 0.0F && Vec3.directionFromRotation(0.0F, p.getYRot()).dot(fora) < 0.3D;
+        if (no.y >= cima - 0.01D) {
+            // passou da beirada: um empurrao para dentro, senao ele cai de volta antes de pisar no degrau
+            if (!sobe || p.onGround()) return;
+            v = v.add(fora.scale(Math.min(-0.15D - indo, 0.0D)));
+            p.setDeltaMovement(v.x, Math.max(v.y, no.y < cima + 0.15D ? 0.1D : 0.0D), v.z);
+        } else {
+            // enquanto sobe fica do lado de fora do casco, senao iria parar debaixo da barriga
+            double y = sobe ? SUBIDA : p.isShiftKeyDown() ? 0.0D : p.onGround() ? v.y : Math.max(v.y, -0.13D);
+            v = new Vec3(Mth.clamp(v.x, -0.15D, 0.15D), y, Mth.clamp(v.z, -0.15D, 0.15D));
+            indo = v.dot(fora);
             if (falta > -0.1D && indo < falta * 0.5D) v = v.add(fora.scale(Math.min(falta * 0.5D, 0.3D) - indo));
+            p.setDeltaMovement(v);
         }
-        p.setDeltaMovement(v);
         p.resetFallDistance();
     }
 

@@ -294,7 +294,6 @@ final class CenaVisual {
     }
 
     private static final int XF = X - 200, XI = X - 420;
-    private static com.povosdomundo.mata.CascoIlha ilha;
 
     /** A Casco-Ilha andando para o sul, vista de lado. */
     static void ilha(ServerPlayer p) {
@@ -304,15 +303,20 @@ final class CenaVisual {
         for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 3; dz++) m.getChunk((XI >> 4) + dx, (Z >> 4) + dz);
         int y = m.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, XI, Z);
         for (var e : m.getEntities(p, new AABB(XI - 60, y - 4, Z - 60, XI + 60, y + 40, Z + 60))) e.discard();
-        ilha = ModEntities.CASCO_ILHA.get().create(m);
+        var ilha = ModEntities.CASCO_ILHA.get().create(m);
         ilha.moveTo(XI + 0.5D, y, Z - 10.5D, 0.0F, 0.0F);
         m.addFreshEntity(ilha);
         ilha.andar(0.0F);
         p.teleportTo(m, XI + 19.5D, y + 6.5D, Z + 7.5D, 132.0F, 4.0F);
     }
 
+    /** Procurada na hora: o pedaco do mundo pode ter sido guardado e carregado de novo desde que ela nasceu. */
+    private static com.povosdomundo.mata.CascoIlha ilha(ServerLevel m) {
+        return m.getEntitiesOfClass(com.povosdomundo.mata.CascoIlha.class, new AABB(XI - 80, 0, Z - 80, XI + 80, 300, Z + 80)).get(0);
+    }
+
     static void ilhaDeFrente(ServerPlayer p) {
-        p.teleportTo(p.serverLevel(), ilha.getX() + 5.5D, ilha.getY() + 1.0D, ilha.getZ() + 17.0D, 158.0F, -8.0F);
+        p.teleportTo(p.serverLevel(), ilha(p.serverLevel()).getX() + 5.5D, ilha(p.serverLevel()).getY() + 1.0D, ilha(p.serverLevel()).getZ() + 17.0D, 158.0F, -8.0F);
     }
 
     /** No chao, colado nos cipos de tras. */
@@ -320,11 +324,11 @@ final class CenaVisual {
         p.setGameMode(GameType.CREATIVE);
         p.getAbilities().flying = false;
         p.onUpdateAbilities();
-        p.teleportTo(p.serverLevel(), ilha.getX(), ilha.getY(), ilha.getZ() - 8.2D, 0.0F, 0.0F);
+        p.teleportTo(p.serverLevel(), ilha(p.serverLevel()).getX(), ilha(p.serverLevel()).getY(), ilha(p.serverLevel()).getZ() - 8.2D, 0.0F, 0.0F);
     }
 
     static void ilhaAlto(ServerPlayer p) {
-        net.minecraft.world.phys.Vec3 v = ilha.noMundo(new net.minecraft.world.phys.Vec3(1.6D, com.povosdomundo.mata.CascoIlha.TOPO + 0.1D, -2.6D));
+        net.minecraft.world.phys.Vec3 v = ilha(p.serverLevel()).noMundo(new net.minecraft.world.phys.Vec3(1.6D, com.povosdomundo.mata.CascoIlha.TOPO + 0.1D, -2.6D));
         p.teleportTo(p.serverLevel(), v.x, v.y, v.z, 20.0F, 8.0F);
     }
 
@@ -332,7 +336,7 @@ final class CenaVisual {
     static void montariaGrande(ServerPlayer p) {
         ServerLevel m = p.serverLevel();
         p.setGameMode(GameType.SPECTATOR);
-        ilha.discard();
+        ilha(p.serverLevel()).discard();
         int y = m.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, XI, Z);
         for (int i = 0; i < 2; i++) {
             var lobo = ModEntities.LOBO_GIGANTE.get().create(m);
