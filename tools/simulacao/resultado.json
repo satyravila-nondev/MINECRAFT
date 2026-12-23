@@ -1,0 +1,649 @@
+{
+ "suposto": {
+  "metros_por_segundo": [
+   3.4,
+   4.8
+  ],
+  "inicio_horas": [
+   1.5,
+   3.0
+  ],
+  "cidade_minutos": [
+   12,
+   30
+  ],
+  "missao_minutos": [
+   4,
+   12
+  ],
+  "missoes_por_cidade": 3,
+  "diamantes_hora": [
+   10,
+   20
+  ],
+  "ferro_hora": [
+   50,
+   90
+  ],
+  "ouro_hora": [
+   20,
+   35
+  ],
+  "detritos_hora": [
+   7,
+   13
+  ],
+  "acerto": 0.6,
+  "golpe_inimigo": [
+   1.4,
+   0.35
+  ],
+  "cura_segundo": 0.5,
+  "morte_minutos": [
+   8,
+   20
+  ],
+  "preparo_boss_minutos": [
+   15,
+   35
+  ],
+  "mortes_hora": 25
+ },
+ "perfis": {
+  "completo": {
+   "marcos": {
+    "Campeão goblin": [
+     3.0,
+     3.7,
+     4.4
+    ],
+    "Campeão kobold": [
+     5.2,
+     6.3,
+     8.1
+    ],
+    "Campeão lizardfolk": [
+     7.9,
+     11.2,
+     17.1
+    ],
+    "Campeão anao": [
+     11.6,
+     15.6,
+     21.7
+    ],
+    "Campeão elfo": [
+     14.0,
+     18.1,
+     24.3
+    ],
+    "Campeão orc": [
+     17.5,
+     21.6,
+     27.8
+    ],
+    "Campeão morto": [
+     20.3,
+     24.6,
+     30.6
+    ],
+    "Campeão exilado": [
+     24.7,
+     29.1,
+     35.2
+    ],
+    "Portal aberto": [
+     29.6,
+     34.1,
+     40.4
+    ],
+    "Boss pudge": [
+     33.0,
+     37.4,
+     43.8
+    ],
+    "Boss axe": [
+     33.4,
+     37.9,
+     44.2
+    ],
+    "Boss mirana": [
+     37.7,
+     42.1,
+     48.5
+    ],
+    "Boss lone_druid": [
+     38.1,
+     42.6,
+     48.9
+    ],
+    "Boss lich": [
+     38.5,
+     43.0,
+     49.4
+    ],
+    "Invoker": [
+     39.4,
+     43.9,
+     50.2
+    ]
+   },
+   "onde": {
+    "inicio": 2.2,
+    "estrada": 1.4,
+    "cidades": 5.3,
+    "missoes": 5.2,
+    "minerar": 14.8,
+    "lutas": 0.6,
+    "mortes": 7.4,
+    "netherita": 7.5
+   },
+   "caixa": {
+    "goblin": [
+     50,
+     44
+    ],
+    "kobold": [
+     101,
+     88
+    ],
+    "lizardfolk": [
+     133,
+     132
+    ],
+    "anao": [
+     183,
+     176
+    ],
+    "elfo": [
+     215,
+     220
+    ],
+    "orc": [
+     265,
+     264
+    ],
+    "morto": [
+     296,
+     308
+    ],
+    "exilado": [
+     347,
+     352
+    ]
+   },
+   "mortes": 31.6
+  },
+  "direto": {
+   "marcos": {
+    "Campeão goblin": [
+     2.6,
+     3.2,
+     3.8
+    ],
+    "Campeão kobold": [
+     3.6,
+     4.3,
+     5.0
+    ],
+    "Campeão lizardfolk": [
+     5.3,
+     7.0,
+     10.9
+    ],
+    "Campeão anao": [
+     8.3,
+     11.1,
+     15.8
+    ],
+    "Campeão elfo": [
+     9.3,
+     12.0,
+     16.8
+    ],
+    "Campeão orc": [
+     12.4,
+     15.2,
+     19.9
+    ],
+    "Campeão morto": [
+     13.2,
+     16.2,
+     21.0
+    ],
+    "Campeão exilado": [
+     17.3,
+     20.3,
+     25.2
+    ],
+    "Portal aberto": [
+     22.1,
+     25.4,
+     30.3
+    ],
+    "Boss pudge": [
+     24.0,
+     27.4,
+     32.3
+    ],
+    "Boss axe": [
+     24.5,
+     27.8,
+     32.8
+    ],
+    "Boss mirana": [
+     26.4,
+     29.7,
+     34.7
+    ],
+    "Boss lone_druid": [
+     26.8,
+     30.2,
+     35.2
+    ],
+    "Boss lich": [
+     27.3,
+     30.6,
+     35.6
+    ],
+    "Invoker": [
+     28.1,
+     31.5,
+     36.5
+    ]
+   },
+   "onde": {
+    "inicio": 2.2,
+    "estrada": 1.4,
+    "cidades": 5.3,
+    "missoes": 2.8,
+    "lutas": 0.6,
+    "mortes": 5.3,
+    "minerar": 8.0,
+    "netherita": 6.3
+   },
+   "caixa": {
+    "goblin": [
+     31,
+     8
+    ],
+    "kobold": [
+     63,
+     16
+    ],
+    "lizardfolk": [
+     95,
+     24
+    ],
+    "anao": [
+     126,
+     68
+    ],
+    "elfo": [
+     158,
+     76
+    ],
+    "orc": [
+     189,
+     120
+    ],
+    "morto": [
+     201,
+     128
+    ],
+    "exilado": [
+     233,
+     172
+    ]
+   },
+   "mortes": 22.8
+  }
+ },
+ "lutas": [
+  [
+   "campeao_goblin",
+   [
+    "ferro",
+    87,
+    24
+   ],
+   [
+    "goblin_1",
+    67,
+    24
+   ],
+   [
+    "ferro",
+    87,
+    24
+   ],
+   [
+    "diamante",
+    100,
+    21
+   ]
+  ],
+  [
+   "campeao_kobold",
+   [
+    "goblin_1",
+    38,
+    32
+   ],
+   [
+    "kobold_1",
+    19,
+    43
+   ],
+   [
+    "ferro",
+    66,
+    34
+   ],
+   [
+    "diamante",
+    100,
+    28
+   ]
+  ],
+  [
+   "campeao_lizardfolk",
+   [
+    "kobold_1",
+    0,
+    62
+   ],
+   [
+    "lizardfolk_1",
+    5,
+    53
+   ],
+   [
+    "ferro",
+    9,
+    46
+   ],
+   [
+    "diamante",
+    99,
+    39
+   ]
+  ],
+  [
+   "campeao_anao",
+   [
+    "lizardfolk_1",
+    0,
+    0
+   ],
+   [
+    "anao_1",
+    12,
+    69
+   ],
+   [
+    "ferro",
+    0,
+    71
+   ],
+   [
+    "diamante",
+    53,
+    60
+   ]
+  ],
+  [
+   "campeao_elfo",
+   [
+    "anao_1",
+    63,
+    71
+   ],
+   [
+    "elfo_1",
+    80,
+    71
+   ],
+   [
+    "ferro",
+    3,
+    70
+   ],
+   [
+    "diamante",
+    99,
+    59
+   ]
+  ],
+  [
+   "campeao_orc",
+   [
+    "elfo_1",
+    48,
+    73
+   ],
+   [
+    "orc_1",
+    74,
+    76
+   ],
+   [
+    "ferro",
+    0,
+    73
+   ],
+   [
+    "diamante",
+    89,
+    62
+   ]
+  ],
+  [
+   "campeao_morto",
+   [
+    "orc_1",
+    36,
+    95
+   ],
+   [
+    "morto_1",
+    81,
+    64
+   ],
+   [
+    "ferro",
+    0,
+    0
+   ],
+   [
+    "diamante",
+    55,
+    77
+   ]
+  ],
+  [
+   "campeao_exilado",
+   [
+    "morto_1",
+    29,
+    84
+   ],
+   [
+    "exilado_1",
+    34,
+    85
+   ],
+   [
+    "ferro",
+    0,
+    0
+   ],
+   [
+    "diamante",
+    9,
+    104
+   ]
+  ],
+  [
+   "pudge",
+   [
+    "exilado_1",
+    100,
+    85
+   ],
+   [
+    "exilado_3",
+    100,
+    69
+   ],
+   [
+    "exilado_5",
+    100,
+    52
+   ],
+   [
+    "netherita",
+    99,
+    87
+   ]
+  ],
+  [
+   "axe",
+   [
+    "exilado_1",
+    54,
+    129
+   ],
+   [
+    "exilado_3",
+    100,
+    102
+   ],
+   [
+    "exilado_5",
+    100,
+    76
+   ],
+   [
+    "netherita",
+    52,
+    130
+   ]
+  ],
+  [
+   "mirana",
+   [
+    "exilado_1",
+    94,
+    111
+   ],
+   [
+    "exilado_3",
+    100,
+    88
+   ],
+   [
+    "exilado_5",
+    100,
+    67
+   ],
+   [
+    "netherita",
+    94,
+    112
+   ]
+  ],
+  [
+   "lone_druid",
+   [
+    "exilado_1",
+    100,
+    161
+   ],
+   [
+    "exilado_3",
+    100,
+    126
+   ],
+   [
+    "exilado_5",
+    100,
+    94
+   ],
+   [
+    "netherita",
+    100,
+    164
+   ]
+  ],
+  [
+   "lich",
+   [
+    "exilado_1",
+    1,
+    169
+   ],
+   [
+    "exilado_3",
+    94,
+    136
+   ],
+   [
+    "exilado_5",
+    99,
+    101
+   ],
+   [
+    "netherita",
+    1,
+    172
+   ]
+  ],
+  [
+   "invocador",
+   [
+    "exilado_1",
+    0,
+    0
+   ],
+   [
+    "exilado_3",
+    55,
+    171
+   ],
+   [
+    "exilado_5",
+    87,
+    129
+   ],
+   [
+    "netherita",
+    0,
+    0
+   ]
+  ],
+  [
+   "guardiao_caverna",
+   [
+    "exilado_1",
+    100,
+    52
+   ],
+   [
+    "exilado_3",
+    100,
+    41
+   ],
+   [
+    "exilado_5",
+    100,
+    31
+   ],
+   [
+    "netherita",
+    100,
+    52
+   ]
+  ]
+ ]
+}
