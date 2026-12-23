@@ -66,9 +66,9 @@ def flecha():
     """Buracos fundos com sangue escorrido e tocos de haste quebrada."""
     rng, im = np.random.default_rng(391), _vazio()
     sangue, breu, osso = RAMPS['tripa'], RAMPS['breu'], RAMPS['bone']
-    for cy in range(10, L, 22):
-        for cx in range(10, L, 22):
-            x, y = cx + int(rng.integers(-6, 7)), cy + int(rng.integers(-6, 7))
+    for cy in range(8, L, 16):
+        for cx in range(8, L, 16):
+            x, y = cx + int(rng.integers(-4, 5)), cy + int(rng.integers(-4, 5))
             for dy in range(-2, 4):
                 for dx in range(-2, 4):
                     if (dx - .5) ** 2 + (dy - .5) ** 2 < 6.4:
@@ -87,9 +87,9 @@ def lamina():
     """Cortes longos mal fechados, com pontos de costura."""
     rng, im = np.random.default_rng(392), _vazio()
     sangue, linha = RAMPS['tripa'], RAMPS['breu']
-    for cy in range(8, L, 26):
-        for cx in range(8, L, 30):
-            x, y = cx + rng.integers(-8, 9), cy + rng.integers(-7, 8)
+    for cy in range(8, L, 17):
+        for cx in range(8, L, 20):
+            x, y = cx + rng.integers(-5, 6), cy + rng.integers(-5, 6)
             s, comp = rng.choice((-1, 1)), int(rng.integers(12, 24))
             for k in range(comp):
                 px, py = int(x + s * k * .75), int(y + k)
