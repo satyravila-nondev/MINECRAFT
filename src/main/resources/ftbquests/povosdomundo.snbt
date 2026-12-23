@@ -2589,6 +2589,56 @@
 			]
 			optional: true
 		}
+		{
+			id: "50564D0000000147"
+			title: "Que bichinho fofo"
+			x: -8.0d
+			y: 8.5d
+			icon: "povosdomundo:bucho_devorador"
+			shape: "diamond"
+			size: 1.5d
+			description: [
+				"Tem um filhote roendo a sua cerca. Está com fome, coitado."
+				""
+				"Vença o Devorador adulto e traga o bucho dele. Ou resolva o problema enquanto ele cabe no colo, e não ganhe nada."
+			]
+			dependencies: [
+				"50564D0000000137"
+			]
+			tasks: [
+				{
+					id: "50564D0000000142"
+					type: "kill"
+					entity: "povosdomundo:devorador"
+					value: 1L
+				}
+				{
+					id: "50564D0000000143"
+					type: "item"
+					item: "povosdomundo:bucho_devorador"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000144"
+					type: "item"
+					item: "minecraft:diamond"
+					count: 6
+				}
+				{
+					id: "50564D0000000145"
+					type: "item"
+					item: "minecraft:emerald"
+					count: 24
+				}
+				{
+					id: "50564D0000000146"
+					type: "xp"
+					xp: 1200
+				}
+			]
+			optional: true
+		}
 	]
 	quest_links: []
 }

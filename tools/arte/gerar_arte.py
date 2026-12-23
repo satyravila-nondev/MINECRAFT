@@ -40,6 +40,7 @@ import ferramentas as FE
 import mata as MA
 import lendas as LE
 import feras as FR
+import devorador as DV
 import cidades as CI                                      # noqa: E402
 import acampamento_orc as AO                              # noqa: E402
 import catacumbas_mortos as CM                            # noqa: E402
@@ -192,7 +193,7 @@ def gerar():
         warriors.append(mob)
     write_warriors(warriors)
     monstros = []
-    for fn in CK.CRIATURAS + MO.MONTARIAS + CK.HUMANOIDES + BO.BOSSES + [FE.boneco_sucata, MA.casco_ilha, LE.curupira, LE.boitata, FR.auroque, FR.lebre_galhada, FR.capivara, JK.jakiro]:
+    for fn in CK.CRIATURAS + MO.MONTARIAS + CK.HUMANOIDES + BO.BOSSES + [FE.boneco_sucata, MA.casco_ilha, LE.curupira, LE.boitata, FR.auroque, FR.lebre_galhada, FR.capivara, DV.devorador, JK.jakiro]:
         mob = fn()
         mob.allocate()
         mob.texs = []
@@ -258,6 +259,7 @@ def gerar():
     MA.gerar()
     LE.gerar()
     FR.gerar()
+    DV.gerar()
     FE.gerar(next(m for m in out['monstros'] if m.name == 'boneco_sucata'))
     return out
 

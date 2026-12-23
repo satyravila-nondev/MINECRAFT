@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "DDD",
+    "DPD",
+    " C "
+  ],
+  "key": {
+    "D": {
+      "item": "povosdomundo:dente_devorador"
+    },
+    "P": {
+      "item": "minecraft:iron_block"
+    },
+    "C": {
+      "item": "povosdomundo:presa_guerra"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:maca_dentes"
+  }
+}

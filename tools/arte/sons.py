@@ -721,6 +721,65 @@ def esfolar():
     return s.pronto(.42)
 
 
+def _devorador():
+    """Barriga roncando, garganta cheia de saliva e um rosnado que sobra."""
+    b = _bicho(1200, [52, 64, 44], [130, 160, 88], [140, 96, 34], .7, 'ou')
+
+    def ambiente(v):
+        s = Som(2.2, 1200 + v)
+        s.ronco(0, 1.0 + .2 * v, [48, 66, 40], 1, 50, 1300, ('uo', 'ou', 'ua')[v], .7)
+        s.bolhas(.2, 1.2, 12 + 5 * v, 80, 520, .6)
+        return s.pronto(.46)
+
+    def dor(v):
+        s = Som(.9, 1212 + v)
+        s.ronco(0, .4, [140 + 14 * v, 170, 90], 1, 90, 3000, 'ea', .8, .4, .01)
+        s.bolhas(.15, .3, 6, 150, 700, .4)
+        return s.pronto(.5)
+    return ambiente, dor, b[2]
+
+
+def devorador_come():
+    s = Som(1.6, 1220)
+    for k in range(4):
+        em = k * .26
+        s.estalo(em, [160, 420, 1100], .05, .9)
+        s.chiado(em + .02, .12, 300, 3800, .5, .01)
+        s.bolhas(em + .05, .15, 4, 120, 600, .5)
+    s.ronco(1.05, .4, [120, 80, 46], .7, 50, 900, 'ou', .7, .4, .05)
+    return s.pronto(.5)
+
+
+def devorador_cresce():
+    """Osso estalando, pele esticando e um rugido que desce."""
+    s = Som(3.8, 1230)
+    for k in range(14):
+        s.estalo(k * .07 + s.r.uniform(0, .04), [s.r.uniform(200, 900), s.r.uniform(1200, 2600)], .03, .6)
+    s.ranger(0, 1.1, 20, 44, [240, 520, 990], .5)
+    s.ronco(.9, 2.0, [78, 128, 96, 42], 1.2, 40, 2600, 'oau', .6, .6, .12)
+    s.bolhas(1.2, 1.2, 14, 80, 400, .4)
+    return s.sala(1.6, .35, 3000).pronto(.62)
+
+
+def devorador_suga():
+    """Ar puxado para dentro, cada vez mais agudo, e a boca fechando."""
+    s = Som(2.6, 1240)
+    for k in range(8):
+        s.chiado(k * .23, .42, 200 + 130 * k, 1200 + 620 * k, .35 + k * .08, .12, .2, 18)
+    s.ronco(0, 1.9, [40, 58, 92], .7, 40, 900, 'uo', .6, .1, .3)
+    s.estalo(1.98, [130, 340, 900], .08, 1.6)
+    return s.pronto(.56)
+
+
+def devorador_engasga():
+    s = Som(2.6, 1250)
+    for k in range(5):
+        s.fala(k * .34, .2, 'ea', [150 - 8 * k, 210, 90], 1, aspero=.95, sopro=.5, corpo=.75, sub=.5, ataque=.006)
+        s.bolhas(k * .34 + .12, .18, 5, 140, 700, .5)
+    s.ronco(1.8, .6, [110, 70, 40], .7, 60, 1000, 'ou', .7, .5, .05)
+    return s.pronto(.55)
+
+
 def assobio_mata():
     """Assobio comprido que sobe, para e desce, como quem chama do meio das arvores."""
     s = Som(3.2, 995)
@@ -754,7 +813,7 @@ VOZES = {   # nome: (tres funcoes, legenda pt, legenda en)
     'pudge': (_pudge(), 'Pudge', 'Pudge'), 'axe': (_axe(), 'Axe', 'Axe'), 'mirana': (_mirana(), 'Mirana', 'Mirana'), 'druida': (_druida(), 'Lone Druid', 'Lone Druid'),
     'lich': (_lich(), 'Lich', 'Lich'), 'invocador': (_invocador(), 'Invoker', 'Invoker'),
     'guardiao': (_guardiao(), 'Guardião da Caverna', 'Cave Guardian'),
-    'auroque': (_auroque(), 'Auroque', 'Aurochs'), 'lebre': (_lebre(), 'Lebre Galhada', 'Antlered Hare'), 'capivara': (_capivara(), 'Capivara', 'Capybara'),
+    'devorador': (_devorador(), 'Devorador', 'Devourer'), 'auroque': (_auroque(), 'Auroque', 'Aurochs'), 'lebre': (_lebre(), 'Lebre Galhada', 'Antlered Hare'), 'capivara': (_capivara(), 'Capivara', 'Capybara'),
     'curupira': (_curupira(), 'Curupira', 'Curupira'), 'boitata': (_boitata(), 'Boitatá', 'Boitatá'),
 }
 
@@ -1005,6 +1064,7 @@ EVENTOS = {   # nome: (funcao, legenda pt, legenda en, alcance em blocos)
     'ilha_passo': (ilha_passo, 'Casco-Ilha caminha', 'Shell Isle walks', 64), 'ilha_voz': (ilha_voz, 'Casco-Ilha geme', 'Shell Isle groans', 96),
     'ilha_sacode': (ilha_sacode, 'Casco-Ilha se sacode', 'Shell Isle shakes', 64), 'ilha_altar': (ilha_altar, 'Altar copia a carta', 'Altar copies the card', 32),
     'fruto_cresce': (fruto_cresce, 'Algo cresce demais', 'Something grows too much', 32),
+    'devorador_come': (devorador_come, 'Devorador mastiga', 'Devourer chews', 24), 'devorador_cresce': (devorador_cresce, 'Devorador cresce', 'Devourer grows', 96), 'devorador_suga': (devorador_suga, 'Devorador suga o ar', 'Devourer inhales', 32), 'devorador_engasga': (devorador_engasga, 'Devorador engasga', 'Devourer chokes', 32),
     'trompa_auroque': (trompa_auroque, 'Trompa de Auroque toca', 'Aurochs horn sounds', 64), 'laco_fecha': (laco_fecha, 'Laço fecha', 'A snare snaps', 24), 'esfolar': (esfolar, 'Pele arrancada', 'A pelt is taken', 12),
     'assobio_mata': (assobio_mata, 'Assobio no mato', 'A whistle in the woods', 40), 'curupira_ri': (curupira_ri, 'Curupira ri', 'Curupira laughs', 32),
     'pancada': (pancada, 'O chão treme', 'The ground shakes', 40),

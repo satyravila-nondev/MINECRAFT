@@ -42,6 +42,7 @@ public class CreatureRenderer<T extends Mob> extends MobRenderer<T, CreatureMode
     }
 
     private int cor(T entity) {
+        if (entity instanceof com.povosdomundo.devorador.Devorador d) return d.pele();
         return entity instanceof Montaria m ? Math.min(m.cor(), textures.length - 1) : Math.floorMod(entity.getUUID().hashCode(), textures.length);
     }
 
@@ -67,7 +68,7 @@ public class CreatureRenderer<T extends Mob> extends MobRenderer<T, CreatureMode
 
     @Override
     protected void scale(T entity, PoseStack poseStack, float partialTick) {
-        float alfa = com.povosdomundo.alfa.Alfas.tamanho(entity) * (entity instanceof com.povosdomundo.fera.Auroque a ? a.porte() : 1.0F), k = (entity.isBaby() ? scale * 0.55F : scale) * alfa;
+        float alfa = com.povosdomundo.alfa.Alfas.tamanho(entity) * (entity instanceof com.povosdomundo.fera.Auroque a ? a.porte() : entity instanceof com.povosdomundo.devorador.Devorador d ? d.tamanho() : 1.0F), k = (entity.isBaby() ? scale * 0.55F : scale) * alfa;
         this.shadowRadius = sombra * alfa;
         poseStack.scale(k, k, k);
     }

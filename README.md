@@ -1,6 +1,13 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.37.0:
+- Devorador: um filhote do tamanho de um cachorro aparece perto dos rebanhos, no máximo um por vez. A cada 4 bichos que come ele sobe um estágio, até o quinto. Cedo é fácil e não rende quase nada; adulto é um quase-chefe com a barriga cheia de tesouros.
+- Do terceiro estágio em diante ele suga tudo o que está na frente. Jogue baiacu, olho de aranha, batata venenosa, magma ou dinamite para ele engasgar e apanhar em dobro.
+- Adulto, vai para a cidade mais próxima, come por 5 minutos e some com o prêmio.
+- Bucho sem Fundo (guarda comida e alimenta sozinho) e Maça de Dentes (fica mais forte com as mortes).
+- Valores na seção `devorador` da config. Para testar: `/povos devorador <estágio>`.
+
 Novidades da v0.36.0:
 - Auroque das Brumas: manada nas florestas frias. Bater em um chama todos; os adultos cercam o bezerro e o maior investe. A trompa dele faz a manada seguir você e atropelar o que você atacar.
 - Lebre Galhada: rara, corre mais que você, desvia de flecha e imita um creeper nas suas costas. Só cai em laço com cenoura dourada. O pé dá sorte e aumenta a queda de cartas.

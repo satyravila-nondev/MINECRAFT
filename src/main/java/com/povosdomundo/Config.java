@@ -125,6 +125,7 @@ public final class Config {
         com.povosdomundo.ferramentas.FerramentasConfig.definir(b);
         com.povosdomundo.mata.MataConfig.definir(b);
         com.povosdomundo.fera.FerasConfig.definir(b);
+        com.povosdomundo.devorador.DevoradorConfig.definir(b);
 
         b.push("guia");
         GUIDE_ON_FIRST_JOIN = b.comment("Entregar o Livro dos Povos na primeira vez que o jogador entra no mundo")

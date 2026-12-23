@@ -145,6 +145,10 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<com.povosdomundo.mata.Boitata>> BOITATA = ENTITIES.register("boitata",
             () -> EntityType.Builder.of(com.povosdomundo.mata.Boitata::new, MobCategory.MONSTER).sized(1.2F, 1.2F).fireImmune().clientTrackingRange(10).updateInterval(1).build("boitata"));
 
+    /** Nasce pequeno e cresce com o que come: o tamanho vem do estagio. */
+    public static final RegistryObject<EntityType<com.povosdomundo.devorador.Devorador>> DEVORADOR = ENTITIES.register("devorador",
+            () -> EntityType.Builder.of(com.povosdomundo.devorador.Devorador::new, MobCategory.MONSTER).sized(1.2F, 1.3F).clientTrackingRange(12).build("devorador"));
+
     // bichos de caca e de amizade
     public static final RegistryObject<EntityType<com.povosdomundo.fera.Auroque>> AUROQUE = ENTITIES.register("auroque",
             () -> EntityType.Builder.of(com.povosdomundo.fera.Auroque::new, MobCategory.CREATURE).sized(1.7F, 1.9F).immuneTo(net.minecraft.world.level.block.Blocks.POWDER_SNOW).clientTrackingRange(10).build("auroque"));
@@ -214,6 +218,7 @@ public final class ModEntities {
         event.put(ESPIRITO_FORJA.get(), EspiritoForja.createAttributes().build());
         event.put(GUARDIAO_CAVERNA.get(), com.povosdomundo.entity.boss.Guardiao.createAttributes().build());
         event.put(CASCO_ILHA.get(), com.povosdomundo.mata.CascoIlha.createAttributes().build());
+        event.put(DEVORADOR.get(), com.povosdomundo.devorador.Devorador.createAttributes().build());
         event.put(AUROQUE.get(), com.povosdomundo.fera.Auroque.createAttributes().build());
         event.put(LEBRE_GALHADA.get(), com.povosdomundo.fera.LebreGalhada.createAttributes().build());
         event.put(CAPIVARA.get(), com.povosdomundo.fera.Capivara.createAttributes().build());

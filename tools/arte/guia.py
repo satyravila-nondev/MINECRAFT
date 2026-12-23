@@ -251,6 +251,16 @@ PAGINAS = {
                  'Vive em família no pântano e é amiga de todo mundo. Não se caça: não deixa nada.\n\n'
                  'Perto de uma capivara nenhum monstro comum ataca você. Dentro da água, ao lado dela, a vida volta devagar. É o único lugar seguro do brejo.\n\n'
                  'A paz some por 10 segundos se você bater em alguém, e por um dia inteiro se você matar uma. Chefes não ligam para capivaras.\n\nMelancia faz com que elas sigam você.'),
+    'devorador': (None,
+                  'Começa do tamanho de um cachorro e foge de você. Mas come. A cada quatro bichos ele cresce, até cinco vezes.\n\n'
+                  'Pequeno, morre fácil e deixa quase nada. Adulto, é uma briga de chefe, e a barriga guarda tudo o que ele engoliu pelo caminho. Você decide quando parar.\n\n'
+                  'Só não espere demais: adulto, ele vai para a cidade mais próxima, come por 5 minutos e some com o prêmio.'),
+    'engasgo': ('Como engasgar',
+                'Do terceiro estágio em diante ele abre a boca e puxa tudo o que está na frente. Corra para o lado: ele vira devagar.\n\n'
+                '§lA fraqueza§r\njogue no chão, na frente da boca, algo que faça mal: baiacu, olho de aranha, batata venenosa, bloco de magma ou dinamite. Ele engasga e apanha em dobro.\n\n'
+                'Ferido, ele corre atrás de comida para se curar. Lute longe do rebanho.\n\n'
+                '§lBucho sem Fundo§r\nsó o adulto deixa. Engole a comida da mochila e alimenta você sozinho.\n\n'
+                '§lMaça de Dentes§r\ncinco dentes, bloco de ferro e uma Presa de Guerra. Fica mais forte a cada 30 mortes, até +4 de dano.'),
     'materiais': ('Materiais',
                   'Os guerreiros de cada povo deixam o material dele, e os moradores vendem.\n\n'
                   'Goblins: Sucata Torta\nKobolds: Escama de Mina\nLizardfolk: Couro Escamado\nAnões: Lingote Rúnico\n'
@@ -849,6 +859,10 @@ def missoes():
     quest('A manada', -8, 5.5, ['Mexeu com um, mexeu com todos. Agora imagine todos do seu lado.', '',
           'Consiga a Trompa de Auroque nas florestas frias.'], [item_tarefa(MOD + 'trompa_auroque')],
           [item('minecraft:emerald', 10), item('minecraft:golden_apple', 2), xp(500)], [caca], MOD + 'trompa_auroque')
+    quests[-1]['optional'] = True
+    quest('Que bichinho fofo', -8, 8.5, ['Tem um filhote roendo a sua cerca. Está com fome, coitado.', '',
+          'Vença o Devorador adulto e traga o bucho dele. Ou resolva o problema enquanto ele cabe no colo, e não ganhe nada.'], [matar('devorador', 1), item_tarefa(MOD + 'bucho_devorador')],
+          [item('minecraft:diamond', 6), item('minecraft:emerald', 24), xp(1200)], [caca], MOD + 'bucho_devorador', 'diamond', 1.5)
     quests[-1]['optional'] = True
     capitulo = {'id': capitulo_id, 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Povos do Mundo', 'icon': MOD + 'emblema_elfo',
                 'subtitle': ['O Pacto Quebrado'], 'default_quest_shape': '', 'default_hide_dependency_lines': False, 'quests': quests, 'quest_links': []}

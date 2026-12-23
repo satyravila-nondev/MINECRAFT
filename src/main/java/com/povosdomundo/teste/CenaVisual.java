@@ -429,6 +429,34 @@ final class CenaVisual {
         p.teleportTo(m, XL + 0.5D, y, Z, 0.0F, 10.0F);
     }
 
+    /** Os cinco estagios lado a lado. */
+    static void devoradores(ServerPlayer p) {
+        int y = palco(p, 5000L);
+        double x = XL + 6.0D;
+        for (int e = 1; e <= 5; e++) {
+            var d = parado(p.serverLevel(), ModEntities.DEVORADOR.get(), x, y, Z + 1.5D + e * 0.5D, 170.0F);
+            d.estagio(e);
+            x -= 1.1D + e * 0.72D;
+        }
+        p.teleportTo(p.serverLevel(), XL - 0.5D, y + 2.2D, Z - 6.0D, 0.0F, 14.0F);
+    }
+
+    static void devoradorSuga(ServerPlayer p) {
+        int y = palco(p, 5000L);
+        ServerLevel m = p.serverLevel();
+        var d = ModEntities.DEVORADOR.get().create(m);
+        d.estagio(5);
+        d.moveTo(XL + 0.5D, y, Z + 7.0D, 180.0F, 0.0F);
+        m.addFreshEntity(d);
+        for (int i = 0; i < 3; i++) {
+            var porco = net.minecraft.world.entity.EntityType.PIG.create(m);
+            porco.moveTo(XL - 2.0D + i * 2.5D, y, Z - 0.5D, 0.0F, 0.0F);
+            m.addFreshEntity(porco);
+        }
+        p.teleportTo(m, XL - 5.5D, y + 1.6D, Z - 0.5D, -40.0F, 8.0F);
+        d.comecarASugar();
+    }
+
     static void boitataDePerto(ServerPlayer p) {
         ServerLevel m = p.serverLevel();
         var c = m.getEntitiesOfClass(com.povosdomundo.mata.Boitata.class, new AABB(XL - 80, -64, Z - 80, XL + 80, 300, Z + 80)).get(0);

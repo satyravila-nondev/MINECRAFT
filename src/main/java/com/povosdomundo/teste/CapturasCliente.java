@@ -549,6 +549,18 @@ public final class CapturasCliente {
             new Tela("fera_livro_3", () -> GuiaScreen.abrir(17, 2)),
             new Tela("fera_livro_4", () -> GuiaScreen.abrir(17, 3)),
             new Tela("fera_livro_5", () -> GuiaScreen.abrir(17, 4)),
+            new Tela("devora_estagios_0", () -> {
+                Minecraft.getInstance().setScreen(null);
+                Minecraft.getInstance().options.hideGui = true;
+                servidor(CenaVisual::devoradores);
+            }),
+            new Tela("devora_estagios", () -> { }),
+            new Tela("devora_estagios_2", () -> { }),
+            new Tela("devora_suga_0", () -> servidor(CenaVisual::devoradorSuga)),
+            new Tela("devora_suga", () -> servidor(CenaVisual::devoradorSuga)),
+            new Tela("devora_suga_2", () -> { }),
+            new Tela("devora_livro_1", () -> GuiaScreen.abrir(17, 5)),
+            new Tela("devora_livro_2", () -> GuiaScreen.abrir(17, 6)),
             new Tela("montaria_familia_0", () -> {
                 Minecraft.getInstance().setScreen(null);
                 servidor(CenaMontaria::familia);

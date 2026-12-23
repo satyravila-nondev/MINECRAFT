@@ -29,6 +29,7 @@ public class PovosDoMundo {
                 com.povosdomundo.invocador.Altar.ITENS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.ferramentas.Ferramentas.ITENS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.mata.Mata.ITENS.getEntries().forEach(item -> output.accept(item.get()));
+                com.povosdomundo.devorador.Devoradores.ITENS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.fera.Feras.ITENS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.covil.Covil.ITENS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.alfa.Alfas.especies().keySet().forEach(e -> output.accept(com.povosdomundo.alfa.TrofeuBlock.de(e, 2.0F, "")));
@@ -53,6 +54,7 @@ public class PovosDoMundo {
         com.povosdomundo.ferramentas.Ferramentas.iniciar(modBus);
         com.povosdomundo.mata.Mata.iniciar(modBus);
         com.povosdomundo.fera.Feras.iniciar(modBus);
+        com.povosdomundo.devorador.Devoradores.iniciar(modBus);
         ModItems.EFEITOS.register(modBus);
         TABS.register(modBus);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);

@@ -824,6 +824,39 @@
       }
     ]
   },
+  "devorador.ambiente": {
+    "subtitle": "legenda.povosdomundo.devorador.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/devorador_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/devorador_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/devorador_ambiente_3"
+      }
+    ]
+  },
+  "devorador.dor": {
+    "subtitle": "legenda.povosdomundo.devorador.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/devorador_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/devorador_dor_2"
+      }
+    ]
+  },
+  "devorador.morte": {
+    "subtitle": "legenda.povosdomundo.devorador.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/devorador_morte"
+      }
+    ]
+  },
   "auroque.ambiente": {
     "subtitle": "legenda.povosdomundo.auroque.ambiente",
     "sounds": [
@@ -1192,6 +1225,42 @@
     "sounds": [
       {
         "name": "povosdomundo:evento/fruto_cresce",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "evento.devorador_come": {
+    "subtitle": "legenda.povosdomundo.evento.devorador_come",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/devorador_come",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "evento.devorador_cresce": {
+    "subtitle": "legenda.povosdomundo.evento.devorador_cresce",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/devorador_cresce",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "evento.devorador_suga": {
+    "subtitle": "legenda.povosdomundo.evento.devorador_suga",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/devorador_suga",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "evento.devorador_engasga": {
+    "subtitle": "legenda.povosdomundo.evento.devorador_engasga",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/devorador_engasga",
         "attenuation_distance": 32
       }
     ]

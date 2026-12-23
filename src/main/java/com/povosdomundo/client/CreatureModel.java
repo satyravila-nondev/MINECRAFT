@@ -104,6 +104,13 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
                 cabeca = bote * 0.35F - golpe * 0.45F;
                 inclinar(-bote * 0.12F + golpe * 0.08F, 0.0F, 0.0F);
             }
+            case "devorador" -> {
+                boolean suga = entity instanceof com.povosdomundo.devorador.Devorador d && d.sugando(), engasga = entity instanceof com.povosdomundo.devorador.Devorador e && e.engasgado();
+                float treme = suga ? Mth.sin(ageInTicks * 1.9F) * 0.05F : engasga ? Mth.sin(ageInTicks * 0.9F) * 0.30F : 0.0F;
+                boca = suga ? 0.85F + treme : engasga ? 0.45F + treme : bote * 0.75F;
+                cabeca = (suga ? -0.40F : engasga ? 0.25F + treme : -bote * 0.40F) + golpe * 0.20F;
+                inclinar(-bote * 0.12F + golpe * 0.12F + (engasga ? treme * 0.3F : 0.0F), 0.0F, suga ? treme : 0.0F);
+            }
             case "felino" -> cabeca = abaixa * 0.25F - estica * 0.15F;
             default -> {
                 boca = bote * 0.70F;
@@ -140,6 +147,8 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
                     p.zRot += lado * Mth.lerp(asas, 1.15F, 0.15F + bate * 0.55F);
                     p.yRot += lado * Mth.lerp(asas, 1.25F, 0.15F);
                 }
+                case "espinho" -> p.visible = !(entity instanceof com.povosdomundo.devorador.Devorador d) || d.estagio() >= 3;
+                case "espolio" -> p.visible = !(entity instanceof com.povosdomundo.devorador.Devorador d) || d.estagio() >= 4;
                 case "sela" -> p.visible = !(entity instanceof Montaria m) || m.mostraSela();
                 case "spider" -> {
                     p.yRot += Mth.cos(step * 2.0F + a.phase) * 0.4F * walk;

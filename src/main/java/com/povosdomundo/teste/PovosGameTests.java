@@ -1038,13 +1038,13 @@ public class PovosGameTests {
             }
             igual(h, capitulo != null, true, "capitulo carregado pelo FTB Quests");
             var lista = (java.util.List<?>) capitulo.getClass().getMethod("getQuests").invoke(capitulo);
-            igual(h, lista.size(), 63, "missoes carregadas");
+            igual(h, lista.size(), 64, "missoes carregadas");
             int comDependencia = 0;
             for (Object q : lista) {
                 igual(h, ((java.util.Collection<?>) q.getClass().getMethod("getTasks").invoke(q)).isEmpty(), false, "tarefas da missao");
                 if ((boolean) q.getClass().getMethod("hasDependencies").invoke(q)) comDependencia++;
             }
-            igual(h, comDependencia, 62, "missoes ligadas a uma anterior");
+            igual(h, comDependencia, 63, "missoes ligadas a uma anterior");
             com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
         }
         h.succeed();
@@ -3635,6 +3635,121 @@ public class PovosGameTests {
         igual(h, contar(level, new AABB(b).inflate(10.0D), com.povosdomundo.fera.Feras.PE.get()), 1, "deixou o pe");
         p.getInventory().clearContent();
         zumbi.discard();
+        h.succeed();
+    }
+
+    /** O Devorador cresce com o que come, engasga com o que faz mal, guarda o estagio e paga pelo tamanho. */
+    @GameTest(template = VAZIO, batch = "devorador", timeoutTicks = 600)
+    public static void devorador(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        limpar(h);
+        BlockPos b = pista(h);
+        piso(level, b, 16);
+        var tipo = ModEntities.DEVORADOR.get();
+        var d = solta(level, tipo, b, 0, 0);
+        igual(h, d.estagio(), 1, "nasce filhote");
+        float largura = d.getBbWidth();
+        for (int e = 2; e <= 5; e++) {
+            for (int i = 0; i < 4; i++) {
+                igual(h, d.estagio(), e - 1, "ainda nao: " + i);
+                var porco = porco(level, b.offset(3, 0, 3));
+                d.comer(level, porco);
+                porco.discard();
+            }
+            igual(h, d.estagio(), e, "cresceu");
+        }
+        igual(h, d.getBbWidth() > largura * 5.0F, true, "de " + largura + " para " + d.getBbWidth());
+        igual(h, d.getMaxHealth(), 380.0F, "vida do adulto");
+        igual(h, d.presa(solta(level, ModEntities.CAPIVARA.get(), b, 5, 5)), false, "capivara nao");
+        var gravado = new net.minecraft.nbt.CompoundTag();
+        d.setHealth(200.0F);
+        d.saveWithoutId(gravado);
+        d.discard();
+        var outro = tipo.create(level);
+        outro.load(gravado);
+        igual(h, outro.estagio() + "/" + outro.getHealth(), "5/200.0", "guardou estagio e vida");
+        outro.engasgar(level, false);
+        float antes = outro.getHealth();
+        igual(h, outro.engasgado(), true, "engasgou");
+        outro.hurt(level.damageSources().magic(), 10.0F);
+        igual(h, antes - outro.getHealth() >= 19.0F, true, "apanha em dobro: " + (antes - outro.getHealth()));
+        for (var c : level.getEntitiesOfClass(com.povosdomundo.fera.Capivara.class, new AABB(b).inflate(12.0D))) c.discard();
+
+        // premio conforme o estagio
+        AABB area = new AABB(b).inflate(10.0D);
+        for (int e : new int[]{1, 5}) {
+            var m = solta(level, tipo, b, 0, 0);
+            m.estagio(e);
+            m.die(level.damageSources().generic());
+            igual(h, contar(level, area, com.povosdomundo.devorador.Devoradores.DENTE.get()), e == 1 ? 0 : 7, "dentes no estagio " + e);
+            igual(h, contar(level, area, com.povosdomundo.devorador.Devoradores.BUCHO.get()), e == 1 ? 0 : 1, "bucho no estagio " + e);
+            m.discard();
+        }
+        for (var i : level.getEntitiesOfClass(ItemEntity.class, area)) i.discard();
+
+        // ele caca sozinho e nao sobra carne; depois suga um baiacu
+        var filhote = solta(level, tipo, b, 0, 0);
+        filhote.estagio(2);
+        var vaca = solta(level, net.minecraft.world.entity.EntityType.PIG, b, 6, 0);
+        h.runAfterDelay(400, () -> {
+            igual(h, vaca.isAlive(), false, "comeu o porco");
+            igual(h, filhote.comidos(), 1, "contou a refeicao");
+            igual(h, contar(level, new AABB(b).inflate(14.0D), net.minecraft.world.item.Items.PORKCHOP), 0, "nao sobrou nada");
+            filhote.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+            filhote.estagio(4);
+            var isca = new ItemEntity(level, b.getX() + 0.5D, b.getY() + 0.3D, b.getZ() + 5.0D, new ItemStack(net.minecraft.world.item.Items.PUFFERFISH));
+            isca.setDeltaMovement(0.0D, 0.0D, 0.0D);
+            level.addFreshEntity(isca);
+            filhote.setYRot(0.0F);
+            filhote.comecarASugar();
+            h.runAfterDelay(38, () -> {
+                igual(h, filhote.engasgado(), true, "engoliu o baiacu; isca viva: " + isca.isAlive() + " em " + isca.position().subtract(filhote.position()));
+                filhote.discard();
+                h.succeed();
+            });
+        });
+    }
+
+    /** O bucho guarda a comida e alimenta; a maca cresce com as mortes. */
+    @GameTest(template = VAZIO, batch = "devorador_itens")
+    public static void itensDoDevorador(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        limpar(h);
+        var p = aventureiro(level);
+        var mao = net.minecraft.world.InteractionHand.MAIN_HAND;
+        p.getInventory().clearContent();
+        var bucho = new ItemStack(com.povosdomundo.devorador.Devoradores.BUCHO.get());
+        p.getInventory().selected = 0;
+        p.setItemInHand(mao, bucho);
+        p.getInventory().setItem(1, new ItemStack(net.minecraft.world.item.Items.BREAD, 3));
+        p.getInventory().setItem(10, new ItemStack(net.minecraft.world.item.Items.BREAD, 10));
+        p.getInventory().setItem(11, new ItemStack(net.minecraft.world.item.Items.GOLDEN_APPLE, 2));
+        bucho.use(level, p, mao);
+        igual(h, com.povosdomundo.devorador.BuchoItem.cheio(bucho), 50, "dez paes");
+        igual(h, p.getInventory().countItem(net.minecraft.world.item.Items.BREAD), 3, "a barra fica");
+        igual(h, p.getInventory().countItem(net.minecraft.world.item.Items.GOLDEN_APPLE), 2, "maca dourada fica");
+        p.getFoodData().setFoodLevel(10);
+        int agora = p.tickCount;
+        p.tickCount = 40;
+        bucho.inventoryTick(level, p, 0, true);
+        p.tickCount = agora;
+        igual(h, p.getFoodData().getFoodLevel(), 16, "alimentou");
+        igual(h, com.povosdomundo.devorador.BuchoItem.cheio(bucho), 44, "gastou");
+
+        var maca = new ItemStack(com.povosdomundo.devorador.Devoradores.MACA.get());
+        p.setItemInHand(mao, maca);
+        BlockPos b = pista(h);
+        var porco = porco(level, b.offset(2, 0, 2));
+        porco.setHealth(1.0F);
+        porco.hurt(level.damageSources().playerAttack(p), 50.0F);
+        igual(h, com.povosdomundo.devorador.MacaDentesItem.mortes(maca), 1, "contou a morte");
+        var casa = net.minecraft.world.entity.EquipmentSlot.MAINHAND;
+        double normal = maca.getAttributeModifiers(casa).get(Attributes.ATTACK_DAMAGE).stream().mapToDouble(m -> m.getAmount()).sum();
+        maca.getOrCreateTag().putInt("Mortes", 65);
+        igual(h, maca.getAttributeModifiers(casa).get(Attributes.ATTACK_DAMAGE).stream().mapToDouble(m -> m.getAmount()).sum() - normal, 2.0D, "mais dois de dano");
+        maca.getOrCreateTag().putInt("Mortes", 9000);
+        igual(h, com.povosdomundo.devorador.MacaDentesItem.bonus(maca), 4, "tem limite");
+        p.getInventory().clearContent();
         h.succeed();
     }
 }
