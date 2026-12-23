@@ -144,7 +144,7 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
 
         @Override
         protected void alertOther(Mob outro, LivingEntity alvo) {
-            if (outro instanceof RaceWarrior w && w.aliado(((RaceWarrior) this.mob).povo())) {
+            if (outro instanceof RaceWarrior w && w.aliado(((RaceWarrior) this.mob).povo()) && w.canAttack(alvo)) {      // quem e amigo dos dois lados fica de fora
                 super.alertOther(outro, alvo);
             }
         }

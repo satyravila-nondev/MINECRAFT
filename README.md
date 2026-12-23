@@ -5,6 +5,7 @@ Novidades da v0.32.0:
 - Guardião da Caverna: mora em covis raros no fundo do mundo, longe uns dos outros como as Cidades Antigas. Bate com os dois punhos no chão (pule), derruba o teto e segura a primeira flecha ou magia a cada 5 segundos.
 - Vencido, volta em 2 horas de mundo aberto, mais forte a cada vitória. Uma barra perto do ninho mostra quanto falta, a brasa do ninho cresce, e quem lutou recebe um aviso quando ele renasce.
 - Deixa o Aegis, que segura a morte uma vez como o Totem da Imortalidade, e da segunda vitória em diante o Queijo do Guardião, que devolve a vida inteira.
+- Aliado dos dois lados não entra mais na briga: um elfo ficava contra goblin ou anão quando era chamado para ajudar.
 - Bússola do Covil: bússola, 4 Lingotes Rúnicos e 4 blocos de magma. Mostra a distância e a altura.
 - Valores na seção `guardiao` da config. Para testar: `/locate structure povosdomundo:covil_guardiao`.
 
