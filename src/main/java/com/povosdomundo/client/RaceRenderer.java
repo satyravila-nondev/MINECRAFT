@@ -36,6 +36,7 @@ public class RaceRenderer<T extends Mob> extends MobRenderer<T, RaceModel<T>> {
         if (olhos != null) this.addLayer(olhos);
         var luz = com.povosdomundo.alfa.cliente.OlhosAlfa.sempre(this, context, id);
         if (luz != null) this.addLayer(luz);
+        if (java.util.Arrays.stream(com.povosdomundo.entity.WarriorType.values()).anyMatch(t -> t.id.equals(id))) this.addLayer(new com.povosdomundo.rival.cliente.MarcasLayer<>(this));
         this.addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()));
     }
 

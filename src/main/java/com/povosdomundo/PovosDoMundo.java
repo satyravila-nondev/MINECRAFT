@@ -55,6 +55,7 @@ public class PovosDoMundo {
         com.povosdomundo.mata.Mata.iniciar(modBus);
         com.povosdomundo.fera.Feras.iniciar(modBus);
         com.povosdomundo.contrato.Contratos.iniciar(modBus);
+        com.povosdomundo.rival.Rivais.iniciar(modBus);
         com.povosdomundo.devorador.Devoradores.iniciar(modBus);
         ModItems.EFEITOS.register(modBus);
         TABS.register(modBus);

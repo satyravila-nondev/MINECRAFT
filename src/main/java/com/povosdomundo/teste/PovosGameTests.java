@@ -1038,13 +1038,13 @@ public class PovosGameTests {
             }
             igual(h, capitulo != null, true, "capitulo carregado pelo FTB Quests");
             var lista = (java.util.List<?>) capitulo.getClass().getMethod("getQuests").invoke(capitulo);
-            igual(h, lista.size(), 65, "missoes carregadas");
+            igual(h, lista.size(), 66, "missoes carregadas");
             int comDependencia = 0;
             for (Object q : lista) {
                 igual(h, ((java.util.Collection<?>) q.getClass().getMethod("getTasks").invoke(q)).isEmpty(), false, "tarefas da missao");
                 if ((boolean) q.getClass().getMethod("hasDependencies").invoke(q)) comDependencia++;
             }
-            igual(h, comDependencia, 64, "missoes ligadas a uma anterior");
+            igual(h, comDependencia, 65, "missoes ligadas a uma anterior");
             com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
         }
         h.succeed();
@@ -3831,5 +3831,75 @@ public class PovosGameTests {
         p.getInventory().clearContent();
         for (var i : level.getEntitiesOfClass(ItemEntity.class, new AABB(b).inflate(24.0D))) i.discard();
         h.succeed();
+    }
+
+    /** Rival: quem mata o jogador ganha nome, volta mais forte, foge, volta marcado e, no fim, paga e e esquecido. */
+    @GameTest(template = VAZIO, batch = "rival", timeoutTicks = 200)
+    public static void rivalComMemoria(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        var p = aventureiro(level);
+        BlockPos b = h.absolutePos(new BlockPos(4, 1, 4));
+        piso(level, b, 22);
+        p.getInventory().clearContent();
+        p.moveTo(b.getX() + 0.5D, b.getY() + 1.0D, b.getZ() + 0.5D, 0.0F, 0.0F);
+        p.setHealth(p.getMaxHealth());
+
+        RaceWarrior w = ModEntities.WARRIORS.get(WarriorType.ORC_GUERREIRO).get().create(level);
+        w.moveTo(b.getX() + 3.5D, b.getY() + 1.0D, b.getZ() + 0.5D, 0.0F, 0.0F);
+        level.addFreshEntity(w);
+        double base = w.getMaxHealth();
+        var r = com.povosdomundo.rival.Rivais.memoria(p);
+        com.povosdomundo.rival.Rivais.matou(p, w);
+        igual(h, com.povosdomundo.rival.Rivais.tem(p) && r.getInt("Patente") == 1 && w.hasCustomName(), true, "nasceu o rival");
+        com.povosdomundo.rival.Rivais.matou(p, w);
+        igual(h, r.getInt("Patente") + "," + r.getInt("Mortes"), "2,2", "subiu de patente");
+        RaceWarrior outro = ModEntities.WARRIORS.get(WarriorType.ELFO_MAGO).get().create(level);
+        com.povosdomundo.rival.Rivais.matou(p, outro);
+        igual(h, r.getInt("Mortes") + r.getString("Guerreiro"), "2ORC_GUERREIRO", "so um por vez");
+        w.discard();
+
+        RaceWarrior v = com.povosdomundo.rival.Rivais.emboscar(p);
+        igual(h, v != null, true, "voltou");
+        v.setNoAi(true);
+        igual(h, v.getMaxHealth() > base * 2.0D && com.povosdomundo.alfa.Alfas.tamanho(v) > 1.1F && !v.getMainHandItem().isEmpty(), true, "maior e mais forte: " + v.getMaxHealth());
+        igual(h, level.getEntitiesOfClass(RaceWarrior.class, new AABB(b).inflate(30.0D), com.povosdomundo.rival.Rivais::rival).size(), 2, "ele e um da escolta");
+        igual(h, v.canAttack(p), true, "ataca");
+        com.povosdomundo.rival.Rivais.comecarFuga(v, p);
+        igual(h, com.povosdomundo.rival.Rivais.fugindo(v) && !v.canAttack(p), true, "correndo nao ataca");
+        v.hurt(level.damageSources().onFire(), 1.0F);
+        com.povosdomundo.rival.Rivais.escapou(v, p);
+        v.discard();
+        igual(h, r.getInt("Cicatrizes") + r.getString("Apelido") + r.getInt("Fugas"), "1fogo1", "saiu queimado");
+
+        RaceWarrior f = com.povosdomundo.rival.Rivais.emboscar(p);
+        f.setNoAi(true);
+        igual(h, f.marcas(), 1, "a marca aparece");
+        float[] tirou = new float[2];
+        for (int i = 0; i < 2; i++) {
+            f.setHealth(f.getMaxHealth());
+            f.invulnerableTime = 0;
+            f.hurt(i == 0 ? level.damageSources().magic() : level.damageSources().onFire(), 10.0F);
+            tirou[i] = f.getMaxHealth() - f.getHealth();
+        }
+        igual(h, tirou[1] < tirou[0] * 0.6F && tirou[1] > 0.0F, true, "fogo vale metade: " + tirou[0] + " e " + tirou[1]);
+        AABB campo = new AABB(b).inflate(30.0D);
+        f.invulnerableTime = 0;
+        f.hurt(level.damageSources().playerAttack(p), 1.0F);
+        f.setHealth(1.0F);
+        f.invulnerableTime = 0;
+        f.hurt(level.damageSources().playerAttack(p), 200.0F);
+        igual(h, f.isAlive(), false, "caiu");
+        igual(h, contar(level, campo, com.povosdomundo.cartas.Cartas.item(com.povosdomundo.cartas.TipoCarta.ORC_GUERREIRO, com.povosdomundo.cartas.NivelCarta.RARA)) >= 1, true, "carta rara");
+        ItemStack insignia = level.getEntitiesOfClass(ItemEntity.class, campo, i -> i.getItem().is(com.povosdomundo.rival.Rivais.INSIGNIA.get())).get(0).getItem().copy();
+
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, insignia);
+        com.povosdomundo.rival.InsigniaItem.vender(p, net.minecraft.world.InteractionHand.MAIN_HAND, Race.ORC);
+        igual(h, p.getMainHandItem().isEmpty(), false, "o povo dele nao compra");
+        com.povosdomundo.rival.InsigniaItem.vender(p, net.minecraft.world.InteractionHand.MAIN_HAND, Race.ELFO);
+        igual(h, p.getInventory().countItem(net.minecraft.world.item.Items.EMERALD), 20, "vendeu para outro");
+        p.getInventory().clearContent();
+        for (var i : level.getEntitiesOfClass(ItemEntity.class, campo)) i.discard();
+        for (var i : level.getEntitiesOfClass(RaceWarrior.class, campo)) i.discard();
+        h.succeedWhen(() -> igual(h, com.povosdomundo.rival.Rivais.tem(p), false, "a historia terminou"));
     }
 }

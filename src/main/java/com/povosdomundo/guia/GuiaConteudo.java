@@ -104,7 +104,7 @@ public final class GuiaConteudo {
                 texto("ferramentas", MOD + "marreta_tunel"), texto("ferramentas_2", MOD + "arpeu_prisma"), texto("charadas", MOD + "mapa_charada"))));
         livro.add(new Capitulo("guerra", "minecraft:shield", List.of(
                 texto("reputacao", "minecraft:emerald"), texto("quadro", "minecraft:oak_sign"), texto("falar", MOD + "bandeira_paz"), texto("companheiro", MOD + "trompa_orc"),
-                texto("aliancas", "minecraft:white_banner"), texto("invasoes", "minecraft:goat_horn"), texto("hordas", MOD + "osso_maldito"))));
+                texto("aliancas", "minecraft:white_banner"), texto("invasoes", "minecraft:goat_horn"), texto("hordas", MOD + "osso_maldito"), texto("rival", MOD + "insignia_rival"))));
         livro.add(new Capitulo("cacada", "minecraft:spyglass", List.of(texto("alfas", MOD + "trofeu_alfa"), texto("montar_alfa", "minecraft:lead"),
                 texto("covil", MOD + "bussola_covil"), criatura("guardiao_caverna"), texto("aegis", MOD + "aegis"))));
         livro.add(new Capitulo("mata", MOD + "fruto_colosso", List.of(texto("casco_ilha", "minecraft:moss_block"), texto("altar_ilha", "minecraft:chiseled_deepslate"), texto("fruto", MOD + "fruto_colosso"),

@@ -67,7 +67,7 @@ public final class ReputacaoEventos {
 
     /** Guerreiro que representa o povo dele: nao e morto-vivo, invasor nem companheiro. */
     private static boolean conta(RaceWarrior w) {
-        return w.povo() != null && !w.povo().hostil() && !w.invasor() && w.dono() == null;
+        return w.povo() != null && !w.povo().hostil() && !w.invasor() && w.dono() == null && !com.povosdomundo.rival.Rivais.rival(w);
     }
 
     /** Guardas de povos amigos e o companheiro atacam quem feriu o jogador. */

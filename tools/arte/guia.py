@@ -272,6 +272,13 @@ PAGINAS = {
                   '§lRaiz Negra§r\nmachado.\n\n'
                   '§lConde sem Reino§r\narmas de ouro, que ele não pode mais ter.\n\n'
                   'Paga 24 esmeraldas e 30 de reputação, e ela sempre deixa a carta rara da espécie. Amigos por perto com o mesmo cartaz também recebem.'),
+    'rival': ('O rival',
+              'O guerreiro que mata você não some na multidão: ganha nome, sobe de patente e, uns 25 minutos depois, volta para repetir. Você ouve a trompa antes de vê-lo.\n\n'
+              'Cada vez que ele vence, sobe uma patente: Soldado, Sargento, Capitão, General e Senhor da Guerra. Fica maior, mais forte e traz mais gente.\n\n'
+              '§lA fuga§r\nquase morto, ele corre. Você tem 8 segundos para acabar com ele. Boleadeira e gelo seguram o fugitivo. Depois de duas fugas ele luta até o fim.\n\n'
+              '§lA cicatriz§r\nse escapar, volta marcado pelo que quase o matou: fogo, flecha, lâmina ou magia. Esse tipo de golpe passa a valer metade. Mude de arma.\n\n'
+              '§lO fim§r\nele deixa a arma, esmeraldas, a carta do tipo dele e a Insígnia com o nome. Venda a Insígnia no quadro de um povo que não seja amigo do dele: 10 esmeraldas e 8 de reputação por patente.\n\n'
+              'Só existe um rival por vez, e ele não entra nas cidades.'),
     'materiais': ('Materiais',
                   'Os guerreiros de cada povo deixam o material dele, e os moradores vendem.\n\n'
                   'Goblins: Sucata Torta\nKobolds: Escama de Mina\nLizardfolk: Couro Escamado\nAnões: Lingote Rúnico\n'
@@ -878,6 +885,10 @@ def missoes():
     quest('Procura-se com nome', -10, 7, ['O cartaz maior do quadro não pede couro nem pão. Pede uma cabeça, e em versos.', '',
           'Pegue um contrato de fera, decifre a charada, vença a fera e volte para receber.'], [{'id': novo(), 'type': 'advancement', 'advancement': MOD + 'contrato', 'criterion': ''}],
           [item('minecraft:diamond', 3), item('minecraft:emerald', 12), xp(800)], [caca], MOD + 'cartaz_contrato', 'diamond', 1.5)
+    quests[-1]['optional'] = True
+    quest('Ele lembra de você', -10, 8.5, ['Todo guerreiro sonha em ficar famoso. Um deles escolheu você como escada.', '',
+          'Um dia um guerreiro vai matar você, ganhar nome e voltar. Vença o seu rival de uma vez por todas.'], [{'id': novo(), 'type': 'advancement', 'advancement': MOD + 'rival', 'criterion': ''}],
+          [item('minecraft:diamond', 4), item('minecraft:golden_apple', 2), xp(1000)], [caca], MOD + 'insignia_rival', 'diamond', 1.5)
     quests[-1]['optional'] = True
     capitulo = {'id': capitulo_id, 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Povos do Mundo', 'icon': MOD + 'emblema_elfo',
                 'subtitle': ['O Pacto Quebrado'], 'default_quest_shape': '', 'default_hide_dependency_lines': False, 'quests': quests, 'quest_links': []}

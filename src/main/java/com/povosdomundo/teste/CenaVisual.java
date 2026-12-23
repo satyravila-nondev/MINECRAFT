@@ -470,6 +470,40 @@ final class CenaVisual {
         for (var c : com.povosdomundo.contrato.Contrato.values()) p.getInventory().add(com.povosdomundo.contrato.CartazItem.de(c));
     }
 
+    static void rivalVolta(ServerPlayer p) {
+        palco(p, 6000L);
+        var r = com.povosdomundo.rival.Rivais.criar(p, com.povosdomundo.entity.WarriorType.ORC_GUERREIRO, 3);
+        r.putInt("Mortes", 3);
+        r.putInt("Cicatrizes", 1);
+        r.putString("Apelido", "fogo");
+        r.putString("Fala", "fogo");
+        var w = com.povosdomundo.rival.Rivais.emboscar(p);
+        if (w == null) return;
+        w.setNoAi(true);
+        p.teleportTo(p.serverLevel(), w.getX(), w.getY(), w.getZ() - 5.0D, 0.0F, 2.0F);
+        w.setYRot(180.0F);
+        w.setYBodyRot(180.0F);
+        w.setYHeadRot(180.0F);
+    }
+
+    /** Os quatro tipos de cicatriz, em povos diferentes, e um com todas. */
+    static void rivalMarcas(ServerPlayer p) {
+        com.povosdomundo.rival.Rivais.esquecer(p);
+        int y = palco(p, 6000L);
+        var tipos = new com.povosdomundo.entity.WarriorType[] {com.povosdomundo.entity.WarriorType.ORC_BERSERKER, com.povosdomundo.entity.WarriorType.ELFO_DUELISTA, com.povosdomundo.entity.WarriorType.LIZARDFOLK_CACADOR,
+                com.povosdomundo.entity.WarriorType.EXILADO_VINDICANTE, com.povosdomundo.entity.WarriorType.GOBLIN_BRUTO};
+        for (int i = 0; i < tipos.length; i++) {
+            var w = ModEntities.WARRIORS.get(tipos[i]).get().create(p.serverLevel());
+            w.setNoAi(true);
+            w.moveTo(XL - 4.0D + i * 2.0D, y, Z + 0.5D, 180.0F, 0.0F);
+            w.setYBodyRot(180.0F);
+            w.setYHeadRot(180.0F);
+            w.marcas(i == 4 ? 15 : 1 << i);
+            p.serverLevel().addFreshEntity(w);
+        }
+        p.teleportTo(p.serverLevel(), XL, y + 0.3D, Z - 4.6D, 0.0F, 5.0F);
+    }
+
     static void boitataDePerto(ServerPlayer p) {
         ServerLevel m = p.serverLevel();
         var c = m.getEntitiesOfClass(com.povosdomundo.mata.Boitata.class, new AABB(XL - 80, -64, Z - 80, XL + 80, 300, Z + 80)).get(0);

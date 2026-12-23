@@ -1,6 +1,12 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.39.0:
+- Rival: o guerreiro que mata você ganha nome e patente, vai embora e volta uns 25 minutos depois, mais forte, com escolta e lembrando do que aconteceu. Cada vitória dele é uma patente, de Soldado a Senhor da Guerra.
+- Quase morto, ele foge por 8 segundos. Se escapar, volta com a cicatriz do que quase o matou (fogo, flecha, lâmina ou magia), e esse tipo de golpe passa a valer metade. Depois de duas fugas, luta até o fim.
+- Deixa a arma, esmeraldas, a carta do tipo dele e a Insígnia do Rival, que se vende no quadro de um povo que não seja amigo do dele.
+- Valores na seção `rival` da config. Para testar: `/povos rival <guerreiro> <patente>`, `/povos rival voltar` e `/povos rival esquecer`.
+
 Novidades da v0.38.0:
 - Contratos de fera: cada quadro ganhou um cartaz especial, trocado a cada 4 dias do jogo, com uma fera de nome próprio e uma charada em versos. Resolver a charada faz a fera aparecer, ali mesmo ou no fim de um rastro com três pistas.
 - Seis feras: Rasga-Monte, Viúva de Vidro, Velho Mordida, Quebra-Cerca, Raiz Negra e Conde sem Reino. O couro delas segura 40% do dano, menos o da fraqueza, que está no livro.

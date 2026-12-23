@@ -2684,6 +2684,51 @@
 			]
 			optional: true
 		}
+		{
+			id: "50564D0000000151"
+			title: "Ele lembra de você"
+			x: -10.0d
+			y: 8.5d
+			icon: "povosdomundo:insignia_rival"
+			shape: "diamond"
+			size: 1.5d
+			description: [
+				"Todo guerreiro sonha em ficar famoso. Um deles escolheu você como escada."
+				""
+				"Um dia um guerreiro vai matar você, ganhar nome e voltar. Vença o seu rival de uma vez por todas."
+			]
+			dependencies: [
+				"50564D0000000137"
+			]
+			tasks: [
+				{
+					id: "50564D000000014D"
+					type: "advancement"
+					advancement: "povosdomundo:rival"
+					criterion: ""
+				}
+			]
+			rewards: [
+				{
+					id: "50564D000000014E"
+					type: "item"
+					item: "minecraft:diamond"
+					count: 4
+				}
+				{
+					id: "50564D000000014F"
+					type: "item"
+					item: "minecraft:golden_apple"
+					count: 2
+				}
+				{
+					id: "50564D0000000150"
+					type: "xp"
+					xp: 1000
+				}
+			]
+			optional: true
+		}
 	]
 	quest_links: []
 }

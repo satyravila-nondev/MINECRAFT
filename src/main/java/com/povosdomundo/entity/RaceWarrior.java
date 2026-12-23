@@ -181,7 +181,7 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
     /** Ninguem briga com o proprio povo nem com os amigos dele, nem quando uma flecha erra o alvo. */
     @Override
     public boolean canAttack(LivingEntity alvo) {
-        return !aliado(povoDe(alvo)) && super.canAttack(alvo) && !(alvo instanceof Player p && poupa(p));
+        return !aliado(povoDe(alvo)) && !com.povosdomundo.rival.Rivais.fugindo(this) && super.canAttack(alvo) && !(alvo instanceof Player p && poupa(p));
     }
 
     // ------------------------------------------------------------------ reputacao
@@ -192,6 +192,7 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
 
     /** Tregua, area neutra do quadro ou cidade sob invasao. Nada disto segura mortos-vivos nem invasores. */
     private boolean poupa(Player p) {
+        if (com.povosdomundo.rival.Rivais.atrasDe(this, p)) return false;
         if (this.level().isClientSide || warrior == null) return false;
         if (dono != null) return true;
         if (hostil() || invasor) return false;
@@ -242,6 +243,24 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
         }
     }
 
+    // ------------------------------------------------------------------ rival
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> MARCAS = net.minecraft.network.syncher.SynchedEntityData.defineId(RaceWarrior.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(MARCAS, 0);
+    }
+
+    /** As cicatrizes de um rival, um bit para cada. */
+    public int marcas() {
+        return this.entityData.get(MARCAS);
+    }
+
+    public void marcas(int quais) {
+        this.entityData.set(MARCAS, quais);
+    }
+
     // ------------------------------------------------------------------ equipamento
     protected String weaponId() {
         return warrior == null ? "" : warrior.weapon;
@@ -282,13 +301,15 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
             this.discard();           // sobrou de um ataque que ja nao existe
             return;
         }
+        if (!this.level().isClientSide) com.povosdomundo.rival.Rivais.tick(this);
+        if (this.isRemoved()) return;
         if (!this.level().isClientSide && dono != null) Companheiros.acompanhar(this);
         if (!this.level().isClientSide && this.tickCount % 10 == 0 && this.getTarget() instanceof Player p && !canAttack(p)) this.setTarget(null);
         if (!this.level().isClientSide && this.tickCount == 5) {
             equipWeapon();            // guerreiros colocados por estrutura ou comando tambem recebem a arma
         }
         if (!this.level().isClientSide && hostil() && !isChampion() && this.isAlive()) {
-            if (this.isSunBurnTick()) this.setSecondsOnFire(8);
+            if (this.isSunBurnTick() && !com.povosdomundo.rival.Rivais.rival(this)) this.setSecondsOnFire(8);
             if (warrior == WarriorType.MORTO_NECROMANTE) erguerMortos();
         }
         if (!this.level().isClientSide && warrior == WarriorType.EXILADO_CURANDEIRO && this.isAlive()) curarAliados();

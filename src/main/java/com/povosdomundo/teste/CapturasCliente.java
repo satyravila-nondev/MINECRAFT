@@ -576,6 +576,16 @@ public final class CapturasCliente {
                 servidor(CenaVisual::cartazes);
             }),
             new Tela("contrato_mochila", () -> { }),
+            new Tela("rival_volta_0", () -> {
+                Minecraft.getInstance().setScreen(null);
+                Minecraft.getInstance().options.hideGui = false;
+                servidor(CenaVisual::rivalVolta);
+            }),
+            new Tela("rival_volta", () -> { }),
+            new Tela("rival_marcas_0", () -> servidor(CenaVisual::rivalMarcas)),
+            new Tela("rival_marcas", () -> { }),
+            new Tela("rival_marcas_2", () -> { }),
+            new Tela("rival_livro", () -> GuiaScreen.abrir(14, 7)),
             new Tela("montaria_familia_0", () -> {
                 Minecraft.getInstance().setScreen(null);
                 servidor(CenaMontaria::familia);
