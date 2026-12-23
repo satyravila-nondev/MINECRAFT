@@ -509,6 +509,24 @@ public final class CapturasCliente {
             new Tela("ilha_livro", () -> GuiaScreen.abrir(16, 0)),
             new Tela("ilha_livro_2", () -> GuiaScreen.abrir(16, 1)),
             new Tela("ilha_livro_3", () -> GuiaScreen.abrir(16, 2)),
+            new Tela("lenda_curupira_0", () -> {
+                Minecraft.getInstance().setScreen(null);
+                Minecraft.getInstance().options.hideGui = true;
+                servidor(CenaVisual::curupira);
+            }),
+            new Tela("lenda_curupira", () -> { }),
+            new Tela("lenda_costas", () -> servidor(CenaVisual::curupiraCostas)),
+            new Tela("lenda_boitata_0", () -> servidor(CenaVisual::boitata)),
+            new Tela("lenda_boitata_1", () -> { }),
+            new Tela("lenda_boitata_2", () -> { }),
+            new Tela("lenda_boitata_3", () -> { }),
+            new Tela("lenda_longe", () -> servidor(CenaVisual::boitataDeLonge)),
+            new Tela("lenda_tocha_0", () -> servidor(CenaVisual::tochas)),
+            new Tela("lenda_tocha", () -> { }),
+            new Tela("lenda_livro_1", () -> GuiaScreen.abrir(16, 3)),
+            new Tela("lenda_livro_2", () -> GuiaScreen.abrir(16, 4)),
+            new Tela("lenda_livro_3", () -> GuiaScreen.abrir(16, 5)),
+            new Tela("lenda_livro_4", () -> GuiaScreen.abrir(16, 6)),
             new Tela("montaria_familia_0", () -> {
                 Minecraft.getInstance().setScreen(null);
                 servidor(CenaMontaria::familia);

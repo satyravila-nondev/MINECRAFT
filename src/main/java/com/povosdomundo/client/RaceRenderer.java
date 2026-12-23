@@ -119,6 +119,8 @@ public class RaceRenderer<T extends Mob> extends MobRenderer<T, RaceModel<T>> {
         event.registerEntityRenderer(ModEntities.ESFERA_GELO.get(), EsferaGeloRenderer::new);
         event.registerEntityRenderer(ModEntities.BONECO_SUCATA.get(), ctx -> new RaceRenderer<>(ctx, "boneco_sucata", 1, 1.0F));
         event.registerEntityRenderer(ModEntities.CASCO_ILHA.get(), com.povosdomundo.mata.cliente.CascoIlhaRenderer::new);
+        event.registerEntityRenderer(ModEntities.CURUPIRA.get(), ctx -> new RaceRenderer<>(ctx, "curupira", 1, 0.95F));
+        event.registerEntityRenderer(ModEntities.BOITATA.get(), com.povosdomundo.mata.cliente.BoitataRenderer::new);
         event.registerEntityRenderer(ModEntities.BOLEADEIRA.get(), com.povosdomundo.ferramentas.cliente.BoleadeiraRenderer::new);
         event.registerEntityRenderer(ModEntities.CORDA.get(), com.povosdomundo.ferramentas.cliente.CordaRenderer::new);
         event.registerEntityRenderer(ModEntities.GANCHO.get(), GanchoRenderer::new);

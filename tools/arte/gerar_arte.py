@@ -38,6 +38,7 @@ import alfas as AF
 import covil as CV
 import ferramentas as FE
 import mata as MA
+import lendas as LE
 import cidades as CI                                      # noqa: E402
 import acampamento_orc as AO                              # noqa: E402
 import catacumbas_mortos as CM                            # noqa: E402
@@ -190,7 +191,7 @@ def gerar():
         warriors.append(mob)
     write_warriors(warriors)
     monstros = []
-    for fn in CK.CRIATURAS + MO.MONTARIAS + CK.HUMANOIDES + BO.BOSSES + [FE.boneco_sucata, MA.casco_ilha, JK.jakiro]:
+    for fn in CK.CRIATURAS + MO.MONTARIAS + CK.HUMANOIDES + BO.BOSSES + [FE.boneco_sucata, MA.casco_ilha, LE.curupira, LE.boitata, JK.jakiro]:
         mob = fn()
         mob.allocate()
         mob.texs = []
@@ -200,8 +201,8 @@ def gerar():
             mob.texs.append(img)
             if isinstance(mob, CK.Bicho) and mob.luz[..., 3].any():
                 save_png(mob.luz, os.path.join(ENTITY_TEX, f'{mob.name}_{v}_brilho.png'))
-        if fn is CV.guardiao_caverna:
-            save_png(mob.luz, os.path.join(ENTITY_TEX, 'guardiao_caverna_luz.png'))
+        if fn in (CV.guardiao_caverna, LE.curupira):
+            save_png(mob.luz, os.path.join(ENTITY_TEX, f'{mob.name}_luz.png'))
         if fn is JK.jakiro:
             save_png(mob.olhos(mob.texs[0]), os.path.join(ENTITY_TEX, 'jakiro_olhos.png'))
         if mob.name in AF.ESPECIES:
@@ -254,6 +255,7 @@ def gerar():
     AF.gerar()
     out['covil'] = CV.gerar()
     MA.gerar()
+    LE.gerar()
     FE.gerar(next(m for m in out['monstros'] if m.name == 'boneco_sucata'))
     return out
 

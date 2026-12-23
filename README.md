@@ -1,6 +1,11 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.35.0:
+- Curupira: conta os bichos mortos em cada floresta, selva ou taiga. Primeiro assobia, depois as pegadas enganam, os bichos somem e ele vem. Oferenda acalma, e quem respeita a mata ganha o Assobio que o chama para ajudar.
+- Boitatá: cobra de fogo do pântano. De longe parece uma luz andando. Só ataca quem leva fogo na mão.
+- Escama de Boitatá: tocha que queima debaixo da água, lanterna que deixa ver no escuro e combustível de fornalha.
+
 Novidades da v0.34.0:
 - Casco-Ilha: jabuti do tamanho de um morro, com árvore e ruínas nas costas. Anda pelos campos abertos, não ataca ninguém e dá para subir nele pelos cipós enquanto ele caminha.
 - Do alto, um mapa com as cidades próximas. No altar, uma cópia de uma carta, uma vez por Casco-Ilha. Quem bate demais no casco é derrubado.

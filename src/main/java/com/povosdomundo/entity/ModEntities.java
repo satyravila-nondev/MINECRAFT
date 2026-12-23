@@ -140,6 +140,11 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<com.povosdomundo.mata.CascoIlha>> CASCO_ILHA = ENTITIES.register("casco_ilha",
             () -> EntityType.Builder.of(com.povosdomundo.mata.CascoIlha::new, MobCategory.MISC).sized(6.0F, 10.0F).fireImmune().clientTrackingRange(12).updateInterval(2).build("casco_ilha"));
 
+    public static final RegistryObject<EntityType<com.povosdomundo.mata.Curupira>> CURUPIRA = ENTITIES.register("curupira",
+            () -> EntityType.Builder.of(com.povosdomundo.mata.Curupira::new, MobCategory.MISC).sized(0.8F, 1.7F).fireImmune().noSave().clientTrackingRange(8).build("curupira"));
+    public static final RegistryObject<EntityType<com.povosdomundo.mata.Boitata>> BOITATA = ENTITIES.register("boitata",
+            () -> EntityType.Builder.of(com.povosdomundo.mata.Boitata::new, MobCategory.MONSTER).sized(1.2F, 1.2F).fireImmune().clientTrackingRange(10).updateInterval(1).build("boitata"));
+
     // ferramentas dos povos
     public static final RegistryObject<EntityType<com.povosdomundo.ferramentas.Boneco>> BONECO_SUCATA = ENTITIES.register("boneco_sucata",
             () -> EntityType.Builder.of(com.povosdomundo.ferramentas.Boneco::new, MobCategory.MISC).sized(0.7F, 1.9F).clientTrackingRange(8).build("boneco_sucata"));
@@ -201,6 +206,8 @@ public final class ModEntities {
         event.put(ESPIRITO_FORJA.get(), EspiritoForja.createAttributes().build());
         event.put(GUARDIAO_CAVERNA.get(), com.povosdomundo.entity.boss.Guardiao.createAttributes().build());
         event.put(CASCO_ILHA.get(), com.povosdomundo.mata.CascoIlha.createAttributes().build());
+        event.put(CURUPIRA.get(), com.povosdomundo.mata.Curupira.createAttributes().build());
+        event.put(BOITATA.get(), com.povosdomundo.mata.Boitata.createAttributes().build());
         event.put(BONECO_SUCATA.get(), com.povosdomundo.ferramentas.Boneco.createAttributes().build());
         event.put(PUDGE.get(), Pudge.createAttributes().build());
         event.put(JAVALI_GUERRA.get(), JavaliGuerra.createAttributes().build());
@@ -217,6 +224,7 @@ public final class ModEntities {
         monsterRules(event, ARANHA_CRISTAL.get());
         monsterRules(event, TROLL.get());
         monsterRules(event, ENT.get());
+        event.register(BOITATA.get(), SpawnPlacements.Type.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, com.povosdomundo.mata.Boitata::podeNascer, SpawnPlacementRegisterEvent.Operation.REPLACE);
         for (EntityType<? extends Montaria> montaria : java.util.List.of(LOBO_GIGANTE.get(), CERVO_REAL.get())) {
             event.register(montaria, SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     Animal::checkAnimalSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);

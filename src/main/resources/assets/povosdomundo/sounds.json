@@ -824,6 +824,72 @@
       }
     ]
   },
+  "curupira.ambiente": {
+    "subtitle": "legenda.povosdomundo.curupira.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/curupira_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/curupira_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/curupira_ambiente_3"
+      }
+    ]
+  },
+  "curupira.dor": {
+    "subtitle": "legenda.povosdomundo.curupira.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/curupira_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/curupira_dor_2"
+      }
+    ]
+  },
+  "curupira.morte": {
+    "subtitle": "legenda.povosdomundo.curupira.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/curupira_morte"
+      }
+    ]
+  },
+  "boitata.ambiente": {
+    "subtitle": "legenda.povosdomundo.boitata.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/boitata_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/boitata_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/boitata_ambiente_3"
+      }
+    ]
+  },
+  "boitata.dor": {
+    "subtitle": "legenda.povosdomundo.boitata.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/boitata_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/boitata_dor_2"
+      }
+    ]
+  },
+  "boitata.morte": {
+    "subtitle": "legenda.povosdomundo.boitata.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/boitata_morte"
+      }
+    ]
+  },
   "evento.trompa_invasao": {
     "subtitle": "legenda.povosdomundo.evento.trompa_invasao",
     "sounds": [
@@ -1027,6 +1093,24 @@
     "sounds": [
       {
         "name": "povosdomundo:evento/fruto_cresce",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "evento.assobio_mata": {
+    "subtitle": "legenda.povosdomundo.evento.assobio_mata",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/assobio_mata",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "evento.curupira_ri": {
+    "subtitle": "legenda.povosdomundo.evento.curupira_ri",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/curupira_ri",
         "attenuation_distance": 32
       }
     ]

@@ -1,0 +1,7 @@
+{
+  "criteria": {
+    "ganhou": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

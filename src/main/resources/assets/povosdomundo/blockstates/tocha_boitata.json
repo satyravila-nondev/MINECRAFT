@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "face=up": {
+      "model": "povosdomundo:block/tocha_boitata"
+    },
+    "face=north": {
+      "model": "povosdomundo:block/tocha_boitata_parede"
+    },
+    "face=east": {
+      "model": "povosdomundo:block/tocha_boitata_parede",
+      "y": 90
+    },
+    "face=south": {
+      "model": "povosdomundo:block/tocha_boitata_parede",
+      "y": 180
+    },
+    "face=west": {
+      "model": "povosdomundo:block/tocha_boitata_parede",
+      "y": 270
+    }
+  }
+}

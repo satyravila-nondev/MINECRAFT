@@ -327,6 +327,65 @@ final class CenaVisual {
         p.teleportTo(p.serverLevel(), ilha(p.serverLevel()).getX(), ilha(p.serverLevel()).getY(), ilha(p.serverLevel()).getZ() - 8.2D, 0.0F, 0.0F);
     }
 
+    private static final int XL = X - 640;
+
+    private static int palco(ServerPlayer p, long hora) {
+        limpar(p, hora);
+        ServerLevel m = p.serverLevel();
+        p.setGameMode(GameType.SPECTATOR);
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) m.getChunk((XL >> 4) + dx, (Z >> 4) + dz);
+        int y = m.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, XL, Z);
+        for (var e : m.getEntities(p, new AABB(XL - 50, y - 4, Z - 50, XL + 50, y + 40, Z + 50))) e.discard();
+        return y;
+    }
+
+    static void curupira(ServerPlayer p) {
+        int y = palco(p, 5000L);
+        ServerLevel m = p.serverLevel();
+        for (int i = 0; i < 2; i++) {
+            var c = ModEntities.CURUPIRA.get().create(m);
+            float giro = i == 0 ? 150.0F : 20.0F;
+            c.moveTo(XL - 0.6D + i * 2.2D, y, Z + 0.5D, giro, 0.0F);
+            c.setYBodyRot(giro);
+            c.setYHeadRot(giro);
+            c.setNoAi(true);
+            m.addFreshEntity(c);
+        }
+        for (int i = 0; i < 9; i++) com.povosdomundo.mata.Caca.pegada(m, XL + 2.2D - i * 0.55D, y, Z - 1.0D + (i % 2) * 0.32D, 90.0F);
+        p.teleportTo(m, XL + 0.8D, y + 0.6D, Z - 3.6D, 0.0F, 12.0F);
+    }
+
+    static void curupiraCostas(ServerPlayer p) {
+        int y = p.serverLevel().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, XL, Z);
+        p.teleportTo(p.serverLevel(), XL + 3.4D, y + 0.8D, Z - 2.2D, 50.0F, 18.0F);
+    }
+
+    static void boitata(ServerPlayer p) {
+        int y = palco(p, 18000L);
+        ServerLevel m = p.serverLevel();
+        var c = ModEntities.BOITATA.get().create(m);
+        c.moveTo(XL + 0.5D, y, Z + 6.5D, 90.0F, 0.0F);
+        c.setPersistenceRequired();
+        m.addFreshEntity(c);
+        p.teleportTo(m, XL + 0.5D, y + 3.0D, Z - 5.0D, 0.0F, 18.0F);
+    }
+
+    static void boitataDeLonge(ServerPlayer p) {
+        ServerLevel m = p.serverLevel();
+        var c = m.getEntitiesOfClass(com.povosdomundo.mata.Boitata.class, new AABB(XL - 80, -64, Z - 80, XL + 80, 300, Z + 80)).get(0);
+        p.teleportTo(m, c.getX(), c.getY() + 3.0D, c.getZ() - 44.0D, 0.0F, 2.0F);
+    }
+
+    static void tochas(ServerPlayer p) {
+        int y = palco(p, 18000L);
+        ServerLevel m = p.serverLevel();
+        var t = com.povosdomundo.mata.Mata.TOCHA.get().defaultBlockState();
+        for (int x = -3; x <= 3; x++) for (int h = 0; h < 4; h++) m.setBlock(new BlockPos(XL + x, y + h, Z + 3), net.minecraft.world.level.block.Blocks.MOSSY_STONE_BRICKS.defaultBlockState(), 3);
+        m.setBlock(new BlockPos(XL - 1, y + 1, Z + 2), t.setValue(com.povosdomundo.mata.TochaBlock.FACE, net.minecraft.core.Direction.NORTH), 3);
+        m.setBlock(new BlockPos(XL + 1, y, Z + 1), t, 3);
+        p.teleportTo(m, XL + 0.5D, y + 0.2D, Z - 2.0D, 0.0F, 6.0F);
+    }
+
     static void ilhaAlto(ServerPlayer p) {
         net.minecraft.world.phys.Vec3 v = ilha(p.serverLevel()).noMundo(new net.minecraft.world.phys.Vec3(1.6D, com.povosdomundo.mata.CascoIlha.TOPO + 0.1D, -2.6D));
         p.teleportTo(p.serverLevel(), v.x, v.y, v.z, 20.0F, 8.0F);

@@ -215,6 +215,24 @@ PAGINAS = {
               '§lNa sua montaria§r\nela cresce para sempre, com mais vida e uma bagagem de 27 espaços. Agachado, clique nela para abrir.\n\n'
               '§lNo companheiro§r\no guerreiro que anda com você fica gigante por 1 minuto.\n\n'
               '§lEm um inimigo§r\nele também cresce, bate mais forte, e deixa o dobro de coisas. Por sua conta e risco.'),
+    'curupira': (None,
+                 'Dono de toda floresta, selva e taiga. Os pés são virados para trás: a pegada aponta para onde ele não foi.\n\n'
+                 'Ele conta os bichos que você mata em cada mata. Filhote vale dois. Bicho que você criou não conta.\n\n'
+                 '§l5§r assobio\n§l8§r pegadas falsas\n§l11§r os bichos somem\n§l14§r ele vem\n\n'
+                 'A conta diminui com o tempo. Pule quando ele erguer os braços: as raízes só pegam quem está no chão. Vencido, ele ri e some.'),
+    'respeito': ('Em paz com a mata',
+                 '§lOferenda§r\ndeixe mel, bolo, torta de abóbora ou biscoito em cima de um tronco ou de musgo. Se ele já apareceu, ofereça na mão.\n\n'
+                 '§lRespeito§r\nem cada dia do jogo, fique 5 minutos na mata sem caçar. Plantar mudas ajuda. Depois de uns 4 dias ele aparece com um presente.\n\n'
+                 '§lAssobio§r\ntoque dentro da mata e o Curupira luta do seu lado por 45 segundos. Depois precisa de 10 minutos de descanso. Se você andou caçando demais, ele finge que não ouviu.'),
+    'boitata': (None,
+                'De noite, no pântano, uma luz anda sozinha entre as árvores. Não é um viajante com lanterna.\n\n'
+                'Ela só ataca quem leva fogo na mão: tocha, lampião, lava. Guarde a luz e ela esquece você em poucos segundos.\n\n'
+                'Se for lutar, não encare. Quem olha nos olhos dela na hora do bote fica cego. Ela morde, passa direto e faz a volta: bata nessa hora.\n\nDe dia ela se apaga.'),
+    'fogo': ('Fogo que não apaga',
+             'O Boitatá deixa escamas ainda em brasa.\n\n'
+             '§lTocha de Boitatá§r\nescama, cipó e osso. Faz 8, e queimam até debaixo da água.\n\n'
+             '§lLanterna de Boitatá§r\nquatro ferros, uma corrente, um vidro e três escamas. Em qualquer mão, você enxerga no escuro. E o Boitatá não se ofende com ela.\n\n'
+             '§lNa fornalha§r\numa escama assa 32 itens.'),
     'materiais': ('Materiais',
                   'Os guerreiros de cada povo deixam o material dele, e os moradores vendem.\n\n'
                   'Goblins: Sucata Torta\nKobolds: Escama de Mina\nLizardfolk: Couro Escamado\nAnões: Lingote Rúnico\n'
@@ -791,6 +809,15 @@ def missoes():
     quest('O morro andou', -4, 4, ['Os cartógrafos desistiram desta região. O morro nunca está onde eles desenharam.', '',
           'Procure uma Casco-Ilha em campo aberto, suba pelos cipós enquanto ela anda e chegue ao alto.'], [{'id': novo(), 'type': 'advancement', 'advancement': MOD + 'casco_ilha', 'criterion': ''}],
           [item('minecraft:spyglass'), item('minecraft:emerald', 8), xp(500)], [inicio], 'minecraft:moss_block', 'diamond', 1.5)
+    quests[-1]['optional'] = True
+    mata = quests[-1]['id']
+    quest('Quem conta os bichos', -6, 4, ['Tem alguém na floresta que sabe exatamente quantos porcos você matou.', '',
+          'Passe uns dias na mata sem caçar, plante umas mudas e espere. Quem respeita ganha o Assobio do Curupira.'], [{'id': novo(), 'type': 'advancement', 'advancement': MOD + 'assobio_curupira', 'criterion': ''}],
+          [item('minecraft:honey_bottle', 4), item('minecraft:emerald', 8), xp(400)], [mata], MOD + 'assobio_curupira')
+    quests[-1]['optional'] = True
+    quest('A luz que anda', -6, 5.5, ['Se você vir uma lanterna sozinha no pântano, apague a sua.', '',
+          'Ou não. Vença um Boitatá e faça a lanterna dele.'], [matar('boitata', 1), item_tarefa(MOD + 'lanterna_boitata')],
+          [item('minecraft:emerald', 10), item('minecraft:blaze_rod', 4), xp(500)], [mata], MOD + 'lanterna_boitata')
     quests[-1]['optional'] = True
     capitulo = {'id': capitulo_id, 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Povos do Mundo', 'icon': MOD + 'emblema_elfo',
                 'subtitle': ['O Pacto Quebrado'], 'default_quest_shape': '', 'default_hide_dependency_lines': False, 'quests': quests, 'quest_links': []}

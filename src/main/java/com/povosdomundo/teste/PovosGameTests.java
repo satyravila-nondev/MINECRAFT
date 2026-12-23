@@ -1038,13 +1038,13 @@ public class PovosGameTests {
             }
             igual(h, capitulo != null, true, "capitulo carregado pelo FTB Quests");
             var lista = (java.util.List<?>) capitulo.getClass().getMethod("getQuests").invoke(capitulo);
-            igual(h, lista.size(), 58, "missoes carregadas");
+            igual(h, lista.size(), 60, "missoes carregadas");
             int comDependencia = 0;
             for (Object q : lista) {
                 igual(h, ((java.util.Collection<?>) q.getClass().getMethod("getTasks").invoke(q)).isEmpty(), false, "tarefas da missao");
                 if ((boolean) q.getClass().getMethod("hasDependencies").invoke(q)) comDependencia++;
             }
-            igual(h, comDependencia, 57, "missoes ligadas a uma anterior");
+            igual(h, comDependencia, 59, "missoes ligadas a uma anterior");
             com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
         }
         h.succeed();
@@ -3301,6 +3301,114 @@ public class PovosGameTests {
         h.runAfterDelay(10, () -> {
             igual(h, com.povosdomundo.alfa.Alfas.tamanho(amigo), 1.0F, "o efeito passou");
             for (var e : java.util.List.of(lobo, amigo, troll)) e.discard();
+            h.succeed();
+        });
+    }
+
+    /** A conta da mata: quatro avisos, a oferenda no tronco, o tempo que apaga e o presente de quem respeita. */
+    @GameTest(template = VAZIO, batch = "mata_curupira", timeoutTicks = 400)
+    public static void curupira(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        limpar(h);
+        BlockPos b = pista(h);
+        for (BlockPos q : BlockPos.betweenClosed(b.offset(-12, -1, -12), b.offset(12, -1, 20))) level.setBlock(q, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+        var p = aventureiro(level);
+        p.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+        var conta = com.povosdomundo.mata.Caca.conta(level, p.getUUID(), b);
+        conta.pontos = conta.respeito = 0.0D;
+        int[] esperado = {0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4};
+        for (int i = 0; i < 14; i++) {
+            com.povosdomundo.mata.Caca.cacou(p, b, 1.0D);
+            igual(h, conta.estagio(), esperado[i], "estagio com " + (i + 1) + " bichos");
+        }
+        igual(h, com.povosdomundo.mata.Caca.conta(level, p.getUUID(), b.offset(600, 0, 0)).estagio(), 0, "outra mata, outra conta");
+        var ele = com.povosdomundo.mata.Curupira.cacar(p);
+        igual(h, ele != null && ele.jeito() == com.povosdomundo.mata.Curupira.Jeito.RAIVA, true, "ele veio");
+        igual(h, com.povosdomundo.mata.Curupira.cacar(p) == null, true, "um de cada vez");
+        ele.hurt(level.damageSources().playerAttack(p), 500.0F);
+        igual(h, ele.isRemoved() && !ele.isDeadOrDying(), true, "vencido, some sem morrer");
+        igual(h, conta.estagio(), 0, "a conta baixou");
+        igual(h, conta.pontos, 4.0D, "mas nao zerou");
+
+        conta.pontos = 14.0D;
+        var bolo = new ItemStack(net.minecraft.world.item.Items.PUMPKIN_PIE, 2);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, bolo);
+        ele = com.povosdomundo.mata.Curupira.cacar(p);
+        ele.interact(p, net.minecraft.world.InteractionHand.MAIN_HAND);
+        ele.interact(p, net.minecraft.world.InteractionHand.MAIN_HAND);
+        igual(h, conta.estagio(), 0, "duas tortas acalmam");
+        igual(h, bolo.isEmpty(), true, "ele comeu as duas");
+        ele.discard();
+
+        for (int i = 0; i < 9; i++) com.povosdomundo.mata.Caca.plantou(p, b);
+        igual(h, Math.abs(conta.respeito - 1.0D) < 0.01D, true, "so cinco mudas por dia: " + conta.respeito);
+        p.getInventory().clearContent();
+        var visita = com.povosdomundo.mata.Curupira.visitar(p);
+        igual(h, visita != null && !visita.canAttack(p), true, "visita nao ataca");
+        var zumbi = net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
+        h.runAfterDelay(80, () -> {
+            boolean ganhou = p.getInventory().countItem(com.povosdomundo.mata.Mata.ASSOBIO.get()) > 0
+                    || !level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(b).inflate(24.0D), i -> i.getItem().is(com.povosdomundo.mata.Mata.ASSOBIO.get())).isEmpty();
+            igual(h, ganhou, true, "deixou o Assobio");
+            visita.discard();
+            var amigo = com.povosdomundo.mata.Curupira.ajudar(p);
+            igual(h, amigo != null && !amigo.canAttack(p), true, "ajudante nao ataca o dono");
+            zumbi.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 6.5D, 0.0F, 0.0F);
+            zumbi.setNoAi(true);
+            zumbi.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(net.minecraft.world.item.Items.STONE_BUTTON));
+            level.addFreshEntity(zumbi);
+            h.runAfterDelay(120, () -> {
+                igual(h, zumbi.getHealth() < zumbi.getMaxHealth(), true, "ajudante bateu no zumbi");
+                amigo.discard();
+                zumbi.discard();
+                h.succeed();
+            });
+        });
+    }
+
+    /** O Boitata so se ofende com fogo na mao, esquece quem o guarda, revida quem bate e vira escama. */
+    @GameTest(template = VAZIO, batch = "mata_boitata", timeoutTicks = 400)
+    public static void boitata(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        limpar(h);
+        level.setDayTime(18000);
+        var p = aventureiro(level);
+        p.getInventory().clearContent();
+        var mao = net.minecraft.world.InteractionHand.MAIN_HAND;
+        igual(h, com.povosdomundo.mata.Boitata.comLuz(p), false, "maos vazias");
+        for (var item : new net.minecraft.world.item.Item[]{net.minecraft.world.item.Items.TORCH, net.minecraft.world.item.Items.LANTERN, net.minecraft.world.item.Items.LAVA_BUCKET}) {
+            p.setItemInHand(mao, new ItemStack(item));
+            igual(h, com.povosdomundo.mata.Boitata.comLuz(p), true, item.toString());
+        }
+        for (var item : new net.minecraft.world.item.Item[]{com.povosdomundo.mata.Mata.LANTERNA.get(), com.povosdomundo.mata.Mata.TOCHA_ITEM.get(), net.minecraft.world.item.Items.STONE}) {
+            p.setItemInHand(mao, new ItemStack(item));
+            igual(h, com.povosdomundo.mata.Boitata.comLuz(p), false, item.toString());
+        }
+        BlockPos b = pista(h);
+        for (BlockPos q : BlockPos.betweenClosed(b.offset(-14, -1, -14), b.offset(14, -1, 22))) level.setBlock(q, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+        var cobra = ModEntities.BOITATA.get().create(level);
+        cobra.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+        level.addFreshEntity(cobra);
+        var porco = porco(level, b.offset(0, 0, 9));
+        cobra.setTarget(porco);
+        h.runAfterDelay(70, () -> {
+            igual(h, cobra.getTarget() == null, true, "sem luz na mao, esqueceu");
+            igual(h, porco.getHealth() < porco.getMaxHealth(), true, "mas antes mordeu");
+            igual(h, Math.abs(cobra.getY() - b.getY()) < 2.5D, true, "anda rente ao chao: " + (cobra.getY() - b.getY()));
+            cobra.hurt(level.damageSources().mobAttack(porco), 1.0F);
+            igual(h, cobra.getTarget() == porco, true, "revida");
+            cobra.die(level.damageSources().playerAttack(p));
+            igual(h, contar(level, new AABB(b).inflate(24.0D), com.povosdomundo.mata.Mata.ESCAMA.get()) >= 2, true, "deixou escamas");
+            // a tocha pega no chao, na parede e dentro da agua
+            var tocha = com.povosdomundo.mata.Mata.TOCHA.get().defaultBlockState();
+            level.setBlock(b, tocha.setValue(com.povosdomundo.mata.TochaBlock.AGUA, true), 3);
+            igual(h, level.getBlockState(b).getLightEmission(level, b), 15, "luz");
+            igual(h, level.getFluidState(b).isSource(), true, "dentro da agua");
+            level.setBlock(b.below(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            igual(h, level.getBlockState(b).is(com.povosdomundo.mata.Mata.TOCHA.get()), false, "sem apoio, cai");
+            level.setBlock(b, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            cobra.discard();
+            porco.discard();
             h.succeed();
         });
     }

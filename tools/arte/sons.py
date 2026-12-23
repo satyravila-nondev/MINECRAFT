@@ -586,6 +586,72 @@ def _invocador():
     return ambiente, dor, morte
 
 
+def _curupira():
+    def ambiente(v):
+        s = Som(1.5, 960 + v)
+        for k, (em, vog, f) in enumerate((((0, 'ie', 300), (.22, 'ea', 260)), ((0, 'ui', 240), (.3, 'iu', 330)), ((0, 'ai', 280), (.16, 'i', 340), (.34, 'o', 210)))[v]):
+            s.fala(em, .24, vog, [f, f * 1.25, f * .85], .9, aspero=.5, sopro=.3, corpo=1.25, ataque=.01)
+        for k in range(5):
+            s.estalo(.5 + k * .09 + s.r.uniform(0, .03), [s.r.uniform(900, 2200), 2900], .01, .25)
+        return s.sala(.9, .3).pronto(.46)
+
+    def dor(v):
+        s = Som(.6, 970 + v)
+        s.fala(0, .24, 'ia', [420 + 40 * v, 520, 300], 1, aspero=.6, sopro=.25, corpo=1.25, ataque=.006)
+        return s.sala(.5, .2).pronto(.48)
+
+    def morte(v):
+        return curupira_ri()
+    return ambiente, dor, morte
+
+
+def _boitata():
+    def ambiente(v):
+        s = Som(2.8, 980 + v)
+        s.chiado(0, 2.2, 1800, 9000, .7, .5, .35, 14 + 4 * v)
+        s.ronco(.2, 1.9, [44, 58 + 6 * v, 40], .8, 40, 1100, 'uou', .6, .6, .4)
+        for k in range(26):
+            s.estalo(s.r.uniform(0, 2.4), [s.r.uniform(700, 3000), s.r.uniform(2500, 5000)], .008, .4, .7)
+        return s.sala(1.2, .3, 4000).pronto(.5)
+
+    def dor(v):
+        s = Som(1.0, 985 + v)
+        s.chiado(0, .7, 2500, 9500, 1, .01, .3, 40)
+        s.ronco(0, .5, [90, 130, 60], .8, 60, 2500, 'ea', .8, .4, .02)
+        return s.sala(.5, .2).pronto(.5)
+
+    def morte(v):
+        s = Som(3.0, 990)
+        s.ronco(0, 1.8, [120, 90, 36], 1, 50, 2500, 'aou', .8, .5, .02)
+        s.chiado(.2, 2.5, 1200, 9000, 1, .1)
+        for k in range(40):
+            s.estalo(s.r.uniform(.2, 2.6), [s.r.uniform(600, 2600), 4000], .01, .45, .8)
+        return s.sala(1.4, .35, 4000).pronto(.55)
+    return ambiente, dor, morte
+
+
+def assobio_mata():
+    """Assobio comprido que sobe, para e desce, como quem chama do meio das arvores."""
+    s = Som(3.2, 995)
+    for em, dur, alt in ((0, .55, [1150, 1500, 1980]), (.68, 1.25, [2150, 2080, 1500, 1180])):
+        n = int(dur * SR)
+        u = np.linspace(0, 1, n)
+        f = np.interp(u, np.linspace(0, 1, len(alt)), alt) * (1 + .012 * np.sin(2 * np.pi * 6 * u * dur))
+        env = np.minimum(1, u * dur / .05) * np.minimum(1, (1 - u) / .25)
+        fase = 2 * np.pi * np.cumsum(f) / SR
+        s.soma((np.sin(fase) + .12 * np.sin(2 * fase) + .10 * s.ruido(1200, 5000, n)) * env, em, .9)
+    return s.sala(2.4, .5, 4500).pronto(.5)
+
+
+def curupira_ri():
+    """Risada de menino rouca, cada vez mais longe."""
+    s = Som(2.4, 997)
+    for k in range(8):
+        f = 390 - k * 14 + s.r.uniform(-20, 20)
+        s.fala(k * .16, .13, 'ia' if k % 2 else 'ea', [f, f * 1.12, f * .8], 1 - k * .08, aspero=.55, sopro=.35, corpo=1.22, ataque=.008)
+    return s.coro().sala(1.6, .4).pronto(.52)
+
+
 VOZES = {   # nome: (tres funcoes, legenda pt, legenda en)
     'goblin': (_povo('goblin'), 'Goblin', 'Goblin'), 'kobold': (_povo('kobold'), 'Kobold', 'Kobold'), 'lizardfolk': (_lagarto(), 'Lizardfolk', 'Lizardfolk'),
     'anao': (_povo('anao'), 'Anão', 'Dwarf'), 'elfo': (_povo('elfo'), 'Elfo', 'Elf'), 'orc': (_povo('orc'), 'Orc', 'Orc'), 'morto': (_morto(), 'Morto-vivo', 'Undead'),
@@ -597,6 +663,7 @@ VOZES = {   # nome: (tres funcoes, legenda pt, legenda en)
     'pudge': (_pudge(), 'Pudge', 'Pudge'), 'axe': (_axe(), 'Axe', 'Axe'), 'mirana': (_mirana(), 'Mirana', 'Mirana'), 'druida': (_druida(), 'Lone Druid', 'Lone Druid'),
     'lich': (_lich(), 'Lich', 'Lich'), 'invocador': (_invocador(), 'Invoker', 'Invoker'),
     'guardiao': (_guardiao(), 'Guardião da Caverna', 'Cave Guardian'),
+    'curupira': (_curupira(), 'Curupira', 'Curupira'), 'boitata': (_boitata(), 'Boitatá', 'Boitatá'),
 }
 
 
@@ -846,6 +913,7 @@ EVENTOS = {   # nome: (funcao, legenda pt, legenda en, alcance em blocos)
     'ilha_passo': (ilha_passo, 'Casco-Ilha caminha', 'Shell Isle walks', 64), 'ilha_voz': (ilha_voz, 'Casco-Ilha geme', 'Shell Isle groans', 96),
     'ilha_sacode': (ilha_sacode, 'Casco-Ilha se sacode', 'Shell Isle shakes', 64), 'ilha_altar': (ilha_altar, 'Altar copia a carta', 'Altar copies the card', 32),
     'fruto_cresce': (fruto_cresce, 'Algo cresce demais', 'Something grows too much', 32),
+    'assobio_mata': (assobio_mata, 'Assobio no mato', 'A whistle in the woods', 40), 'curupira_ri': (curupira_ri, 'Curupira ri', 'Curupira laughs', 32),
     'pancada': (pancada, 'O chão treme', 'The ground shakes', 40),
 }
 ACAO = {'ambiente': ('%s resmunga', '%s mutters', 3), 'dor': ('%s se fere', '%s hurts', 2), 'morte': ('%s morre', '%s dies', 1)}
