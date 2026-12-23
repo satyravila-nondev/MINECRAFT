@@ -35,7 +35,7 @@ public class ArpaoItem extends Item {
     }
 
     @Override
-    public boolean isValidRepairItem(ItemStack arpao, ItemStack com) {
-        return com.is(com.povosdomundo.ModItems.MATERIAIS.get(com.povosdomundo.entity.Race.LIZARDFOLK).get());
+    public boolean isValidRepairItem(ItemStack arpao, ItemStack remendo) {
+        return remendo.is(com.povosdomundo.ModItems.MATERIAIS.get(com.povosdomundo.entity.Race.LIZARDFOLK).get());
     }
 }
