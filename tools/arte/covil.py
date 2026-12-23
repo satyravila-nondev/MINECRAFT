@@ -251,13 +251,10 @@ def covil(seed=4242):
         cx, cz = round(MEIO + math.cos(ang) * 11.5), round(MEIO + math.sin(ang) * 11.5)
         for i in range(comp):
             for lado in (-2, 2):
-                alto = rnd.choice((2, 3, 3, 4)) if 0 < i < comp - 1 else 2       # costela: grossa embaixo, fina em cima, quebrada em alturas diferentes
+                alto = rnd.choice((2, 3, 3, 4)) if 0 < i < comp - 1 else 2       # costelas finas, quebradas em alturas diferentes
                 for y in range(alto):
                     if (cx + i * 2 - comp, CHAO + y, cz + lado) in vazio:
-                        if y == 0:
-                            b.set(cx + i * 2 - comp, CHAO, cz + lado, 'bone_block', axis='y')
-                        else:
-                            b.set(cx + i * 2 - comp, CHAO + y, cz + lado, 'diorite_wall')
+                        b.set(cx + i * 2 - comp, CHAO + y, cz + lado, 'diorite_wall')
         for i in range(comp * 2 - 1):
             if (cx + i - comp, CHAO, cz) in vazio:
                 b.set(cx + i - comp, CHAO, cz, 'bone_block', axis='x')

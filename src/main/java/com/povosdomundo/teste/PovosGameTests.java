@@ -485,8 +485,15 @@ public class PovosGameTests {
         elfo.setInvulnerable(true);      // um golpe em area perdido o faria revidar, e nao e isso que se testa
         var morador = h.spawn(ModEntities.GOBLIN.get(), 3, 2, 1);
         igual(h, elfo.canAttack(goblin) || elfo.canAttack(anao), false, "elfo em paz com os dois");
+        for (Mob m : new Mob[]{goblin, anao}) {       // ninguem cai antes de os dois se olharem
+            m.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0D);
+            m.setHealth(1000.0F);
+        }
+        boolean[] mirou = new boolean[2];
         h.succeedWhen(() -> {
-            igual(h, goblin.getTarget() == anao && anao.getTarget() == goblin, true, "goblin e anao brigam: " + goblin.getTarget() + " " + anao.getTarget());
+            mirou[0] |= goblin.getTarget() == anao;      // a mira pode passar por um monstro de um teste vizinho no meio da briga
+            mirou[1] |= anao.getTarget() == goblin;
+            igual(h, mirou[0] && mirou[1], true, "goblin e anao brigam: " + goblin.getTarget() + " " + anao.getTarget());
             igual(h, elfo.getTarget() == goblin || elfo.getTarget() == anao, false, "elfo entrou na briga");      // pode mirar um monstro de um teste vizinho
             igual(h, morador.isAlive(), true, "morador fora da briga");
         });
