@@ -1,5 +1,6 @@
 package com.povosdomundo.entity;
 
+import com.povosdomundo.ModItems;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.MerchantOffer;
@@ -31,6 +32,11 @@ public enum Race {
     }
 
     public void addTrades(MerchantOffers offers) {
+        trocasDoJogo(offers);
+        vendasDoPovo(offers);
+    }
+
+    private void trocasDoJogo(MerchantOffers offers) {
         switch (this) {
             case GOBLIN -> {
                 offers.add(buy(new ItemStack(Items.ROTTEN_FLESH, 12), 1));
@@ -76,6 +82,12 @@ public enum Race {
                 offers.add(sell(10, new ItemStack(Items.ENDER_PEARL, 2)));
             }
         }
+    }
+
+    /** O material do povo e a bussola do povo seguinte na jornada. */
+    private void vendasDoPovo(MerchantOffers offers) {
+        offers.add(sell(3, new ItemStack(ModItems.MATERIAIS.get(this).get())));
+        offers.add(sell(8, new ItemStack(ModItems.BUSSOLAS.get(values()[(ordinal() + 1) % values().length]).get())));
     }
 
     /** O jogador entrega o item e recebe esmeraldas. */

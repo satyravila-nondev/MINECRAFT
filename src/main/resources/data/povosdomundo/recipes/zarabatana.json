@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "BMB",
+    "B B",
+    "  B"
+  ],
+  "key": {
+    "M": {
+      "item": "povosdomundo:couro_escamado"
+    },
+    "B": {
+      "item": "minecraft:bamboo"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:zarabatana"
+  }
+}

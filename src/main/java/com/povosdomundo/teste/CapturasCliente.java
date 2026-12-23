@@ -324,6 +324,26 @@ public final class CapturasCliente {
             new Tela("visual_mao_adaga", () -> naMao(ModItems.ADAGA_SERRILHADA.get())),
             new Tela("visual_mao_cajado", () -> naMao(ModItems.CAJADO_TOTEM.get())),
             new Tela("visual_mao_clava", () -> naMao(ModItems.CLAVA_SUCATA.get())),
+            new Tela("conjunto_frente_0", () -> {
+                Minecraft.getInstance().setScreen(null);
+                Minecraft.getInstance().options.hideGui = true;
+                servidor(p -> CenaVisual.armaduras(p, false));
+            }),
+            new Tela("conjunto_frente", () -> { }),
+            new Tela("conjunto_costas_0", () -> servidor(p -> CenaVisual.armaduras(p, true))),
+            new Tela("conjunto_costas", () -> { }),
+            new Tela("conjunto_bau", () -> {
+                Minecraft.getInstance().options.hideGui = false;
+                servidor(CenaVisual::bau);
+            }),
+            new Tela("conjunto_livro_materiais", () -> GuiaScreen.abrir(0, 6)),
+            new Tela("conjunto_livro_armaduras", () -> GuiaScreen.abrir(0, 7)),
+            new Tela("conjunto_livro_bussolas", () -> GuiaScreen.abrir(0, 8)),
+            new Tela("conjunto_inventario_0", () -> servidor(p -> {
+                p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                CenaVisual.vestir(p, com.povosdomundo.entity.Race.ORC);
+            })),
+            new Tela("conjunto_inventario", () -> Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(Minecraft.getInstance().player))),
             new Tela("montaria_familia_0", () -> {
                 Minecraft.getInstance().setScreen(null);
                 servidor(CenaMontaria::familia);

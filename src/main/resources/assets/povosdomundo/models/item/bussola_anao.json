@@ -1,0 +1,111 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "povosdomundo:item/bussola_anao",
+    "layer1": "povosdomundo:item/bussola_agulha_00"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "angle": 0.0
+      },
+      "model": "povosdomundo:item/bussola_anao"
+    },
+    {
+      "predicate": {
+        "angle": 0.03125
+      },
+      "model": "povosdomundo:item/bussola_anao_01"
+    },
+    {
+      "predicate": {
+        "angle": 0.09375
+      },
+      "model": "povosdomundo:item/bussola_anao_02"
+    },
+    {
+      "predicate": {
+        "angle": 0.15625
+      },
+      "model": "povosdomundo:item/bussola_anao_03"
+    },
+    {
+      "predicate": {
+        "angle": 0.21875
+      },
+      "model": "povosdomundo:item/bussola_anao_04"
+    },
+    {
+      "predicate": {
+        "angle": 0.28125
+      },
+      "model": "povosdomundo:item/bussola_anao_05"
+    },
+    {
+      "predicate": {
+        "angle": 0.34375
+      },
+      "model": "povosdomundo:item/bussola_anao_06"
+    },
+    {
+      "predicate": {
+        "angle": 0.40625
+      },
+      "model": "povosdomundo:item/bussola_anao_07"
+    },
+    {
+      "predicate": {
+        "angle": 0.46875
+      },
+      "model": "povosdomundo:item/bussola_anao_08"
+    },
+    {
+      "predicate": {
+        "angle": 0.53125
+      },
+      "model": "povosdomundo:item/bussola_anao_09"
+    },
+    {
+      "predicate": {
+        "angle": 0.59375
+      },
+      "model": "povosdomundo:item/bussola_anao_10"
+    },
+    {
+      "predicate": {
+        "angle": 0.65625
+      },
+      "model": "povosdomundo:item/bussola_anao_11"
+    },
+    {
+      "predicate": {
+        "angle": 0.71875
+      },
+      "model": "povosdomundo:item/bussola_anao_12"
+    },
+    {
+      "predicate": {
+        "angle": 0.78125
+      },
+      "model": "povosdomundo:item/bussola_anao_13"
+    },
+    {
+      "predicate": {
+        "angle": 0.84375
+      },
+      "model": "povosdomundo:item/bussola_anao_14"
+    },
+    {
+      "predicate": {
+        "angle": 0.90625
+      },
+      "model": "povosdomundo:item/bussola_anao_15"
+    },
+    {
+      "predicate": {
+        "angle": 0.96875
+      },
+      "model": "povosdomundo:item/bussola_anao"
+    }
+  ]
+}

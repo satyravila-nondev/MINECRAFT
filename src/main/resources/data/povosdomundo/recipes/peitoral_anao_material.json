@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MXM",
+    "MBM"
+  ],
+  "key": {
+    "M": {
+      "item": "povosdomundo:lingote_runico"
+    },
+    "X": {
+      "item": "minecraft:gold_ingot"
+    },
+    "B": {
+      "item": "minecraft:iron_chestplate"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:peitoral_anao"
+  }
+}

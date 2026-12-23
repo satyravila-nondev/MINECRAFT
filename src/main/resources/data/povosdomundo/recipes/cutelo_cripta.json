@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "II",
+    "MI",
+    "B "
+  ],
+  "key": {
+    "M": {
+      "item": "povosdomundo:osso_maldito"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "B": {
+      "item": "minecraft:bone"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:cutelo_cripta"
+  }
+}

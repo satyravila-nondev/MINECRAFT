@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "IMI",
+    "ILI",
+    " L "
+  ],
+  "key": {
+    "M": {
+      "item": "povosdomundo:presa_guerra"
+    },
+    "I": {
+      "item": "minecraft:iron_block"
+    },
+    "L": {
+      "item": "minecraft:dark_oak_log"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:machado_duplo"
+  }
+}

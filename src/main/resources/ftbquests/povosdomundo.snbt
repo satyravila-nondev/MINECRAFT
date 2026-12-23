@@ -1993,6 +1993,91 @@
 			]
 			optional: true
 		}
+		{
+			id: "50564D00000000FE"
+			title: "Para que lado?"
+			x: 0.0d
+			y: 2.0d
+			icon: "povosdomundo:bussola_goblin"
+			description: [
+				"Uma bússola comum só conhece o norte. A sucata dos goblins conhece o caminho de casa."
+				""
+				"Dá para fazer a sucata com ferro, cobre e cascalho. Use a bússola com o botão direito."
+			]
+			dependencies: [
+				"50564D0000000004"
+			]
+			tasks: [
+				{
+					id: "50564D00000000FB"
+					type: "item"
+					item: "povosdomundo:bussola_goblin"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D00000000FC"
+					type: "item"
+					item: "povosdomundo:sucata_torta"
+					count: 4
+				}
+				{
+					id: "50564D00000000FD"
+					type: "xp"
+					xp: 100
+				}
+			]
+		}
+		{
+			id: "50564D0000000105"
+			title: "Da cabeça aos pés"
+			x: 0.0d
+			y: 4.0d
+			icon: "povosdomundo:peitoral_goblin"
+			description: [
+				"Panela na cabeça, chapa no peito, frigideira na cintura. Ninguém vai rir. Alto."
+				""
+				"Quatro peças do mesmo povo dão um bônus só dele."
+			]
+			dependencies: [
+				"50564D00000000FE"
+			]
+			tasks: [
+				{
+					id: "50564D00000000FF"
+					type: "item"
+					item: "povosdomundo:capacete_goblin"
+				}
+				{
+					id: "50564D0000000100"
+					type: "item"
+					item: "povosdomundo:peitoral_goblin"
+				}
+				{
+					id: "50564D0000000101"
+					type: "item"
+					item: "povosdomundo:calcas_goblin"
+				}
+				{
+					id: "50564D0000000102"
+					type: "item"
+					item: "povosdomundo:botas_goblin"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000103"
+					type: "item"
+					item: "minecraft:iron_ingot"
+					count: 8
+				}
+				{
+					id: "50564D0000000104"
+					type: "xp"
+					xp: 300
+				}
+			]
+		}
 	]
 	quest_links: []
 }

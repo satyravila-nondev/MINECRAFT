@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "povosdomundo:item/bussola_kobold",
+    "layer1": "povosdomundo:item/bussola_agulha_07"
+  }
+}

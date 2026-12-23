@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MLM",
+    " M ",
+    " B "
+  ],
+  "key": {
+    "M": {
+      "item": "povosdomundo:osso_maldito"
+    },
+    "L": {
+      "item": "minecraft:soul_lantern"
+    },
+    "B": {
+      "item": "minecraft:bone"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:cajado_almas"
+  }
+}

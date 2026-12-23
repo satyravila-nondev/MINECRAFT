@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " B ",
+    " M ",
+    " P "
+  ],
+  "key": {
+    "M": {
+      "item": "povosdomundo:sucata_torta"
+    },
+    "B": {
+      "item": "minecraft:skeleton_skull"
+    },
+    "P": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:cajado_osso"
+  }
+}

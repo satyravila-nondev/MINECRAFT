@@ -75,7 +75,8 @@ public final class GuiaConteudo {
         livro.add(new Capitulo("comeco", "minecraft:writable_book", List.of(
                 texto("pacto", "minecraft:writable_book"), texto("jornada", "minecraft:filled_map"),
                 texto("cidades", "minecraft:bell"), texto("set", MOD + "peitoral_anao"), texto("portal", "minecraft:crying_obsidian"),
-                texto("forja", MOD + "forja_povos"))));
+                texto("forja", MOD + "forja_povos"),
+                texto("materiais", MOD + "lingote_runico"), texto("conjuntos", MOD + "capacete_orc"), texto("bussolas", MOD + "bussola_goblin"))));
         for (Race r : Race.values()) {
             String raca = r.name().toLowerCase(Locale.ROOT);
             List<Pagina> paginas = new ArrayList<>();

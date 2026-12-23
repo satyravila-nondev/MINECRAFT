@@ -1,0 +1,111 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "povosdomundo:item/bussola_elfo",
+    "layer1": "povosdomundo:item/bussola_agulha_00"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "angle": 0.0
+      },
+      "model": "povosdomundo:item/bussola_elfo"
+    },
+    {
+      "predicate": {
+        "angle": 0.03125
+      },
+      "model": "povosdomundo:item/bussola_elfo_01"
+    },
+    {
+      "predicate": {
+        "angle": 0.09375
+      },
+      "model": "povosdomundo:item/bussola_elfo_02"
+    },
+    {
+      "predicate": {
+        "angle": 0.15625
+      },
+      "model": "povosdomundo:item/bussola_elfo_03"
+    },
+    {
+      "predicate": {
+        "angle": 0.21875
+      },
+      "model": "povosdomundo:item/bussola_elfo_04"
+    },
+    {
+      "predicate": {
+        "angle": 0.28125
+      },
+      "model": "povosdomundo:item/bussola_elfo_05"
+    },
+    {
+      "predicate": {
+        "angle": 0.34375
+      },
+      "model": "povosdomundo:item/bussola_elfo_06"
+    },
+    {
+      "predicate": {
+        "angle": 0.40625
+      },
+      "model": "povosdomundo:item/bussola_elfo_07"
+    },
+    {
+      "predicate": {
+        "angle": 0.46875
+      },
+      "model": "povosdomundo:item/bussola_elfo_08"
+    },
+    {
+      "predicate": {
+        "angle": 0.53125
+      },
+      "model": "povosdomundo:item/bussola_elfo_09"
+    },
+    {
+      "predicate": {
+        "angle": 0.59375
+      },
+      "model": "povosdomundo:item/bussola_elfo_10"
+    },
+    {
+      "predicate": {
+        "angle": 0.65625
+      },
+      "model": "povosdomundo:item/bussola_elfo_11"
+    },
+    {
+      "predicate": {
+        "angle": 0.71875
+      },
+      "model": "povosdomundo:item/bussola_elfo_12"
+    },
+    {
+      "predicate": {
+        "angle": 0.78125
+      },
+      "model": "povosdomundo:item/bussola_elfo_13"
+    },
+    {
+      "predicate": {
+        "angle": 0.84375
+      },
+      "model": "povosdomundo:item/bussola_elfo_14"
+    },
+    {
+      "predicate": {
+        "angle": 0.90625
+      },
+      "model": "povosdomundo:item/bussola_elfo_15"
+    },
+    {
+      "predicate": {
+        "angle": 0.96875
+      },
+      "model": "povosdomundo:item/bussola_elfo"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " A ",
+    " M ",
+    " P "
+  ],
+  "key": {
+    "M": {
+      "item": "povosdomundo:escama_mina"
+    },
+    "A": {
+      "item": "minecraft:amethyst_cluster"
+    },
+    "P": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:cajado_cristal"
+  }
+}

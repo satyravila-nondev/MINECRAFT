@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MBM",
+    "X X",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "item": "povosdomundo:seda_elfica"
+    },
+    "X": {
+      "item": "minecraft:emerald"
+    },
+    "B": {
+      "item": "minecraft:diamond_leggings"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:calcas_elfo"
+  }
+}

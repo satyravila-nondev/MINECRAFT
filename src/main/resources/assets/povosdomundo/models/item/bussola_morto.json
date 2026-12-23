@@ -1,0 +1,111 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "povosdomundo:item/bussola_morto",
+    "layer1": "povosdomundo:item/bussola_agulha_00"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "angle": 0.0
+      },
+      "model": "povosdomundo:item/bussola_morto"
+    },
+    {
+      "predicate": {
+        "angle": 0.03125
+      },
+      "model": "povosdomundo:item/bussola_morto_01"
+    },
+    {
+      "predicate": {
+        "angle": 0.09375
+      },
+      "model": "povosdomundo:item/bussola_morto_02"
+    },
+    {
+      "predicate": {
+        "angle": 0.15625
+      },
+      "model": "povosdomundo:item/bussola_morto_03"
+    },
+    {
+      "predicate": {
+        "angle": 0.21875
+      },
+      "model": "povosdomundo:item/bussola_morto_04"
+    },
+    {
+      "predicate": {
+        "angle": 0.28125
+      },
+      "model": "povosdomundo:item/bussola_morto_05"
+    },
+    {
+      "predicate": {
+        "angle": 0.34375
+      },
+      "model": "povosdomundo:item/bussola_morto_06"
+    },
+    {
+      "predicate": {
+        "angle": 0.40625
+      },
+      "model": "povosdomundo:item/bussola_morto_07"
+    },
+    {
+      "predicate": {
+        "angle": 0.46875
+      },
+      "model": "povosdomundo:item/bussola_morto_08"
+    },
+    {
+      "predicate": {
+        "angle": 0.53125
+      },
+      "model": "povosdomundo:item/bussola_morto_09"
+    },
+    {
+      "predicate": {
+        "angle": 0.59375
+      },
+      "model": "povosdomundo:item/bussola_morto_10"
+    },
+    {
+      "predicate": {
+        "angle": 0.65625
+      },
+      "model": "povosdomundo:item/bussola_morto_11"
+    },
+    {
+      "predicate": {
+        "angle": 0.71875
+      },
+      "model": "povosdomundo:item/bussola_morto_12"
+    },
+    {
+      "predicate": {
+        "angle": 0.78125
+      },
+      "model": "povosdomundo:item/bussola_morto_13"
+    },
+    {
+      "predicate": {
+        "angle": 0.84375
+      },
+      "model": "povosdomundo:item/bussola_morto_14"
+    },
+    {
+      "predicate": {
+        "angle": 0.90625
+      },
+      "model": "povosdomundo:item/bussola_morto_15"
+    },
+    {
+      "predicate": {
+        "angle": 0.96875
+      },
+      "model": "povosdomundo:item/bussola_morto"
+    }
+  ]
+}

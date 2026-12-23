@@ -20,6 +20,18 @@ T = 'guia.povosdomundo.'
 INTERFACE = {
     'pt_br': {'item.povosdomundo.livro_dos_povos': 'Livro dos Povos',
               'tooltip.povosdomundo.livro_dos_povos': 'Tudo sobre os povos, as criaturas e as cartas.',
+              'conjunto.povosdomundo.goblin': 'Conjunto Goblin (%s/4)', 'conjunto.povosdomundo.goblin.bonus': 'Agachado: quase o dobro da velocidade e difícil de notar',
+              'conjunto.povosdomundo.kobold': 'Conjunto Kobold (%s/4)', 'conjunto.povosdomundo.kobold.bonus': 'Enxerga no escuro debaixo da terra',
+              'conjunto.povosdomundo.lizardfolk': 'Conjunto Lizardfolk (%s/4)', 'conjunto.povosdomundo.lizardfolk.bonus': "Respira debaixo d'água e nada mais rápido",
+              'conjunto.povosdomundo.anao': 'Conjunto Anão (%s/4)', 'conjunto.povosdomundo.anao.bonus': 'Quase não é empurrado',
+              'conjunto.povosdomundo.elfo': 'Conjunto Élfico (%s/4)', 'conjunto.povosdomundo.elfo.bonus': 'Flechas 25% mais fortes',
+              'conjunto.povosdomundo.orc': 'Conjunto Orc (%s/4)', 'conjunto.povosdomundo.orc.bonus': '35% mais dano com menos da metade da vida',
+              'conjunto.povosdomundo.morto': 'Conjunto dos Mortos (%s/4)', 'conjunto.povosdomundo.morto.bonus': 'Recupera 2 corações ao matar',
+              'conjunto.povosdomundo.exilado': 'Conjunto dos Exilados (%s/4)', 'conjunto.povosdomundo.exilado.bonus': 'Com pouca vida, um escudo de luz: 4 corações, uma vez por minuto',
+              'bussola.povosdomundo.achou': '%s: %s blocos',
+              'bussola.povosdomundo.aponta': 'Aponta para %s',
+              'bussola.povosdomundo.nada': 'Nenhuma cidade deste povo por perto.',
+              'bussola.povosdomundo.longe': 'A agulha gira à toa. As cidades ficam no mundo normal.',
               T + 'indice': 'Índice', T + 'vida': 'Vida %s', T + 'ataque': 'Ataque %s', T + 'defesa': 'Defesa %s',
               T + 'carta_unica': 'Efeito único',
               T + 'capitulo.comeco': 'O começo', T + 'capitulo.goblin': 'Goblins', T + 'capitulo.kobold': 'Kobolds',
@@ -36,6 +48,18 @@ INTERFACE = {
               'montaria.povosdomundo.folego': 'Fôlego', 'montaria.povosdomundo.ovo_frio': 'O ovo precisa de calor. Use em cima de um bloco de magma.'},
     'en_us': {'item.povosdomundo.livro_dos_povos': 'Book of the Peoples',
               'tooltip.povosdomundo.livro_dos_povos': 'All about the peoples, the creatures and the cards.',
+              'conjunto.povosdomundo.goblin': 'Goblin Set (%s/4)', 'conjunto.povosdomundo.goblin.bonus': 'Sneaking: almost twice the speed and hard to notice',
+              'conjunto.povosdomundo.kobold': 'Kobold Set (%s/4)', 'conjunto.povosdomundo.kobold.bonus': 'Sees in the dark underground',
+              'conjunto.povosdomundo.lizardfolk': 'Lizardfolk Set (%s/4)', 'conjunto.povosdomundo.lizardfolk.bonus': 'Breathes underwater and swims faster',
+              'conjunto.povosdomundo.anao': 'Dwarven Set (%s/4)', 'conjunto.povosdomundo.anao.bonus': 'Barely gets knocked back',
+              'conjunto.povosdomundo.elfo': 'Elven Set (%s/4)', 'conjunto.povosdomundo.elfo.bonus': 'Arrows hit 25% harder',
+              'conjunto.povosdomundo.orc': 'Orc Set (%s/4)', 'conjunto.povosdomundo.orc.bonus': '35% more damage below half health',
+              'conjunto.povosdomundo.morto': 'Undead Set (%s/4)', 'conjunto.povosdomundo.morto.bonus': 'Kills restore 2 hearts',
+              'conjunto.povosdomundo.exilado': 'Exile Set (%s/4)', 'conjunto.povosdomundo.exilado.bonus': 'At low health, a shield of light: 4 hearts, once a minute',
+              'bussola.povosdomundo.achou': '%s: %s blocks',
+              'bussola.povosdomundo.aponta': 'Points to %s',
+              'bussola.povosdomundo.nada': 'No city of this people nearby.',
+              'bussola.povosdomundo.longe': 'The needle spins aimlessly. The cities are in the Overworld.',
               T + 'indice': 'Contents', T + 'vida': 'Health %s', T + 'ataque': 'Attack %s', T + 'defesa': 'Defense %s',
               T + 'carta_unica': 'Unique effect',
               T + 'capitulo.comeco': 'The beginning', T + 'capitulo.goblin': 'Goblins', T + 'capitulo.kobold': 'Kobolds',
@@ -74,11 +98,29 @@ PAGINAS = {
                 'Cada cidade tem nome próprio, que aparece na tela quando você chega.\n\n'
                 'Onde procurar:\n- Goblins: florestas escuras e taigas\n- Kobolds: colinas de vento\n- Lizardfolk: pântanos e manguezais\n'
                 '- Anões: prados e bosques de altitude\n- Elfos: florestas claras\n- Orcs: savanas e badlands\n- Mortos-vivos: cemitérios em planícies e pântanos\n- Exilados: campos de neve. Estilhaços da nave caíram também nos picos'),
-    'set': ('O set dos Povos',
-            'Cada povo do pacto faz uma peça: escudo goblin, botas kobold, calças lizardfolk, peitoral anão e capacete élfico. Usar peças de povos diferentes dá bônus:\n\n'
+    'set': ('Misturar povos',
+            'Usar peças de povos diferentes, contando o escudo goblin, dá bônus:\n\n'
             '2 povos: a vida volta aos poucos fora de combate\n3 povos: +2 corações\n4 povos: armadura mais resistente\n'
             '5 povos: Bênção dos Povos, com chance de aplicar um efeito a cada golpe\n\n'
+            'Quem prefere um povo só ganha outro bônus com as quatro peças. Veja a página Armaduras.\n\n'
             'As peças podem ser fabricadas ou caem dos guerreiros e Campeões. As que caem podem ter encaixes para cartas.'),
+    'materiais': ('Materiais',
+                  'Os guerreiros de cada povo deixam o material dele, e os moradores vendem.\n\n'
+                  'Goblins: Sucata Torta\nKobolds: Escama de Mina\nLizardfolk: Couro Escamado\nAnões: Lingote Rúnico\n'
+                  'Elfos: Seda Élfica\nOrcs: Presa de Guerra\nMortos-vivos: Osso Maldito\nExilados: Lasca de Prisma\n\n'
+                  'Com o material e itens comuns do mundo você faz as armaduras, as bússolas e as armas dos guerreiros. Todas as receitas aparecem no livro de receitas da bancada de trabalho.\n\n'
+                  'Dá para fazer Sucata Torta em casa: 2 pepitas de ferro, 1 cobre e 1 cascalho.'),
+    'conjuntos': ('Armaduras',
+                  'Cada povo tem as quatro peças. Todas partem de uma peça comum: couro para os goblins; ferro para kobolds, lizardfolk e anões; diamante para os demais.\n\n'
+                  '§lBônus das quatro§r\n'
+                  'Goblin: agachado, anda rápido e quase não é notado\nKobold: enxerga no escuro debaixo da terra\nLizardfolk: respira e nada melhor na água\nAnão: quase não é empurrado\n'
+                  'Elfo: flechas 25% mais fortes\nOrc: 35% mais dano com menos da metade da vida\nMortos: recupera 2 corações ao matar\nExilado: com pouca vida, um escudo de luz de 4 corações, uma vez por minuto'),
+    'bussolas': ('As bússolas',
+                 'Cada povo tem a sua. Segure e use o botão direito: ela acha a cidade mais próxima daquele povo, diz o nome e a distância, e a agulha passa a apontar para lá.\n\n'
+                 'Receita: uma bússola comum no meio, 2 materiais do povo e 2 redstones em volta.\n\n'
+                 'Os moradores também vendem a bússola do povo seguinte da jornada. Goblins vendem a dos kobolds, kobolds a dos lizardfolk, e assim por diante.\n\n'
+                 'Para achar os primeiros goblins, faça Sucata Torta em casa e monte a bússola deles.\n\n'
+                 'Quando quiser procurar outra cidade, use de novo em outro lugar.'),
     'portal': ('O portal adormecido',
                '§lMontagem§r\nEm pé, 10 blocos, sem os cantos. Cada Campeão deixa a Pedra Rúnica do seu povo. Embaixo vão um bloco de netherita e uma obsidiana chorona.\n\n'
                '§lAcender§r\nUse qualquer Emblema na moldura pronta. Ele não é gasto. Se faltar algo, a mensagem diz quantos blocos estão no lugar.\n\n'
@@ -589,6 +631,13 @@ def missoes():
           'Se achar o ovo, não ponha na panela. Ponha em cima de um bloco de magma.'], [item_tarefa(MOD + 'ovo_de_dragonete')],
           [item('minecraft:magma_block'), item('minecraft:cooked_beef', 16), xp(500)], [sela], MOD + 'ovo_de_dragonete', 'diamond', 1.5)
     quests[-1]['optional'] = True
+    # ---- itens dos povos
+    bussola = quest('Para que lado?', 0, 2, ['Uma bússola comum só conhece o norte. A sucata dos goblins conhece o caminho de casa.', '',
+                    'Dá para fazer a sucata com ferro, cobre e cascalho. Use a bússola com o botão direito.'], [item_tarefa(MOD + 'bussola_goblin')],
+                    [item(MOD + 'sucata_torta', 4), xp(100)], [inicio], MOD + 'bussola_goblin')
+    quest('Da cabeça aos pés', 0, 4, ['Panela na cabeça, chapa no peito, frigideira na cintura. Ninguém vai rir. Alto.', '',
+          'Quatro peças do mesmo povo dão um bônus só dele.'], [item_tarefa(f'{MOD}{s}_goblin') for s in ('capacete', 'peitoral', 'calcas', 'botas')],
+          [item('minecraft:iron_ingot', 8), xp(300)], [bussola], MOD + 'peitoral_goblin')
     capitulo = {'id': capitulo_id, 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Povos do Mundo', 'icon': MOD + 'emblema_elfo',
                 'subtitle': ['O Pacto Quebrado'], 'default_quest_shape': '', 'default_hide_dependency_lines': False, 'quests': quests, 'quest_links': []}
     p = os.path.join(RES, 'ftbquests/povosdomundo.snbt')

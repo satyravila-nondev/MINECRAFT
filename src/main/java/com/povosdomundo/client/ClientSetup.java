@@ -2,11 +2,16 @@ package com.povosdomundo.client;
 
 import com.povosdomundo.ModItems;
 import com.povosdomundo.PovosDoMundo;
+import com.povosdomundo.SetBonus;
 import com.povosdomundo.client.model.GeneratedModels;
+import com.povosdomundo.entity.Race;
 import com.povosdomundo.entity.RaceWarrior;
 import com.povosdomundo.entity.anim.Golpeador;
 import com.povosdomundo.entity.boss.Mirana;
+import com.povosdomundo.item.BussolaItem;
+import com.povosdomundo.item.RaceArmorItem;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.renderer.item.CompassItemPropertyFunction;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -21,6 +26,7 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import javax.annotation.Nullable;
+import java.util.Locale;
 
 /** Animacoes do arco/escudo e textos de descricao dos itens. Somente cliente. */
 public final class ClientSetup {
@@ -63,6 +69,10 @@ public final class ClientSetup {
                     ItemProperties.register(bow.get(), new ResourceLocation("pulling"), (stack, level, entity, seed) ->
                             miraDeMob(entity) && puxada(entity) > 0.0F || entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
                 }
+                for (var bussola : ModItems.BUSSOLAS.values()) {
+                    ItemProperties.register(bussola.get(), new ResourceLocation("angle"),
+                            new CompassItemPropertyFunction((level, stack, entity) -> BussolaItem.alvo(stack)));
+                }
                 ItemProperties.register(ModItems.ESCUDO_GOBLIN.get(), new ResourceLocation("blocking"),
                         (stack, level, entity, seed) ->
                                 entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
@@ -88,6 +98,15 @@ public final class ClientSetup {
             if (id == null || !PovosDoMundo.MOD_ID.equals(id.getNamespace())) return;
             event.getToolTip().add(1, Component.translatable("tooltip." + PovosDoMundo.MOD_ID + "." + id.getPath())
                     .withStyle(ChatFormatting.GRAY));
+            if (event.getItemStack().getItem() instanceof RaceArmorItem peca) conjunto(event, peca.povo());
+        }
+
+        /** Quantas pecas do povo o jogador ja veste e o que elas dao juntas. */
+        private static void conjunto(ItemTooltipEvent event, Race povo) {
+            int n = event.getEntity() == null ? 0 : SetBonus.pecas(event.getEntity(), povo);
+            String chave = "conjunto." + PovosDoMundo.MOD_ID + "." + povo.name().toLowerCase(Locale.ROOT);
+            event.getToolTip().add(2, Component.translatable(chave, n).withStyle(n == 4 ? ChatFormatting.GOLD : ChatFormatting.YELLOW));
+            event.getToolTip().add(3, Component.translatable(chave + ".bonus").withStyle(n == 4 ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
         }
     }
 

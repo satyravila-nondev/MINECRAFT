@@ -49,7 +49,9 @@ public final class ArmorEvents {
             }
         }
 
-        boolean helmet = SetBonus.is(player, EquipmentSlot.HEAD, ModItems.CAPACETE_ELFO.get());
+        Conjuntos.aoTick(player);
+
+        boolean helmet = SetBonus.is(player, EquipmentSlot.HEAD, ModItems.CAPACETE_ELFO.get()) || Conjuntos.enxergaNaMina(player);
         MobEffectInstance nightVision = player.getEffect(MobEffects.NIGHT_VISION);
         boolean ours = nightVision != null && nightVision.isAmbient() && !nightVision.isVisible() && !nightVision.showIcon();
         if (helmet) {
@@ -84,7 +86,7 @@ public final class ArmorEvents {
         // 5 racas: Bencao dos Povos -> tratado em CombatEvents (ao atacar)
     }
 
-    private static void setModifier(Player player, Attribute attribute, UUID uuid, String name,
+    static void setModifier(Player player, Attribute attribute, UUID uuid, String name,
                                     double amount, AttributeModifier.Operation op, boolean active) {
         AttributeInstance instance = player.getAttribute(attribute);
         if (instance == null) return;

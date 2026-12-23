@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " MS",
+    "B S",
+    " MS"
+  ],
+  "key": {
+    "M": {
+      "item": "povosdomundo:osso_maldito"
+    },
+    "B": {
+      "item": "minecraft:bone_block"
+    },
+    "S": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:arco_ossos"
+  }
+}

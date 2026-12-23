@@ -31,6 +31,7 @@ import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.SpawnEggItem;
@@ -58,6 +59,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import javax.annotation.Nullable;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -398,14 +400,10 @@ public final class CartasEventos {
     private static ItemStack pecaDoPovo(RaceWarrior quem) {
         Race raca = quem instanceof RaceChampion c ? c.champion().base.race : quem.warrior() == null ? null : quem.warrior().race;
         if (raca == null) return ItemStack.EMPTY;
-        return switch (raca) {
-            case GOBLIN -> new ItemStack(ModItems.ESCUDO_GOBLIN.get());
-            case KOBOLD -> new ItemStack(ModItems.BOTAS_KOBOLD.get());
-            case LIZARDFOLK -> new ItemStack(ModItems.CALCAS_LIZARDFOLK.get());
-            case ANAO -> new ItemStack(ModItems.PEITORAL_ANAO.get());
-            case ELFO -> new ItemStack(ModItems.CAPACETE_ELFO.get());
-            case ORC, MORTO, EXILADO -> ItemStack.EMPTY;      // o set e dos 5 povos do pacto
-        };
+        List<Item> pecas = new ArrayList<>();
+        ModItems.PECAS.get(raca).values().forEach(p -> pecas.add(p.get()));
+        if (raca == Race.GOBLIN) pecas.add(ModItems.ESCUDO_GOBLIN.get());
+        return new ItemStack(pecas.get(quem.getRandom().nextInt(pecas.size())));
     }
 
     /** No maximo uma carta por criatura; o nivel mais raro e testado primeiro. */

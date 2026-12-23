@@ -1,6 +1,7 @@
 package com.povosdomundo;
 
 import com.povosdomundo.item.ArcoLunarItem;
+import com.povosdomundo.item.BussolaItem;
 import com.povosdomundo.item.CajadoInvernoItem;
 import com.povosdomundo.item.CajadoInvocadorItem;
 import com.povosdomundo.item.CajadoUrsoItem;
@@ -10,6 +11,7 @@ import com.povosdomundo.item.FoiceGeadaItem;
 import com.povosdomundo.item.GarrasUrsoItem;
 import com.povosdomundo.item.GoblinShieldItem;
 import com.povosdomundo.entity.ModEntities;
+import com.povosdomundo.entity.Race;
 import com.povosdomundo.entity.WarriorType;
 import com.povosdomundo.item.LancaLuarItem;
 import com.povosdomundo.item.LizardSpearItem;
@@ -27,6 +29,10 @@ import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
+
+import java.util.EnumMap;
+import java.util.Locale;
+import java.util.Map;
 
 /**
  * Registro de todos os itens.
@@ -169,6 +175,40 @@ public final class ModItems {
     // Dano 13 | velocidade 1.6, botao direito solta a magia da orbe acesa
     public static final RegistryObject<Item> CAJADO_INVOCADOR = ITEMS.register("cajado_invocador",
             () -> new CajadoInvocadorItem(ModTiers.BOSS, 12, -2.4F, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+
+    // ---------- Material de cada povo, armaduras completas e bussolas ----------
+    /** Cai dos guerreiros, e vendido pelos moradores e entra, junto com itens do jogo, em tudo o que se faz do povo. */
+    public static final Map<Race, RegistryObject<Item>> MATERIAIS = new EnumMap<>(Race.class);
+    /** As quatro pecas de cada povo. */
+    public static final Map<Race, Map<ArmorItem.Type, RegistryObject<Item>>> PECAS = new EnumMap<>(Race.class);
+    /** Aponta para a cidade mais proxima do povo. */
+    public static final Map<Race, RegistryObject<Item>> BUSSOLAS = new EnumMap<>(Race.class);
+
+    static {
+        String[] materiais = {"sucata_torta", "escama_mina", "couro_escamado", "lingote_runico", "seda_elfica", "presa_guerra", "osso_maldito", "lasca_prisma"};
+        for (Race r : Race.values()) {
+            MATERIAIS.put(r, ITEMS.register(materiais[r.ordinal()], () -> new Item(new Item.Properties())));
+        }
+        Map<String, RegistryObject<Item>> antigas = Map.of("botas_kobold", BOTAS_KOBOLD, "calcas_lizardfolk", CALCAS_LIZARDFOLK,
+                "peitoral_anao", PEITORAL_ANAO, "capacete_elfo", CAPACETE_ELFO);
+        for (Race r : Race.values()) {
+            Map<ArmorItem.Type, RegistryObject<Item>> conjunto = new EnumMap<>(ArmorItem.Type.class);
+            for (ArmorItem.Type t : ArmorItem.Type.values()) {
+                String id = switch (t) {
+                    case HELMET -> "capacete_";
+                    case CHESTPLATE -> "peitoral_";
+                    case LEGGINGS -> "calcas_";
+                    case BOOTS -> "botas_";
+                } + r.name().toLowerCase(Locale.ROOT);
+                conjunto.put(t, antigas.containsKey(id) ? antigas.get(id)
+                        : ITEMS.register(id, () -> new RaceArmorItem(ModArmorMaterials.de(r), t, new Item.Properties(), id)));
+            }
+            PECAS.put(r, conjunto);
+        }
+        for (Race r : Race.values()) {
+            BUSSOLAS.put(r, ITEMS.register("bussola_" + r.name().toLowerCase(Locale.ROOT), () -> new BussolaItem(r)));
+        }
+    }
 
     /** Arcos com animacao de puxar (registrados em ClientSetup). */
     public static final java.util.List<RegistryObject<Item>> BOWS = java.util.List.of(ARCO_GOBLIN, ZARABATANA, BESTA_ANA, ARCO_ORC, ARCO_OSSOS, ARCO_PRISMA, ARCO_LUNAR);

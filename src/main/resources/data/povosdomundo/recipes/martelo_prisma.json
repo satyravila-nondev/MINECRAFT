@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "GMG",
+    "GMG",
+    " I "
+  ],
+  "key": {
+    "M": {
+      "item": "povosdomundo:lasca_prisma"
+    },
+    "G": {
+      "item": "minecraft:gold_block"
+    },
+    "I": {
+      "item": "minecraft:netherite_ingot"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:martelo_prisma"
+  }
+}

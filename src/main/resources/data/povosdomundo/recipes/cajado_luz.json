@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MEM",
+    " G ",
+    " G "
+  ],
+  "key": {
+    "M": {
+      "item": "povosdomundo:lasca_prisma"
+    },
+    "E": {
+      "item": "minecraft:end_crystal"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:cajado_luz"
+  }
+}

@@ -369,14 +369,6 @@ def armor_botas_kobold(base):
     return EntityModelSpec('botas_kobold', 'botasKobold', cubes, deformation=1.0, base_texture=base)
 
 
-ARMOR_PIECES = [  # (fabrica, raca, camada)
-    (armor_capacete_elfo, 'elfo', 0),
-    (armor_peitoral_anao, 'anao', 0),
-    (armor_calcas_lizardfolk, 'lizardfolk', 1),
-    (armor_botas_kobold, 'kobold', 0),
-]
-
-
 # ==================================================================================
 #  Java
 # ==================================================================================

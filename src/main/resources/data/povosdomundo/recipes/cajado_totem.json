@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "FMF",
+    " L ",
+    " L "
+  ],
+  "key": {
+    "M": {
+      "item": "povosdomundo:couro_escamado"
+    },
+    "F": {
+      "item": "minecraft:feather"
+    },
+    "L": {
+      "item": "minecraft:mangrove_log"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:cajado_totem"
+  }
+}

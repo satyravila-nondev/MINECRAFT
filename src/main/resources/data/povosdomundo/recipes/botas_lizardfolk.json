@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MBM",
+    "X X"
+  ],
+  "key": {
+    "M": {
+      "item": "povosdomundo:couro_escamado"
+    },
+    "X": {
+      "item": "minecraft:slime_ball"
+    },
+    "B": {
+      "item": "minecraft:iron_boots"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:botas_lizardfolk"
+  }
+}

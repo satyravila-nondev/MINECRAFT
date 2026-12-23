@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " MS",
+    "P S",
+    " MS"
+  ],
+  "key": {
+    "M": {
+      "item": "povosdomundo:sucata_torta"
+    },
+    "P": {
+      "item": "minecraft:stick"
+    },
+    "S": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:arco_goblin"
+  }
+}

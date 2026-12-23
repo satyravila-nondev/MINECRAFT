@@ -1,14 +1,23 @@
 package com.povosdomundo.teste;
 
+import com.povosdomundo.ModItems;
 import com.povosdomundo.cartas.Cartas;
 import com.povosdomundo.entity.ModEntities;
+import com.povosdomundo.entity.Race;
 import com.povosdomundo.forja.Forja;
 import com.povosdomundo.invocador.Altar;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -56,6 +65,42 @@ final class CenaVisual {
             p.serverLevel().addFreshEntity(b);
         }
         p.teleportTo(p.serverLevel(), X + 0.3D, y + 0.6D, Z - 5.2D, 0.0F, 6.0F);
+    }
+
+    /** Oito suportes com o conjunto inteiro de cada povo. */
+    static void armaduras(ServerPlayer p, boolean costas) {
+        int y = limpar(p, 5000L);
+        ServerLevel m = p.serverLevel();
+        for (ArmorStand a : m.getEntitiesOfClass(ArmorStand.class, new AABB(X - 60, -64, Z - 60, X + 60, 100, Z + 60))) a.discard();
+        for (Race r : Race.values()) {
+            ArmorStand a = new ArmorStand(m, X + 5.6D - r.ordinal() * 1.6D, y, Z);
+            float giro = costas ? 0.0F : 165.0F;
+            a.moveTo(a.getX(), a.getY(), a.getZ(), giro, 0.0F);
+            a.getEntityData().set(ArmorStand.DATA_CLIENT_FLAGS, (byte) (ArmorStand.CLIENT_FLAG_SHOW_ARMS | ArmorStand.CLIENT_FLAG_NO_BASEPLATE));
+            ModItems.PECAS.get(r).forEach((tipo, item) -> a.setItemSlot(tipo.getSlot(), new ItemStack(item.get())));
+            m.addFreshEntity(a);
+        }
+        p.teleportTo(m, X, y + 0.4D, Z - 6.4D, 0.0F, 7.0F);
+    }
+
+    /** O bau com tudo o que e novo: materiais, bussolas e pecas. */
+    static void bau(ServerPlayer p) {
+        SimpleContainer caixa = new SimpleContainer(54);
+        int i = 0;
+        for (Race r : Race.values()) caixa.setItem(i++, new ItemStack(ModItems.MATERIAIS.get(r).get()));
+        i = 9;
+        for (Race r : Race.values()) {
+            ItemStack b = new ItemStack(ModItems.BUSSOLAS.get(r).get());
+            double giro = Math.PI * 2.0D * r.ordinal() / 8.0D;
+            com.povosdomundo.item.BussolaItem.apontar(b, p.blockPosition().offset((int) (Math.cos(giro) * 900), 0, (int) (Math.sin(giro) * 900)), 1);
+            caixa.setItem(i++, b);
+        }
+        for (Race r : Race.values()) for (var t : ArmorItem.Type.values()) caixa.setItem(18 + r.ordinal() + 9 * t.ordinal(), new ItemStack(ModItems.PECAS.get(r).get(t).get()));
+        p.openMenu(new SimpleMenuProvider((id, inv, quem) -> ChestMenu.sixRows(id, inv, caixa), Component.literal("Novos itens")));
+    }
+
+    static void vestir(ServerPlayer p, Race r) {
+        ModItems.PECAS.get(r).forEach((tipo, item) -> p.setItemSlot(tipo.getSlot(), new ItemStack(item.get())));
     }
 
     static List<EntityType<? extends Mob>> terra() {

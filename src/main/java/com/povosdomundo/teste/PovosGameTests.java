@@ -433,6 +433,82 @@ public class PovosGameTests {
         }
     }
 
+    // ------------------------------------------------------------------ itens dos povos
+    /** Cada povo tem material, bussola e quatro pecas com receita; as quatro juntas dao o bonus e misturadas contam povos. */
+    @GameTest(template = VAZIO, batch = "conjuntos")
+    public static void conjuntosDosPovos(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        var receitas = level.getRecipeManager();
+        Player p = h.makeMockPlayer();
+        for (Race r : Race.values()) {
+            String povo = r.name().toLowerCase(java.util.Locale.ROOT);
+            var feitos = receitas.getRecipes().stream().map(x -> x.getResultItem(level.registryAccess()).getItem()).collect(java.util.stream.Collectors.toSet());
+            igual(h, feitos.contains(ModItems.BUSSOLAS.get(r).get()), true, "receita da bussola de " + povo);
+            for (var t : net.minecraft.world.item.ArmorItem.Type.values()) {
+                ItemStack peca = new ItemStack(ModItems.PECAS.get(r).get(t).get());
+                igual(h, feitos.contains(peca.getItem()), true, "receita de " + peca.getItem());
+                igual(h, Encaixes.ehPeca(peca), true, "aceita cartas: " + peca.getItem());
+                igual(h, ((net.minecraft.world.item.ArmorItem) peca.getItem()).getMaterial().getRepairIngredient().test(new ItemStack(ModItems.MATERIAIS.get(r).get())), true, "conserto com o material");
+                p.setItemSlot(t.getSlot(), peca);
+            }
+            igual(h, com.povosdomundo.SetBonus.completo(p, r), true, "conjunto completo de " + povo);
+            igual(h, com.povosdomundo.SetBonus.countRaces(p), 1, "um povo so");
+        }
+        p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.PECAS.get(Race.ORC).get(net.minecraft.world.item.ArmorItem.Type.HELMET).get()));
+        p.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(ModItems.ESCUDO_GOBLIN.get()));
+        igual(h, com.povosdomundo.SetBonus.countRaces(p), 3, "exilado, orc e goblin");
+        // toda arma dos guerreiros se fabrica
+        var ids = receitas.getRecipes().stream().map(x -> String.valueOf(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(x.getResultItem(level.registryAccess()).getItem()))).collect(java.util.stream.Collectors.toSet());
+        for (WarriorType w : WarriorType.values()) igual(h, ids.contains(w.weapon), true, "receita de " + w.weapon);
+        // a agulha guarda a cidade
+        ItemStack b = new ItemStack(ModItems.BUSSOLAS.get(Race.ANAO).get());
+        igual(h, com.povosdomundo.item.BussolaItem.alvo(b) == null, true, "bussola nova gira a toa");
+        com.povosdomundo.item.BussolaItem.apontar(b, new BlockPos(640, 0, -320), 3);
+        igual(h, com.povosdomundo.item.BussolaItem.alvo(b).pos(), new BlockPos(640, 0, -320), "cidade guardada");
+        h.succeed();
+    }
+
+    /** Os bonus dos conjuntos valem na pratica: anao firme, orc furioso, exilado com escudo, morto que cura e guerreiro que deixa material. */
+    @GameTest(template = VAZIO, batch = "conjuntos_bonus")
+    public static void bonusDosConjuntos(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        var p = aventureiro(level);
+        p.moveTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(2.5D, 2.0D, 2.5D)));
+        java.util.function.Consumer<Race> veste = r -> {
+            for (var t : net.minecraft.world.item.ArmorItem.Type.values()) p.setItemSlot(t.getSlot(), new ItemStack(ModItems.PECAS.get(r).get(t).get()));
+            net.minecraftforge.event.ForgeEventFactory.onPlayerPostTick(p);
+        };
+        veste.accept(Race.ANAO);
+        igual(h, p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE) >= 0.7D, true, "anao firme");
+        p.setHealth(p.getMaxHealth());
+        veste.accept(Race.ORC);
+        double cheio = p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+        p.setHealth(6.0F);
+        veste.accept(Race.ORC);
+        igual(h, p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) > cheio * 1.3D, true, "orc bate mais forte ferido");
+        veste.accept(Race.EXILADO);
+        igual(h, p.hasEffect(net.minecraft.world.effect.MobEffects.ABSORPTION), true, "escudo de luz");
+        p.removeAllEffects();
+        veste.accept(Race.MORTO);
+        p.setHealth(6.0F);
+        int material = 0;
+        for (int i = 0; i < 40; i++) {
+            RaceWarrior alvo = ModEntities.WARRIORS.get(WarriorType.GOBLIN_SAQUEADOR).get().create(level);
+            alvo.moveTo(p.getX(), p.getY(), p.getZ());
+            level.addFreshEntity(alvo);
+            alvo.hurt(level.damageSources().playerAttack(p), 500.0F);
+        }
+        igual(h, p.getHealth() > 9.9F, true, "morto-vivo recupera vida ao matar: " + p.getHealth());
+        for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(6.0D))) {
+            if (e.getItem().is(ModItems.MATERIAIS.get(Race.GOBLIN).get())) material += e.getItem().getCount();
+            e.discard();
+        }
+        igual(h, material >= 5, true, "sucata deixada por 40 goblins: " + material);
+        p.getInventory().clearContent();
+        p.setHealth(p.getMaxHealth());
+        h.succeed();
+    }
+
     // ------------------------------------------------------------------ guia e missoes
     @GameTest(template = VAZIO)
     public static void livroCompleto(GameTestHelper h) throws Exception {
@@ -676,13 +752,13 @@ public class PovosGameTests {
             }
             igual(h, capitulo != null, true, "capitulo carregado pelo FTB Quests");
             var lista = (java.util.List<?>) capitulo.getClass().getMethod("getQuests").invoke(capitulo);
-            igual(h, lista.size(), 49, "missoes carregadas");
+            igual(h, lista.size(), 51, "missoes carregadas");
             int comDependencia = 0;
             for (Object q : lista) {
                 igual(h, ((java.util.Collection<?>) q.getClass().getMethod("getTasks").invoke(q)).isEmpty(), false, "tarefas da missao");
                 if ((boolean) q.getClass().getMethod("hasDependencies").invoke(q)) comDependencia++;
             }
-            igual(h, comDependencia, 48, "missoes ligadas a uma anterior");
+            igual(h, comDependencia, 50, "missoes ligadas a uma anterior");
             com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
         }
         h.succeed();

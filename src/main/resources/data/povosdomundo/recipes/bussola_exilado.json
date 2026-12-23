@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " M ",
+    "RCR",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "povosdomundo:lasca_prisma"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "C": {
+      "item": "minecraft:compass"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:bussola_exilado"
+  }
+}

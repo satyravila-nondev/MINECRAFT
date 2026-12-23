@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " C",
+    "MC",
+    "P "
+  ],
+  "key": {
+    "M": {
+      "item": "povosdomundo:escama_mina"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "P": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:adaga_kobold"
+  }
+}

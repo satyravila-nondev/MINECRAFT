@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MBM",
+    "X X"
+  ],
+  "key": {
+    "M": {
+      "item": "povosdomundo:lasca_prisma"
+    },
+    "X": {
+      "item": "minecraft:amethyst_block"
+    },
+    "B": {
+      "item": "minecraft:diamond_boots"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:botas_exilado"
+  }
+}

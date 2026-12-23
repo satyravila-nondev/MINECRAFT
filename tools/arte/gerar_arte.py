@@ -41,6 +41,8 @@ import portal_arena as PA                                 # noqa: E402
 import casas_elficas as CE                                # noqa: E402
 import blocos_previa as BP                                # noqa: E402
 import casas_racas as CR                                  # noqa: E402
+import vestes as VE                                       # noqa: E402
+import materiais as MT                                    # noqa: E402
 import armas as AR                                        # noqa: E402
 import textos as TX                                       # noqa: E402
 
@@ -85,7 +87,7 @@ def write_json(path, data):
 def gerar():
     for d in (MODELS, TEXTURES, ARMOR):
         os.makedirs(d, exist_ok=True)
-    out = {'3d': [], '2d': {}, 'armor': {}}
+    out = {'3d': [], '2d': {}}
 
     # ---------- 3D ----------
     for fn in I3.ALL_3D:
@@ -132,7 +134,6 @@ def gerar():
     sprites['garra_ancestral'] = S2.garra_ancestral()
     sprites['fragmento_lunar'] = S2.fragmento_lunar()
     save_png(S2.flecha_lunar(), os.path.join(ENTITY_TEX, 'flecha_lunar.png'))
-    sprites.update(S2.icones_armadura())
     for name, img in sprites.items():
         save_sprite(img, os.path.join(TEXTURES, name + '.png'))
         if name.startswith('arco_elfo_pulling'):
@@ -151,23 +152,14 @@ def gerar():
                        {"parent": parent, "textures": {"layer0": f"povosdomundo:item/{name}"}})
     out['2d'] = sprites
 
-    # ---------- Armadura no corpo ----------
-    for race, fn in S2.ARMORS.items():
-        l1, l2 = fn()
-        Image.fromarray(l1.astype(np.uint8), 'RGBA').save(os.path.join(ARMOR, f'{race}_layer_1.png'))
-        Image.fromarray(l2.astype(np.uint8), 'RGBA').save(os.path.join(ARMOR, f'{race}_layer_2.png'))
-        out['armor'][race] = (l1, l2)
-
     # ---------- Armadura 3D e mobs ----------
     os.makedirs(ENTITY_TEX, exist_ok=True)
     os.makedirs(JAVA_MODELS, exist_ok=True)
     armors, mobs = [], []
-    for fn, race, layer in EN.ARMOR_PIECES:
-        spec = fn(out['armor'][race][layer])
-        spec.allocate()
-        img = spec.texture()
-        save_png(img, os.path.join(ARMOR, spec.name + '.png'))
-        spec.tex = img
+    for spec in VE.todas():
+        save_png(spec.tex, os.path.join(ARMOR, spec.name + '.png'))
+        save_png(VE.icone(spec), os.path.join(TEXTURES, spec.name + '.png'))
+        write_json(os.path.join(MODELS, spec.name + '.json'), {"parent": "item/generated", "textures": {"layer0": f"povosdomundo:item/{spec.name}"}})
         armors.append(spec)
     for fn in MB.ALL:
         mob = fn()
@@ -211,6 +203,7 @@ def gerar():
     mobs = mobs + warriors + monstros
     with open(os.path.join(JAVA_MODELS, 'GeneratedModels.java'), 'w') as fp:
         fp.write(EN.java_file(mobs, armors))
+    MT.gerar(MODELS, TEXTURES, os.path.join(ROOT, 'src/main/resources/data/povosdomundo'), [(m.spec.id, m.spec.race) for m in warriors], save_png)
     out['armor3d'], out['mobs'], out['warriors'] = armors, mobs[:len(MB.ALL)], warriors
 
     # ---------- Estruturas (casas elficas) ----------
@@ -416,7 +409,7 @@ def write_lang_extra():
         d = json.load(open(p, encoding='utf-8'))
         for k, (pt, en, desc) in TX.ITENS.items():
             d[f'item.povosdomundo.{k}'] = pt if lang == 'pt_br' else en
-            d[f'tooltip.povosdomundo.{k}'] = desc if lang == 'pt_br' else en
+            d[f'tooltip.povosdomundo.{k}'] = desc if lang == 'pt_br' else TX.ITENS_EN.get(k, en)
         for k, (pt, en) in TX.SEM_OVO.items():
             d[f'entity.povosdomundo.{k}'] = pt if lang == 'pt_br' else en
         for k, (pt, en, desc) in TX.ENTIDADES.items():
@@ -435,38 +428,6 @@ def save_png(img, path):
 # ==================================================================================
 #  Previa
 # ==================================================================================
-def mannequin(armor):
-    """Boneco do jogador com o set completo (cada peca com a textura da sua raca)."""
-    skin = np.zeros((64, 64, 4))
-    skin[..., :3] = 120
-    skin[..., 3] = 255
-    for y in range(64):
-        skin[y, :, :3] = 105 + (y % 8) * 3
-    tex = {'skin': skin}
-    parts = {
-        'head': ([-4, 24, -4], [4, 32, 4], S2.HEAD),
-        'body': ([-4, 12, -2], [4, 24, 2], S2.BODY),
-        'arm_r': ([-8, 12, -2], [-4, 24, 2], S2.ARM), 'arm_l': ([4, 12, -2], [8, 24, 2], S2.ARM),
-        'leg_r': ([-4, 0, -2], [0, 12, 2], S2.LEG), 'leg_l': ([0, 0, -2], [4, 12, 2], S2.LEG),
-    }
-
-    def uv(faces):
-        return {f: (x, y, x + w, y + h) for f, (x, y, w, h) in faces.items()}
-
-    els = []
-    for name, (f, t, faces) in parts.items():
-        els.append(dict(f=f, t=t, uv=uv(faces), tex='skin'))
-    pieces = [('elfo', 0, ['head'], 1.0), ('anao', 0, ['body', 'arm_r', 'arm_l'], 1.0),
-              ('lizardfolk', 1, ['body', 'leg_r', 'leg_l'], 0.5), ('kobold', 0, ['leg_r', 'leg_l'], 1.0)]
-    for race, layer, names, inflate in pieces:
-        key = f'{race}_{layer}'
-        tex[key] = armor[race][layer]
-        for n in names:
-            f, t, faces = parts[n]
-            els.append(dict(f=[v - inflate for v in f], t=[v + inflate for v in t], uv=uv(faces), tex=key))
-    return els, tex
-
-
 def mannequin3d(armors):
     skin = np.zeros((64, 64, 4))
     for y in range(64):
@@ -475,12 +436,10 @@ def mannequin3d(armors):
     base = EN.EntityModelSpec('pele', 'pele', [])
     els = base.elements('skin')
     tex = {'skin': skin}
-    visible = {'capacete_elfo': {'head'}, 'peitoral_anao': {'body', 'right_arm', 'left_arm'},
-               'calcas_lizardfolk': {'body', 'right_leg', 'left_leg'}, 'botas_kobold': {'right_leg', 'left_leg'}}
-    allparts = {'head', 'body', 'right_arm', 'left_arm', 'right_leg', 'left_leg'}
     for a in armors:
-        tex[a.name] = a.tex
-        els += a.elements(a.name, hidden=allparts - visible[a.name])
+        if a.povo == 'orc':
+            tex[a.name] = a.tex
+            els += VE.elementos(a)
     return els, tex
 
 
@@ -513,7 +472,6 @@ def previa(out, path):
     tiles.append(label(im, 'Armadura 3D completa (frente e costas)'))
 
     order = ['adaga_goblin', 'arco_elfo', 'arco_elfo_pulling_0', 'arco_elfo_pulling_1', 'arco_elfo_pulling_2',
-             'botas_kobold', 'calcas_lizardfolk', 'peitoral_anao', 'capacete_elfo',
              'emblema_goblin', 'emblema_kobold', 'emblema_lizardfolk', 'emblema_anao', 'emblema_elfo']
     s2 = Image.new('RGBA', (cell * 2, cell * 2 - 60), BG)
     sz = 128

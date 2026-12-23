@@ -1,32 +1,39 @@
 package com.povosdomundo;
 
+import com.povosdomundo.entity.Race;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 
 import java.util.function.Supplier;
 
 /**
- * Materiais de armadura. Cada raca so fornece UMA peca, mas o material
- * define valores para todos os slots por exigencia da interface.
- *
- * Curva (teto ~diamante, ver documento de design):
- *  Botas Kobold 2 | Calcas Lizardfolk 5 | Peitoral Anao 7 (+1 toughness) | Capacete Elfo 3 (+2 toughness)
- *  Total 17 de armadura (diamante = 20).
+ * Materiais de armadura, um por povo (mesmo nome do {@link Race}), na ordem da jornada.
+ * Armadura das quatro pecas: goblin 12, kobold 13, lizardfolk 15 (ferro = 15), anao e elfo 19, orc, morto e exilado 20 (diamante = 20).
+ * O conserto aceita o material do povo ou um item do jogo.
  */
 public enum ModArmorMaterials implements ArmorMaterial {
     // nome, multiplicador de durabilidade, defesa [botas, calcas, peitoral, capacete], encant., som, toughness, knockback, reparo
+    GOBLIN("goblin", 14, new int[]{1, 4, 5, 2}, 11, SoundEvents.ARMOR_EQUIP_CHAIN, 0.0F, 0.0F,
+            () -> conserto(Race.GOBLIN, Items.IRON_INGOT)),
     KOBOLD("kobold", 18, new int[]{2, 4, 5, 2}, 12, SoundEvents.ARMOR_EQUIP_IRON, 0.0F, 0.0F,
-            () -> Ingredient.of(Items.AMETHYST_SHARD)),
+            () -> conserto(Race.KOBOLD, Items.AMETHYST_SHARD)),
     LIZARDFOLK("lizardfolk", 22, new int[]{2, 5, 6, 2}, 14, SoundEvents.ARMOR_EQUIP_TURTLE, 0.0F, 0.0F,
-            () -> Ingredient.of(Items.SLIME_BALL)),
+            () -> conserto(Race.LIZARDFOLK, Items.SLIME_BALL)),
     ANAO("anao", 28, new int[]{3, 6, 7, 3}, 10, SoundEvents.ARMOR_EQUIP_IRON, 1.0F, 0.05F,
-            () -> Ingredient.of(Items.GOLD_INGOT)),
+            () -> conserto(Race.ANAO, Items.GOLD_INGOT)),
     ELFO("elfo", 33, new int[]{3, 6, 7, 3}, 18, SoundEvents.ARMOR_EQUIP_CHAIN, 2.0F, 0.0F,
-            () -> Ingredient.of(Items.EMERALD));
+            () -> conserto(Race.ELFO, Items.EMERALD)),
+    ORC("orc", 35, new int[]{3, 6, 8, 3}, 9, SoundEvents.ARMOR_EQUIP_NETHERITE, 2.0F, 0.05F,
+            () -> conserto(Race.ORC, Items.IRON_INGOT)),
+    MORTO("morto", 36, new int[]{3, 6, 8, 3}, 16, SoundEvents.ARMOR_EQUIP_CHAIN, 2.5F, 0.0F,
+            () -> conserto(Race.MORTO, Items.BONE_BLOCK)),
+    EXILADO("exilado", 38, new int[]{3, 6, 8, 3}, 20, SoundEvents.ARMOR_EQUIP_NETHERITE, 3.0F, 0.05F,
+            () -> conserto(Race.EXILADO, Items.AMETHYST_BLOCK));
 
     private static final int[] BASE_DURABILITY = {13, 15, 16, 11}; // botas, calcas, peitoral, capacete
 
@@ -49,6 +56,18 @@ public enum ModArmorMaterials implements ArmorMaterial {
         this.toughness = toughness;
         this.knockbackResistance = knockbackResistance;
         this.repair = repair;
+    }
+
+    private static Ingredient conserto(Race povo, Item doJogo) {
+        return Ingredient.of(ModItems.MATERIAIS.get(povo).get(), doJogo);
+    }
+
+    public static ModArmorMaterials de(Race povo) {
+        return valueOf(povo.name());
+    }
+
+    public Race povo() {
+        return Race.valueOf(this.name());
     }
 
     private static int index(ArmorItem.Type type) {

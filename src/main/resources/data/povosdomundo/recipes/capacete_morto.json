@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MXM",
+    " B "
+  ],
+  "key": {
+    "M": {
+      "item": "povosdomundo:osso_maldito"
+    },
+    "X": {
+      "item": "minecraft:soul_sand"
+    },
+    "B": {
+      "item": "minecraft:diamond_helmet"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:capacete_morto"
+  }
+}
