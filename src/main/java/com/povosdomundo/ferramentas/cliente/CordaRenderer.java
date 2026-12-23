@@ -6,6 +6,8 @@ import com.povosdomundo.PovosDoMundo;
 import com.povosdomundo.ferramentas.Corda;
 import com.povosdomundo.ferramentas.Ferramentas;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -13,6 +15,7 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
@@ -44,6 +47,9 @@ public class CordaRenderer extends EntityRenderer<Corda> {
         double longe = linha.length();
         if (longe < 0.05D) return;
         Minecraft mc = Minecraft.getInstance();
+        // cravada, a ponta fica dentro do bloco, onde nao chega luz: vale a de quem segura
+        int naMao = LevelRenderer.getLightColor(corda.level(), BlockPos.containing(dono.getEyePosition(parcial)));
+        luz = LightTexture.pack(Math.max(LightTexture.block(luz), LightTexture.block(naMao)), Math.max(LightTexture.sky(luz), LightTexture.sky(naMao)));
 
         pose.pushPose();
         pose.mulPose(new Quaternionf().rotationTo(new Vector3f(0.0F, 1.0F, 0.0F), linha.scale(-1.0D / longe).toVector3f()));
