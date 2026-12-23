@@ -117,7 +117,7 @@ public final class GuiaConteudo {
             case "crocodilo_gigante" -> "lizardfolk";
             case "dragonete" -> "kobold";
             case "corcel_ossudo" -> "morto";
-            case "guardiao_caverna" -> "aranha_cristal";
+            case "guardiao_caverna" -> "kobold";
             default -> id;
         };
     }

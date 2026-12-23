@@ -2930,6 +2930,7 @@ public class PovosGameTests {
         ServerLevel level = h.getLevel();
         var estrutura = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).get(new net.minecraft.resources.ResourceLocation("povosdomundo", "covil_guardiao"));
         igual(h, estrutura != null, true, "estrutura registrada");
+        igual(h, PovosDoMundo.class.getResource("/assets/povosdomundo/textures/gui/carta/cenario_" + com.povosdomundo.guia.GuiaConteudo.cenario("guardiao_caverna") + ".png") != null, true, "fundo no livro");
         igual(h, estrutura.spawnOverrides().get(net.minecraft.world.entity.MobCategory.MONSTER).spawns().isEmpty(), true, "sem monstros comuns");
         var gerador = level.getChunkSource().getGenerator();
         for (int i = 0; i < 4; i++) {
