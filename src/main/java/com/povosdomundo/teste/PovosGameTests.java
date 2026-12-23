@@ -3896,6 +3896,8 @@ public class PovosGameTests {
         com.povosdomundo.rival.InsigniaItem.vender(p, net.minecraft.world.InteractionHand.MAIN_HAND, Race.ORC);
         igual(h, p.getMainHandItem().isEmpty(), false, "o povo dele nao compra");
         com.povosdomundo.rival.InsigniaItem.vender(p, net.minecraft.world.InteractionHand.MAIN_HAND, Race.ELFO);
+        igual(h, p.getMainHandItem().isEmpty(), false, "nem o povo amigo");
+        com.povosdomundo.rival.InsigniaItem.vender(p, net.minecraft.world.InteractionHand.MAIN_HAND, Race.ANAO);
         igual(h, p.getInventory().countItem(net.minecraft.world.item.Items.EMERALD), 20, "vendeu para outro");
         p.getInventory().clearContent();
         for (var i : level.getEntitiesOfClass(ItemEntity.class, campo)) i.discard();

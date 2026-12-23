@@ -501,7 +501,7 @@ final class CenaVisual {
             w.marcas(i == 4 ? 15 : 1 << i);
             p.serverLevel().addFreshEntity(w);
         }
-        p.teleportTo(p.serverLevel(), XL, y + 0.3D, Z - 4.6D, 0.0F, 5.0F);
+        p.teleportTo(p.serverLevel(), XL, y + 0.3D, Z - 3.2D, 0.0F, 5.0F);
     }
 
     static void boitataDePerto(ServerPlayer p) {
