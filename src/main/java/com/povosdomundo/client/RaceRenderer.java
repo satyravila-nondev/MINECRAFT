@@ -105,6 +105,7 @@ public class RaceRenderer<T extends Mob> extends MobRenderer<T, RaceModel<T>> {
         event.registerEntityRenderer(ModEntities.DRAGONETE.get(), ctx -> new CreatureRenderer<>(ctx, "dragonete", 4, 1.35F, 0.8F));
         event.registerEntityRenderer(ModEntities.TROLL.get(), ctx -> new RaceRenderer<>(ctx, "troll", 2, 1.55F));
         // bosses
+        event.registerEntityRenderer(ModEntities.RASGA_MONTE.get(), ctx -> new RaceRenderer<>(ctx, "rasga_monte", 1, 1.0F));
         event.registerEntityRenderer(ModEntities.PUDGE.get(), ctx -> new RaceRenderer<>(ctx, "pudge", 1, 1.75F));
         event.registerEntityRenderer(ModEntities.GUARDIAO_CAVERNA.get(), ctx -> new RaceRenderer<>(ctx, "guardiao_caverna", 1, 1.25F));
         event.registerEntityRenderer(ModEntities.AXE.get(), ctx -> new RaceRenderer<>(ctx, "axe", 1, 1.6F));

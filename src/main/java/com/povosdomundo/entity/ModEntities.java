@@ -91,6 +91,8 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<AranhaCristal>> ARANHA_CRISTAL = monster("aranha_cristal", AranhaCristal::new, 1.4F, 0.9F);
     public static final RegistryObject<EntityType<Crocodilo>> CROCODILO = monster("crocodilo", Crocodilo::new, 1.3F, 0.7F);
     public static final RegistryObject<EntityType<Troll>> TROLL = monster("troll", Troll::new, 1.4F, 2.6F);
+    /** So nos contratos de fera: luta como o Troll, com corpo proprio. */
+    public static final RegistryObject<EntityType<Troll>> RASGA_MONTE = monster("rasga_monte", Troll::new, 1.5F, 2.7F);
     public static final RegistryObject<EntityType<Ent>> ENT = monster("ent", Ent::new, 1.0F, 2.9F);
 
     // montaria dos orcs: nao e um monstro
@@ -208,6 +210,7 @@ public final class ModEntities {
         event.put(ARANHA_CRISTAL.get(), AranhaCristal.createAttributes().build());
         event.put(CROCODILO.get(), Crocodilo.createAttributes().build());
         event.put(TROLL.get(), Troll.createAttributes().build());
+        event.put(RASGA_MONTE.get(), Troll.createAttributes().build());
         event.put(ENT.get(), Ent.createAttributes().build());
         event.put(AXE.get(), Axe.createAttributes().build());
         event.put(MIRANA.get(), Mirana.createAttributes().build());

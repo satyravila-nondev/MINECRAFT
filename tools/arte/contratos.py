@@ -97,7 +97,10 @@ def gerar():
     salvar(cartaz(), 'item', 'cartaz_contrato.png')
     gravar(os.path.join(ASSETS, 'models/item/cartaz_contrato.json'), {'parent': 'item/generated', 'textures': {'layer0': MOD + 'item/cartaz_contrato'}})
     gravar(os.path.join(DATA, 'advancements/contrato.json'), {'criteria': {'cumpriu': {'trigger': 'minecraft:impossible'}}})
+    despojos = json.load(open(os.path.join(DATA, 'loot_tables/entities/troll.json')))      # o mesmo que um troll deixa
+    gravar(os.path.join(DATA, 'loot_tables/entities/rasga_monte.json'), {**despojos, 'pools': [q for q in despojos['pools'] if 'ovo_troll' not in json.dumps(q)]})
     for lang, t in TEXTOS.items():
+        t['entity.povosdomundo.rasga_monte'] = t[V + 'rasga_monte']
         p = os.path.join(ASSETS, 'lang', lang + '.json')
         d = json.load(open(p, encoding='utf-8'))
         d.update(t)

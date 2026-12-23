@@ -43,6 +43,7 @@ import feras as FR
 import devorador as DV
 import contratos as CO
 import rival as RV
+import rasga_monte as RM
 import cidades as CI                                      # noqa: E402
 import acampamento_orc as AO                              # noqa: E402
 import catacumbas_mortos as CM                            # noqa: E402
@@ -195,7 +196,7 @@ def gerar():
         warriors.append(mob)
     write_warriors(warriors)
     monstros = []
-    for fn in CK.CRIATURAS + MO.MONTARIAS + CK.HUMANOIDES + BO.BOSSES + [FE.boneco_sucata, MA.casco_ilha, LE.curupira, LE.boitata, FR.auroque, FR.lebre_galhada, FR.capivara, DV.devorador, JK.jakiro]:
+    for fn in CK.CRIATURAS + MO.MONTARIAS + CK.HUMANOIDES + BO.BOSSES + [FE.boneco_sucata, MA.casco_ilha, LE.curupira, LE.boitata, FR.auroque, FR.lebre_galhada, FR.capivara, DV.devorador, RM.rasga_monte, JK.jakiro]:
         mob = fn()
         mob.allocate()
         mob.texs = []
@@ -205,7 +206,7 @@ def gerar():
             mob.texs.append(img)
             if isinstance(mob, CK.Bicho) and mob.luz[..., 3].any():
                 save_png(mob.luz, os.path.join(ENTITY_TEX, f'{mob.name}_{v}_brilho.png'))
-        if fn in (CV.guardiao_caverna, LE.curupira):
+        if fn in (CV.guardiao_caverna, LE.curupira, RM.rasga_monte):
             save_png(mob.luz, os.path.join(ENTITY_TEX, f'{mob.name}_luz.png'))
         if fn is JK.jakiro:
             save_png(mob.olhos(mob.texs[0]), os.path.join(ENTITY_TEX, 'jakiro_olhos.png'))

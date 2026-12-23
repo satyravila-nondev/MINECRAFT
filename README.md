@@ -1,6 +1,9 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.39.1:
+- Rasga-Monte com corpo próprio: um gigante faminto da serra, com caveira de carneiro e um chifre quebrado, costelas de fora, lajes de pedra nas costas e os crânios do rebanho na cintura. O pelo seco é o que pega fogo. A luta não mudou.
+
 Novidades da v0.39.0:
 - Rival: o guerreiro que mata você ganha nome e patente, vai embora e volta uns 25 minutos depois, mais forte, com escolta e lembrando do que aconteceu. Cada vitória dele é uma patente, de Soldado a Senhor da Guerra.
 - Quase morto, ele foge por 8 segundos. Se escapar, volta com a cicatriz do que quase o matou (fogo, flecha, lâmina ou magia), e esse tipo de golpe passa a valer metade. Depois de duas fugas, luta até o fim.
