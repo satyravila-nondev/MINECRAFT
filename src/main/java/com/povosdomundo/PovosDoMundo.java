@@ -41,6 +41,9 @@ public class PovosDoMundo {
         com.povosdomundo.portal.Portal.iniciar(modBus);
         com.povosdomundo.invocador.Altar.iniciar(modBus);
         com.povosdomundo.lugares.Chegada.iniciar();
+        com.povosdomundo.reputacao.Rede.iniciar();
+        com.povosdomundo.reputacao.QuadroBlock.BLOCOS.register(modBus);
+        ModItems.EFEITOS.register(modBus);
         TABS.register(modBus);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         // Eventos de jogo e de cliente sao registrados via @Mod.EventBusSubscriber

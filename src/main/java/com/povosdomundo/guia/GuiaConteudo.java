@@ -102,6 +102,7 @@ public final class GuiaConteudo {
         livro.add(new Capitulo("itens", MOD + "peitoral_orc", List.of(
                 texto("materiais", MOD + "lingote_runico"), texto("conjuntos", MOD + "capacete_orc"), texto("bussolas", MOD + "bussola_goblin"))));
         livro.add(new Capitulo("guerra", "minecraft:shield", List.of(
+                texto("reputacao", "minecraft:emerald"), texto("quadro", "minecraft:oak_sign"), texto("falar", MOD + "bandeira_paz"), texto("companheiro", MOD + "trompa_orc"),
                 texto("aliancas", "minecraft:white_banner"), texto("invasoes", "minecraft:goat_horn"), texto("hordas", MOD + "osso_maldito"))));
         return livro;
     }

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SDS",
+    "GBG",
+    " S "
+  ],
+  "key": {
+    "S": {
+      "item": "povosdomundo:seda_elfica"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "B": {
+      "item": "minecraft:white_banner"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:bandeira_paz"
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "variants": {
+    "facing=north,povo=goblin": {
+      "model": "povosdomundo:block/quadro_goblin"
+    },
+    "facing=east,povo=goblin": {
+      "model": "povosdomundo:block/quadro_goblin",
+      "y": 90
+    },
+    "facing=south,povo=goblin": {
+      "model": "povosdomundo:block/quadro_goblin",
+      "y": 180
+    },
+    "facing=west,povo=goblin": {
+      "model": "povosdomundo:block/quadro_goblin",
+      "y": 270
+    },
+    "facing=north,povo=kobold": {
+      "model": "povosdomundo:block/quadro_kobold"
+    },
+    "facing=east,povo=kobold": {
+      "model": "povosdomundo:block/quadro_kobold",
+      "y": 90
+    },
+    "facing=south,povo=kobold": {
+      "model": "povosdomundo:block/quadro_kobold",
+      "y": 180
+    },
+    "facing=west,povo=kobold": {
+      "model": "povosdomundo:block/quadro_kobold",
+      "y": 270
+    },
+    "facing=north,povo=lizardfolk": {
+      "model": "povosdomundo:block/quadro_lizardfolk"
+    },
+    "facing=east,povo=lizardfolk": {
+      "model": "povosdomundo:block/quadro_lizardfolk",
+      "y": 90
+    },
+    "facing=south,povo=lizardfolk": {
+      "model": "povosdomundo:block/quadro_lizardfolk",
+      "y": 180
+    },
+    "facing=west,povo=lizardfolk": {
+      "model": "povosdomundo:block/quadro_lizardfolk",
+      "y": 270
+    },
+    "facing=north,povo=anao": {
+      "model": "povosdomundo:block/quadro_anao"
+    },
+    "facing=east,povo=anao": {
+      "model": "povosdomundo:block/quadro_anao",
+      "y": 90
+    },
+    "facing=south,povo=anao": {
+      "model": "povosdomundo:block/quadro_anao",
+      "y": 180
+    },
+    "facing=west,povo=anao": {
+      "model": "povosdomundo:block/quadro_anao",
+      "y": 270
+    },
+    "facing=north,povo=elfo": {
+      "model": "povosdomundo:block/quadro_elfo"
+    },
+    "facing=east,povo=elfo": {
+      "model": "povosdomundo:block/quadro_elfo",
+      "y": 90
+    },
+    "facing=south,povo=elfo": {
+      "model": "povosdomundo:block/quadro_elfo",
+      "y": 180
+    },
+    "facing=west,povo=elfo": {
+      "model": "povosdomundo:block/quadro_elfo",
+      "y": 270
+    },
+    "facing=north,povo=orc": {
+      "model": "povosdomundo:block/quadro_orc"
+    },
+    "facing=east,povo=orc": {
+      "model": "povosdomundo:block/quadro_orc",
+      "y": 90
+    },
+    "facing=south,povo=orc": {
+      "model": "povosdomundo:block/quadro_orc",
+      "y": 180
+    },
+    "facing=west,povo=orc": {
+      "model": "povosdomundo:block/quadro_orc",
+      "y": 270
+    },
+    "facing=north,povo=exilado": {
+      "model": "povosdomundo:block/quadro_exilado"
+    },
+    "facing=east,povo=exilado": {
+      "model": "povosdomundo:block/quadro_exilado",
+      "y": 90
+    },
+    "facing=south,povo=exilado": {
+      "model": "povosdomundo:block/quadro_exilado",
+      "y": 180
+    },
+    "facing=west,povo=exilado": {
+      "model": "povosdomundo:block/quadro_exilado",
+      "y": 270
+    }
+  }
+}

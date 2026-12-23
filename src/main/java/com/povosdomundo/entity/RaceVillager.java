@@ -1,7 +1,15 @@
 package com.povosdomundo.entity;
 
 import com.povosdomundo.Sons;
+import com.povosdomundo.guerra.Ataque;
+import com.povosdomundo.reputacao.Conversa;
+import com.povosdomundo.reputacao.Nivel;
+import com.povosdomundo.reputacao.Reputacao;
+import com.povosdomundo.reputacao.ReputacaoConfig;
+import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -30,6 +38,7 @@ import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.Level;
 
 import javax.annotation.Nullable;
+import java.util.List;
 
 /**
  * Morador de uma raca (Goblin, Kobold, Lizardfolk, Anao, Elfo).
@@ -75,14 +84,60 @@ public class RaceVillager extends AbstractVillager {
 
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (this.isAlive() && !race.hostil() && player.isSecondaryUseActive()) {
+            if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer p) Conversa.falar(this, p, p.getItemInHand(hand));
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
         if (this.isAlive() && !this.isTrading() && !this.isBaby() && !this.getOffers().isEmpty()) {
-            if (!this.level().isClientSide) {
+            if (player instanceof ServerPlayer p) {
+                if (!race.hostil() && Reputacao.nivel(p, race) == Nivel.INIMIGO) {
+                    p.displayClientMessage(Reputacao.texto("sem_negocio", Ataque.povo(race)).withStyle(ChatFormatting.RED), true);
+                    this.playSound(this.getHurtSound(this.damageSources().generic()), 0.6F, this.getVoicePitch());
+                    return InteractionResult.CONSUME;
+                }
+                repor();
                 this.setTradingPlayer(player);
+                Conversa.descontar(this.getOffers(), p, race);
+                exclusivas = Conversa.exclusivas(p, race);
+                this.getOffers().addAll(exclusivas);
                 this.openTradingScreen(player, this.getDisplayName(), 1);
             }
             return InteractionResult.sidedSuccess(this.level().isClientSide);
         }
         return super.mobInteract(player, hand);
+    }
+
+    /** O que so o aliado que esta negociando agora ve: entra na lista ao abrir e sai ao fechar. */
+    private List<MerchantOffer> exclusivas = List.of();
+    private long diaDasTrocas = -1L;
+
+    @Override
+    public void setTradingPlayer(@Nullable Player player) {
+        super.setTradingPlayer(player);
+        if (player != null || exclusivas.isEmpty()) return;
+        this.getOffers().removeAll(exclusivas);
+        exclusivas = List.of();
+    }
+
+    /** As trocas esgotadas voltam a cada dia. */
+    private void repor() {
+        long hoje = this.level().getDayTime() / 24000L;
+        if (diaDasTrocas != hoje) this.getOffers().forEach(MerchantOffer::resetUses);
+        diaDasTrocas = hoje;
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        if (!exclusivas.isEmpty()) this.getOffers().removeAll(exclusivas);
+        super.addAdditionalSaveData(tag);
+        if (!exclusivas.isEmpty()) this.getOffers().addAll(exclusivas);
+        tag.putLong("DiaDasTrocas", diaDasTrocas);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        diaDasTrocas = tag.contains("DiaDasTrocas") ? tag.getLong("DiaDasTrocas") : -1L;
     }
 
     @Override
@@ -92,6 +147,7 @@ public class RaceVillager extends AbstractVillager {
 
     @Override
     protected void rewardTradeXp(MerchantOffer offer) {
+        if (this.getTradingPlayer() instanceof ServerPlayer p && Reputacao.contarTroca(p, race)) Reputacao.mudar(p, race, ReputacaoConfig.TROCA.get(), false);
         if (offer.shouldRewardExp()) {
             int xp = 3 + this.random.nextInt(4);
             this.level().addFreshEntity(new ExperienceOrb(this.level(), this.getX(), this.getY() + 0.5D, this.getZ(), xp));

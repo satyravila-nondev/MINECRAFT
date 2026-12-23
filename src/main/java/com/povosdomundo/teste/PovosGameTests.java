@@ -9,6 +9,12 @@ import com.povosdomundo.cartas.Encaixes;
 import com.povosdomundo.cartas.NivelCarta;
 import com.povosdomundo.cartas.RaridadeArma;
 import com.povosdomundo.cartas.TipoCarta;
+import com.povosdomundo.reputacao.Companheiros;
+import com.povosdomundo.reputacao.Conversa;
+import com.povosdomundo.reputacao.Missao;
+import com.povosdomundo.reputacao.Nivel;
+import com.povosdomundo.reputacao.QuadroBlock;
+import com.povosdomundo.reputacao.Reputacao;
 import com.povosdomundo.entity.ChampionType;
 import com.povosdomundo.entity.ModEntities;
 import com.povosdomundo.entity.Race;
@@ -544,6 +550,145 @@ public class PovosGameTests {
         });
     }
 
+    // ------------------------------------------------------------------ reputacao
+    /** Pontos, niveis, amigos e inimigos do povo, presentes, mediacao e as missoes do quadro. */
+    @GameTest(template = VAZIO, batch = "reputacao")
+    public static void reputacaoComOsPovos(GameTestHelper h) {
+        limpar(h);
+        ServerLevel level = h.getLevel();
+        var p = aventureiro(level);
+        p.getInventory().clearContent();
+        Reputacao.mudar(p, Race.GOBLIN, 25, true);
+        igual(h, java.util.List.of(Reputacao.pontos(p, Race.GOBLIN), Reputacao.pontos(p, Race.ORC), Reputacao.pontos(p, Race.ELFO), Reputacao.pontos(p, Race.ANAO), Reputacao.pontos(p, Race.KOBOLD)),
+                java.util.List.of(25, 6, 6, -5, 0), "amigos ganham e inimigos perdem");
+        for (int i = 0; i < 30; i++) Reputacao.mudar(p, Race.GOBLIN, 25, true);
+        igual(h, Reputacao.nivel(p, Race.GOBLIN), Nivel.ALIADO, "aliado dos goblins");
+        igual(h, Reputacao.nivel(p, Race.ANAO), Nivel.NEUTRO, "ajudar um povo nunca torna o outro inimigo");
+        igual(h, Reputacao.nivel(p, Race.MORTO), Nivel.INIMIGO, "mortos nao tem conversa");
+
+        var orc = h.spawn(ModEntities.ORC.get(), 1, 2, 1);
+        Reputacao.gravar(p, Race.ORC, -40, false);
+        igual(h, Reputacao.nivel(p, Race.ORC), Nivel.INIMIGO, "inimigo dos orcs");
+        ItemStack carne = new ItemStack(Items.COOKED_BEEF, 64);
+        for (int i = 0; i < 5; i++) Conversa.falar(orc, p, carne);
+        igual(h, Reputacao.pontos(p, Race.ORC) + " " + carne.getCount(), "-22 52", "tres presentes por dia, em dobro");
+        ItemStack dinheiro = new ItemStack(Items.EMERALD, 64);
+        var goblin = h.spawn(ModEntities.GOBLIN.get(), 3, 2, 1);
+        for (int i = 0; i < 2; i++) Conversa.falar(goblin, p, dinheiro);
+        igual(h, Reputacao.pontos(p, Race.ORC) + " " + dinheiro.getCount(), "-12 52", "goblins falam com os orcs uma vez por dia");
+
+        igual(h, Conversa.exclusivas(p, Race.GOBLIN).size() + " " + Conversa.exclusivas(p, Race.ORC).size(), "5 0", "itens so para aliados");
+        var ofertas = goblin.getOffers();
+        Conversa.descontar(ofertas, p, Race.GOBLIN);
+        igual(h, ofertas.stream().anyMatch(o -> o.getCostA().getCount() < o.getBaseCostA().getCount()), true, "desconto");
+
+        for (Race r : Race.values()) {
+            if (r.hostil()) continue;
+            for (long dia = 0; dia < 60; dia++) {
+                for (Missao m : Missao.doDia(r, dia, level.getSeed())) igual(h, m.valida() && m.quantos() > 0 && !m.icone().isEmpty(), true, "missao " + m);
+            }
+        }
+        Missao entrega = QuadroBlock.lista(p, Race.KOBOLD).get(0);
+        igual(h, QuadroBlock.pegar(p, entrega) && !QuadroBlock.pegar(p, entrega), true, "pega uma vez so");
+        igual(h, QuadroBlock.entregar(p, entrega), false, "sem os itens");
+        ItemStack pedido = entrega.icone();
+        pedido.setCount(entrega.quantos() + 1);
+        p.getInventory().add(pedido);
+        int antes = Reputacao.pontos(p, Race.KOBOLD);
+        igual(h, QuadroBlock.entregarTudo(p, Race.KOBOLD), 1, "a caixa recebe");
+        igual(h, Reputacao.pontos(p, Race.KOBOLD) - antes, entrega.pontos(), "pontos da missao");
+        igual(h, p.getInventory().countItem(entrega.icone().getItem()) + " " + p.getInventory().countItem(Items.EMERALD), "1 " + entrega.esmeraldas(), "troco e premio");
+        igual(h, QuadroBlock.pegar(p, entrega), false, "nao repete no mesmo dia");
+
+        Missao caca = new Missao(Race.KOBOLD, 0L, 1, true, "minecraft:zombie", 2, 6, 6, 0);
+        QuadroBlock.pegar(p, caca);
+        for (int i = 0; i < 2; i++) {
+            var zumbi = h.spawn(net.minecraft.world.entity.EntityType.ZOMBIE, 2, 2, 2);
+            zumbi.hurt(level.damageSources().playerAttack(p), 500.0F);
+        }
+        igual(h, QuadroBlock.entregar(p, caca), true, "cacada contada");
+        p.getInventory().clearContent();
+        limpar(h);
+        h.succeed();
+    }
+
+    /** Bater custa pontos uma vez por briga, matar custa mais, e a tregua segura o guerreiro ate ser quebrada. */
+    @GameTest(template = VAZIO, batch = "reputacao_briga")
+    public static void treguaEBriga(GameTestHelper h) {
+        limpar(h);
+        ServerLevel level = h.getLevel();
+        var p = aventureiro(level);
+        p.removeAllEffects();
+        var orc = h.spawn(ModEntities.WARRIORS.get(WarriorType.ORC_GUERREIRO).get(), 2, 2, 2);
+        igual(h, orc.canAttack(p), true, "sem tregua, pode brigar");
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(ModItems.TREGUA.get(), 300));
+        igual(h, orc.canAttack(p), false, "tregua");
+        var morto = h.spawn(ModEntities.WARRIORS.get(WarriorType.MORTO_CARNICAL).get(), 2, 2, 4);
+        igual(h, morto.canAttack(p), true, "mortos nao respeitam");
+        morto.discard();
+        orc.hurt(level.damageSources().playerAttack(p), 1.0F);
+        igual(h, p.hasEffect(ModItems.TREGUA.get()), false, "bater quebra a tregua");
+        igual(h, orc.canAttack(p), true, "e ele revida");
+        igual(h, Reputacao.pontos(p, Race.ORC), -1, "primeiro golpe");
+        orc.invulnerableTime = 0;
+        orc.hurt(level.damageSources().playerAttack(p), 1.0F);
+        igual(h, Reputacao.pontos(p, Race.ORC), -1, "mesma briga");
+        orc.invulnerableTime = 0;
+        orc.hurt(level.damageSources().playerAttack(p), 900.0F);
+        igual(h, Reputacao.pontos(p, Race.ORC), -6, "matou");
+        var morador = h.spawn(ModEntities.ORC.get(), 1, 2, 1);
+        morador.hurt(level.damageSources().playerAttack(p), 900.0F);
+        igual(h, Reputacao.pontos(p, Race.ORC), -31, "morador pesa mais");
+        var campeao = h.spawn(ModEntities.CHAMPIONS.get(ChampionType.CAMPEAO_ORC).get(), 2, 2, 2);
+        campeao.hurt(level.damageSources().playerAttack(p), 9000.0F);
+        igual(h, Reputacao.pontos(p, Race.ORC), -31, "duelo de honra");
+        limpar(h);
+        h.succeed();
+    }
+
+    /** O quadro nasce a uns 20 blocos da cidade, e em volta dele ninguem dos povos ataca. */
+    @GameTest(template = VAZIO, batch = "reputacao_quadro")
+    public static void quadroPertoDaCidade(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        int cx = 14000, cz = 14000;
+        chunks(level, cx, cz, 6, true);
+        int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz);
+        var area = new net.minecraft.world.level.levelgen.structure.BoundingBox(cx - 20, y - 2, cz - 20, cx + 20, y + 10, cz + 20);
+        BlockPos onde = com.povosdomundo.reputacao.Quadros.construir(level, Race.ORC, area);
+        igual(h, onde != null, true, "achou lugar");
+        int longe = Math.max(Math.max(cx - 20 - onde.getX(), onde.getX() - cx - 20), Math.max(cz - 20 - onde.getZ(), onde.getZ() - cz - 20));
+        igual(h, longe >= 20 && longe <= 28, true, "distancia da borda: " + longe);
+        var quadro = level.getBlockState(onde);
+        igual(h, quadro.is(QuadroBlock.QUADRO.get()) && quadro.getValue(QuadroBlock.POVO) == Race.ORC, true, "quadro dos orcs");
+        igual(h, BlockPos.betweenClosedStream(onde.offset(-2, 0, -2), onde.offset(2, 0, 2)).anyMatch(b -> level.getBlockState(b).is(QuadroBlock.CAIXA.get())), true, "caixa ao lado");
+        com.povosdomundo.reputacao.Quadros.de(level).anotar("teste", onde);
+        var p = aventureiro(level);
+        p.removeAllEffects();
+        p.setPos(onde.getX() + 5.5D, onde.getY(), onde.getZ() + 0.5D);
+        igual(h, Reputacao.emPaz(p, Race.ORC), true, "area neutra");
+        p.setPos(onde.getX() + 25.5D, onde.getY(), onde.getZ() + 0.5D);
+        igual(h, Reputacao.emPaz(p, Race.ORC), false, "fora dela");
+        chunks(level, cx, cz, 6, false);
+        h.succeed();
+    }
+
+    /** So aliados chamam; ele nao fere o dono nem apanha dele, e vai embora quando o dono some. */
+    @GameTest(template = VAZIO, batch = "reputacao_companheiro", timeoutTicks = 300)
+    public static void companheiroDoAliado(GameTestHelper h) {
+        limpar(h);
+        ServerLevel level = h.getLevel();
+        var p = aventureiro(level);
+        BlockPos aqui = h.absolutePos(new BlockPos(2, 2, 2));
+        p.setPos(aqui.getX() + 0.5D, aqui.getY(), aqui.getZ() + 0.5D);
+        igual(h, Companheiros.chamar(p, Race.ORC), false, "so aliados");
+        Reputacao.gravar(p, Race.ORC, 80, false);
+        igual(h, Companheiros.chamar(p, Race.ORC), true, "atendeu");
+        RaceWarrior w = Companheiros.de(p);
+        igual(h, w != null && w.povo() == Race.ORC && p.getUUID().equals(w.dono()) && !w.canAttack(p), true, "companheiro");
+        igual(h, w.hurt(level.damageSources().playerAttack(p), 5.0F), false, "o dono nao fere");
+        h.succeedWhen(() -> igual(h, w.isRemoved() && Companheiros.de(p) == null, true, "foi embora sem o dono"));      // o jogador falso nao esta no mundo
+    }
+
     // ------------------------------------------------------------------ itens dos povos
     /** Cada povo tem material, bussola e quatro pecas com receita; as quatro juntas dao o bonus e misturadas contam povos. */
     @GameTest(template = VAZIO, batch = "conjuntos")
@@ -863,13 +1008,13 @@ public class PovosGameTests {
             }
             igual(h, capitulo != null, true, "capitulo carregado pelo FTB Quests");
             var lista = (java.util.List<?>) capitulo.getClass().getMethod("getQuests").invoke(capitulo);
-            igual(h, lista.size(), 51, "missoes carregadas");
+            igual(h, lista.size(), 53, "missoes carregadas");
             int comDependencia = 0;
             for (Object q : lista) {
                 igual(h, ((java.util.Collection<?>) q.getClass().getMethod("getTasks").invoke(q)).isEmpty(), false, "tarefas da missao");
                 if ((boolean) q.getClass().getMethod("hasDependencies").invoke(q)) comDependencia++;
             }
-            igual(h, comDependencia, 50, "missoes ligadas a uma anterior");
+            igual(h, comDependencia, 52, "missoes ligadas a uma anterior");
             com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
         }
         h.succeed();

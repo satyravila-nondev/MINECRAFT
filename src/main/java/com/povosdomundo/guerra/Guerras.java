@@ -1,5 +1,6 @@
 package com.povosdomundo.guerra;
 
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -12,6 +13,7 @@ import com.povosdomundo.entity.RaceChampion;
 import com.povosdomundo.entity.RaceVillager;
 import com.povosdomundo.entity.RaceWarrior;
 import com.povosdomundo.lugares.Lugar;
+import com.povosdomundo.reputacao.Reputacao;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -104,6 +106,15 @@ public final class Guerras {
         return ATAQUES.stream().anyMatch(a -> !a.acabou() && a.atacantes().contains(w));
     }
 
+    /** A cidade dele, ou a que ele veio socorrer, esta sendo invadida agora: nao e hora de brigar com o jogador. */
+    public static boolean defendendo(RaceWarrior w) {
+        for (Ataque a : ATAQUES) {
+            if (a.cidade == null || a.acabou() || a.mundo != w.level()) continue;
+            if (a.reforcos().contains(w) || w.povo() != null && a.cidade.tipo().name().equals(w.povo().name()) && a.perto(w.blockPosition())) return true;
+        }
+        return false;
+    }
+
     // ------------------------------------------------------------------ quem ja venceu um Campeao
     static boolean venceuCampeao(ServerPlayer p) {
         return p.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getBoolean(NBT_CAMPEAO) || vencidos(p) > 0;
@@ -133,7 +144,7 @@ public final class Guerras {
         for (Ataque a : ATAQUES) {
             if (a.mundo != mundo || a.cidade == null || a.acabou() || !a.perto(morto.blockPosition())) continue;
             Race daCidade = Race.valueOf(a.cidade.tipo().name());
-            boolean guarda = morto instanceof RaceWarrior w && w.povo() == daCidade && !w.invasor() && !w.emPatrulha();
+            boolean guarda = morto instanceof RaceWarrior w && w.povo() == daCidade && !w.invasor() && !w.emPatrulha() && w.dono() == null;
             if (guarda || morto instanceof RaceVillager v && v.race() == daCidade) Baixas.de(mundo).anotar(morto, mundo);
         }
     }
@@ -163,6 +174,9 @@ public final class Guerras {
                         .then(Commands.argument("povo", StringArgumentType.word())
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(Race.values()).map(r -> r.name().toLowerCase(Locale.ROOT)), b))
                                 .executes(c -> comandoInvasao(c, StringArgumentType.getString(c, "povo")))))
+                .then(Commands.literal("reputacao").then(Commands.argument("povo", StringArgumentType.word())
+                        .suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(Race.values()).filter(r -> !r.hostil()).map(Race::getSerializedName), b))
+                        .then(Commands.argument("pontos", IntegerArgumentType.integer(Reputacao.MINIMO, Reputacao.MAXIMO)).executes(Guerras::comandoReputacao))))
                 .then(Commands.literal("horda").executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     return p.serverLevel().dimension() == Level.OVERWORLD && horda(p.serverLevel(), p.blockPosition()) != null ? 1 : recusar(c, "ocupado");
@@ -179,6 +193,15 @@ public final class Guerras {
             if (povo == null || povo.name().equals(lugar.tipo().name())) return recusar(c, "povo");
         }
         return invadir(p.serverLevel(), lugar, p.blockPosition(), povo) != null ? 1 : recusar(c, "ocupado");
+    }
+
+    private static int comandoReputacao(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        ServerPlayer p = c.getSource().getPlayerOrException();
+        String nome = StringArgumentType.getString(c, "povo");
+        Race povo = Arrays.stream(Race.values()).filter(r -> !r.hostil() && r.name().equalsIgnoreCase(nome)).findFirst().orElse(null);
+        if (povo == null) return recusar(c, "povo");
+        Reputacao.mudar(p, povo, IntegerArgumentType.getInteger(c, "pontos") - Reputacao.pontos(p, povo), false);
+        return 1;
     }
 
     private static int recusar(CommandContext<CommandSourceStack> c, String motivo) {

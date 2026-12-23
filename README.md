@@ -1,6 +1,13 @@
-# Povos do Mundo – v0.29.0 (Forge 1.20.1)
+# Povos do Mundo – v0.30.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.30.0:
+- Reputação com cada povo (menos os mortos-vivos), de Inimigo a Aliado. A tecla K abre a lista; a barra aparece na tela quando muda. Todos os valores ficam na seção `reputacao` da config.
+- Quadro de recompensas e caixa de entrega a uns 20 blocos de cada cidade, também nas de mundos já criados, com três missões por dia e área neutra em volta.
+- Presentes, mediação por um povo amigo e Bandeira de Paz (15 segundos de trégua) para quem virou inimigo.
+- Amigos têm desconto e são defendidos pelos guardas. Aliados compram itens exclusivos e a trompa que chama um companheiro.
+- As trocas esgotadas dos moradores voltam a cada dia. Para testar: `/povos reputacao <povo> <pontos>`.
+
 Novidades da v0.29.0:
 - Sons próprios: vozes para os oito povos, monstros, montarias e bosses, mais trompa de invasão, horda, rugidos, corrente, gelo, raízes e orbes. São 85 sons com legenda. Tudo é criado por `tools/arte/sons.py`, sem gravações de terceiros.
 

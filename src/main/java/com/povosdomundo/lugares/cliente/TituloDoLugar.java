@@ -3,7 +3,10 @@ package com.povosdomundo.lugares.cliente;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.povosdomundo.PovosDoMundo;
 import com.povosdomundo.lugares.Chegada;
+import com.povosdomundo.entity.Race;
 import com.povosdomundo.lugares.Lugar;
+import com.povosdomundo.reputacao.Nivel;
+import com.povosdomundo.reputacao.cliente.ReputacaoCliente;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -44,7 +47,7 @@ public final class TituloDoLugar {
         int alfa = Mth.clamp((int) (forca * 255.0F), 0, 255);
         if (alfa < 8) return;      // a fonte desenha opaco quando o alfa e quase zero
         Font fonte = Minecraft.getInstance().font;
-        Component titulo = Lugar.titulo(aviso.tipo(), aviso.nome()), sub = Lugar.subtitulo(aviso.tipo());
+        Component titulo = Lugar.titulo(aviso.tipo(), aviso.nome()), sub = subtitulo(aviso.tipo());
         float escala = Math.min(ESCALA, (largura - 60.0F) / Math.max(1, fonte.width(titulo)));
         int cor = aviso.tipo().cor, meio = largura / 2, y = Math.max(34, altura / 6);
         RenderSystem.enableBlend();
@@ -62,6 +65,14 @@ public final class TituloDoLugar {
             g.fill(meio + meiaSub + i, linha, meio + meiaSub + i + 1, linha + 1, c);
         }
         RenderSystem.disableBlend();
+    }
+
+    /** Nas cidades, tambem o que o povo pensa do jogador. */
+    private static Component subtitulo(Lugar.Tipo tipo) {
+        Component sub = Lugar.subtitulo(tipo);
+        if (tipo == Lugar.Tipo.ARENA || tipo == Lugar.Tipo.MORTO) return sub;
+        Nivel n = ReputacaoCliente.nivel(Race.valueOf(tipo.name()));
+        return Component.empty().append(sub).append(" - ").append(n.nome().copy().withStyle(s -> s.withColor(n.cor)));
     }
 
     @Mod.EventBusSubscriber(modid = PovosDoMundo.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)

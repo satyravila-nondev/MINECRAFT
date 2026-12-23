@@ -2078,6 +2078,79 @@
 				}
 			]
 		}
+		{
+			id: "50564D0000000109"
+			title: "Procura-se"
+			x: 2.0d
+			y: 2.0d
+			icon: "povosdomundo:bandeira_paz"
+			description: [
+				"Tem um quadro cheio de avisos do lado de fora de cada cidade, longe o bastante para ninguém brigar."
+				""
+				"Pegue uma missão, cumpra e entregue ali mesmo. A Bandeira de Paz ajuda quem já se meteu em confusão."
+			]
+			dependencies: [
+				"50564D00000000FE"
+			]
+			tasks: [
+				{
+					id: "50564D0000000106"
+					type: "item"
+					item: "povosdomundo:bandeira_paz"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000107"
+					type: "item"
+					item: "minecraft:emerald"
+					count: 8
+				}
+				{
+					id: "50564D0000000108"
+					type: "xp"
+					xp: 200
+				}
+			]
+		}
+		{
+			id: "50564D000000010D"
+			title: "Amigo de verdade"
+			x: 2.0d
+			y: 4.0d
+			icon: "povosdomundo:trompa_goblin"
+			shape: "diamond"
+			size: 1.5d
+			description: [
+				"Quem vira aliado dos goblins pode comprar a trompa deles. Alguém sempre atende."
+				""
+				"Nem sempre é quem você queria. Mas atende."
+			]
+			dependencies: [
+				"50564D0000000109"
+			]
+			tasks: [
+				{
+					id: "50564D000000010A"
+					type: "item"
+					item: "povosdomundo:trompa_goblin"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D000000010B"
+					type: "item"
+					item: "minecraft:golden_apple"
+					count: 2
+				}
+				{
+					id: "50564D000000010C"
+					type: "xp"
+					xp: 500
+				}
+			]
+			optional: true
+		}
 	]
 	quest_links: []
 }

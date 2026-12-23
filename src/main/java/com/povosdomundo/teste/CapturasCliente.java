@@ -340,9 +340,9 @@ public final class CapturasCliente {
             new Tela("conjunto_livro_armaduras", () -> GuiaScreen.abrir(13, 1)),
             new Tela("conjunto_livro_bussolas", () -> GuiaScreen.abrir(13, 2)),
             new Tela("conjunto_livro_indice", () -> GuiaScreen.abrir(-1, 0)),
-            new Tela("conjunto_guerra_livro_aliancas", () -> GuiaScreen.abrir(14, 0)),
-            new Tela("conjunto_guerra_livro_invasoes", () -> GuiaScreen.abrir(14, 1)),
-            new Tela("conjunto_guerra_livro_hordas", () -> GuiaScreen.abrir(14, 2)),
+            new Tela("conjunto_guerra_livro_aliancas", () -> GuiaScreen.abrir(14, 4)),
+            new Tela("conjunto_guerra_livro_invasoes", () -> GuiaScreen.abrir(14, 5)),
+            new Tela("conjunto_guerra_livro_hordas", () -> GuiaScreen.abrir(14, 6)),
             new Tela("conjunto_guerra_0", () -> {
                 Minecraft.getInstance().setScreen(null);
                 Minecraft.getInstance().options.hideGui = false;
@@ -362,6 +362,34 @@ public final class CapturasCliente {
                 CenaVisual.vestir(p, com.povosdomundo.entity.Race.ORC);
             })),
             new Tela("conjunto_inventario", () -> Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(Minecraft.getInstance().player))),
+            new Tela("repu_quadros_0", () -> {
+                Minecraft.getInstance().setScreen(null);
+                Minecraft.getInstance().options.hideGui = true;
+                servidor(CenaVisual::quadros);
+            }),
+            new Tela("repu_quadros", () -> { }),
+            new Tela("repu_barra", () -> {
+                Minecraft.getInstance().options.hideGui = false;
+                servidor(p -> {
+                    CenaVisual.reputacoes(p);
+                    com.povosdomundo.reputacao.Reputacao.mudar(p, com.povosdomundo.entity.Race.ORC, 8, false);
+                });
+            }),
+            new Tela("repu_tela", () -> Minecraft.getInstance().setScreen(new com.povosdomundo.reputacao.cliente.ReputacaoScreen())),
+            new Tela("repu_quadro_aberto", () -> {
+                Minecraft.getInstance().setScreen(null);
+                servidor(CenaVisual::abrirQuadro);
+            }),
+            new Tela("repu_livro_reputacao", () -> GuiaScreen.abrir(14, 0)),
+            new Tela("repu_livro_quadro", () -> GuiaScreen.abrir(14, 1)),
+            new Tela("repu_livro_falar", () -> GuiaScreen.abrir(14, 2)),
+            new Tela("repu_livro_companheiro", () -> GuiaScreen.abrir(14, 3)),
+            new Tela("repu_itens", () -> {
+                Minecraft.getInstance().setScreen(null);
+                servidor(CenaVisual::novidadesDaReputacao);
+            }),
+            new Tela("repu_companheiro_0", () -> servidor(CenaVisual::companheiro)),
+            new Tela("repu_companheiro", () -> { }),
             new Tela("montaria_familia_0", () -> {
                 Minecraft.getInstance().setScreen(null);
                 servidor(CenaMontaria::familia);

@@ -119,6 +119,8 @@ public final class Config {
                 .define("so_depois_do_primeiro_campeao", true);
         b.pop();
 
+        com.povosdomundo.reputacao.ReputacaoConfig.definir(b);
+
         b.push("guia");
         GUIDE_ON_FIRST_JOIN = b.comment("Entregar o Livro dos Povos na primeira vez que o jogador entra no mundo")
                 .define("entregar_livro_ao_entrar", true);

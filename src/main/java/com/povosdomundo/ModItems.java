@@ -1,7 +1,10 @@
 package com.povosdomundo;
 
 import com.povosdomundo.item.ArcoLunarItem;
+import com.povosdomundo.item.BandeiraPazItem;
 import com.povosdomundo.item.BussolaItem;
+import com.povosdomundo.item.TrompaPovoItem;
+import net.minecraft.world.effect.MobEffect;
 import com.povosdomundo.item.CajadoInvernoItem;
 import com.povosdomundo.item.CajadoInvocadorItem;
 import com.povosdomundo.item.CajadoUrsoItem;
@@ -184,6 +187,12 @@ public final class ModItems {
     /** Aponta para a cidade mais proxima do povo. */
     public static final Map<Race, RegistryObject<Item>> BUSSOLAS = new EnumMap<>(Race.class);
 
+    /** Vendida so a aliados do povo: chama um guerreiro para andar junto. Os mortos-vivos nao tem. */
+    public static final Map<Race, RegistryObject<Item>> TROMPAS = new EnumMap<>(Race.class);
+    public static final RegistryObject<Item> BANDEIRA_PAZ = ITEMS.register("bandeira_paz", BandeiraPazItem::new);
+    public static final DeferredRegister<MobEffect> EFEITOS = DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, PovosDoMundo.MOD_ID);
+    public static final RegistryObject<MobEffect> TREGUA = EFEITOS.register("tregua", BandeiraPazItem.Tregua::new);
+
     static {
         String[] materiais = {"sucata_torta", "escama_mina", "couro_escamado", "lingote_runico", "seda_elfica", "presa_guerra", "osso_maldito", "lasca_prisma"};
         for (Race r : Race.values()) {
@@ -207,6 +216,9 @@ public final class ModItems {
         }
         for (Race r : Race.values()) {
             BUSSOLAS.put(r, ITEMS.register("bussola_" + r.name().toLowerCase(Locale.ROOT), () -> new BussolaItem(r)));
+        }
+        for (Race r : Race.values()) {
+            if (!r.hostil()) TROMPAS.put(r, ITEMS.register("trompa_" + r.name().toLowerCase(Locale.ROOT), () -> new TrompaPovoItem(r)));
         }
     }
 

@@ -10,7 +10,7 @@ import net.minecraft.world.item.trading.MerchantOffers;
  * Racas dos povos. Trocas PROVISORIAS (validar balanceamento):
  * cada raca compra um material tipico e vende materiais da propria cultura.
  */
-public enum Race {
+public enum Race implements net.minecraft.util.StringRepresentable {
     GOBLIN,
     KOBOLD,
     LIZARDFOLK,
@@ -19,6 +19,11 @@ public enum Race {
     ORC,
     MORTO,
     EXILADO;
+
+    @Override
+    public String getSerializedName() {
+        return name().toLowerCase(java.util.Locale.ROOT);
+    }
 
     /** Ataca jogadores e os outros povos sem ser provocado. */
     public boolean hostil() {

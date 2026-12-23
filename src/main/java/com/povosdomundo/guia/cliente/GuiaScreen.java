@@ -11,6 +11,7 @@ import com.povosdomundo.guia.GuiaConteudo;
 import com.povosdomundo.guia.GuiaConteudo.Capitulo;
 import com.povosdomundo.guia.GuiaConteudo.Pagina;
 import com.povosdomundo.portal.Moldura;
+import com.povosdomundo.reputacao.cliente.ReputacaoCliente;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -189,6 +190,10 @@ public class GuiaScreen extends Screen {
         boolean moldura = p.id().equals("portal");
         if (moldura) {
             if (folha == 0) moldura(g);
+            ty = 104;
+        }
+        if (p.id().equals("reputacao")) {
+            if (folha == 0) ReputacaoCliente.noLivro(g, font, x + DIR, y + 32);
             ty = 104;
         }
         // a primeira folha de uma criatura tem menos espaco, por causa da ilustracao

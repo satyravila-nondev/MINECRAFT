@@ -88,7 +88,7 @@ public final class Ataque {
         return Component.translatable("guerra." + PovosDoMundo.MOD_ID + "." + chave, partes).withStyle(ChatFormatting.GOLD);
     }
 
-    static Component povo(Race r) {
+    public static Component povo(Race r) {
         return Component.translatable("guia." + PovosDoMundo.MOD_ID + ".capitulo." + r.name().toLowerCase(Locale.ROOT));
     }
 
@@ -214,6 +214,7 @@ public final class Ataque {
                 p.getInventory().placeItemBackInInventory(new ItemStack(Items.EMERALD, 6 + 2 * povo.ordinal()));
                 p.getInventory().placeItemBackInInventory(new ItemStack(ModItems.MATERIAIS.get(povo).get(), 4 + mundo.random.nextInt(3)));
                 p.giveExperiencePoints(120);
+                com.povosdomundo.reputacao.Reputacao.mudar(p, povo, com.povosdomundo.reputacao.ReputacaoConfig.DEFESA.get(), true);
             } else {
                 p.displayClientMessage(texto("invasao.venceu_sem_voce"), false);
             }

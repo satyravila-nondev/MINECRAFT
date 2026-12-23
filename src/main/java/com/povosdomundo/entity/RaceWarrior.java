@@ -5,6 +5,11 @@ import com.povosdomundo.Config;
 import com.povosdomundo.cartas.Encaixes;
 import com.povosdomundo.cartas.RaridadeArma;
 import com.povosdomundo.entity.ai.PatrulharGoal;
+import com.povosdomundo.entity.ai.SeguirDonoGoal;
+import com.povosdomundo.event.Inimigos;
+import com.povosdomundo.reputacao.Companheiros;
+import com.povosdomundo.reputacao.Nivel;
+import com.povosdomundo.reputacao.Reputacao;
 import com.povosdomundo.entity.anim.Golpeador;
 import com.povosdomundo.entity.anim.Movimento;
 import com.povosdomundo.guerra.Aliancas;
@@ -103,6 +108,7 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(4, new SeguirDonoGoal(this));
         this.goalSelector.addGoal(5, new MoveTowardsRestrictionGoal(this, 0.8D));
         this.goalSelector.addGoal(6, new PatrulharGoal(this));
         this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.8D));
@@ -110,7 +116,7 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(1, new Revide(this).setAlertOthers());
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Monster.class, 10, true, false,
-                e -> !(e instanceof Creeper)));
+                e -> !(e instanceof Creeper) && (dono == null || Inimigos.de(e) && pertoDoDono(e))));
         if (hostileToPlayers()) {
             this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, true));
         }
@@ -120,6 +126,7 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
     private void escolherAlvos() {
         if (!hostil()) {
             this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, RaceWarrior.class, 10, true, false, this::inimigoDoPovo));
+            this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, this::jogadorInimigo));
             return;
         }
         this.targetSelector.removeAllGoals(g -> true);
@@ -167,13 +174,52 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
         Race outra = povoDe(e);
         if (warrior == null || outra == null) return false;
         if (e instanceof RaceVillager) return hostil() && !outra.hostil();       // mercador morto-vivo e pacifico
+        if ((dono != null || e instanceof RaceWarrior c && c.dono != null) && !hostil() && !outra.hostil()) return false;      // companheiro nao leva guerra para dentro das cidades
         return Aliancas.inimigos(outra, warrior.race) || e instanceof RaceWarrior w && (w.invasor || invasor) && !aliado(outra);
     }
 
     /** Ninguem briga com o proprio povo nem com os amigos dele, nem quando uma flecha erra o alvo. */
     @Override
     public boolean canAttack(LivingEntity alvo) {
-        return !aliado(povoDe(alvo)) && super.canAttack(alvo);
+        return !aliado(povoDe(alvo)) && super.canAttack(alvo) && !(alvo instanceof Player p && poupa(p));
+    }
+
+    // ------------------------------------------------------------------ reputacao
+    /** Quem o povo tem como inimigo e atacado assim que e visto. O Campeao espera o duelo. */
+    private boolean jogadorInimigo(LivingEntity e) {
+        return e instanceof Player p && !isChampion() && dono == null && Reputacao.nivel(p, warrior.race) == Nivel.INIMIGO;
+    }
+
+    /** Tregua, area neutra do quadro ou cidade sob invasao. Nada disto segura mortos-vivos nem invasores. */
+    private boolean poupa(Player p) {
+        if (this.level().isClientSide || warrior == null) return false;
+        if (dono != null) return true;
+        if (hostil() || invasor) return false;
+        return Reputacao.emPaz(p, warrior.race) || Guerras.defendendo(this) && this.getLastHurtByMob() != p;
+    }
+
+    // ------------------------------------------------------------------ companheiro de um aliado
+    @Nullable
+    private UUID dono;
+    private int semDono;
+
+    @Nullable
+    public UUID dono() {
+        return dono;
+    }
+
+    public void acompanhar(UUID dono) {
+        this.dono = dono;
+    }
+
+    /** Soma o tempo sem ver o dono; zero recomeca a conta. */
+    public int semDono(int mais) {
+        return semDono = mais == 0 ? 0 : semDono + mais;
+    }
+
+    private boolean pertoDoDono(LivingEntity e) {
+        Player p = this.level().getPlayerByUUID(dono);
+        return p != null && p.distanceToSqr(e) < 144.0D;
     }
 
     // ------------------------------------------------------------------ invasoes e hordas
@@ -236,6 +282,8 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
             this.discard();           // sobrou de um ataque que ja nao existe
             return;
         }
+        if (!this.level().isClientSide && dono != null) Companheiros.acompanhar(this);
+        if (!this.level().isClientSide && this.tickCount % 10 == 0 && this.getTarget() instanceof Player p && !canAttack(p)) this.setTarget(null);
         if (!this.level().isClientSide && this.tickCount == 5) {
             equipWeapon();            // guerreiros colocados por estrutura ou comando tambem recebem a arma
         }
@@ -404,6 +452,7 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
         if (invasor) tag.putBoolean("Invasor", true);
         if (patrulha) tag.putBoolean("Patrulha", true);
         if (lider != null) tag.putUUID("Lider", lider);
+        if (dono != null) tag.putUUID("Dono", dono);
     }
 
     @Override
@@ -412,6 +461,7 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
         invasor = tag.getBoolean("Invasor");
         patrulha = tag.getBoolean("Patrulha");
         lider = tag.hasUUID("Lider") ? tag.getUUID("Lider") : null;
+        dono = tag.hasUUID("Dono") ? tag.getUUID("Dono") : null;
     }
 
     /** Montado, senta com o quadril na sela. */
@@ -423,7 +473,7 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
     // ------------------------------------------------------------------ outros
     @Override
     public boolean removeWhenFarAway(double distanciaAoQuadrado) {
-        if (invasor) return false;        // quem decide e o ataque
+        if (invasor || dono != null) return false;        // quem decide e o ataque, ou o dono
         if (hostil()) return true;
         return patrulha && distanciaAoQuadrado > PatrulhaOrc.LONGE * PatrulhaOrc.LONGE;
     }

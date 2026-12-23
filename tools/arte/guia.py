@@ -134,6 +134,27 @@ PAGINAS = {
             '5 povos: Bênção dos Povos, com chance de aplicar um efeito a cada golpe\n\n'
             'Quem prefere um povo só ganha outro bônus com as quatro peças. Veja a página Armaduras.\n\n'
             'As peças podem ser fabricadas ou caem dos guerreiros e Campeões. As que caem podem ter encaixes para cartas.'),
+    'reputacao': ('Reputação',
+                  'A tecla K abre a lista completa.\n\n'
+                  '§lPara subir§r\nmissões do quadro, defender a cidade, negociar, dar presentes e matar monstros dentro da cidade. Defesas e missões também agradam aos amigos do povo e aborrecem os inimigos dele.\n\n'
+                  '§lPara cair§r\nbater e matar. Morador pesa mais que guerreiro. O Campeão não conta: é um duelo de honra.\n\n'
+                  '§lInimigo§r\nos guerreiros atacam ao ver você e ninguém negocia.\n\n§lNeutro§r\neles deixam você em paz.\n\n'
+                  '§lAmigo§r\npreços 20% menores, e os guardas defendem você.\n\n§lAliado§r\npreços 30% menores, itens só para aliados e um companheiro.\n\n'
+                  'Os mortos-vivos não têm conversa.'),
+    'quadro': ('Quadro de Recompensas',
+               'Fica fora de cada cidade, a uns 20 blocos da borda, com uma caixa ao lado. São três missões por dia: uma entrega, uma caçada e uma entrega difícil.\n\n'
+               'Pegue no quadro, faça e entregue ali mesmo. A caixa recebe de uma vez tudo o que estiver pronto. Você pode carregar até 6 missões, e elas não vencem.\n\n'
+               'Em volta do quadro ninguém dos povos ataca você, nem se for inimigo. Mas quem bate em alguém perde essa proteção por um tempo. Monstros não ligam para ela.\n\n'
+               'A cripta dos mortos não tem quadro.'),
+    'falar': ('Presentes e paz',
+              'Fale agachado com um morador, de mão vazia, e ele conta o que o povo acha de você.\n\n'
+              '§lPresentes§r (até 3 por dia)\nGoblins: 2 barras de ouro\nKobolds: 6 lápis-lazúlis\nLizardfolk: 3 salmões assados\nAnões: 1 frasco de mel\nElfos: 4 bagas luminosas\nOrcs: 4 bifes assados\nExilados: 6 quartzos\n\n'
+              '§lPedir ajuda§r\nAgachado, com 12 esmeraldas na mão, peça a um povo que fale por você com um amigo dele que esteja bravo.\n\n'
+              '§lBandeira de Paz§r\nEstandarte branco, diamante, 2 ouros e 3 Sedas Élficas. São 15 segundos sem que os povos ataquem: o tempo de chegar a um morador. Se você bater em alguém, a trégua acaba e eles demoram a aceitar outra. Mortos, invasores e bosses não respeitam.'),
+    'companheiro': ('Companheiro',
+                    'Os moradores vendem aos aliados a trompa do povo. Toque, e um guerreiro vem andar com você.\n\n'
+                    'Ele segue, defende você e ataca quem você atacar. Fora da luta, se cura aos poucos. Tocar de novo traz ele para perto; agachado, manda ele embora.\n\n'
+                    'Só um de cada vez. Se ele cair, outro demora 10 minutos. Ele não entra na arena e não luta contra os amigos do povo dele.'),
     'aliancas': ('Alianças',
                  'O pacto acabou, mas alguns povos ainda se entendem. Guerreiros inimigos se atacam ao se ver. Amigos se ajudam nas brigas.\n\n'
                  '§lGoblins§r\namigos: orcs e elfos\ninimigos: anões e lizardfolk\n\n§lKobolds§r\namigos: lizardfolk e elfos\ninimigos: anões\n\n'
@@ -685,6 +706,13 @@ def missoes():
     quest('Da cabeça aos pés', 0, 4, ['Panela na cabeça, chapa no peito, frigideira na cintura. Ninguém vai rir. Alto.', '',
           'Quatro peças do mesmo povo dão um bônus só dele.'], [item_tarefa(f'{MOD}{s}_goblin') for s in ('capacete', 'peitoral', 'calcas', 'botas')],
           [item('minecraft:iron_ingot', 8), xp(300)], [bussola], MOD + 'peitoral_goblin')
+    recado = quest('Procura-se', 2, 2, ['Tem um quadro cheio de avisos do lado de fora de cada cidade, longe o bastante para ninguém brigar.', '',
+                   'Pegue uma missão, cumpra e entregue ali mesmo. A Bandeira de Paz ajuda quem já se meteu em confusão.'], [item_tarefa(MOD + 'bandeira_paz')],
+                   [item('minecraft:emerald', 8), xp(200)], [bussola], MOD + 'bandeira_paz')
+    quest('Amigo de verdade', 2, 4, ['Quem vira aliado dos goblins pode comprar a trompa deles. Alguém sempre atende.', '',
+          'Nem sempre é quem você queria. Mas atende.'], [item_tarefa(MOD + 'trompa_goblin')],
+          [item('minecraft:golden_apple', 2), xp(500)], [recado], MOD + 'trompa_goblin', 'diamond', 1.5)
+    quests[-1]['optional'] = True
     capitulo = {'id': capitulo_id, 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Povos do Mundo', 'icon': MOD + 'emblema_elfo',
                 'subtitle': ['O Pacto Quebrado'], 'default_quest_shape': '', 'default_hide_dependency_lines': False, 'quests': quests, 'quest_links': []}
     p = os.path.join(RES, 'ftbquests/povosdomundo.snbt')

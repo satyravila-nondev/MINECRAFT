@@ -4,6 +4,7 @@ import com.povosdomundo.ModItems;
 import com.povosdomundo.cartas.Cartas;
 import com.povosdomundo.entity.ModEntities;
 import com.povosdomundo.entity.Race;
+import com.povosdomundo.entity.RaceWarrior;
 import com.povosdomundo.forja.Forja;
 import com.povosdomundo.invocador.Altar;
 import net.minecraft.core.BlockPos;
@@ -128,6 +129,54 @@ final class CenaVisual {
         p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 6000, 0, false, false));
         p.teleportTo(m, X, y, Z - 6.0D, 0.0F, 4.0F);
         com.povosdomundo.guerra.Guerras.horda(m, new BlockPos(X, y, Z));
+    }
+
+    /** Tres quadros lado a lado, cada um com a caixa e o poste do povo. */
+    static void quadros(ServerPlayer p) {
+        com.povosdomundo.guerra.Guerras.encerrarTudo();
+        int y = limpar(p, 5000L);
+        p.closeContainer();
+        p.removeAllEffects();
+        for (ArmorStand a : p.serverLevel().getEntitiesOfClass(ArmorStand.class, new AABB(X - 60, -64, Z - 60, X + 60, 100, Z + 60))) a.discard();
+        Race[] povos = {Race.GOBLIN, Race.ORC, Race.EXILADO};
+        for (int i = 0; i < 3; i++) com.povosdomundo.reputacao.Quadros.montar(p.serverLevel(), povos[i], new BlockPos(X + 6 - 6 * i, y, Z), net.minecraft.core.Direction.NORTH);
+        p.teleportTo(p.serverLevel(), X + 0.5D, y + 0.2D, Z - 6.5D, 0.0F, 6.0F);
+    }
+
+    /** Um pouco de cada nivel e duas missoes aceitas, uma ja pronta. */
+    static void reputacoes(ServerPlayer p) {
+        p.setGameMode(GameType.SURVIVAL);
+        int[] pontos = {82, 12, -8, 44, 28, 61, 0, -55};
+        for (Race r : Race.values()) if (!r.hostil()) com.povosdomundo.reputacao.Reputacao.gravar(p, r, pontos[r.ordinal()], false);
+        var missoes = com.povosdomundo.reputacao.QuadroBlock.lista(p, Race.ORC);
+        com.povosdomundo.reputacao.QuadroBlock.pegar(p, missoes.get(0));
+        com.povosdomundo.reputacao.QuadroBlock.pegar(p, missoes.get(1));
+        ItemStack pedido = missoes.get(0).icone();
+        pedido.setCount(missoes.get(0).quantos());
+        p.getInventory().add(pedido);
+        com.povosdomundo.reputacao.Rede.estado(p);
+    }
+
+    static void abrirQuadro(ServerPlayer p) {
+        com.povosdomundo.reputacao.QuadroBlock.abrir(p, new BlockPos(X, p.getBlockY(), Z), Race.ORC);
+    }
+
+    static void novidadesDaReputacao(ServerPlayer p) {
+        SimpleContainer caixa = new SimpleContainer(27);
+        caixa.setItem(4, new ItemStack(ModItems.BANDEIRA_PAZ.get()));
+        int i = 10;
+        for (var t : ModItems.TROMPAS.values()) caixa.setItem(i++, new ItemStack(t.get()));
+        p.openMenu(new SimpleMenuProvider((id, inv, quem) -> ChestMenu.threeRows(id, inv, caixa), Component.literal("Novos itens")));
+    }
+
+    static void companheiro(ServerPlayer p) {
+        p.closeContainer();
+        p.teleportTo(p.serverLevel(), X + 0.5D, p.getY(), Z - 14.0D, 180.0F, 12.0F);
+        com.povosdomundo.reputacao.Reputacao.gravar(p, Race.GOBLIN, 90, false);
+        com.povosdomundo.reputacao.Companheiros.chamar(p, Race.GOBLIN);
+        RaceWarrior w = com.povosdomundo.reputacao.Companheiros.de(p);
+        if (w != null) w.moveTo(X + 0.5D, p.getY(), Z - 17.5D, 0.0F, 0.0F);
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(ModItems.TREGUA.get(), 300, 0, false, false, true));
     }
 
     static List<EntityType<? extends Mob>> terra() {

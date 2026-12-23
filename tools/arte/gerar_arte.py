@@ -33,6 +33,7 @@ import jakiro as JK
 import forja as FO
 import blocos_3d as BL
 import altar as AT
+import reputacao as RP
 import cidades as CI                                      # noqa: E402
 import acampamento_orc as AO                              # noqa: E402
 import catacumbas_mortos as CM                            # noqa: E402
@@ -241,6 +242,7 @@ def gerar():
     FO.gerar()
     BL.gerar()
     AT.gerar()
+    RP.gerar()
     return out
 
 
