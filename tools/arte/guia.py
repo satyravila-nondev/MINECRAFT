@@ -52,7 +52,7 @@ INTERFACE = {
               T + 'capitulo.comeco': 'O começo', T + 'capitulo.goblin': 'Goblins', T + 'capitulo.kobold': 'Kobolds',
               T + 'capitulo.lizardfolk': 'Lizardfolk', T + 'capitulo.anao': 'Anões', T + 'capitulo.elfo': 'Elfos',
               T + 'capitulo.orc': 'Orcs', T + 'capitulo.morto': 'Mortos-vivos', T + 'capitulo.exilado': 'Exilados', T + 'capitulo.fim': 'O último inimigo', T + 'capitulo.arena': 'A arena',
-              T + 'capitulo.cartas': 'Cartas', T + 'capitulo.montarias': 'Montarias', T + 'capitulo.itens': 'Armaduras e bússolas', T + 'capitulo.guerra': 'Paz e guerra', T + 'capitulo.cacada': 'A caçada', T + 'capitulo.mata': 'Guardiões da mata', T + 'capitulo.feras': 'Bichos e caça',
+              T + 'capitulo.cartas': 'Cartas', T + 'capitulo.montarias': 'Montarias', T + 'capitulo.itens': 'Armaduras e bússolas', T + 'capitulo.guerra': 'Paz e guerra', T + 'capitulo.cacada': 'A caçada', T + 'capitulo.mata': 'Guardiões da mata', T + 'capitulo.feras': 'Bichos e caça', T + 'capitulo.campo': 'Vida no campo',
               'montaria.povosdomundo.sem_sela': 'Coloque uma sela primeiro. Agachado, você abre a bagagem.',
               'montaria.povosdomundo.selvagem.lobo_gigante': 'Ele fareja a sua mão. Ofereça carne crua.',
               'montaria.povosdomundo.selvagem.javali_guerra': 'Ele bufa. Ofereça cenoura, batata ou beterraba.',
@@ -95,7 +95,7 @@ INTERFACE = {
               T + 'capitulo.comeco': 'The beginning', T + 'capitulo.goblin': 'Goblins', T + 'capitulo.kobold': 'Kobolds',
               T + 'capitulo.lizardfolk': 'Lizardfolk', T + 'capitulo.anao': 'Dwarves', T + 'capitulo.elfo': 'Elves',
               T + 'capitulo.orc': 'Orcs', T + 'capitulo.morto': 'Undead', T + 'capitulo.exilado': 'Exiles', T + 'capitulo.arena': 'The arena', T + 'capitulo.fim': 'The last enemy',
-              T + 'capitulo.cartas': 'Cards', T + 'capitulo.montarias': 'Mounts', T + 'capitulo.itens': 'Armour and compasses', T + 'capitulo.guerra': 'Peace and war', T + 'capitulo.cacada': 'The hunt', T + 'capitulo.mata': 'Guardians of the wild', T + 'capitulo.feras': 'Beasts and hunting',
+              T + 'capitulo.cartas': 'Cards', T + 'capitulo.montarias': 'Mounts', T + 'capitulo.itens': 'Armour and compasses', T + 'capitulo.guerra': 'Peace and war', T + 'capitulo.cacada': 'The hunt', T + 'capitulo.mata': 'Guardians of the wild', T + 'capitulo.feras': 'Beasts and hunting', T + 'capitulo.campo': 'Country life',
               'montaria.povosdomundo.sem_sela': 'It needs a saddle first. Sneak to open its inventory.',
               'montaria.povosdomundo.selvagem.lobo_gigante': 'It sniffs your hand. Offer raw meat.',
               'montaria.povosdomundo.selvagem.javali_guerra': 'It snorts. Offer a carrot, potato or beetroot.',
@@ -279,6 +279,26 @@ PAGINAS = {
               '§lA cicatriz§r\nse escapar, volta marcado pelo que quase o matou: fogo, flecha, lâmina ou magia. Esse tipo de golpe passa a valer metade. Mude de arma.\n\n'
               '§lO fim§r\nele deixa a arma, esmeraldas, a carta do tipo dele e a Insígnia com o nome. Venda a Insígnia no quadro de um povo que não seja amigo do dele: 10 esmeraldas e 8 de reputação por patente.\n\n'
               'Só existe um rival por vez, e ele não entra nas cidades.'),
+    'carnes': ('Carnes de caça',
+               'Cinco bichos agora deixam carne própria. Asse na fornalha, no defumador ou na fogueira. Bicho que morre queimando já deixa a carne assada.\n\n'
+               '§lAuroque§r\na costela é a carne que mais alimenta do jogo.\n\n'
+               '§lJavali e Crocodilo§r\npernil e cauda, boas para receitas.\n\n'
+               '§lAranha de Cristal§r\na perna crua envenena. Assada, deixa ver no escuro por um tempo.\n\n'
+               '§lTroll§r\ncrua, dá enjoo e fome. Assada, ainda cicatriza: cura um pouco.'),
+    'pratos': ('Pratos',
+               'Misturam a caça com a horta. Dá para comer de barriga cheia, por causa do bônus.\n\n'
+               '§lEnsopado do Acampamento§r\ncostela assada, batata assada, cenoura, cogumelo marrom e tigela. Força por 2 minutos.\n\n'
+               '§lMoqueca do Brejo§r\ncauda assada, beterraba, alga, bacalhau e tigela. Respirar na água por 4 minutos, e nadar depressa por 1.\n\n'
+               '§lCaldo de Cristal§r\nperna assada, fragmento de ametista, cenoura dourada e tigela. Visão no escuro por 8 minutos e sorte por 4.\n\n'
+               '§lEspetinho Goblin§r\nqualquer carne de caça assada, cogumelo vermelho, cenoura e 3 gravetos. Rende 3. Come-se em menos de um segundo.\n\n'
+               '§lTorta Anã§r\npernil assado, trigo, ovo, cogumelo marrom e batata. Rende 2. Minerar mais rápido por 4 minutos.\n\n'
+               '§lPão de Viagem Élfico§r\nSeda Élfica, 2 trigos, mel e frutas brilhantes. Rende 2. Andar mais rápido por 3 minutos.\n\n'
+               '§lAssado de Troll§r\ncarne de troll assada, mel, maçã e batata assada. Regeneração por 20 segundos e corações extras por 2 minutos.'),
+    'banquete': ('Banquete dos Povos',
+                 'Uma mesa posta com 8 porções. Coloque no chão e cada um se serve clicando.\n\n'
+                 'Cada porção enche metade da fome, dá 4 corações extras e Força por 3 minutos. Sirva antes de um chefe, de uma invasão ou do seu rival.\n\n'
+                 '§lReceita§r\nem cima, Pão de Viagem, vela e Torta Anã. No meio, maçã, costela de auroque assada e pernil de javali assado. Embaixo, três lajes de madeira.\n\n'
+                 'Só dá para recolher a mesa enquanto ninguém mexeu nela.'),
     'materiais': ('Materiais',
                   'Os guerreiros de cada povo deixam o material dele, e os moradores vendem.\n\n'
                   'Goblins: Sucata Torta\nKobolds: Escama de Mina\nLizardfolk: Couro Escamado\nAnões: Lingote Rúnico\n'
@@ -889,6 +909,10 @@ def missoes():
     quest('Ele lembra de você', -10, 8.5, ['Todo guerreiro sonha em ficar famoso. Um deles escolheu você como escada.', '',
           'Um dia um guerreiro vai matar você, ganhar nome e voltar. Vença o seu rival de uma vez por todas.'], [{'id': novo(), 'type': 'advancement', 'advancement': MOD + 'rival', 'criterion': ''}],
           [item('minecraft:diamond', 4), item('minecraft:golden_apple', 2), xp(1000)], [caca], MOD + 'insignia_rival', 'diamond', 1.5)
+    quests[-1]['optional'] = True
+    quest('De barriga cheia', -10, 5.5, ['Pão resolve a fome. Mas ninguém vence uma guerra a pão.', '',
+          'Prepare um Ensopado do Acampamento e uma Torta Anã com a carne da sua caça.'], [item_tarefa(MOD + 'ensopado_acampamento'), item_tarefa(MOD + 'torta_ana')],
+          [item('minecraft:emerald', 8), item('minecraft:golden_carrot', 8), xp(400)], [caca], MOD + 'ensopado_acampamento')
     quests[-1]['optional'] = True
     capitulo = {'id': capitulo_id, 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Povos do Mundo', 'icon': MOD + 'emblema_elfo',
                 'subtitle': ['O Pacto Quebrado'], 'default_quest_shape': '', 'default_hide_dependency_lines': False, 'quests': quests, 'quest_links': []}

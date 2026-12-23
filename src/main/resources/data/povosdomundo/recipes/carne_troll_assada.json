@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": {
+    "item": "povosdomundo:carne_troll"
+  },
+  "result": "povosdomundo:carne_troll_assada",
+  "experience": 0.35,
+  "cookingtime": 200
+}

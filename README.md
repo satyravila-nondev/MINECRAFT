@@ -1,6 +1,12 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.40.0:
+- Carnes de caça: Auroque, Javali, Crocodilo, Aranha de Cristal e Troll deixam carne própria, crua e assada (fornalha, defumador ou fogueira).
+- Sete pratos que misturam a caça com ingredientes do jogo, cada um com um bônus: Ensopado do Acampamento, Moqueca do Brejo, Caldo de Cristal, Espetinho Goblin, Torta Anã, Pão de Viagem Élfico e Assado de Troll.
+- Banquete dos Povos: uma mesa com 8 porções para comer junto antes de uma luta grande.
+- Capítulo novo no livro, "Vida no campo", e uma missão.
+
 Novidades da v0.39.1:
 - Rasga-Monte com corpo próprio: um gigante faminto da serra, com caveira de carneiro e um chifre quebrado, costelas de fora, lajes de pedra nas costas e os crânios do rebanho na cintura. O pelo seco é o que pega fogo. A luta não mudou.
 

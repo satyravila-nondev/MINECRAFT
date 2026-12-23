@@ -598,6 +598,14 @@ public final class CapturasCliente {
             new Tela("rival_marcas", () -> servidor(CenaVisual::rivalPintar)),
             new Tela("rival_marcas_2", () -> { }),
             new Tela("rival_livro", () -> GuiaScreen.abrir(14, 7)),
+            new Tela("cozinha_mesa_0", () -> {
+                Minecraft.getInstance().setScreen(null);
+                servidor(CenaVisual::cozinha);
+            }),
+            new Tela("cozinha_mesa", () -> { }),
+            new Tela("cozinha_mochila", () -> Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(Minecraft.getInstance().player))),
+            new Tela("cozinha_livro", () -> GuiaScreen.abrir(18, 1)),
+            new Tela("cozinha_indice", () -> GuiaScreen.abrir(-1, 0)),
             new Tela("montaria_familia_0", () -> {
                 Minecraft.getInstance().setScreen(null);
                 servidor(CenaMontaria::familia);

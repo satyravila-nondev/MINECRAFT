@@ -1038,13 +1038,13 @@ public class PovosGameTests {
             }
             igual(h, capitulo != null, true, "capitulo carregado pelo FTB Quests");
             var lista = (java.util.List<?>) capitulo.getClass().getMethod("getQuests").invoke(capitulo);
-            igual(h, lista.size(), 66, "missoes carregadas");
+            igual(h, lista.size(), 67, "missoes carregadas");
             int comDependencia = 0;
             for (Object q : lista) {
                 igual(h, ((java.util.Collection<?>) q.getClass().getMethod("getTasks").invoke(q)).isEmpty(), false, "tarefas da missao");
                 if ((boolean) q.getClass().getMethod("hasDependencies").invoke(q)) comDependencia++;
             }
-            igual(h, comDependencia, 65, "missoes ligadas a uma anterior");
+            igual(h, comDependencia, 66, "missoes ligadas a uma anterior");
             com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
         }
         h.succeed();
@@ -3903,5 +3903,56 @@ public class PovosGameTests {
         for (var i : level.getEntitiesOfClass(ItemEntity.class, campo)) i.discard();
         for (var i : level.getEntitiesOfClass(RaceWarrior.class, campo)) i.discard();
         h.succeedWhen(() -> igual(h, com.povosdomundo.rival.Rivais.tem(p), false, "a historia terminou"));
+    }
+
+    /** Cozinha: toda comida tem de onde vir, os bichos deixam a carne, o prato da o bonus e devolve a tigela, e a mesa serve oito. */
+    @GameTest(template = VAZIO, batch = "cozinha", timeoutTicks = 200)
+    public static void cozinhaDosPovos(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        limpar(h);
+        BlockPos b = pista(h);
+        piso(level, b, 10);
+        var feitos = level.getRecipeManager().getRecipes().stream().map(x -> x.getResultItem(level.registryAccess()).getItem()).collect(java.util.stream.Collectors.toSet());
+        var crus = java.util.Set.of(com.povosdomundo.cozinha.Cozinha.AUROQUE.get(), com.povosdomundo.cozinha.Cozinha.JAVALI.get(), com.povosdomundo.cozinha.Cozinha.CROCODILO.get(), com.povosdomundo.cozinha.Cozinha.ARANHA.get(), com.povosdomundo.cozinha.Cozinha.TROLL.get());
+        for (var i : com.povosdomundo.cozinha.Cozinha.ITENS.getEntries()) if (!crus.contains(i.get())) igual(h, feitos.contains(i.get()), true, "receita de " + i.getId());
+
+        var p = aventureiro(level);
+        p.getInventory().clearContent();
+        p.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+        AABB perto = new AABB(b).inflate(10.0D);
+        for (int fogo = 0; fogo < 2; fogo++) {
+            var j = ModEntities.JAVALI.get().create(level);
+            j.moveTo(b.getX() + 2.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+            level.addFreshEntity(j);
+            if (fogo == 1) j.setSecondsOnFire(10);
+            j.hurt(level.damageSources().playerAttack(p), 10000.0F);
+        }
+        igual(h, contar(level, perto, com.povosdomundo.cozinha.Cozinha.JAVALI.get()) >= 1 && contar(level, perto, com.povosdomundo.cozinha.Cozinha.JAVALI_ASSADA.get()) >= 1, true, "pernil cru e assado");
+        for (var i : level.getEntitiesOfClass(ItemEntity.class, perto)) i.discard();
+
+        p.removeAllEffects();
+        p.getFoodData().setFoodLevel(4);
+        ItemStack resto = new ItemStack(com.povosdomundo.cozinha.Cozinha.ENSOPADO.get()).finishUsingItem(level, p);
+        igual(h, p.getFoodData().getFoodLevel(), 16, "matou a fome");
+        igual(h, p.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST) && resto.is(net.minecraft.world.item.Items.BOWL), true, "bonus e tigela de volta");
+
+        level.setBlock(b.above(0).east(2), com.povosdomundo.cozinha.Cozinha.BANQUETE.get().defaultBlockState(), 3);
+        BlockPos mesa = b.east(2);
+        var toque = new net.minecraft.world.phys.BlockHitResult(mesa.getCenter(), net.minecraft.core.Direction.UP, mesa, false);
+        for (int i = 0; i < 8; i++) {
+            igual(h, level.getBlockState(mesa).getValue(com.povosdomundo.cozinha.BanqueteBlock.PORCOES), 8 - i, "porcoes");
+            p.getFoodData().setFoodLevel(6);
+            level.getBlockState(mesa).use(level, p, net.minecraft.world.InteractionHand.MAIN_HAND, toque);
+        }
+        igual(h, level.getBlockState(mesa).isAir() && p.getFoodData().getFoodLevel() == 16 && p.hasEffect(net.minecraft.world.effect.MobEffects.ABSORPTION), true, "acabou a mesa");
+        level.setBlock(mesa, com.povosdomundo.cozinha.Cozinha.BANQUETE.get().defaultBlockState(), 3);
+        p.getFoodData().setFoodLevel(20);
+        level.getBlockState(mesa).use(level, p, net.minecraft.world.InteractionHand.MAIN_HAND, toque);
+        igual(h, level.getBlockState(mesa).getValue(com.povosdomundo.cozinha.BanqueteBlock.PORCOES), 8, "satisfeito nao gasta");
+        level.destroyBlock(mesa, true);
+        igual(h, contar(level, perto, com.povosdomundo.cozinha.Cozinha.BANQUETE_ITEM.get()), 1, "mesa inteira volta para a mochila");
+        for (var i : level.getEntitiesOfClass(ItemEntity.class, perto)) i.discard();
+        p.removeAllEffects();
+        h.succeed();
     }
 }

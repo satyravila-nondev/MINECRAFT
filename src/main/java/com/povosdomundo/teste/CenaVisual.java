@@ -535,6 +535,20 @@ final class CenaVisual {
         }
     }
 
+    /** As quatro fases da mesa e as comidas todas na mochila. */
+    static void cozinha(ServerPlayer p) {
+        int y = palco(p, 6000L);
+        ServerLevel m = p.serverLevel();
+        for (int i = 0; i < 4; i++) {
+            BlockPos b = new BlockPos(XL + 2 - i * 2 + (i > 1 ? 1 : 0), y, Z);
+            m.setBlock(b, com.povosdomundo.cozinha.Cozinha.BANQUETE.get().defaultBlockState().setValue(com.povosdomundo.cozinha.BanqueteBlock.PORCOES, 8 - i * 2), 3);
+        }
+        p.setGameMode(GameType.SURVIVAL);
+        p.getInventory().clearContent();
+        for (var i : com.povosdomundo.cozinha.Cozinha.ITENS.getEntries()) p.getInventory().add(new ItemStack(i.get()));
+        p.teleportTo(m, XL + 0.2D, y, Z - 2.0D, 0.0F, 32.0F);
+    }
+
     static void boitataDePerto(ServerPlayer p) {
         ServerLevel m = p.serverLevel();
         var c = m.getEntitiesOfClass(com.povosdomundo.mata.Boitata.class, new AABB(XL - 80, -64, Z - 80, XL + 80, 300, Z + 80)).get(0);

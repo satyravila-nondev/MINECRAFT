@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "povosdomundo:carne_auroque"
+  },
+  "result": "povosdomundo:carne_auroque_assada",
+  "experience": 0.35,
+  "cookingtime": 600
+}

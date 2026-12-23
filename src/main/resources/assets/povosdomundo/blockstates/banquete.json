@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "porcoes=1": {
+      "model": "povosdomundo:block/banquete_1"
+    },
+    "porcoes=2": {
+      "model": "povosdomundo:block/banquete_1"
+    },
+    "porcoes=3": {
+      "model": "povosdomundo:block/banquete_2"
+    },
+    "porcoes=4": {
+      "model": "povosdomundo:block/banquete_2"
+    },
+    "porcoes=5": {
+      "model": "povosdomundo:block/banquete_3"
+    },
+    "porcoes=6": {
+      "model": "povosdomundo:block/banquete_3"
+    },
+    "porcoes=7": {
+      "model": "povosdomundo:block/banquete_4"
+    },
+    "porcoes=8": {
+      "model": "povosdomundo:block/banquete_4"
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PCT",
+    "MJB",
+    "SSS"
+  ],
+  "key": {
+    "P": {
+      "item": "povosdomundo:pao_viagem"
+    },
+    "C": {
+      "item": "minecraft:candle"
+    },
+    "T": {
+      "item": "povosdomundo:torta_ana"
+    },
+    "M": {
+      "item": "minecraft:apple"
+    },
+    "J": {
+      "item": "povosdomundo:carne_auroque_assada"
+    },
+    "B": {
+      "item": "povosdomundo:carne_javali_assada"
+    },
+    "S": {
+      "tag": "minecraft:wooden_slabs"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:banquete"
+  }
+}

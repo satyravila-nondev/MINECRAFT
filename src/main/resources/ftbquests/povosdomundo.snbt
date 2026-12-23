@@ -2729,6 +2729,53 @@
 			]
 			optional: true
 		}
+		{
+			id: "50564D0000000157"
+			title: "De barriga cheia"
+			x: -10.0d
+			y: 5.5d
+			icon: "povosdomundo:ensopado_acampamento"
+			description: [
+				"Pão resolve a fome. Mas ninguém vence uma guerra a pão."
+				""
+				"Prepare um Ensopado do Acampamento e uma Torta Anã com a carne da sua caça."
+			]
+			dependencies: [
+				"50564D0000000137"
+			]
+			tasks: [
+				{
+					id: "50564D0000000152"
+					type: "item"
+					item: "povosdomundo:ensopado_acampamento"
+				}
+				{
+					id: "50564D0000000153"
+					type: "item"
+					item: "povosdomundo:torta_ana"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000154"
+					type: "item"
+					item: "minecraft:emerald"
+					count: 8
+				}
+				{
+					id: "50564D0000000155"
+					type: "item"
+					item: "minecraft:golden_carrot"
+					count: 8
+				}
+				{
+					id: "50564D0000000156"
+					type: "xp"
+					xp: 400
+				}
+			]
+			optional: true
+		}
 	]
 	quest_links: []
 }

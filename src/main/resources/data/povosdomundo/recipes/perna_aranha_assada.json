@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": {
+    "item": "povosdomundo:perna_aranha"
+  },
+  "result": "povosdomundo:perna_aranha_assada",
+  "experience": 0.35,
+  "cookingtime": 200
+}

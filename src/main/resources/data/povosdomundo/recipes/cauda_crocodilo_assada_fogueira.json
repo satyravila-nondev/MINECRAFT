@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "povosdomundo:cauda_crocodilo"
+  },
+  "result": "povosdomundo:cauda_crocodilo_assada",
+  "experience": 0.35,
+  "cookingtime": 600
+}

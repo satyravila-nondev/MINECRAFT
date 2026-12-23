@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": {
+    "item": "povosdomundo:carne_javali"
+  },
+  "result": "povosdomundo:carne_javali_assada",
+  "experience": 0.35,
+  "cookingtime": 100
+}
