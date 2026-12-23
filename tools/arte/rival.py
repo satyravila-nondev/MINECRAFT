@@ -35,6 +35,11 @@ def _vazio():
     return np.zeros((L, L, 4))
 
 
+def _ponto(im, x, y, cor):
+    """Um pixel; o que passa da beirada volta do outro lado."""
+    im[int(y) % L, int(x) % L] = (*cor, 255)
+
+
 def fogo():
     """Pele queimada: manchas de carvao com a beirada em carne viva e brasas presas nas rachaduras."""
     rng, im = np.random.default_rng(390), _vazio()
@@ -44,15 +49,15 @@ def fogo():
     for y in range(L):
         for x in range(L):
             v = n[y, x]
-            if v < .54:
-                continue
             if v < .57:
+                continue
+            if v < .60:
                 im[y, x] = (*carne[2 + (fino[y, x] > .6)], 200)
-            elif v < .59:
+            elif v < .62:
                 im[y, x] = (*carne[0], 235)
             else:
                 im[y, x] = (*carvao[int(fino[y, x] * 2.6)], 240)
-                if racha[y, x] < .035 and v > .62:
+                if racha[y, x] < .035 and v > .64:
                     im[y, x] = (*brasa[4 if fino[y, x] > .5 else 3], 255)
     return im
 
@@ -67,14 +72,14 @@ def flecha():
             for dy in range(-2, 4):
                 for dx in range(-2, 4):
                     if (dx - .5) ** 2 + (dy - .5) ** 2 < 6.4:
-                        FR._ponto(im, x + dx, y + dy, sangue[1])
+                        _ponto(im, x + dx, y + dy, sangue[1])
             for dy in range(2):
                 for dx in range(2):
-                    FR._ponto(im, x + dx, y + dy, breu[0])
+                    _ponto(im, x + dx, y + dy, breu[0])
             for k in range(int(rng.integers(4, 11))):
-                FR._ponto(im, x + (k > 5), y + 3 + k, sangue[2 if k % 3 else 1])
+                _ponto(im, x + (k > 5), y + 3 + k, sangue[2 if k % 3 else 1])
             if rng.random() < .45:
-                FR._ponto(im, x, y, osso[4]); FR._ponto(im, x + 1, y, osso[2]); FR._ponto(im, x, y + 1, osso[3])
+                _ponto(im, x, y, osso[4]); _ponto(im, x + 1, y, osso[2]); _ponto(im, x, y + 1, osso[3])
     return im
 
 
@@ -89,13 +94,13 @@ def lamina():
             for k in range(comp):
                 px, py = int(x + s * k * .75), int(y + k)
                 ponta = k < 2 or k > comp - 3
-                FR._ponto(im, px, py, sangue[0])
+                _ponto(im, px, py, sangue[0])
                 if not ponta:
-                    FR._ponto(im, px + 1, py, sangue[3])
-                    FR._ponto(im, px - 1, py, sangue[2])
+                    _ponto(im, px + 1, py, sangue[3])
+                    _ponto(im, px - 1, py, sangue[2])
                 if k % 5 == 3 and not ponta:
                     for d in (-3, -2, 2, 3):
-                        FR._ponto(im, px + d, py - (d > 0), linha[1])
+                        _ponto(im, px + d, py - (d > 0), linha[1])
     return im
 
 
