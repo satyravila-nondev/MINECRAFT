@@ -96,7 +96,7 @@ public final class Reputacao {
     }
 
     /** Verdadeiro, e gasta uma vez, se isto ainda conta hoje. */
-    static boolean cota(Player p, String oque, int porDia) {
+    public static boolean cota(Player p, String oque, int porDia) {
         CompoundTag hoje = caixa(p, HOJE);
         if (hoje.getLong("Dia") != dia(p)) {
             for (String k : java.util.List.copyOf(hoje.getAllKeys())) hoje.remove(k);

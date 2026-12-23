@@ -1,0 +1,30 @@
+name: Simulacao da progressao
+
+# Mede lutas, despojos, dinheiro e distancias no servidor do jogo e guarda as linhas "SIM|" para tools/simulacao.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['simula/**']
+
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Medir
+        env:
+          POVOS_SIMULACAO: '1'
+        run: |
+          chmod +x gradlew
+          mkdir -p run
+          printf 'level-type=minecraft\\:flat\nlevel-seed=1\nspawn-monsters=false\n' > run/server.properties
+          ./gradlew runGameTestServer --no-daemon > tudo.txt 2>&1 || (tail -80 tudo.txt; exit 1)
+          grep -o 'SIM|.*' tudo.txt > medidas.txt
+          wc -l medidas.txt
+          echo MEDIDAS_INICIO; gzip -9 -c medidas.txt | base64 -w 1000; echo MEDIDAS_FIM
