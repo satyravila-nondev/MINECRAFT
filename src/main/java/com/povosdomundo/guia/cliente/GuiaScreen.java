@@ -167,8 +167,13 @@ public class GuiaScreen extends Screen {
         return capituloAberto < 0 && i < NO_COMECO;
     }
 
-    private static int passo(int i) {
-        return capituloAberto >= 0 ? LINHA : apertada(i) ? 9 : 14;
+    /** Com oito paginas a lista aperta um pouco, para nao encostar na volta ao indice. */
+    private int linhaDoCapitulo() {
+        return livro.get(capituloAberto).paginas().size() > 7 ? LINHA - 1 : LINHA;
+    }
+
+    private int passo(int i) {
+        return capituloAberto >= 0 ? linhaDoCapitulo() : apertada(i) ? 9 : 14;
     }
 
     private int linhaX(int i) {
@@ -176,7 +181,7 @@ public class GuiaScreen extends Screen {
     }
 
     private int linhaY(int i) {
-        return y + (capituloAberto >= 0 ? LISTA_Y + i * LINHA : apertada(i) ? 84 + i * 9 : LISTA_Y + (i - NO_COMECO) * 14);
+        return y + (capituloAberto >= 0 ? LISTA_Y + i * linhaDoCapitulo() : apertada(i) ? 84 + i * 9 : LISTA_Y + (i - NO_COMECO) * 14);
     }
 
     private void linha(GuiGraphics g, int i, ItemStack icone, Component texto, boolean atual, int mx, int my) {
@@ -189,7 +194,7 @@ public class GuiaScreen extends Screen {
         g.pose().scale(k, k, 1.0F);
         g.renderItem(icone, 0, 0);
         g.pose().popPose();
-        ajustado(g, texto, lx + 19, ly + (passo - 9) / 2 - (passo == LINHA ? 1 : 0), LARG - 21, atual || sobre ? TITULO : TINTA, 0.9F);
+        ajustado(g, texto, lx + 19, ly + (passo - 9) / 2 - (passo >= LINHA - 1 ? 1 : 0), LARG - 21, atual || sobre ? TITULO : TINTA, 0.9F);
     }
 
     private void conteudo(GuiGraphics g, Pagina p) {

@@ -596,7 +596,7 @@ public class PovosGameTests {
                 for (Missao m : Missao.doDia(r, dia, level.getSeed())) igual(h, m.valida() && m.quantos() > 0 && !m.icone().isEmpty(), true, "missao " + m);
             }
         }
-        Missao entrega = QuadroBlock.lista(p, Race.KOBOLD).get(0);
+        Missao entrega = QuadroBlock.lista(p, Race.KOBOLD).get(1);      // a primeira e o contrato
         igual(h, QuadroBlock.pegar(p, entrega) && !QuadroBlock.pegar(p, entrega), true, "pega uma vez so");
         igual(h, QuadroBlock.entregar(p, entrega), false, "sem os itens");
         ItemStack pedido = entrega.icone();
