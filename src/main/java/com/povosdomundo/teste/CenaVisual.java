@@ -480,7 +480,12 @@ final class CenaVisual {
         var w = com.povosdomundo.rival.Rivais.emboscar(p);
         if (w == null) return;
         w.setNoAi(true);
-        p.teleportTo(p.serverLevel(), w.getX(), w.getY(), w.getZ() - 3.4D, 0.0F, 2.0F);
+        p.teleportTo(p.serverLevel(), w.getX(), w.getY(), w.getZ() - 4.6D, 0.0F, 2.0F);
+        int lado = 0;
+        for (var e : p.serverLevel().getEntitiesOfClass(com.povosdomundo.entity.RaceWarrior.class, w.getBoundingBox().inflate(12.0D), o -> o != w)) {
+            e.setNoAi(true);
+            e.moveTo(w.getX() + (lado++ == 0 ? 2.4D : -2.4D), w.getY(), w.getZ() + 1.5D, 180.0F, 0.0F);
+        }
         w.setYRot(180.0F);
         w.setYBodyRot(180.0F);
         w.setYHeadRot(180.0F);
@@ -498,10 +503,22 @@ final class CenaVisual {
             w.moveTo(XL - 4.0D + i * 2.0D, y, Z + 0.5D, 180.0F, 0.0F);
             w.setYBodyRot(180.0F);
             w.setYHeadRot(180.0F);
-            w.marcas(i == 4 ? 15 : 1 << i);
             p.serverLevel().addFreshEntity(w);
         }
-        p.teleportTo(p.serverLevel(), XL, y + 0.3D, Z - 4.6D, 0.0F, 5.0F);
+        p.teleportTo(p.serverLevel(), XL, y + 0.3D, Z - 3.6D, 0.0F, 5.0F);
+    }
+
+    /** Depois que a cena carrega: as marcas nao ficam gravadas no mundo. */
+    static void rivalPintar(ServerPlayer p) {
+        for (var w : p.serverLevel().getEntitiesOfClass(com.povosdomundo.entity.RaceWarrior.class, p.getBoundingBox().inflate(20.0D))) {
+            w.marcas(switch (w.warrior()) {
+                case ORC_BERSERKER -> 1;
+                case ELFO_DUELISTA -> 2;
+                case LIZARDFOLK_CACADOR -> 4;
+                case EXILADO_VINDICANTE -> 8;
+                default -> 15;
+            });
+        }
     }
 
     static void boitataDePerto(ServerPlayer p) {
