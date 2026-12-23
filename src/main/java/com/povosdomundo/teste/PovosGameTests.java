@@ -3098,9 +3098,7 @@ public class PovosGameTests {
         BlockPos b = pista(h);
         var p = aventureiro(level);
         p.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 8.0F);
-        var porco = net.minecraft.world.entity.EntityType.PIG.create(level);
-        porco.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 9.5D, 0.0F, 0.0F);
-        level.addFreshEntity(porco);
+        var porco = porco(level, b.offset(0, 0, 9));      // sem vontade propria: solto, ele passeava antes da conferencia
         float vida = porco.getHealth();
         com.povosdomundo.ferramentas.Corda.lancar(p, false);
         h.runAfterDelay(45, () -> {
