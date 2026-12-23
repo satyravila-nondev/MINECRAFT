@@ -433,6 +433,90 @@ public class PovosGameTests {
         }
     }
 
+    // ------------------------------------------------------------------ aliancas, invasoes e hordas
+    @GameTest(template = VAZIO)
+    public static void aliancasDosPovos(GameTestHelper h) {
+        limpar(h);
+        for (Race a : Race.values()) {
+            for (Race b : Race.values()) {
+                igual(h, com.povosdomundo.guerra.Aliancas.amigos(a, b), com.povosdomundo.guerra.Aliancas.amigos(b, a), "amizade nos dois sentidos");
+                igual(h, com.povosdomundo.guerra.Aliancas.amigos(a, b) && com.povosdomundo.guerra.Aliancas.inimigos(a, b), false, "amigo e inimigo: " + a + " " + b);
+            }
+            igual(h, a == Race.MORTO || com.povosdomundo.guerra.Aliancas.inimigos(a, Race.MORTO), true, "mortos contra todos");
+            igual(h, a == Race.ELFO || a == Race.MORTO || com.povosdomundo.guerra.Aliancas.amigos(a, Race.ELFO), true, "elfos com todos");
+        }
+        igual(h, com.povosdomundo.guerra.Aliancas.amigosDe(Race.MORTO).isEmpty(), true, "mortos sem amigos");
+        var goblin = h.spawn(ModEntities.WARRIORS.get(WarriorType.GOBLIN_BRUTO).get(), 1, 2, 1);
+        var anao = h.spawn(ModEntities.WARRIORS.get(WarriorType.ANAO_GUERREIRO).get(), 3, 2, 3);
+        var elfo = h.spawn(ModEntities.WARRIORS.get(WarriorType.ELFO_GUARDIAO).get(), 1, 2, 3);
+        var morador = h.spawn(ModEntities.GOBLIN.get(), 3, 2, 1);
+        igual(h, elfo.canAttack(goblin) || elfo.canAttack(anao), false, "elfo em paz com os dois");
+        h.succeedWhen(() -> {
+            igual(h, goblin.getTarget() == anao && anao.getTarget() == goblin, true, "goblin e anao brigam: " + goblin.getTarget() + " " + anao.getTarget());
+            igual(h, elfo.getTarget() == null, true, "elfo so olha");
+            igual(h, morador.isAlive(), true, "morador fora da briga");
+        });
+    }
+
+    /** Uma invasao inteira: ondas, capitao, reforco amigo, premio, quem morreu volta no dia seguinte e a horda atras do jogador. */
+    @GameTest(template = VAZIO, batch = "guerra", timeoutTicks = 1200)
+    public static void invasaoEHorda(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        level.setDayTime(18000L);
+        int cx = 12000, cz = 12000;
+        chunks(level, cx, cz, 5, true);
+        int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz);
+        var cidade = new Lugar(Lugar.Tipo.GOBLIN, 1, new net.minecraft.world.level.levelgen.structure.BoundingBox(cx - 30, y - 2, cz - 30, cx + 30, y + 10, cz + 30));
+        BlockPos centro = new BlockPos(cx, y, cz);
+        var morador = ModEntities.GOBLIN.get().create(level);
+        morador.moveTo(cx + 2.5D, y, cz + 2.5D);
+        morador.setNoAi(true);
+        level.addFreshEntity(morador);
+        var vitima = ModEntities.GOBLIN.get().create(level);
+        vitima.moveTo(cx - 2.5D, y, cz + 2.5D);
+        vitima.setNoAi(true);
+        level.addFreshEntity(vitima);
+        var ataque = com.povosdomundo.guerra.Guerras.invadir(level, cidade, centro, Race.ANAO);
+        igual(h, ataque != null, true, "invasao comecou");
+        igual(h, com.povosdomundo.guerra.Guerras.horda(level, centro) == null, true, "um ataque por vez no mesmo lugar");
+        var p = aventureiro(level);
+        int[] visto = {0, 0};
+        boolean[] feito = {false, false};
+        com.povosdomundo.guerra.Ataque[] horda = {null};
+        h.onEachTick(() -> {
+            if (feito[1]) return;
+            morador.setHealth(morador.getMaxHealth());
+            if (ataque.onda() > visto[0] && !ataque.atacantes().isEmpty()) {
+                visto[0] = ataque.onda();
+                visto[1] = Math.max(visto[1], ataque.reforcos().size());
+                igual(h, ataque.atacantes().stream().allMatch(w -> w.povo() == Race.ANAO && w.invasor() && w.getTarget() != null), true, "todos com alvo");
+                igual(h, ataque.atacantes().stream().anyMatch(w -> w.hasCustomName()), ataque.onda() == 3, "capitao so na ultima onda");
+                if (visto[0] == 1) {
+                    vitima.kill();
+                    igual(h, com.povosdomundo.guerra.Baixas.de(level).quantas() >= 1, true, "baixa anotada");
+                }
+                for (var w : java.util.List.copyOf(ataque.atacantes())) w.hurt(level.damageSources().playerAttack(p), 900.0F);
+            }
+            if (ataque.acabou() && !feito[0]) {
+                feito[0] = true;
+                igual(h, visto[0], 3, "ondas");
+                igual(h, visto[1] > 0, true, "reforco dos amigos");
+                level.setDayTime(24000L * 3 + 18000L);
+                com.povosdomundo.guerra.Baixas.de(level).trazerDeVolta(level);
+                igual(h, level.getEntitiesOfClass(com.povosdomundo.entity.RaceVillager.class, new net.minecraft.world.phys.AABB(centro).inflate(12.0D)).size(), 2, "morador volta no dia seguinte");
+                horda[0] = com.povosdomundo.guerra.Guerras.horda(level, centro);
+                igual(h, horda[0] != null, true, "horda comecou");
+            } else if (feito[0] && horda[0].onda() == 1) {
+                feito[1] = true;
+                igual(h, horda[0].atacantes().size() >= 5 && horda[0].atacantes().stream().allMatch(w -> w.povo() == Race.MORTO && w.invasor()), true, "bando de mortos: " + horda[0].atacantes().size());
+                for (var w : java.util.List.copyOf(horda[0].atacantes())) w.discard();
+                level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(centro).inflate(80.0D)).forEach(net.minecraft.world.entity.Entity::discard);
+                chunks(level, cx, cz, 5, false);
+                h.succeed();
+            }
+        });
+    }
+
     // ------------------------------------------------------------------ itens dos povos
     /** Cada povo tem material, bussola e quatro pecas com receita; as quatro juntas dao o bonus e misturadas contam povos. */
     @GameTest(template = VAZIO, batch = "conjuntos")

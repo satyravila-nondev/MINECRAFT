@@ -80,7 +80,7 @@ final class CenaVisual {
             ModItems.PECAS.get(r).forEach((tipo, item) -> a.setItemSlot(tipo.getSlot(), new ItemStack(item.get())));
             m.addFreshEntity(a);
         }
-        p.teleportTo(m, X, y + 0.4D, Z - 6.4D, 0.0F, 7.0F);
+        p.teleportTo(m, X, y + 0.1D, Z - 5.2D, 0.0F, 6.0F);
     }
 
     /** O bau com tudo o que e novo: materiais, bussolas e pecas. */
@@ -100,7 +100,34 @@ final class CenaVisual {
     }
 
     static void vestir(ServerPlayer p, Race r) {
+        p.closeContainer();
         ModItems.PECAS.get(r).forEach((tipo, item) -> p.setItemSlot(tipo.getSlot(), new ItemStack(item.get())));
+    }
+
+    /** Uma invasao de anoes contra goblins, num campo que faz as vezes de cidade. */
+    static void guerra(ServerPlayer p) {
+        int y = limpar(p, 5000L);
+        ServerLevel m = p.serverLevel();
+        for (ArmorStand a : m.getEntitiesOfClass(ArmorStand.class, new AABB(X - 60, -64, Z - 60, X + 60, 100, Z + 60))) a.discard();
+        p.setGameMode(GameType.CREATIVE);
+        for (int i = 0; i < 6; i++) {
+            Mob g = i < 3 ? ModEntities.GOBLIN.get().create(m) : ModEntities.WARRIORS.get(com.povosdomundo.entity.WarriorType.GOBLIN_BRUTO).get().create(m);
+            g.moveTo(X - 5 + i * 2.0D, y, Z + (i < 3 ? 4 : 8), 180.0F, 0.0F);
+            m.addFreshEntity(g);
+        }
+        p.teleportTo(m, X, y, Z - 6.0D, 0.0F, 4.0F);
+        com.povosdomundo.guerra.Guerras.invadir(m, new com.povosdomundo.lugares.Lugar(com.povosdomundo.lugares.Lugar.Tipo.GOBLIN, 1,
+                new net.minecraft.world.level.levelgen.structure.BoundingBox(X - 30, y - 2, Z - 30, X + 30, y + 10, Z + 30)), new BlockPos(X, y, Z), Race.ANAO);
+    }
+
+    static void horda(ServerPlayer p) {
+        ServerLevel m = p.serverLevel();
+        com.povosdomundo.guerra.Guerras.encerrarTudo();
+        int y = limpar(p, 18000L);
+        p.setGameMode(GameType.CREATIVE);
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 6000, 0, false, false));
+        p.teleportTo(m, X, y, Z - 6.0D, 0.0F, 4.0F);
+        com.povosdomundo.guerra.Guerras.horda(m, new BlockPos(X, y, Z));
     }
 
     static List<EntityType<? extends Mob>> terra() {

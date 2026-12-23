@@ -336,9 +336,27 @@ public final class CapturasCliente {
                 Minecraft.getInstance().options.hideGui = false;
                 servidor(CenaVisual::bau);
             }),
-            new Tela("conjunto_livro_materiais", () -> GuiaScreen.abrir(0, 6)),
-            new Tela("conjunto_livro_armaduras", () -> GuiaScreen.abrir(0, 7)),
-            new Tela("conjunto_livro_bussolas", () -> GuiaScreen.abrir(0, 8)),
+            new Tela("conjunto_livro_materiais", () -> GuiaScreen.abrir(13, 0)),
+            new Tela("conjunto_livro_armaduras", () -> GuiaScreen.abrir(13, 1)),
+            new Tela("conjunto_livro_bussolas", () -> GuiaScreen.abrir(13, 2)),
+            new Tela("conjunto_livro_indice", () -> GuiaScreen.abrir(-1, 0)),
+            new Tela("conjunto_guerra_livro_aliancas", () -> GuiaScreen.abrir(14, 0)),
+            new Tela("conjunto_guerra_livro_invasoes", () -> GuiaScreen.abrir(14, 1)),
+            new Tela("conjunto_guerra_livro_hordas", () -> GuiaScreen.abrir(14, 2)),
+            new Tela("conjunto_guerra_0", () -> {
+                Minecraft.getInstance().setScreen(null);
+                Minecraft.getInstance().options.hideGui = false;
+                servidor(CenaVisual::guerra);
+            }),
+            new Tela("conjunto_guerra_1", () -> { }),
+            new Tela("conjunto_guerra_2", () -> { }),
+            new Tela("conjunto_guerra_3", () -> { }),
+            new Tela("conjunto_guerra_4", () -> { }),
+            new Tela("conjunto_guerra_horda_0", () -> servidor(CenaVisual::horda)),
+            new Tela("conjunto_guerra_horda_1", () -> { }),
+            new Tela("conjunto_guerra_horda_2", () -> { }),
+            new Tela("conjunto_guerra_horda_3", () -> { }),
+            new Tela("conjunto_guerra_horda_4", () -> { }),
             new Tela("conjunto_inventario_0", () -> servidor(p -> {
                 p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
                 CenaVisual.vestir(p, com.povosdomundo.entity.Race.ORC);

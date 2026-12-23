@@ -14,7 +14,7 @@ public final class Inimigos {
         if (e == quem || !e.isAlive() || !quem.canAttack(e)) return false;
         if (e instanceof OwnableEntity o && quem.getUUID().equals(o.getOwnerUUID())) return false;
         if (e instanceof Mob m && m.getTarget() == quem) return true;
-        if (e instanceof RaceWarrior w) return w.hostil();
+        if (e instanceof RaceWarrior w) return w.hostil() || w.invasor();
         return e instanceof Enemy && !(e instanceof NeutralMob);
     }
 

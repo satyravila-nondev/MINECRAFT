@@ -6,6 +6,8 @@ import com.povosdomundo.cartas.RaridadeArma;
 import com.povosdomundo.entity.ai.PatrulharGoal;
 import com.povosdomundo.entity.anim.Golpeador;
 import com.povosdomundo.entity.anim.Movimento;
+import com.povosdomundo.guerra.Aliancas;
+import com.povosdomundo.guerra.Guerras;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -126,7 +128,7 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, RaceWarrior.class, 10, true, false, this::inimigoDoPovo));
     }
 
-    /** Revida e chama so os do proprio povo. */
+    /** Revida e chama os do proprio povo e os dos povos amigos. */
     private static class Revide extends HurtByTargetGoal {
         Revide(RaceWarrior quem) {
             super(quem);
@@ -134,7 +136,7 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
 
         @Override
         protected void alertOther(Mob outro, LivingEntity alvo) {
-            if (outro instanceof RaceWarrior w && w.warrior != null && w.warrior.race == ((RaceWarrior) this.mob).warrior.race) {
+            if (outro instanceof RaceWarrior w && w.aliado(((RaceWarrior) this.mob).povo())) {
                 super.alertOther(outro, alvo);
             }
         }
@@ -144,18 +146,45 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
         return warrior != null && warrior.race.hostil();
     }
 
-    /** Um dos dois e de um povo hostil, e eles nao sao do mesmo povo. */
-    protected boolean inimigoDoPovo(LivingEntity e) {
-        Race outra = e instanceof RaceWarrior w && w.warrior != null ? w.warrior.race : e instanceof RaceVillager v ? v.race() : null;
-        return warrior != null && outra != null && outra != warrior.race && (outra.hostil() || hostil())
-                && !(e instanceof RaceVillager && outra.hostil());       // mercador morto-vivo e pacifico
+    @Nullable
+    public Race povo() {
+        return warrior == null ? null : warrior.race;
     }
 
-    /** Mortos-vivos nao brigam entre si, nem quando uma flecha erra o alvo. */
+    @Nullable
+    private static Race povoDe(LivingEntity e) {
+        return e instanceof RaceWarrior w ? w.povo() : e instanceof RaceVillager v ? v.race() : null;
+    }
+
+    /** Do mesmo povo ou de um povo amigo. */
+    public boolean aliado(@Nullable Race outra) {
+        return warrior != null && outra != null && (outra == warrior.race || Aliancas.amigos(outra, warrior.race));
+    }
+
+    /** Guerreiros de povos inimigos se atacam assim que se veem. Moradores so correm perigo com os mortos-vivos e com quem veio invadir. */
+    protected boolean inimigoDoPovo(LivingEntity e) {
+        Race outra = povoDe(e);
+        if (warrior == null || outra == null) return false;
+        if (e instanceof RaceVillager) return hostil() && !outra.hostil();       // mercador morto-vivo e pacifico
+        return Aliancas.inimigos(outra, warrior.race) || e instanceof RaceWarrior w && (w.invasor || invasor) && !aliado(outra);
+    }
+
+    /** Ninguem briga com o proprio povo nem com os amigos dele, nem quando uma flecha erra o alvo. */
     @Override
     public boolean canAttack(LivingEntity alvo) {
-        boolean mesmoPovo = alvo instanceof RaceWarrior w && w.warrior != null && warrior != null && w.warrior.race == warrior.race;
-        return !(hostil() && mesmoPovo) && super.canAttack(alvo);
+        return !aliado(povoDe(alvo)) && super.canAttack(alvo);
+    }
+
+    // ------------------------------------------------------------------ invasoes e hordas
+    private boolean invasor = false;
+
+    /** Veio num ataque: enfrenta jogadores, guardas e moradores, e some se o ataque acabar. */
+    public void invadir() {
+        this.invasor = true;
+    }
+
+    public boolean invasor() {
+        return invasor;
     }
 
     private static boolean hostileToPlayers() {
@@ -201,6 +230,10 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
         if (!this.level().isClientSide && warrior != null && warrior.style != WarriorType.Style.MELEE) {
             LivingEntity alvo = this.getTarget();      // os que lutam de perto ja avisam sozinhos
             this.setAggressive(alvo != null && alvo.isAlive());
+        }
+        if (!this.level().isClientSide && invasor && this.tickCount % 100 == 0 && !Guerras.emAtaque(this)) {
+            this.discard();           // sobrou de um ataque que ja nao existe
+            return;
         }
         if (!this.level().isClientSide && this.tickCount == 5) {
             equipWeapon();            // guerreiros colocados por estrutura ou comando tambem recebem a arma
@@ -367,6 +400,7 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        if (invasor) tag.putBoolean("Invasor", true);
         if (patrulha) tag.putBoolean("Patrulha", true);
         if (lider != null) tag.putUUID("Lider", lider);
     }
@@ -374,6 +408,7 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        invasor = tag.getBoolean("Invasor");
         patrulha = tag.getBoolean("Patrulha");
         lider = tag.hasUUID("Lider") ? tag.getUUID("Lider") : null;
     }
@@ -387,6 +422,7 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
     // ------------------------------------------------------------------ outros
     @Override
     public boolean removeWhenFarAway(double distanciaAoQuadrado) {
+        if (invasor) return false;        // quem decide e o ataque
         if (hostil()) return true;
         return patrulha && distanciaAoQuadrado > PatrulhaOrc.LONGE * PatrulhaOrc.LONGE;
     }

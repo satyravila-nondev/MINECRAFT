@@ -75,8 +75,7 @@ public final class GuiaConteudo {
         livro.add(new Capitulo("comeco", "minecraft:writable_book", List.of(
                 texto("pacto", "minecraft:writable_book"), texto("jornada", "minecraft:filled_map"),
                 texto("cidades", "minecraft:bell"), texto("set", MOD + "peitoral_anao"), texto("portal", "minecraft:crying_obsidian"),
-                texto("forja", MOD + "forja_povos"),
-                texto("materiais", MOD + "lingote_runico"), texto("conjuntos", MOD + "capacete_orc"), texto("bussolas", MOD + "bussola_goblin"))));
+                texto("forja", MOD + "forja_povos"))));
         for (Race r : Race.values()) {
             String raca = r.name().toLowerCase(Locale.ROOT);
             List<Pagina> paginas = new ArrayList<>();
@@ -100,6 +99,10 @@ public final class GuiaConteudo {
                 texto("testemunho", MOD + "testemunho_lich"), texto("altar", MOD + "altar_povos"), criatura("invocador"), texto("magias", MOD + "orbe_exort"))));
         livro.add(new Capitulo("montarias", "minecraft:saddle", List.of(
                 texto("montarias", "minecraft:saddle"), criatura("lobo_gigante"), criatura("cervo_real"), criatura("corcel_ossudo"), criatura("crocodilo_gigante"), criatura("dragonete"))));
+        livro.add(new Capitulo("itens", MOD + "peitoral_orc", List.of(
+                texto("materiais", MOD + "lingote_runico"), texto("conjuntos", MOD + "capacete_orc"), texto("bussolas", MOD + "bussola_goblin"))));
+        livro.add(new Capitulo("guerra", "minecraft:shield", List.of(
+                texto("aliancas", "minecraft:white_banner"), texto("invasoes", "minecraft:goat_horn"), texto("hordas", MOD + "osso_maldito"))));
         return livro;
     }
 

@@ -32,12 +32,27 @@ INTERFACE = {
               'bussola.povosdomundo.aponta': 'Aponta para %s',
               'bussola.povosdomundo.nada': 'Nenhuma cidade deste povo por perto.',
               'bussola.povosdomundo.longe': 'A agulha gira à toa. As cidades ficam no mundo normal.',
+              'guerra.povosdomundo.horda.comeca': 'O chão se mexe. Os mortos sentiram o seu cheiro.',
+              'guerra.povosdomundo.horda.barra': 'Horda dos Mortos',
+              'guerra.povosdomundo.horda.venceu': 'A horda caiu. A noite volta a ficar quieta.',
+              'guerra.povosdomundo.invasao.comeca': '%s estão marchando contra %s!',
+              'guerra.povosdomundo.invasao.barra': 'Invasão: %s (onda %s de %s)',
+              'guerra.povosdomundo.invasao.onda': 'Onda %s de %s',
+              'guerra.povosdomundo.invasao.capitao': 'Última onda: o capitão chegou!',
+              'guerra.povosdomundo.invasao.reforco': '%s mandaram reforço!',
+              'guerra.povosdomundo.invasao.venceu': 'A cidade resistiu. %s não vão esquecer a sua ajuda.',
+              'guerra.povosdomundo.invasao.venceu_sem_voce': 'A cidade resistiu.',
+              'guerra.povosdomundo.invasao.derrota': 'A cidade caiu. %s levaram o que quiseram. Amanhã os moradores recomeçam.',
+              'guerra.povosdomundo.capitao': 'Capitão %s',
+              'guerra.povosdomundo.comando.fora': 'Você precisa estar dentro de uma cidade.',
+              'guerra.povosdomundo.comando.povo': 'Povo inválido para esta cidade.',
+              'guerra.povosdomundo.comando.ocupado': 'Não dá para começar um ataque aqui agora.',
               T + 'indice': 'Índice', T + 'vida': 'Vida %s', T + 'ataque': 'Ataque %s', T + 'defesa': 'Defesa %s',
               T + 'carta_unica': 'Efeito único',
               T + 'capitulo.comeco': 'O começo', T + 'capitulo.goblin': 'Goblins', T + 'capitulo.kobold': 'Kobolds',
               T + 'capitulo.lizardfolk': 'Lizardfolk', T + 'capitulo.anao': 'Anões', T + 'capitulo.elfo': 'Elfos',
               T + 'capitulo.orc': 'Orcs', T + 'capitulo.morto': 'Mortos-vivos', T + 'capitulo.exilado': 'Exilados', T + 'capitulo.fim': 'O último inimigo', T + 'capitulo.arena': 'A arena',
-              T + 'capitulo.cartas': 'Cartas', T + 'capitulo.montarias': 'Montarias',
+              T + 'capitulo.cartas': 'Cartas', T + 'capitulo.montarias': 'Montarias', T + 'capitulo.itens': 'Armaduras e bússolas', T + 'capitulo.guerra': 'Paz e guerra',
               'montaria.povosdomundo.sem_sela': 'Coloque uma sela primeiro. Agachado, você abre a bagagem.',
               'montaria.povosdomundo.selvagem.lobo_gigante': 'Ele fareja a sua mão. Ofereça carne crua.',
               'montaria.povosdomundo.selvagem.javali_guerra': 'Ele bufa. Ofereça cenoura, batata ou beterraba.',
@@ -60,12 +75,27 @@ INTERFACE = {
               'bussola.povosdomundo.aponta': 'Points to %s',
               'bussola.povosdomundo.nada': 'No city of this people nearby.',
               'bussola.povosdomundo.longe': 'The needle spins aimlessly. The cities are in the Overworld.',
+              'guerra.povosdomundo.horda.comeca': 'The ground stirs. The dead caught your scent.',
+              'guerra.povosdomundo.horda.barra': 'Undead Horde',
+              'guerra.povosdomundo.horda.venceu': 'The horde has fallen. The night is quiet again.',
+              'guerra.povosdomundo.invasao.comeca': '%s are marching on %s!',
+              'guerra.povosdomundo.invasao.barra': 'Invasion: %s (wave %s of %s)',
+              'guerra.povosdomundo.invasao.onda': 'Wave %s of %s',
+              'guerra.povosdomundo.invasao.capitao': 'Last wave: the captain is here!',
+              'guerra.povosdomundo.invasao.reforco': '%s sent reinforcements!',
+              'guerra.povosdomundo.invasao.venceu': 'The city held. %s will not forget your help.',
+              'guerra.povosdomundo.invasao.venceu_sem_voce': 'The city held.',
+              'guerra.povosdomundo.invasao.derrota': 'The city fell. %s took what they wanted. Tomorrow its people start over.',
+              'guerra.povosdomundo.capitao': 'Captain %s',
+              'guerra.povosdomundo.comando.fora': 'You need to be inside a city.',
+              'guerra.povosdomundo.comando.povo': 'Invalid people for this city.',
+              'guerra.povosdomundo.comando.ocupado': 'An attack cannot start here right now.',
               T + 'indice': 'Contents', T + 'vida': 'Health %s', T + 'ataque': 'Attack %s', T + 'defesa': 'Defense %s',
               T + 'carta_unica': 'Unique effect',
               T + 'capitulo.comeco': 'The beginning', T + 'capitulo.goblin': 'Goblins', T + 'capitulo.kobold': 'Kobolds',
               T + 'capitulo.lizardfolk': 'Lizardfolk', T + 'capitulo.anao': 'Dwarves', T + 'capitulo.elfo': 'Elves',
               T + 'capitulo.orc': 'Orcs', T + 'capitulo.morto': 'Undead', T + 'capitulo.exilado': 'Exiles', T + 'capitulo.arena': 'The arena', T + 'capitulo.fim': 'The last enemy',
-              T + 'capitulo.cartas': 'Cards', T + 'capitulo.montarias': 'Mounts',
+              T + 'capitulo.cartas': 'Cards', T + 'capitulo.montarias': 'Mounts', T + 'capitulo.itens': 'Armour and compasses', T + 'capitulo.guerra': 'Peace and war',
               'montaria.povosdomundo.sem_sela': 'It needs a saddle first. Sneak to open its inventory.',
               'montaria.povosdomundo.selvagem.lobo_gigante': 'It sniffs your hand. Offer raw meat.',
               'montaria.povosdomundo.selvagem.javali_guerra': 'It snorts. Offer a carrot, potato or beetroot.',
@@ -104,6 +134,23 @@ PAGINAS = {
             '5 povos: Bênção dos Povos, com chance de aplicar um efeito a cada golpe\n\n'
             'Quem prefere um povo só ganha outro bônus com as quatro peças. Veja a página Armaduras.\n\n'
             'As peças podem ser fabricadas ou caem dos guerreiros e Campeões. As que caem podem ter encaixes para cartas.'),
+    'aliancas': ('Alianças',
+                 'O pacto acabou, mas alguns povos ainda se entendem. Guerreiros inimigos se atacam ao se ver. Amigos se ajudam nas brigas.\n\n'
+                 '§lGoblins§r\namigos: orcs e elfos\ninimigos: anões e lizardfolk\n\n§lKobolds§r\namigos: lizardfolk e elfos\ninimigos: anões\n\n'
+                 '§lLizardfolk§r\namigos: kobolds e elfos\ninimigos: goblins\n\n§lAnões§r\namigos: exilados e elfos\ninimigos: goblins e kobolds\n\n'
+                 '§lElfos§r\namigos: todos os vivos\n\n§lOrcs§r\namigos: goblins e elfos\ninimigos: exilados\n\n'
+                 '§lExilados§r\namigos: anões e elfos\ninimigos: orcs\n\n§lMortos-vivos§r\nninguém gosta deles, e eles não gostam de ninguém.'),
+    'invasoes': ('Invasões',
+                 'Um povo inimigo pode atacar a cidade em que você está. Uma trompa toca e uma barra vermelha mostra a onda.\n\n'
+                 'São 3 ondas, e a última traz um capitão, mais forte e com nome dourado. Na segunda, um povo amigo da cidade manda reforço.\n\n'
+                 'Quem ajudar a defender ganha esmeraldas e o material do povo salvo. Os invasores também deixam o deles.\n\n'
+                 'Nada é destruído. Quem morrer na defesa é substituído no dia seguinte. Quando sobram dois invasores, eles brilham através das paredes.\n\n'
+                 'Isso só começa depois que você vence o primeiro Campeão. Os mortos-vivos só invadem à noite, e ninguém invade a cripta.'),
+    'hordas': ('Hordas',
+               'À noite, longe das cidades, os mortos podem sentir o seu cheiro. Um bando sai do chão e vem atrás de você, e só de você.\n\n'
+               'São pelo menos 5, quase todos carniçais. O bando cresce com o número de Campeões que você já venceu e com os amigos por perto.\n\n'
+               'Eles queimam ao sol, então resistir até o amanhecer também serve. Debaixo da terra eles não acham você.\n\n'
+               'É um bom jeito de juntar Osso Maldito.\n\nComo as invasões, só acontece depois do primeiro Campeão.'),
     'materiais': ('Materiais',
                   'Os guerreiros de cada povo deixam o material dele, e os moradores vendem.\n\n'
                   'Goblins: Sucata Torta\nKobolds: Escama de Mina\nLizardfolk: Couro Escamado\nAnões: Lingote Rúnico\n'

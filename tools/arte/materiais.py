@@ -317,8 +317,7 @@ def despojos(data, guerreiros):
 
 
 def tags(data):
-    p = os.path.join(data, 'tags/items/pecas_com_encaixe.json')
-    _gravar(p, {'replace': False, 'values': sorted([MOD + 'escudo_goblin'] + [f'{MOD}{s}_{p}' for p in POVOS for s in CORTE])})
+    """A tag de quem aceita cartas sai de cartas.py."""
     _gravar(os.path.join(os.path.dirname(data), 'forge/tags/items/armors.json'), {'replace': False, 'values': sorted(f'{MOD}{s}_{p}' for p in POVOS for s in CORTE)})
 
 

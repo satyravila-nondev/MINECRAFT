@@ -17,6 +17,7 @@ import criaturas as CK
 from rustico import envelhecer
 import bosses as BO
 import jakiro as JK
+import materiais
 import cartas_fundo
 from arte_base import raycast, view
 
@@ -233,7 +234,8 @@ def armas():
 def pecas():
     """Armaduras e escudo registrados em ModItems."""
     src = open(os.path.join(JAVA, 'ModItems.java'), encoding='utf-8').read()
-    return sorted(set(re.findall(r'register\("(\w+)",\s*\(\) -> new (?:RaceArmorItem|GoblinShieldItem)\(', src)))
+    return sorted(set(re.findall(r'register\("(\w+)",\s*\(\) -> new (?:RaceArmorItem|GoblinShieldItem)\(', src))
+                  | {f'{s}_{p}' for p in materiais.POVOS for s in materiais.CORTE})
 
 
 def moldura(nivel):

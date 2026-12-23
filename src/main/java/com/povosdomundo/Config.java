@@ -1,6 +1,9 @@
 package com.povosdomundo;
 
+import com.povosdomundo.guerra.Aliancas;
 import net.minecraftforge.common.ForgeConfigSpec;
+
+import java.util.List;
 
 /**
  * Valores ajustaveis sem recompilar.
@@ -36,6 +39,14 @@ public final class Config {
     public static final ForgeConfigSpec.BooleanValue WARRIORS_ATTACK_PLAYERS;
 
     public static final ForgeConfigSpec.IntValue ORC_PATROL_MINUTES;
+
+    // Aliancas, invasoes e hordas
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> ALLIES;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> ENEMIES;
+    public static final ForgeConfigSpec.IntValue INVASION_MINUTES;
+    public static final ForgeConfigSpec.IntValue INVASION_WAVES;
+    public static final ForgeConfigSpec.IntValue HORDE_MINUTES;
+    public static final ForgeConfigSpec.BooleanValue WAR_NEEDS_CHAMPION;
 
     // Guia e missoes
     public static final ForgeConfigSpec.BooleanValue GUIDE_ON_FIRST_JOIN;
@@ -90,6 +101,22 @@ public final class Config {
                 .define("guerreiros_atacam_jogador", false);
         ORC_PATROL_MINUTES = b.comment("Patrulhas de orcs montados: em media, uma a cada tantos minutos na savana e nas badlands. 0 = nenhuma")
                 .defineInRange("patrulha_orc_minutos", 6, 0, 1000);
+        b.pop();
+
+        b.push("guerra");
+        ALLIES = b.comment("Povos amigos, em pares. Ajudam uns aos outros nas brigas e mandam reforco nas invasoes.",
+                        "Nomes: goblin, kobold, lizardfolk, anao, elfo, orc, exilado. Os mortos-vivos sao inimigos de todos")
+                .defineList("amigos", Aliancas.AMIGOS, par -> Aliancas.ler(par) != null);
+        ENEMIES = b.comment("Povos inimigos, em pares. Os guerreiros se atacam ao se ver e um povo invade a cidade do outro")
+                .defineList("inimigos", Aliancas.INIMIGOS, par -> Aliancas.ler(par) != null);
+        INVASION_MINUTES = b.comment("Invasoes: em media, uma a cada tantos minutos dentro de uma cidade. 0 = nenhuma")
+                .defineInRange("invasao_minutos", 40, 0, 10000);
+        INVASION_WAVES = b.comment("Quantas ondas tem uma invasao. A ultima vem com um capitao")
+                .defineInRange("invasao_ondas", 3, 1, 10);
+        HORDE_MINUTES = b.comment("Hordas de mortos-vivos: em media, uma a cada tantos minutos na superficie e longe das cidades, sempre a noite. 0 = nenhuma")
+                .defineInRange("horda_minutos", 30, 0, 10000);
+        WAR_NEEDS_CHAMPION = b.comment("Invasoes e hordas so acontecem com quem ja venceu algum Campeao")
+                .define("so_depois_do_primeiro_campeao", true);
         b.pop();
 
         b.push("guia");
