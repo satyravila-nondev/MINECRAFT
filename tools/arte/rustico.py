@@ -265,10 +265,11 @@ def pintar_bicho(img, rect, mat, face, seed, papel='', padrao=None, chao=0.0, br
 # ==================================================================================
 #  Blocos e telas
 # ==================================================================================
-def envelhecer(t, seed, escala=2, rachas=1.0, tom=0.82, poupar=None, quadros=1):
+def envelhecer(t, seed, escala=2, rachas=1.0, tom=0.82, poupar=None, quadros=1, contraste=1.0):
     """
     Refaz uma textura pronta em resolucao maior, com rachaduras, sujeira e cantos gastos.
     O que e aceso (cor viva e clara) fica como esta. poupar: mascara (na resolucao original) de onde nao rachar.
+    contraste: abaixo de 1 deixa as manchas suaves, para paginas que precisam ser lidas.
     quadros: em textura animada, todos os quadros recebem o mesmo desgaste.
     """
     t = np.asarray(t, float)
@@ -279,7 +280,7 @@ def envelhecer(t, seed, escala=2, rachas=1.0, tom=0.82, poupar=None, quadros=1):
     w = t.shape[1]
     rnd = random.Random(seed)
     grande, medio, fino = mancha(w, alto, seed + 1, 9.0), mancha(w, alto, seed + 2, 3.2), mancha(w, alto, seed + 3, 1.3)
-    k = tom * (1 + 0.44 * (grande - 0.5) + 0.26 * (medio - 0.5) + 0.22 * (fino - 0.5))
+    k = tom * (1 + contraste * (0.44 * (grande - 0.5) + 0.26 * (medio - 0.5) + 0.22 * (fino - 0.5)))
     livre = np.ones((alto, w), bool) if poupar is None else ~np.repeat(np.repeat(poupar, escala, 0), escala, 1)[:alto, :w]
     traco = [(y, x, f) for y, x, f in rachaduras(w, alto, rnd, max(2, int(rachas * w * alto / 230))) if livre[y, x]]
     for q in range(quadros):
@@ -288,7 +289,7 @@ def envelhecer(t, seed, escala=2, rachas=1.0, tom=0.82, poupar=None, quadros=1):
         aceso = (cor_.max(2) > 150) & (cor_.max(2) - cor_.min(2) > 90)
         nova = cor_ * np.where(aceso, 0.90 + 0.25 * (fino - 0.5), k)[..., None]
         suja = (medio * 0.55 + grande * 0.45 > 0.62) & ~aceso
-        nova[suja] = nova[suja] * 0.72 + LAMA * 0.22
+        nova[suja] = nova[suja] * (1 - 0.28 * contraste) + LAMA * 0.22 * contraste
         for y, x, f in traco:
             if aceso[y, x]:
                 continue

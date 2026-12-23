@@ -28,7 +28,7 @@ final class CenaVisual {
         p.setGameMode(GameType.SPECTATOR);
         p.getInventory().clearContent();
         m.setDayTime(hora);
-        m.getChunk(X >> 4, Z >> 4);
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) m.getChunk((X >> 4) + dx, (Z >> 4) + dz);
         for (Mob b : m.getEntitiesOfClass(Mob.class, new AABB(X - 60, -64, Z - 60, X + 60, 100, Z + 60))) b.discard();
         return m.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, X, Z - 6);
     }

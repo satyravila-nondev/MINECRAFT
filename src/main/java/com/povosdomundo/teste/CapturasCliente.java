@@ -856,6 +856,8 @@ public final class CapturasCliente {
     private static void naMao(net.minecraft.world.item.Item item) {
         Minecraft.getInstance().setScreen(null);
         servidor(p -> {
+            p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            p.serverLevel().setDayTime(5000);
             p.getInventory().selected = 0;
             p.getInventory().setItem(0, new ItemStack(item));
         });
