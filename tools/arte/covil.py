@@ -24,38 +24,76 @@ MOD = 'povosdomundo:'
 
 # ------------------------------------------------------------------ bicho
 def guardiao_caverna():
-    """Corcunda de pedra com chifres quebrados e lava correndo pelas rachaduras do peito."""
-    olhos = (["..........", "..........", "..........", ".EE....EE.", "..E....E..", "...D..D...", ".........."], {'E': ('flame', 3), 'D': ('breu', 0)})
-    peito = (["......................", "...F..................", "...FF........F........", "....F.......FF........", "....FF......F.........", ".....F.....FF....F....",
-              ".....FF....F....FF....", "......FFFFFF...FF.....", ".........FF...FF......", ".........F....F.......", "........FF............", "........F.............",
-              "......................"], {'F': ('flame', 2)})
-    ventre = (["................", "..DDDDDDDDDDDD..", "................", "...F........F...", "...FF......FF...", "....F......F....", "................"], {'D': ('claro', 1), 'F': ('flame', 1)})
-    punho = (["FF.......", ".FF......", "..F...F..", ".....FF..", "....FF...", "........."], {'F': ('flame', 2)})
+    """Fera corcunda de couro cor de pedra: queixo enorme com presas, chifres largos de touro, couraca com fileiras de espinhos, bracos ate o chao e rabo curto."""
+    olhos = (["..............", "..............", ".BBB......BBB.", ".BEEB....BEEB.", "..BEOB..BOEB..", "...BB....BB...", "..............", "..............", ".............."], {'E': ('flame', 3), 'O': ('flame', 1), 'B': ('breu', 0)})
+    dobras = (["......................", "..DDDDDD......DDDDDD..", "........DDDDDD........", "......................", "......................", "...DDDDD......DDDDD...", "........DDDDDD........",
+               "......................", "......................", "....DDDD......DDDD....", "........DDDDDD........", "......................"], {'D': ('couropedra', 1)})
+    ventre = (["................", ".DDDDDDDDDDDDDD.", "................", "................", "..DDDDDDDDDDDD..", "................", "................", "...DDDDDDDDDD..."], {'D': ('ventrepedra', 1)})
+    risco = (["..D.......", "...D......", "...D...D..", "..D...D...", "......DD..", ".D......D.", "..D......."], {'D': ('couropedra', 0)})
+    espinho = lambda part, nome, x, y, z, alto, rx=-.5, rz=0.0: [
+        C(part, f'{nome}_base', (-1.5, -alto * .55, -1.5), (3, max(2, round(alto * .6)), 3), 'casca', pose=(x, y, z, rx, 0, rz)),
+        C(part, f'{nome}_ponta', (-1, -alto, -1), (2, max(2, round(alto * .5)), 2), 'bone', pose=(x, y, z, rx, 0, rz))]
     cubes = [
-        C('body', 'torso', (-11, -10, -6), (22, 14, 13), 'pele', face={'south': peito, 'north': ([l[::-1] for l in peito[0]], peito[1])}),
-        C('body', 'costas', (-9, -14, -3), (18, 5, 10), 'rocha'),
-        C('body', 'barriga', (-8, 4, -6), (16, 7, 9), 'claro', face={'south': ventre}),
-        C('body', 'cinta_pedra', (-9, 10, -5), (18, 3, 9), 'rocha'),
-        C('body', 'espinho_1', (-7, -20, 0), (3, 7, 3), 'rocha'), C('body', 'espinho_2', (4, -18, 2), (3, 5, 3), 'rocha'), C('body', 'espinho_3', (-1, -21, 4), (3, 8, 3), 'rocha'),
-        C('body', 'brasa_costas', (-5, -14.5, 7.5), (10, 2, 1), 'fogo'),
-        C('head', 'cranio', (-5, -7, -6), (10, 9, 8), 'pele', face={'south': olhos}),
-        C('head', 'testa', (-5.5, -8, -6.5), (11, 3, 8), 'rocha'),
-        C('head', 'mandibula', (-5.5, 1, -8), (11, 4, 8), 'rocha'),
-        C('head', 'presa_1', (-5, -2.5, -8.5), (1, 4, 1), 'bone'), C('head', 'presa_2', (4, -2.5, -8.5), (1, 4, 1), 'bone'),
-        C('head', 'dente_1', (-2.5, -0.5, -8.25), (1, 2, 1), 'bone'), C('head', 'dente_2', (1.5, -0.5, -8.25), (1, 2, 1), 'bone'),
-        C('head', 'chifre_raiz_1', (-10, -9, -3), (5, 3, 3), 'bone'), C('head', 'chifre_raiz_2', (5, -9, -3), (5, 3, 3), 'bone'),
-        C('head', 'chifre_1', (-12, -17, -4), (3, 10, 3), 'bone'), C('head', 'chifre_quebrado', (9, -13, -4), (3, 6, 3), 'bone'),
-        C('right_arm', 'ombro', (-7, -4, -5), (8, 13, 8), 'pele'),
-        C('right_arm', 'ombreira', (-8, -6, -5.5), (9, 5, 10), 'rocha'),
-        C('right_arm', 'punho', (-8, 9, -6), (9, 11, 9), 'rocha', face={'south': punho, 'west': punho, 'east': punho}),
-        C('right_leg', 'coxa', (-4, 0, -4), (8, 10, 8), 'pele'),
-        C('right_leg', 'pe', (-4.5, 10, -7), (9, 3, 11), 'rocha'),
-    ] + [C('right_arm', f'garra_{i}', (-7.5 + i * 3, 19, -7), (2, 3, 2), 'bone') for i in range(3)] \
-      + [C('right_leg', f'unha_{i}', (-3.5 + i * 3, 11, -8), (2, 2, 1), 'bone') for i in range(3)]
+        # tronco curvado, couraca em telhas e barriga clara
+        C('body', 'torso', (-12, -10, -8), (24, 15, 16), 'pele', face={'south': dobras}),
+        C('body', 'corcova', (-10, -15, -4), (20, 7, 14), 'casca'),
+        C('body', 'pescoco', (-8, -11, -11), (16, 9, 5), 'pele'),
+        C('body', 'telha_1', (-11, -2, 0), (22, 3, 9), 'casca', pose=(0, -14, -6, .3, 0, 0)),
+        C('body', 'telha_2', (-11.5, -2, 0), (23, 3, 9), 'casca', pose=(0, -14, 2, -.25, 0, 0)),
+        C('body', 'telha_3', (-11, 0, -2), (22, 9, 3), 'casca', pose=(0, -11, 9, .2, 0, 0)),
+        C('body', 'telha_4', (-9.5, 0, -2), (19, 9, 3), 'casca', pose=(0, -3, 9, .1, 0, 0)),
+        C('body', 'barriga', (-9, 4, -7), (18, 8, 14), 'claro', face={'south': ventre}),
+        C('body', 'quadril', (-9.5, 10, -5), (19, 5, 12), 'pele'),
+        # rabo curto e grosso
+        C('body', 'rabo_1', (-4, -3, 0), (8, 6, 8), 'pele', pose=(0, 11, 5, -.45, 0, 0)),
+        C('body', 'rabo_2', (-2.5, -2, 0), (5, 4, 8), 'casca', pose=(0, 14, 11.5, -.3, 0, 0)),
+        # cabeca baixa: testa pesada, focinho curto, queixo maior que o resto
+        C('head', 'cranio', (-7, -7, -8), (14, 9, 11), 'pele', face={'south': olhos}),
+        C('head', 'testa', (-8, -3, -1.5), (16, 4, 9), 'casca', pose=(0, -7, -7.5, .12, 0, 0)),
+        C('head', 'crista', (-2, -10.5, -8), (4, 3, 9), 'casca'),
+        C('head', 'focinho', (-5, -1.5, -11), (10, 3, 4), 'pele', face={'south': (["..........", "..NN..NN..", ".........."], {'N': ('breu', 0)})}),
+        C('head', 'goela', (-7, 0, -10), (14, 3, 10), 'carne'),
+        C('head', 'queixo', (-9, 2, -13), (18, 5, 14), 'pele', face={'south': (["..................", "...D....DD....D...", "..D......D.....D..", "..................", ".................."], {'D': ('couropedra', 1)})}),
+        C('head', 'queixo_placa', (-7, 6, -13.5), (14, 3, 11), 'casca'),
+        C('head', 'bochecha_1', (-9, -2, -6), (3, 5, 7), 'pele'), C('head', 'bochecha_2', (6, -2, -6), (3, 5, 7), 'pele'),
+        C('head', 'presa_1', (-1, -6, -1), (2, 7, 2), 'bone', pose=(-7.5, 2.5, -12, .12, 0, 0)), C('head', 'presa_2', (-1, -6, -1), (2, 7, 2), 'bone', pose=(7.5, 2.5, -12, .12, 0, 0)),
+        # bracos compridos, ombro coberto e antebraco de clava
+        C('right_arm', 'ombro', (-8, -4, -6), (9, 12, 11), 'pele', face={'south': risco, 'west': risco}),
+        C('right_arm', 'ombreira', (-10, -3, -7), (11, 5, 13), 'casca', pose=(0, -4, 0, 0, 0, -.12)),
+        C('right_arm', 'ombreira_2', (-9.5, 0, -6.5), (3, 7, 12), 'casca', pose=(0, 0, 0, 0, 0, .1)),
+        C('right_arm', 'antebraco', (-9, 7, -7), (10, 14, 11), 'pele', face={'south': risco, 'west': risco}),
+        C('right_arm', 'guarda', (-10.5, 8, -6), (3, 11, 9), 'casca'),
+        C('right_arm', 'mao', (-9.5, 20, -8), (11, 6, 11), 'casca'),
+        C('right_arm', 'dedao', (0, 20, -9), (3, 5, 4), 'casca'),
+        # pernas curtas
+        C('right_leg', 'coxa', (-5, -2, -5), (9, 9, 10), 'pele', face={'south': risco}),
+        C('right_leg', 'joelho', (-5.5, 1, -6), (10, 4, 3), 'casca'),
+        C('right_leg', 'pe', (-5.5, 7, -8), (10, 5, 12), 'casca'),
+    ]
+    cubes += [C('head', f'dente_{i}', (x, -1 + (abs(x) < 2) * .4, -12.8), (1, 3, 1), 'bone') for i, x in enumerate((-5.4, -3.4, -1.4, .6, 2.6, 4.4))]
+    cubes += [C('head', f'dente_cima_{i}', (x, .3, -10.8), (1, 2, 1), 'bone') for i, x in enumerate((-4.4, -2.4, 1.4, 3.4))]
+    cubes += [C('head', f'barba_{i}', (x - 1, 0, -1), (2, a, 2), 'casca', pose=(x, 8.5, -10, .35, 0, 0)) for i, (x, a) in enumerate(((-4.5, 3), (0, 5), (4.5, 3)))]
+    # chifres: saem de lado, abrem e viram para a frente e para cima
+    chifre = [C('head', 'chifre_dir_1', (-6, -2.5, -2.5), (7, 5, 5), 'casca', pose=(-7, -5, -3, 0, 0, .15)),
+              C('head', 'chifre_dir_2', (-10, -2, -2), (11, 4, 4), 'bone', pose=(-12.5, -5.8, -3, 0, 0, .25)),
+              C('head', 'chifre_dir_3', (-2, -8, -2), (4, 9, 4), 'bone', pose=(-21.5, -7.5, -3, .4, 0, 0)),
+              C('head', 'chifre_dir_4', (-1.5, -7, -1.5), (3, 8, 3), 'bone', pose=(-21.3, -14, -6, .15, 0, 0)),
+              C('head', 'chifre_dir_5', (-1, -4, -1), (2, 5, 2), 'bone', pose=(-20.8, -20, -7, 0, 0, .35))]
+    cubes += chifre + [mirror_ for mirror_ in (MB.mirrored(c, 'head') for c in chifre)]
+    for i, (x, y, z, a) in enumerate(((0, -16, -1, 9), (0, -15, 6, 10), (0, -8, 11, 8), (0, 0, 11, 6))):       # fileira do meio, a maior
+        cubes += espinho('body', f'espinho_meio_{i}', x, y, z, a, (-.35, -.7, -1.2, -1.4)[i])
+    for i, (x, y, z, a) in enumerate(((7, -15, 0, 6), (7.5, -13.5, 7, 7), (7, -6, 11, 5))):
+        for s in (-1, 1):
+            cubes += espinho('body', f'espinho_{"de"[s > 0]}_{i}', x * s, y, z, a, (-.35, -.7, -1.2)[i])
+    cubes += espinho('body', 'espinho_rabo', 0, 12, 14, 5, -.7)
+    cubes += espinho('right_arm', 'espinho_ombro_1', -7, -6, -2, 7, 0, -.4) + espinho('right_arm', 'espinho_ombro_2', -3, -6.5, 3, 6, -.5)
+    cubes += espinho('right_arm', 'espinho_braco', -10, 11, 0, 5, 0, -1.3)
+    cubes += [C('right_arm', f'garra_{i}', (-1, 0, -1.5), (2, 5, 3), 'bone', pose=(-7.5 + i * 3.4, 24, -8, -.7, 0, 0)) for i in range(3)]
+    cubes += [C('right_leg', f'unha_{i}', (-4.5 + i * 3.2, 9, -10), (2, 3, 3), 'bone') for i in range(3)]
     cubes += [MB.mirrored(c, 'left_arm') for c in cubes if c.part == 'right_arm']
     cubes += [MB.mirrored(c, 'left_leg') for c in cubes if c.part == 'right_leg']
-    piv = {'head': (0, -8, -7), 'body': (0, 0, 0), 'right_arm': (-12, -6, 0), 'left_arm': (12, -6, 0), 'right_leg': (-6, 11, 0), 'left_leg': (6, 11, 0)}
-    return MB.Mob('guardiao_caverna', 'guardiaoCaverna', piv, cubes, [dict(pele='rubra', rocha='breu', claro='ferrugem', bone='bone', fogo='flame')], scale=(1.25, 1.25, 1.25), hitbox=(2.4, 3.6))
+    piv = {'head': (0, -7, -10), 'body': (0, 0, 0), 'right_arm': (-13, -6, -1), 'left_arm': (13, -6, -1), 'right_leg': (-7, 12, 1), 'left_leg': (7, 12, 1)}
+    return MB.Mob('guardiao_caverna', 'guardiaoCaverna', piv, cubes, [dict(pele='couropedra', casca='couraca', claro='ventrepedra', bone='bone', carne='rubra')], scale=(1.25, 1.25, 1.25), hitbox=(2.4, 3.6), folha=256)
 
 
 # ------------------------------------------------------------------ ninho

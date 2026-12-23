@@ -55,7 +55,8 @@ class Mob:
     HD = 2              # pixels de textura por unidade do modelo
     FERA = False
 
-    def __init__(self, name, java, pivots, cubes, palettes, scale, hitbox):
+    def __init__(self, name, java, pivots, cubes, palettes, scale, hitbox, folha=TEX):
+        self.folha = folha           # lado da folha de textura; bicho enorme pede 256
         self.name, self.java, self.pivots, self.cubes = name, java, pivots, cubes
         self.palettes, self.scale, self.hitbox = palettes, scale, hitbox
 
@@ -64,9 +65,9 @@ class Mob:
         for c in sorted(self.cubes, key=lambda c: -(c.size[2] + c.size[1])):
             w, h, d = c.size
             fw, fh = 2 * (w + d), d + h
-            if x + fw > TEX:
+            if x + fw > self.folha:
                 x, y, rowh = 0, y + rowh, 0
-            if y + fh > TEX:
+            if y + fh > self.folha:
                 return self.encaixar()
             c.uv = (x, y)
             x += fw
@@ -74,7 +75,7 @@ class Mob:
 
     def encaixar(self):
         """Bicho com muita peca: cada caixa vai para o menor canto livre onde cabe (maximal rectangles)."""
-        livres = [(0, 0, TEX, TEX)]
+        livres = [(0, 0, self.folha, self.folha)]
         for c in sorted(self.cubes, key=lambda c: -(c.size[0] + c.size[2]) * (c.size[1] + c.size[2])):
             w, h, d = c.size
             fw, fh = 2 * (w + d), d + h
@@ -104,7 +105,7 @@ class Mob:
 
     def texture(self, v):
         k = self.HD
-        img, self.luz = np.zeros((TEX * k, TEX * k, 4)), np.zeros((TEX * k, TEX * k, 4))
+        img, self.luz = np.zeros((self.folha * k, self.folha * k, 4)), np.zeros((self.folha * k, self.folha * k, 4))
         brilho = self.palettes[v].get('brilho')
         for i, c in enumerate(self.cubes):
             w, h, d = c.size
@@ -178,7 +179,7 @@ class Mob:
             L.append(f'        {camel(c.part)}.addOrReplaceChild("{c.java_name}", CubeListBuilder.create().texOffs({c.uv[0]}, {c.uv[1]}){mir}'
                      f'.addBox({f(c.origin[0])}, {f(c.origin[1])}, {f(c.origin[2])}, {f(c.size[0])}, {f(c.size[1])}, {f(c.size[2])}), '
                      f'PartPose.offsetAndRotation({f(ox)}, {f(oy)}, {f(oz)}, {f(rx)}, {f(ry)}, {f(rz)}));')
-        L += [f'        return LayerDefinition.create(mesh, {TEX}, {TEX});', '    }']
+        L += [f'        return LayerDefinition.create(mesh, {self.folha}, {self.folha});', '    }']
         return '\n'.join(L)
 
     def anim_parts(self):
