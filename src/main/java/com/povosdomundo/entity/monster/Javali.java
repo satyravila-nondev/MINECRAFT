@@ -56,6 +56,8 @@ public class Javali extends Monster implements Golpeador {
         investida.tick();
     }
 
+    /** O lombo e mais alto que a hitbox. */
+    @Override public double getPassengersRidingOffset() { return this.getBbHeight() * 0.95D; }
     @Override public float getVoicePitch() { return super.getVoicePitch() * com.povosdomundo.alfa.Alfas.voz(this); }
     @Override protected SoundEvent getAmbientSound() { return Sons.Voz.JAVALI.ambiente(); }
     @Override protected SoundEvent getHurtSound(DamageSource s) { return Sons.Voz.JAVALI.dor(); }

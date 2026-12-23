@@ -1030,7 +1030,7 @@ public class PovosGameTests {
             }
             igual(h, capitulo != null, true, "capitulo carregado pelo FTB Quests");
             var lista = (java.util.List<?>) capitulo.getClass().getMethod("getQuests").invoke(capitulo);
-            igual(h, lista.size(), 53, "missoes carregadas");
+            igual(h, lista.size(), 54, "missoes carregadas");
             int comDependencia = 0;
             for (Object q : lista) {
                 igual(h, ((java.util.Collection<?>) q.getClass().getMethod("getTasks").invoke(q)).isEmpty(), false, "tarefas da missao");
@@ -2818,6 +2818,7 @@ public class PovosGameTests {
             igual(h, j.getTarget() == null, true, "cansado nao ataca");
             p.setYRot(0.0F);
             igual(h, com.povosdomundo.alfa.Montada.subir(p, j), true, "subiu");
+            j.setHealth(j.getMaxHealth());      // para aguentar as batidas ate o fim do tempo
             vida[0] = j.getHealth();
         });
         h.onEachTick(() -> {
@@ -2826,12 +2827,12 @@ public class PovosGameTests {
         h.runAfterDelay(110, () -> {
             igual(h, zumbi.getHealth() < vida[1], true, "atropelou: " + zumbi.getHealth());
             igual(h, j.getHealth() < vida[0] - 5.0F, true, "bateu na parede: " + vida[0] + " > " + j.getHealth());
-            if (j.isAlive()) j.setHealth(j.getMaxHealth());      // para ver o fim do tempo
         });
         h.onEachTick(() -> {
-            if (j.isAlive() && vida[0] > 0.0F && j.getHealth() < 20.0F && p.getVehicle() == j && j.tickCount > 130) j.setHealth(j.getMaxHealth());
+            if (j.isAlive() && vida[0] > 0.0F && j.getHealth() < 20.0F && p.getVehicle() == j) j.setHealth(j.getMaxHealth());
         });
         h.runAfterDelay(430, () -> {
+            igual(h, j.isAlive(), true, "vivo ate o fim");
             igual(h, p.isPassenger(), false, "derrubado no fim do tempo");
             igual(h, com.povosdomundo.alfa.Montada.montado(j), false, "livre de novo");
             p.zza = 0.0F;
