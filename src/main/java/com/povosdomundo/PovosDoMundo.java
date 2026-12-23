@@ -25,6 +25,7 @@ public class PovosDoMundo {
             .icon(() -> new ItemStack(ModItems.EMBLEMA_ELFO.get()))
             .displayItems((params, output) -> {
                 ModItems.ITEMS.getEntries().forEach(item -> output.accept(item.get()));
+                com.povosdomundo.moeda.Moedas.ITENS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.forja.Forja.ITENS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.invocador.Altar.ITENS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.ferramentas.Ferramentas.ITENS.getEntries().forEach(item -> output.accept(item.get()));
@@ -60,6 +61,7 @@ public class PovosDoMundo {
         com.povosdomundo.rival.Rivais.iniciar(modBus);
         com.povosdomundo.cozinha.Cozinha.iniciar(modBus);
         com.povosdomundo.bicho.Bichos.iniciar(modBus);
+        com.povosdomundo.moeda.Moedas.iniciar(modBus);
         com.povosdomundo.devorador.Devoradores.iniciar(modBus);
         ModItems.EFEITOS.register(modBus);
         TABS.register(modBus);

@@ -34,7 +34,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -95,7 +94,7 @@ public final class Feras {
     }
 
     // ------------------------------------------------------------------ quanto vale
-    /** Valor de base de um bicho, em esmeraldas. */
+    /** Valor de base de um bicho, em vintens. */
     public static double valor(LivingEntity e) {
         if (e instanceof LebreGalhada) return 6.0D;
         return Mth.clamp(e.getType() == ModEntities.AUROQUE.get() ? 5.0D : e.getMaxHealth() / 12.0D, 0.5D, 10.0D) * Alfas.tamanho(e);
@@ -172,7 +171,7 @@ public final class Feras {
         }
         Component nome = item.getHoverName();
         p.setItemInHand(mao, ItemStack.EMPTY);
-        for (int falta = paga; falta > 0; falta -= 64) p.getInventory().placeItemBackInInventory(new ItemStack(Items.EMERALD, Math.min(64, falta)));
+        com.povosdomundo.moeda.Moedas.pagar(p, paga);
         p.level().playSound(null, p.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.BLOCKS, 0.8F, 1.0F);
         p.displayClientMessage(texto(nota < 0 ? "quadro.vivo" : "quadro.pele", Ataque.povo(povo), paga, nome).withStyle(ChatFormatting.GREEN), true);
         return true;

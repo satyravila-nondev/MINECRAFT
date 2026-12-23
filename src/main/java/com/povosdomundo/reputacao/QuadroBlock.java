@@ -16,8 +16,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -158,7 +156,7 @@ public class QuadroBlock extends HorizontalDirectionalBlock {
         aceitas.remove(minha);
         Missao.guardar(p, aceitas);
         Missao.marcarFeita(p, minha);
-        p.getInventory().placeItemBackInInventory(new ItemStack(Items.EMERALD, minha.esmeraldas()));
+        com.povosdomundo.moeda.Moedas.pagar(p, minha.moedas());
         p.giveExperiencePoints(minha.contrato() != null ? 150 : 15 + 5 * minha.vaga());
         if (minha.contrato() != null) Contratos.entregou(p, minha.contrato());
         som(p, SoundEvents.VILLAGER_WORK_CARTOGRAPHER, 1.0F);

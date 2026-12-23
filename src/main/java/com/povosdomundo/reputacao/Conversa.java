@@ -38,7 +38,7 @@ public final class Conversa {
         Race povo = morador.race();
         ItemStack gosta = presente(povo);
         if (naMao.is(gosta.getItem())) presentear(morador, p, naMao, gosta.getCount());
-        else if (naMao.is(Items.EMERALD)) mediar(morador, p, naMao);
+        else if (naMao.is(com.povosdomundo.moeda.Moedas.VINTEM.get())) mediar(morador, p, naMao);
         else explicar(p, povo, gosta);
     }
 
@@ -113,8 +113,8 @@ public final class Conversa {
         List<MerchantOffer> l = new ArrayList<>();
         if (povo.hostil() || Reputacao.nivel(p, povo) != Nivel.ALIADO) return l;
         ItemStack material = new ItemStack(ModItems.MATERIAIS.get(povo).get(), 4);
-        l.add(new MerchantOffer(new ItemStack(Items.EMERALD, 24), material.copy(), new ItemStack(ModItems.TROMPAS.get(povo).get()), 1, 10, 0.0F));
-        ModItems.PECAS.get(povo).forEach((tipo, peca) -> l.add(new MerchantOffer(new ItemStack(Items.EMERALD, 28), material.copy(), new ItemStack(peca.get()), 1, 10, 0.0F)));
+        l.add(new MerchantOffer(com.povosdomundo.moeda.Moedas.vintens(24), material.copy(), new ItemStack(ModItems.TROMPAS.get(povo).get()), 1, 10, 0.0F));
+        ModItems.PECAS.get(povo).forEach((tipo, peca) -> l.add(new MerchantOffer(com.povosdomundo.moeda.Moedas.vintens(28), material.copy(), new ItemStack(peca.get()), 1, 10, 0.0F)));
         return l;
     }
 

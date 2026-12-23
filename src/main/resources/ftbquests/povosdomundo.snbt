@@ -67,7 +67,7 @@
 				{
 					id: "50564D0000000006"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 4
 				}
 				{
@@ -107,7 +107,7 @@
 				{
 					id: "50564D000000000B"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 6
 				}
 				{
@@ -181,7 +181,7 @@
 				{
 					id: "50564D0000000014"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 6
 				}
 				{
@@ -221,7 +221,7 @@
 				{
 					id: "50564D0000000019"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 8
 				}
 				{
@@ -295,7 +295,7 @@
 				{
 					id: "50564D0000000022"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 8
 				}
 				{
@@ -335,7 +335,7 @@
 				{
 					id: "50564D0000000027"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 10
 				}
 				{
@@ -409,7 +409,7 @@
 				{
 					id: "50564D0000000030"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 10
 				}
 				{
@@ -449,7 +449,7 @@
 				{
 					id: "50564D0000000035"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 12
 				}
 				{
@@ -523,7 +523,7 @@
 				{
 					id: "50564D000000003E"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 12
 				}
 				{
@@ -563,7 +563,7 @@
 				{
 					id: "50564D0000000043"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 14
 				}
 				{
@@ -759,7 +759,7 @@
 				{
 					id: "50564D000000005D"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 16
 				}
 				{
@@ -799,7 +799,7 @@
 				{
 					id: "50564D0000000062"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 16
 				}
 				{
@@ -873,7 +873,7 @@
 				{
 					id: "50564D000000006B"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 16
 				}
 				{
@@ -913,7 +913,7 @@
 				{
 					id: "50564D0000000070"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 16
 				}
 				{
@@ -987,7 +987,7 @@
 				{
 					id: "50564D0000000079"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 16
 				}
 				{
@@ -1027,7 +1027,7 @@
 				{
 					id: "50564D000000007E"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 16
 				}
 				{
@@ -2103,7 +2103,7 @@
 				{
 					id: "50564D0000000107"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 8
 				}
 				{
@@ -2262,7 +2262,7 @@
 				{
 					id: "50564D0000000119"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 12
 				}
 				{
@@ -2356,7 +2356,7 @@
 				{
 					id: "50564D0000000124"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 8
 				}
 				{
@@ -2399,7 +2399,7 @@
 				{
 					id: "50564D0000000129"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 8
 				}
 				{
@@ -2441,7 +2441,7 @@
 				{
 					id: "50564D000000012E"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 10
 				}
 				{
@@ -2494,7 +2494,7 @@
 				{
 					id: "50564D0000000135"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 6
 				}
 				{
@@ -2536,7 +2536,7 @@
 				{
 					id: "50564D000000013A"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 12
 				}
 				{
@@ -2572,7 +2572,7 @@
 				{
 					id: "50564D000000013E"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 10
 				}
 				{
@@ -2628,7 +2628,7 @@
 				{
 					id: "50564D0000000145"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 24
 				}
 				{
@@ -2673,7 +2673,7 @@
 				{
 					id: "50564D000000014A"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 12
 				}
 				{
@@ -2759,7 +2759,7 @@
 				{
 					id: "50564D0000000154"
 					type: "item"
-					item: "minecraft:emerald"
+					item: "povosdomundo:vintem"
 					count: 8
 				}
 				{

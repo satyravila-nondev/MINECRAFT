@@ -164,7 +164,7 @@ def gerar():
     gravar(os.path.join(DATA, 'loot_tables/entities/devorador.json'), {'type': 'minecraft:entity', 'pools': []})
     achado = lambda item, peso, a=1, b=1: {'type': 'minecraft:item', 'name': item if ':' in item else 'minecraft:' + item, 'weight': peso, 'functions': [{'function': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': a, 'max': b}}]}
     gravar(os.path.join(DATA, 'loot_tables/gameplay/barriga_devorador.json'), {'type': 'minecraft:chest', 'pools': [{'rolls': 1, 'entries': [
-        achado('leather', 10, 2, 5), achado('iron_ingot', 14, 2, 6), achado('gold_ingot', 10, 2, 5), achado('emerald', 14, 2, 6), achado('diamond', 6, 1, 3), achado('golden_apple', 5, 1, 2), achado('saddle', 4), achado('name_tag', 4),
+        achado('leather', 10, 2, 5), achado('iron_ingot', 14, 2, 6), achado('gold_ingot', 10, 2, 5), achado(MOD + 'vintem', 14, 3, 8), achado('diamond', 6, 1, 3), achado('golden_apple', 5, 1, 2), achado('saddle', 4), achado('name_tag', 4),
         achado('experience_bottle', 8, 3, 8), achado('enchanted_golden_apple', 1), achado(MOD + 'sucata_torta', 6, 2, 5), achado(MOD + 'lingote_runico', 5, 1, 3), achado(MOD + 'presa_guerra', 5, 1, 3), achado(MOD + 'osso_maldito', 5, 1, 3)]}]})
     gravar(os.path.join(DATA, 'tags/items/indigesto.json'), {'values': ['minecraft:' + i for i in ('pufferfish', 'spider_eye', 'fermented_spider_eye', 'poisonous_potato', 'magma_block')]})
     for lang, t in TEXTOS.items():

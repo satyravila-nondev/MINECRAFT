@@ -13,7 +13,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
@@ -49,7 +48,7 @@ public class InsigniaItem extends Item {
         }
         int patente = item.getTag().getInt("Patente");
         p.setItemInHand(mao, ItemStack.EMPTY);
-        p.getInventory().placeItemBackInInventory(new ItemStack(Items.EMERALD, Math.min(64, 10 * patente)));
+        com.povosdomundo.moeda.Moedas.pagar(p, 10 * patente);
         p.level().playSound(null, p.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.BLOCKS, 0.8F, 0.9F);
         Reputacao.mudar(p, quadro, 8 * patente, true);
         return true;

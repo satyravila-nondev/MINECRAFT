@@ -95,6 +95,10 @@ public class RaceVillager extends AbstractVillager {
                     this.playSound(this.getHurtSound(this.damageSources().generic()), 0.6F, this.getVoicePitch());
                     return InteractionResult.CONSUME;
                 }
+                if (com.povosdomundo.moeda.Moedas.antigas(this.getOffers())) {
+                    this.getOffers().clear();
+                    this.updateTrades();
+                }
                 repor();
                 this.setTradingPlayer(player);
                 Conversa.descontar(this.getOffers(), p, race);

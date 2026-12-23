@@ -126,6 +126,7 @@ public final class Config {
         com.povosdomundo.mata.MataConfig.definir(b);
         com.povosdomundo.fera.FerasConfig.definir(b);
         com.povosdomundo.bicho.BichosConfig.definir(b);
+        com.povosdomundo.moeda.MoedaConfig.definir(b);
         com.povosdomundo.devorador.DevoradorConfig.definir(b);
         com.povosdomundo.contrato.ContratoConfig.definir(b);
         com.povosdomundo.rival.RivalConfig.definir(b);

@@ -1523,6 +1523,15 @@
       }
     ]
   },
+  "evento.moedas": {
+    "subtitle": "legenda.povosdomundo.evento.moedas",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/moedas",
+        "attenuation_distance": 12
+      }
+    ]
+  },
   "evento.assobio_mata": {
     "subtitle": "legenda.povosdomundo.evento.assobio_mata",
     "sounds": [

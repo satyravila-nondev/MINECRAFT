@@ -384,7 +384,7 @@ def receitas():
             'result': {'item': MOD + nome, **({'count': n} if n > 1 else {})}})
     um = lambda i, a, b, peso=1: {'type': 'minecraft:item', 'name': i, 'weight': peso, 'functions': [{'function': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': a, 'max': b}}]}
     gravar(os.path.join(DATA, 'loot_tables/chests/cova.json'), {'type': 'minecraft:chest', 'pools': [
-        {'rolls': 1, 'entries': [um(v('diamond'), 2, 4, 5), um(v('emerald'), 6, 12, 5), um(v('netherite_scrap'), 1, 1, 1), um(v('golden_apple'), 1, 2, 3)]},
+        {'rolls': 1, 'entries': [um(v('diamond'), 2, 4, 5), um(MOD + 'vintem', 10, 20, 5), um(v('netherite_scrap'), 1, 1, 1), um(v('golden_apple'), 1, 2, 3)]},
         {'rolls': 2, 'entries': [um(MOD + MT.MATERIAL[p], 3, 6) for p in MT.POVOS]},
         {'rolls': {'type': 'minecraft:uniform', 'min': 2, 'max': 4}, 'entries': [um(v('gold_ingot'), 3, 8, 4), um(v('iron_ingot'), 4, 10, 4), um(v('lapis_lazuli'), 5, 12, 3), um(v('experience_bottle'), 3, 8, 3), um(v('ender_pearl'), 1, 3, 2), um(v('name_tag'), 1, 1, 2), um(v('bone'), 3, 7, 3)]},
         {'rolls': 1, 'conditions': [{'condition': 'minecraft:random_chance', 'chance': 0.5}], 'entries': [{'type': 'minecraft:item', 'name': v('book'), 'functions': [

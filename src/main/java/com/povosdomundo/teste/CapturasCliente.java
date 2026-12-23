@@ -640,6 +640,16 @@ public final class CapturasCliente {
             new Tela("bichos_livro_1", () -> GuiaScreen.abrir(18, 3)),
             new Tela("bichos_livro_2", () -> GuiaScreen.abrir(18, 7)),
             new Tela("bichos_livro_3", () -> GuiaScreen.abrir(18, 4)),
+            new Tela("moeda_chao_0", () -> {
+                Minecraft.getInstance().setScreen(null);
+                servidor(CenaVisual::moeda);
+            }),
+            new Tela("moeda_chao", () -> { }),
+            new Tela("moeda_loja", () -> servidor(CenaVisual::moedaLoja)),
+            new Tela("moeda_loja_2", () -> { }),
+            new Tela("moeda_quadro", () -> servidor(CenaVisual::abrirQuadro)),
+            new Tela("moeda_mochila", () -> Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(Minecraft.getInstance().player))),
+            new Tela("moeda_livro", () -> GuiaScreen.abrir(13, 1)),
             new Tela("montaria_familia_0", () -> {
                 Minecraft.getInstance().setScreen(null);
                 servidor(CenaMontaria::familia);

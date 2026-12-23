@@ -16,8 +16,6 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -98,9 +96,9 @@ public class QuadroScreen extends PainelScreen {
         g.pose().pushPose();
         g.pose().translate(px + 116, ly + 28, 0);
         g.pose().scale(0.7F, 0.7F, 1.0F);
-        g.renderItem(new ItemStack(Items.EMERALD), 0, 0);
+        g.renderItem(com.povosdomundo.moeda.Moedas.vintens(1), 0, 0);
         g.pose().popPose();
-        letra(g, Component.literal("x" + m.esmeraldas()), px + 128, ly + 30, 20, TINTA, 0.85F, false);
+        letra(g, Component.literal("x" + m.moedas()), px + 128, ly + 30, 20, TINTA, 0.85F, false);
         if (l.entregue) {
             letra(g, Reputacao.texto("quadro.feita"), px + 178, ly + 26, 58, Nivel.AMIGO.tinta, 1.0F, false);
             return;

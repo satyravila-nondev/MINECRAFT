@@ -29,7 +29,7 @@ public final class ReputacaoConfig {
         MONSTRO = pontos(b, "monstro_na_cidade", 1, "Matar um monstro ou inimigo do povo dentro da cidade");
         MONSTROS_DIA = pontos(b, "monstros_por_dia", 10, "Quantos monstros por dia contam, em cada povo");
         MEDIACAO = pontos(b, "mediacao", 10, "Pedir a um povo amigo que fale com um povo com quem a reputacao e negativa, uma vez por dia");
-        MEDIACAO_PRECO = b.comment("Esmeraldas pedidas pela mediacao").defineInRange("mediacao_esmeraldas", 12, 1, 64);
+        MEDIACAO_PRECO = b.comment("Vintens pedidos pela mediacao").defineInRange("mediacao_vintens", 12, 1, 64);
 
         FERIR_GUERREIRO = pontos(b, "perde_ferir_guerreiro", 1, "Comecar briga com um guerreiro. Bater mais vezes na mesma briga nao conta de novo");
         MATAR_GUERREIRO = pontos(b, "perde_matar_guerreiro", 5, "Matar um guerreiro. Campeoes nao contam: e um duelo de honra");

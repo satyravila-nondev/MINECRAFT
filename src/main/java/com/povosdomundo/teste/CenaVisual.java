@@ -589,6 +589,37 @@ final class CenaVisual {
         p.teleportTo(p.serverLevel(), XL + x, p.getY(), Z - 2.4D, 0.0F, 26.0F);
     }
 
+    /** Um goblin mercador e vintens espalhados na frente dele. */
+    static void moeda(ServerPlayer p) {
+        int y = palco(p, 6000L);
+        ServerLevel m = p.serverLevel();
+        var goblin = ModEntities.GOBLIN.get().create(m);
+        goblin.moveTo(XL + 0.5D, y, Z + 1.0D, 180.0F, 0.0F);
+        goblin.setYBodyRot(180.0F);
+        goblin.setYHeadRot(180.0F);
+        goblin.setNoAi(true);
+        m.addFreshEntity(goblin);
+        for (int i = 0; i < 9; i++) {
+            var solta = new net.minecraft.world.entity.item.ItemEntity(m, XL - 1.6D + i * 0.5D, y + 0.1D, Z - 0.6D - (i % 3) * 0.4D, com.povosdomundo.moeda.Moedas.vintens(i % 4 == 0 ? 40 : 1), 0.0D, 0.0D, 0.0D);
+            solta.setNeverPickUp();
+            m.addFreshEntity(solta);
+        }
+        p.setGameMode(GameType.SURVIVAL);
+        p.getInventory().clearContent();
+        p.getInventory().add(com.povosdomundo.moeda.Moedas.vintens(64));
+        p.getInventory().add(com.povosdomundo.moeda.Moedas.vintens(23));
+        p.getInventory().add(new ItemStack(net.minecraft.world.item.Items.ROTTEN_FLESH, 40));
+        com.povosdomundo.reputacao.Reputacao.gravar(p, Race.GOBLIN, 0, false);
+        p.teleportTo(m, XL + 0.5D, y, Z - 3.0D, 0.0F, 24.0F);
+    }
+
+    static void moedaLoja(ServerPlayer p) {
+        for (var g : p.serverLevel().getEntitiesOfClass(com.povosdomundo.entity.RaceVillager.class, p.getBoundingBox().inflate(8.0D))) {
+            g.mobInteract(p, net.minecraft.world.InteractionHand.MAIN_HAND);
+            return;
+        }
+    }
+
     static void boitataDePerto(ServerPlayer p) {
         ServerLevel m = p.serverLevel();
         var c = m.getEntitiesOfClass(com.povosdomundo.mata.Boitata.class, new AABB(XL - 80, -64, Z - 80, XL + 80, 300, Z + 80)).get(0);

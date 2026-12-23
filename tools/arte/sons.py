@@ -713,6 +713,16 @@ def laco_fecha():
     return s.pronto(.5)
 
 
+def moedas():
+    """Punhado de cobre caindo na mao: batidas curtas, cada moeda com o seu tom, sem brilho de sino."""
+    s = Som(.7, 1125)
+    for k, em in enumerate((0, .07, .11, .19, .24, .36, .43)):
+        f = 1500 + 260 * ((k * 5) % 4)
+        s.estalo(em, [f, f * 1.52, f * 2.31], .06 + .01 * (k % 3), .9 - .09 * k)
+        s.chiado(em, .02, 2500, 8000, .25, .002)
+    return s.pronto(.4)
+
+
 def esfolar():
     s = Som(1.0, 1120)
     for k in range(3):
@@ -1216,7 +1226,7 @@ EVENTOS = {   # nome: (funcao, legenda pt, legenda en, alcance em blocos)
     'fruto_cresce': (fruto_cresce, 'Algo cresce demais', 'Something grows too much', 32),
     'devorador_come': (devorador_come, 'Devorador mastiga', 'Devourer chews', 24), 'devorador_cresce': (devorador_cresce, 'Devorador cresce', 'Devourer grows', 96), 'devorador_suga': (devorador_suga, 'Devorador suga o ar', 'Devourer inhales', 32), 'devorador_engasga': (devorador_engasga, 'Devorador engasga', 'Devourer chokes', 32),
     'trompa_auroque': (trompa_auroque, 'Trompa de Auroque toca', 'Aurochs horn sounds', 64), 'laco_fecha': (laco_fecha, 'Laço fecha', 'A snare snaps', 24), 'esfolar': (esfolar, 'Pele arrancada', 'A pelt is taken', 12),
-    'assobio_mata': (assobio_mata, 'Assobio no mato', 'A whistle in the woods', 40), 'curupira_ri': (curupira_ri, 'Curupira ri', 'Curupira laughs', 32),
+    'moedas': (moedas, 'Moedas tilintam', 'Coins clink', 12), 'assobio_mata': (assobio_mata, 'Assobio no mato', 'A whistle in the woods', 40), 'curupira_ri': (curupira_ri, 'Curupira ri', 'Curupira laughs', 32),
     'pancada': (pancada, 'O chão treme', 'The ground shakes', 40),
 }
 ACAO = {'ambiente': ('%s resmunga', '%s mutters', 3), 'dor': ('%s se fere', '%s hurts', 2), 'morte': ('%s morre', '%s dies', 1)}

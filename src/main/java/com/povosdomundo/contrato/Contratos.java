@@ -283,7 +283,7 @@ public final class Contratos {
     }
 
     @Nullable
-    private static Contrato fera(LivingEntity e) {
+    public static Contrato fera(LivingEntity e) {
         return e instanceof Mob && e.getPersistentData().contains(FERA) ? Contrato.de(e.getPersistentData().getString(FERA)) : null;
     }
 

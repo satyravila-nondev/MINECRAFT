@@ -44,7 +44,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.RegisterCommandsEvent;
@@ -377,7 +376,7 @@ public final class Rivais {
         CompoundTag r = memoria(p);
         int patente = r.getInt("Patente");
         event.getDrops().add(caido(w, InsigniaItem.de(r)));
-        event.getDrops().add(caido(w, new ItemStack(Items.EMERALD, 4 * patente)));
+        event.getDrops().add(caido(w, com.povosdomundo.moeda.Moedas.vintens(4 * patente)));
         for (TipoCarta t : TipoCarta.values()) if (t.name().equals(w.warrior().name())) event.getDrops().add(caido(w, new ItemStack(Cartas.item(t, patente >= 3 ? NivelCarta.LENDARIA : NivelCarta.RARA))));
     }
 

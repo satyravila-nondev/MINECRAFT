@@ -30,7 +30,6 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
@@ -211,7 +210,7 @@ public final class Ataque {
             } else if (ajudaram.contains(p.getUUID())) {
                 Race povo = povoDaCidade();
                 p.displayClientMessage(texto("invasao.venceu", povo(povo)), false);
-                p.getInventory().placeItemBackInInventory(new ItemStack(Items.EMERALD, 6 + 2 * povo.ordinal()));
+                com.povosdomundo.moeda.Moedas.pagar(p, 6 + 2 * povo.ordinal());
                 p.getInventory().placeItemBackInInventory(new ItemStack(ModItems.MATERIAIS.get(povo).get(), 4 + mundo.random.nextInt(3)));
                 p.giveExperiencePoints(120);
                 com.povosdomundo.reputacao.Reputacao.mudar(p, povo, com.povosdomundo.reputacao.ReputacaoConfig.DEFESA.get(), true);

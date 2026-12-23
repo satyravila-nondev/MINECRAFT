@@ -90,13 +90,13 @@ public enum Race implements net.minecraft.util.StringRepresentable {
         offers.add(sell(8, new ItemStack(ModItems.BUSSOLAS.get(values()[(ordinal() + 1) % values().length]).get())));
     }
 
-    /** O jogador entrega o item e recebe esmeraldas. */
-    private static MerchantOffer buy(ItemStack cost, int emeralds) {
-        return new MerchantOffer(cost, new ItemStack(Items.EMERALD, emeralds), 12, 2, 0.05F);
+    /** O jogador entrega o item e recebe vintens. Poucas vezes por dia, para que fazenda nenhuma vire dinheiro. */
+    private static MerchantOffer buy(ItemStack cost, int vintens) {
+        return new MerchantOffer(cost, com.povosdomundo.moeda.Moedas.vintens(vintens), com.povosdomundo.moeda.MoedaConfig.COMPRAS_DIA.get(), 2, 0.05F);
     }
 
-    /** O jogador paga esmeraldas e recebe o item. */
-    private static MerchantOffer sell(int emeralds, ItemStack result) {
-        return new MerchantOffer(new ItemStack(Items.EMERALD, emeralds), result, 8, 3, 0.05F);
+    /** O jogador paga vintens e recebe o item. */
+    private static MerchantOffer sell(int vintens, ItemStack result) {
+        return new MerchantOffer(com.povosdomundo.moeda.Moedas.vintens(vintens), result, 8, 3, 0.05F);
     }
 }

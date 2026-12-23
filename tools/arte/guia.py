@@ -147,7 +147,7 @@ PAGINAS = {
     'falar': ('Presentes e paz',
               'Fale agachado com um morador, de mão vazia, e ele conta o que o povo acha de você.\n\n'
               '§lPresentes§r (até 3 por dia)\nGoblins: 2 barras de ouro\nKobolds: 6 lápis-lazúlis\nLizardfolk: 3 salmões assados\nAnões: 1 frasco de mel\nElfos: 4 bagas luminosas\nOrcs: 4 bifes assados\nExilados: 6 quartzos\n\n'
-              '§lPedir ajuda§r\nAgachado, com 12 esmeraldas na mão, peça a um povo que fale por você com um amigo dele que esteja bravo.\n\n'
+              '§lPedir ajuda§r\nAgachado, com 12 vinténs na mão, peça a um povo que fale por você com um amigo dele que esteja bravo.\n\n'
               '§lBandeira de Paz§r\nEstandarte branco, diamante, 2 ouros e 3 Sedas Élficas. São 15 segundos sem que os povos ataquem: o tempo de chegar a um morador. Se você bater em alguém, a trégua acaba e eles demoram a aceitar outra. Mortos, invasores e bosses não respeitam.'),
     'companheiro': ('Companheiro',
                     'Os moradores vendem aos aliados a trompa do povo. Toque, e um guerreiro vem andar com você.\n\n'
@@ -162,7 +162,7 @@ PAGINAS = {
     'invasoes': ('Invasões',
                  'Um povo inimigo pode atacar a cidade em que você está. Uma trompa toca e uma barra vermelha mostra a onda.\n\n'
                  'São 3 ondas, e a última traz um capitão, mais forte e com nome dourado. Na segunda, um povo amigo da cidade manda reforço.\n\n'
-                 'Quem ajudar a defender ganha esmeraldas e o material do povo salvo. Os invasores também deixam o deles.\n\n'
+                 'Quem ajudar a defender ganha vinténs e o material do povo salvo. Os invasores também deixam o deles.\n\n'
                  'Nada é destruído. Quem morrer na defesa é substituído no dia seguinte. Quando sobram dois invasores, eles brilham através das paredes.\n\n'
                  'Isso só começa depois que você vence o primeiro Campeão. Os mortos-vivos só invadem à noite, e ninguém invade a cripta.'),
     'hordas': ('Hordas',
@@ -271,13 +271,13 @@ PAGINAS = {
                   '§lQuebra-Cerca§r\nflechas e outros tiros.\n\n'
                   '§lRaiz Negra§r\nmachado.\n\n'
                   '§lConde sem Reino§r\narmas de ouro, que ele não pode mais ter.\n\n'
-                  'Paga 24 esmeraldas e 30 de reputação, e ela sempre deixa a carta rara da espécie. Amigos por perto com o mesmo cartaz também recebem.'),
+                  'Paga 24 vinténs e 30 de reputação, e ela sempre deixa a carta rara da espécie. Amigos por perto com o mesmo cartaz também recebem.'),
     'rival': ('O rival',
               'O guerreiro que mata você não some na multidão: ganha nome, sobe de patente e, uns 25 minutos depois, volta para repetir. Você ouve a trompa antes de vê-lo.\n\n'
               'Cada vez que ele vence, sobe uma patente: Soldado, Sargento, Capitão, General e Senhor da Guerra. Fica maior, mais forte e traz mais gente.\n\n'
               '§lA fuga§r\nquase morto, ele corre. Você tem 8 segundos para acabar com ele. Boleadeira e gelo seguram o fugitivo. Depois de duas fugas ele luta até o fim.\n\n'
               '§lA cicatriz§r\nse escapar, volta marcado pelo que quase o matou: fogo, flecha, lâmina ou magia. Esse tipo de golpe passa a valer metade. Mude de arma.\n\n'
-              '§lO fim§r\nele deixa a arma, esmeraldas, a carta do tipo dele e a Insígnia com o nome. Venda a Insígnia no quadro de um povo que não seja amigo do dele: 10 esmeraldas e 8 de reputação por patente.\n\n'
+              '§lO fim§r\nele deixa a arma, vinténs, a carta do tipo dele e a Insígnia com o nome. Venda a Insígnia no quadro de um povo que não seja amigo do dele: 10 vinténs e 8 de reputação por patente.\n\n'
               'Só existe um rival por vez, e ele não entra nas cidades.'),
     'carnes': ('Carnes de caça',
                'Seis bichos deixam carne própria. Asse na fornalha, no defumador ou na fogueira. Bicho que morre queimando já deixa a carne assada.\n\n'
@@ -339,9 +339,15 @@ PAGINAS = {
                       '§lOrcs: Boleadeira§r\narremesse em bicho que foge e ele fica preso por 5 segundos. Cai no chão e dá para pegar de volta. Pedregulho, linha e presa.\n\n'
                       '§lExilados: Arpéu de Prisma§r\nsegure o botão direito: ele crava em qualquer bloco, puxa e deixa você pendurado. Solte para cair ou se lançar adiante. Ouro, gancho de armadilha, laço e lascas.\n\n'
                       '§lMortos-vivos: Pá do Coveiro§r\no coveiro das catacumbas não tem amigos, mas ensina a quem faz uma troca com ele. Areia das almas, graveto e ossos.'),
+    'vintem': ('Vintém',
+               'A moeda dos povos do pacto: bronze batido a martelo, com um furo no meio para levar no barbante e oito marcas, uma por povo. Todos aceitam. Esmeralda, para eles, é só pedra bonita.\n\n'
+               '§lComo ganhar§r\nmissões e contratos dos quadros, peles e bichos vivos, defender cidades, a Insígnia do rival e o que você vence em luta.\n\n'
+               '§lQuem deixa§r\nmonstros do mundo, às vezes, um. Guerreiros e feras dos povos, mais. Alfas, Campeões, bosses e o Guardião sempre deixam uma boa quantia.\n\n'
+               '§lO que não rende§r\nbicho manso, gerador de monstros e luta que não foi sua. Depois de uns 24 achados no mesmo dia, inimigo comum para de deixar.\n\n'
+               '§lNas lojas§r\ncada morador compra a mesma coisa só 3 vezes por dia, e vende até 8.'),
     'charadas': ('Pá e charadas',
                  'Use a Pá do Coveiro olhando para o ar: uma linha de fogo azul aponta para onde você morreu, com a distância e a altura.\n\n'
-                 '§lMapa-Charada§r\nos guerreiros mortos-vivos às vezes carregam um, e o coveiro vende por 10 esmeraldas. Em vez de um X, ele tem três versos: como é o lugar, para que lado fica e quantos passos dar a partir de onde você abriu o mapa.\n\n'
+                 '§lMapa-Charada§r\nos guerreiros mortos-vivos às vezes carregam um, e o coveiro vende por 10 vinténs. Em vez de um X, ele tem três versos: como é o lugar, para que lado fica e quantos passos dar a partir de onde você abriu o mapa.\n\n'
                  'Leve o mapa junto. Chegando perto, ele começa a brilhar e almas sobem da terra mexida.\n\n'
                  'Só a Pá do Coveiro abre a cova. Dentro há diamantes, material dos povos e outras coisas. De vez em quando, também o dono.'),
     'conjuntos': ('Armaduras',
@@ -779,9 +785,9 @@ def missoes():
     for i, (povo, cidade, nome, ini, nome_ini, chegada, sobre_ini, sobre_chefe) in enumerate(POVOS):
         x = 3 + i * 4
         visita = quest(f'A cidade dos {nome}', x, 0, [chegada], [{'id': novo(), 'type': 'structure', 'structure': f'{MOD}cidade_{cidade}'}],
-                       [item('minecraft:emerald', 4 + 2 * i), xp(100 + 50 * i)], [antes], 'minecraft:filled_map')
+                       [item(MOD + 'vintem', 4 + 2 * i), xp(100 + 50 * i)], [antes], 'minecraft:filled_map')
         quest(f'Inimigo natural: {nome_ini}', x, 2, [sobre_ini], [matar(ini, 5)],
-              [item(f'{MOD}carta_{ini}_comum', 2), item('minecraft:emerald', 6 + 2 * i), xp(100 + 50 * i)], [visita], f'{MOD}ovo_{ini}')
+              [item(f'{MOD}carta_{ini}_comum', 2), item(MOD + 'vintem', 6 + 2 * i), xp(100 + 50 * i)], [visita], f'{MOD}ovo_{ini}')
         antes = quest(f'O Campeão dos {nome}', x + 2, 0, [sobre_chefe], [matar('campeao_' + povo, 1), item_tarefa(f'{MOD}emblema_{povo}')],
                       [item('minecraft:diamond', 2 + i), xp(300 + 150 * i)], [visita], f'{MOD}emblema_{povo}', 'diamond', 1.5)
     cinco = quest('Os cinco Emblemas', 24, 0, ['Lado a lado, os Emblemas vibram. As bordas se encaixam como peças de uma moldura.', '',
@@ -798,9 +804,9 @@ def missoes():
         x = 28 + i * 4
         lugar, caca = LUGARES[povo]
         visita = quest(f'{lugar} dos {nome}', x, 0, [chegada], [{'id': novo(), 'type': 'structure', 'structure': f'{MOD}cidade_{cidade}'}],
-                       [item('minecraft:emerald', 16), xp(500)], [cinco], 'minecraft:filled_map')
+                       [item(MOD + 'vintem', 16), xp(500)], [cinco], 'minecraft:filled_map')
         quest(f'{caca}: {nome_ini}', x, 2, [sobre_ini], [matar(ini, 3 if povo == 'orc' else 8)],
-              [item(f'{MOD}carta_{ini}_comum', 2), item('minecraft:emerald', 16), xp(500)], [visita], f'{MOD}ovo_{ini}')
+              [item(f'{MOD}carta_{ini}_comum', 2), item(MOD + 'vintem', 16), xp(500)], [visita], f'{MOD}ovo_{ini}')
         cinco = quest(f'O Campeão dos {nome}', x + 2, 0, [sobre_chefe], [matar('campeao_' + povo, 1), item_tarefa(f'{MOD}emblema_{povo}')],
                       [item('minecraft:diamond', 8), xp(1200)], [visita], f'{MOD}emblema_{povo}', 'diamond', 1.5)
     moldura = quest('A moldura completa', 40, 0, ['Oito marcas, oito Pedras Rúnicas. Juntas, elas zumbem na mesma nota.', '',
@@ -874,7 +880,7 @@ def missoes():
           [item('minecraft:iron_ingot', 8), xp(300)], [bussola], MOD + 'peitoral_goblin')
     recado = quest('Procura-se', 2, 2, ['Tem um quadro cheio de avisos do lado de fora de cada cidade, longe o bastante para ninguém brigar.', '',
                    'Pegue uma missão, cumpra e entregue ali mesmo. A Bandeira de Paz ajuda quem já se meteu em confusão.'], [item_tarefa(MOD + 'bandeira_paz')],
-                   [item('minecraft:emerald', 8), xp(200)], [bussola], MOD + 'bandeira_paz')
+                   [item(MOD + 'vintem', 8), xp(200)], [bussola], MOD + 'bandeira_paz')
     quest('Amigo de verdade', 2, 4, ['Quem vira aliado dos goblins pode comprar a trompa deles. Alguém sempre atende.', '',
           'Nem sempre é quem você queria. Mas atende.'], [item_tarefa(MOD + 'trompa_goblin')],
           [item('minecraft:golden_apple', 2), xp(500)], [recado], MOD + 'trompa_goblin', 'diamond', 1.5)
@@ -889,7 +895,7 @@ def missoes():
     quests[-1]['optional'] = True
     quest('Uma lua, três versos', 4, 4, ['O coveiro das catacumbas troca coisas, ensina a fazer a pá dele e vende mapas sem desenho nenhum.', '',
           'Leia a charada em voz alta. Ajuda.'], [item_tarefa(MOD + 'pa_coveiro'), item_tarefa(MOD + 'mapa_charada')],
-          [item('minecraft:emerald', 12), xp(400)], [recado], MOD + 'mapa_charada')
+          [item(MOD + 'vintem', 12), xp(400)], [recado], MOD + 'mapa_charada')
     quests[-1]['optional'] = True
     quest('Não acorde o dono', -2, 4, ['Os anões têm um mapa do fundo do mundo. Em três lugares dele alguém escreveu a mesma palavra: "não".', '',
           'Faça a Bússola do Covil, desça e vença o Guardião da Caverna. Ele volta depois. Você também pode voltar.'], [item_tarefa(MOD + 'bussola_covil'), matar('guardiao_caverna', 1)],
@@ -897,37 +903,37 @@ def missoes():
     quests[-1]['optional'] = True
     quest('O morro andou', -4, 4, ['Os cartógrafos desistiram desta região. O morro nunca está onde eles desenharam.', '',
           'Procure uma Casco-Ilha em campo aberto, suba pelos cipós enquanto ela anda e chegue ao alto.'], [{'id': novo(), 'type': 'advancement', 'advancement': MOD + 'casco_ilha', 'criterion': ''}],
-          [item('minecraft:spyglass'), item('minecraft:emerald', 8), xp(500)], [inicio], 'minecraft:moss_block', 'diamond', 1.5)
+          [item('minecraft:spyglass'), item(MOD + 'vintem', 8), xp(500)], [inicio], 'minecraft:moss_block', 'diamond', 1.5)
     quests[-1]['optional'] = True
     mata = quests[-1]['id']
     quest('Quem conta os bichos', -6, 4, ['Tem alguém na floresta que sabe exatamente quantos porcos você matou.', '',
           'Passe uns dias na mata sem caçar, plante umas mudas e espere. Quem respeita ganha o Assobio do Curupira.'], [{'id': novo(), 'type': 'advancement', 'advancement': MOD + 'assobio_curupira', 'criterion': ''}],
-          [item('minecraft:honey_bottle', 4), item('minecraft:emerald', 8), xp(400)], [mata], MOD + 'assobio_curupira')
+          [item('minecraft:honey_bottle', 4), item(MOD + 'vintem', 8), xp(400)], [mata], MOD + 'assobio_curupira')
     quests[-1]['optional'] = True
     quest('A luz que anda', -6, 5.5, ['Se você vir uma lanterna sozinha no pântano, apague a sua.', '',
           'Ou não. Vença um Boitatá e faça a lanterna dele.'], [matar('boitata', 1), item_tarefa(MOD + 'lanterna_boitata')],
-          [item('minecraft:emerald', 10), item('minecraft:blaze_rod', 4), xp(500)], [mata], MOD + 'lanterna_boitata')
+          [item(MOD + 'vintem', 10), item('minecraft:blaze_rod', 4), xp(500)], [mata], MOD + 'lanterna_boitata')
     quests[-1]['optional'] = True
     quest('Sem um arranhão', -6, 7, ['Curtidor nenhum paga bem por pele furada.', '',
           'Faça a Faca de Esfolar e consiga uma pele perfeita: poucos golpes, bem dados. O quadro de missões compra.'], [item_tarefa(MOD + 'faca_esfolar'), item_tarefa(MOD + 'pele_perfeita')],
-          [item(MOD + 'laco', 3), item('minecraft:emerald', 6), xp(250)], [recado], MOD + 'pele_perfeita')
+          [item(MOD + 'laco', 3), item(MOD + 'vintem', 6), xp(250)], [recado], MOD + 'pele_perfeita')
     quests[-1]['optional'] = True
     caca = quests[-1]['id']
     quest('Tem um creeper atrás de mim?', -8, 7, ['Não tem. É a lebre.', '',
           'Arme um laço com cenoura dourada, suma da vista dela e tenha paciência.'], [item_tarefa(MOD + 'pe_lebre')],
-          [item('minecraft:golden_carrot', 6), item('minecraft:emerald', 12), xp(500)], [caca], MOD + 'pe_lebre')
+          [item('minecraft:golden_carrot', 6), item(MOD + 'vintem', 12), xp(500)], [caca], MOD + 'pe_lebre')
     quests[-1]['optional'] = True
     quest('A manada', -8, 5.5, ['Mexeu com um, mexeu com todos. Agora imagine todos do seu lado.', '',
           'Consiga a Trompa de Auroque nas florestas frias.'], [item_tarefa(MOD + 'trompa_auroque')],
-          [item('minecraft:emerald', 10), item('minecraft:golden_apple', 2), xp(500)], [caca], MOD + 'trompa_auroque')
+          [item(MOD + 'vintem', 10), item('minecraft:golden_apple', 2), xp(500)], [caca], MOD + 'trompa_auroque')
     quests[-1]['optional'] = True
     quest('Que bichinho fofo', -8, 8.5, ['Tem um filhote roendo a sua cerca. Está com fome, coitado.', '',
           'Vença o Devorador adulto e traga o bucho dele. Ou resolva o problema enquanto ele cabe no colo, e não ganhe nada.'], [matar('devorador', 1), item_tarefa(MOD + 'bucho_devorador')],
-          [item('minecraft:diamond', 6), item('minecraft:emerald', 24), xp(1200)], [caca], MOD + 'bucho_devorador', 'diamond', 1.5)
+          [item('minecraft:diamond', 6), item(MOD + 'vintem', 24), xp(1200)], [caca], MOD + 'bucho_devorador', 'diamond', 1.5)
     quests[-1]['optional'] = True
     quest('Procura-se com nome', -10, 7, ['O cartaz maior do quadro não pede couro nem pão. Pede uma cabeça, e em versos.', '',
           'Pegue um contrato de fera, decifre a charada, vença a fera e volte para receber.'], [{'id': novo(), 'type': 'advancement', 'advancement': MOD + 'contrato', 'criterion': ''}],
-          [item('minecraft:diamond', 3), item('minecraft:emerald', 12), xp(800)], [caca], MOD + 'cartaz_contrato', 'diamond', 1.5)
+          [item('minecraft:diamond', 3), item(MOD + 'vintem', 12), xp(800)], [caca], MOD + 'cartaz_contrato', 'diamond', 1.5)
     quests[-1]['optional'] = True
     quest('Ele lembra de você', -10, 8.5, ['Todo guerreiro sonha em ficar famoso. Um deles escolheu você como escada.', '',
           'Um dia um guerreiro vai matar você, ganhar nome e voltar. Vença o seu rival de uma vez por todas.'], [{'id': novo(), 'type': 'advancement', 'advancement': MOD + 'rival', 'criterion': ''}],
@@ -935,7 +941,7 @@ def missoes():
     quests[-1]['optional'] = True
     quest('De barriga cheia', -10, 5.5, ['Pão resolve a fome. Mas ninguém vence uma guerra a pão.', '',
           'Prepare um Ensopado do Acampamento e uma Torta Anã com a carne da sua caça.'], [item_tarefa(MOD + 'ensopado_acampamento'), item_tarefa(MOD + 'torta_ana')],
-          [item('minecraft:emerald', 8), item('minecraft:golden_carrot', 8), xp(400)], [caca], MOD + 'ensopado_acampamento')
+          [item(MOD + 'vintem', 8), item('minecraft:golden_carrot', 8), xp(400)], [caca], MOD + 'ensopado_acampamento')
     quests[-1]['optional'] = True
     capitulo = {'id': capitulo_id, 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Povos do Mundo', 'icon': MOD + 'emblema_elfo',
                 'subtitle': ['O Pacto Quebrado'], 'default_quest_shape': '', 'default_hide_dependency_lines': False, 'quests': quests, 'quest_links': []}

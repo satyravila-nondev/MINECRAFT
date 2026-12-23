@@ -35,7 +35,7 @@ import java.util.Locale;
  * Uma missao do quadro de recompensas. Cada quadro tem tres por dia, iguais para todos os jogadores: entrega comum, caca e entrega rara.
  * alvo: o item pedido, a criatura cacada ou "povo:goblin" para qualquer guerreiro de um povo.
  */
-public record Missao(Race povo, long dia, int vaga, boolean caca, String alvo, int quantos, int pontos, int esmeraldas, int feito) {
+public record Missao(Race povo, long dia, int vaga, boolean caca, String alvo, int quantos, int pontos, int moedas, int feito) {
 
     public static final int POR_DIA = 3, MAXIMO_ACEITAS = 6, VAGA_CONTRATO = 3;
     private static final String ACEITAS = "PovosMissoes", LISTA = "Lista", FEITAS = "PovosMissoesFeitas", POVO = "povo:", CONTRATO = "contrato:";
@@ -61,7 +61,7 @@ public record Missao(Race povo, long dia, int vaga, boolean caca, String alvo, i
     public static Missao contratoDe(Race povo, long dia, long semente) {
         long periodo = dia / ContratoConfig.DIAS.get();
         Contrato c = Contrato.sortear(povo.ordinal(), periodo, semente);
-        return new Missao(povo, periodo * ContratoConfig.DIAS.get(), VAGA_CONTRATO, true, CONTRATO + c.id, 1, ContratoConfig.REPUTACAO.get(), ContratoConfig.ESMERALDAS.get(), 0);
+        return new Missao(povo, periodo * ContratoConfig.DIAS.get(), VAGA_CONTRATO, true, CONTRATO + c.id, 1, ContratoConfig.REPUTACAO.get(), ContratoConfig.VINTENS.get(), 0);
     }
 
     /** A fera deste cartaz, ou nulo se for uma missao comum. */
@@ -148,7 +148,7 @@ public record Missao(Race povo, long dia, int vaga, boolean caca, String alvo, i
     }
 
     private Missao comFeito(int novo) {
-        return new Missao(povo, dia, vaga, caca, alvo, quantos, pontos, esmeraldas, novo);
+        return new Missao(povo, dia, vaga, caca, alvo, quantos, pontos, moedas, novo);
     }
 
     /** Quanto ja foi cacado ou, nas entregas, quanto esta na mochila. */
@@ -241,14 +241,14 @@ public record Missao(Race povo, long dia, int vaga, boolean caca, String alvo, i
         t.putString("Alvo", alvo);
         t.putInt("Quantos", quantos);
         t.putInt("Pontos", pontos);
-        t.putInt("Esmeraldas", esmeraldas);
+        t.putInt("Moedas", moedas);
         t.putInt("Feito", feito);
         return t;
     }
 
     public static Missao ler(CompoundTag t) {
         return new Missao(Race.valueOf(t.getString("Povo")), t.getLong("Dia"), t.getInt("Vaga"), t.getBoolean("Caca"), t.getString("Alvo"),
-                t.getInt("Quantos"), t.getInt("Pontos"), t.getInt("Esmeraldas"), t.getInt("Feito"));
+                t.getInt("Quantos"), t.getInt("Pontos"), t.getInt(t.contains("Moedas") ? "Moedas" : "Esmeraldas"), t.getInt("Feito"));
     }
 
     /** O alvo existe mesmo? */
