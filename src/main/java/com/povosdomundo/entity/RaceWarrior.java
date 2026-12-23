@@ -116,7 +116,7 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(1, new Revide(this).setAlertOthers());
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Monster.class, 10, true, false,
-                e -> !(e instanceof Creeper) && (dono == null || Inimigos.de(e) && pertoDoDono(e))));
+                e -> !(e instanceof Creeper) && (dono == null || Inimigos.de(this, e) && pertoDoDono(e))));
         if (hostileToPlayers()) {
             this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, true));
         }
