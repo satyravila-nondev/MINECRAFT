@@ -802,6 +802,154 @@ def curupira_ri():
     return s.coro().sala(1.6, .4).pronto(.52)
 
 
+def _caranguejo():
+    """Sem voz: estalos de pinca e areia raspada."""
+    def ambiente(v):
+        s = Som(.9, 2100 + v)
+        for k in range(3 + v):
+            s.estalo(k * .13 + s.r.uniform(0, .04), [1500 + 90 * v, 2350, 3600], .018, .7, .5)
+        s.chiado(.05, .5, 900, 5200, .12, .1, .8, 26)
+        return s.pronto(.3)
+
+    def dor(v):
+        s = Som(.5, 2110 + v)
+        s.estalo(0, [980 + 80 * v, 1700, 2900], .04, 1, .7); s.chiado(.03, .25, 1200, 6500, .35, .01, .6, 40)
+        return s.pronto(.42)
+
+    def morte(v):
+        s = Som(.9, 2120)
+        s.estalo(0, [720, 1240, 2100], .07, 1, .9); s.estalo(.12, [1100, 1900], .03, .6, .6); s.chiado(.1, .6, 500, 4200, .4, .02, .5, 18)
+        return s.pronto(.45)
+    return ambiente, dor, morte
+
+
+def _tatu():
+    """Fuca a terra: fungadas curtas."""
+    def ambiente(v):
+        s = Som(1.0, 2200 + v)
+        for k in range(3 + v):
+            s.chiado(k * .17, .12, 420, 2600, .6, .02, .4, 60)
+            s.fala(k * .17, .1, 'u', [150 + 12 * v, 120], .35, aspero=.5, sopro=.8, corpo=1.3, ataque=.01)
+        return s.pronto(.3)
+
+    def dor(v):
+        s = Som(.5, 2210 + v)
+        s.fala(0, .22, 'iu', [380 + 40 * v, 520, 260], 1, aspero=.6, sopro=.5, corpo=1.4, ataque=.006)
+        return s.pronto(.42)
+
+    def morte(v):
+        s = Som(1.0, 2220)
+        s.fala(0, .55, 'ieu', [460, 380, 140], 1, aspero=.6, sopro=.6, corpo=1.3, ataque=.01, solta=.6); s.chiado(.35, .4, 300, 1800, .4, .05)
+        return s.pronto(.44)
+    return ambiente, dor, morte
+
+
+def _marreco():
+    """Grasnido rouco, sempre reclamando."""
+    def ambiente(v):
+        s = Som(1.1, 2300 + v)
+        for k in range(2 + v):
+            s.fala(k * .24, .17, 'ea', [250 - 14 * k + 10 * v, 290 - 14 * k, 200], 1 - .15 * k, aspero=.95, sopro=.3, corpo=1.25, sub=.35, ataque=.008)
+        return s.pronto(.42)
+
+    def dor(v):
+        s = Som(.5, 2310 + v)
+        s.fala(0, .24, 'ae', [330 + 30 * v, 420, 240], 1, aspero=1.0, sopro=.35, corpo=1.3, sub=.3, ataque=.005)
+        return s.pronto(.48)
+
+    def morte(v):
+        s = Som(1.1, 2320)
+        s.fala(0, .65, 'eau', [400, 300, 130], 1, aspero=1.0, sopro=.45, corpo=1.2, sub=.45, ataque=.008, solta=.6)
+        return s.pronto(.48)
+    return ambiente, dor, morte
+
+
+def _esquilo():
+    """Bronca rapida e aguda, com dente batendo."""
+    def ambiente(v):
+        s = Som(.9, 2400 + v)
+        for k in range(5 + v):
+            s.fala(k * .085, .045, 'i', [980 + 60 * v, 1240, 840], .8, aspero=.55, sopro=.35, corpo=1.7, ataque=.004)
+            s.estalo(k * .085 + .045, [2400, 3700], .01, .25, .4)
+        return s.pronto(.32)
+
+    def dor(v):
+        s = Som(.4, 2410 + v)
+        s.fala(0, .15, 'ie', [1250 + 110 * v, 1600, 1000], 1, aspero=.6, sopro=.3, corpo=1.75, ataque=.004)
+        return s.pronto(.42)
+
+    def morte(v):
+        s = Som(.8, 2420)
+        s.fala(0, .42, 'iea', [1500, 1250, 560], 1, aspero=.6, sopro=.45, corpo=1.7, ataque=.005, solta=.6)
+        return s.pronto(.44)
+    return ambiente, dor, morte
+
+
+def _pinguim():
+    """Zurro de jumento em corpo pequeno."""
+    def ambiente(v):
+        s = Som(1.6, 2500 + v)
+        for k in range(2 + (v > 0)):
+            s.chiado(k * .42, .16, 500, 3000, .3, .06)
+            s.fala(k * .42 + .15, .24, 'oa', [300 + 25 * v + 30 * k, 390 + 30 * k, 300], .8 + .1 * k, aspero=.7, sopro=.35, corpo=1.1, sub=.45, ataque=.02)
+        return s.pronto(.42)
+
+    def dor(v):
+        s = Som(.6, 2510 + v)
+        s.fala(0, .28, 'ao', [420 + 40 * v, 540, 300], 1, aspero=.8, sopro=.35, corpo=1.15, sub=.4, ataque=.008)
+        return s.pronto(.47)
+
+    def morte(v):
+        s = Som(1.3, 2520)
+        s.fala(0, .8, 'aou', [480, 360, 140], 1, aspero=.75, sopro=.5, corpo=1.05, sub=.5, ataque=.01, solta=.6)
+        return s.pronto(.48)
+    return ambiente, dor, morte
+
+
+def _escorpiao():
+    """Chocalho seco de casca e um chiado baixo."""
+    def ambiente(v):
+        s = Som(1.1, 2600 + v)
+        for k in range(9 + 2 * v):
+            s.estalo(k * .06 + s.r.uniform(0, .015), [2100 + 70 * k, 3400], .008, .4 + .04 * k, .6)
+        s.chiado(.1, .8, 2200, 8000, .3, .2, .7, 34)
+        return s.pronto(.32)
+
+    def dor(v):
+        s = Som(.5, 2610 + v)
+        s.chiado(0, .32, 1800 + 200 * v, 8500, .8, .008, .5, 55); s.estalo(0, [1300, 2200], .03, .8, .6)
+        return s.pronto(.44)
+
+    def morte(v):
+        s = Som(1.1, 2620)
+        s.chiado(0, .8, 1200, 7000, .8, .01, .6, 28)
+        for k in range(6):
+            s.estalo(.1 + k * k * .022, [900 - 60 * k, 1700], .03, .6, .7)
+        return s.pronto(.46)
+    return ambiente, dor, morte
+
+
+def _ratazana():
+    """Guincho de rato grande, rouco no fim."""
+    def ambiente(v):
+        s = Som(.9, 2700 + v)
+        for k in range(2 + v):
+            s.fala(k * .2, .12, 'ie', [760 + 50 * v, 930, 610], .8, aspero=.75, sopro=.4, corpo=1.45, ataque=.006)
+        s.chiado(.1, .4, 700, 4000, .15, .05, .6, 40)
+        return s.pronto(.36)
+
+    def dor(v):
+        s = Som(.5, 2710 + v)
+        s.fala(0, .24, 'ie', [1000 + 90 * v, 1280, 700], 1, aspero=.85, sopro=.35, corpo=1.45, ataque=.005)
+        return s.pronto(.46)
+
+    def morte(v):
+        s = Som(1.1, 2720)
+        s.fala(0, .65, 'ieu', [1200, 900, 300], 1, aspero=.85, sopro=.5, corpo=1.35, sub=.25, ataque=.006, solta=.6)
+        return s.pronto(.48)
+    return ambiente, dor, morte
+
+
 VOZES = {   # nome: (tres funcoes, legenda pt, legenda en)
     'goblin': (_povo('goblin'), 'Goblin', 'Goblin'), 'kobold': (_povo('kobold'), 'Kobold', 'Kobold'), 'lizardfolk': (_lagarto(), 'Lizardfolk', 'Lizardfolk'),
     'anao': (_povo('anao'), 'Anão', 'Dwarf'), 'elfo': (_povo('elfo'), 'Elfo', 'Elf'), 'orc': (_povo('orc'), 'Orc', 'Orc'), 'morto': (_morto(), 'Morto-vivo', 'Undead'),
@@ -814,6 +962,8 @@ VOZES = {   # nome: (tres funcoes, legenda pt, legenda en)
     'lich': (_lich(), 'Lich', 'Lich'), 'invocador': (_invocador(), 'Invoker', 'Invoker'),
     'guardiao': (_guardiao(), 'Guardião da Caverna', 'Cave Guardian'),
     'devorador': (_devorador(), 'Devorador', 'Devourer'), 'auroque': (_auroque(), 'Auroque', 'Aurochs'), 'lebre': (_lebre(), 'Lebre Galhada', 'Antlered Hare'), 'capivara': (_capivara(), 'Capivara', 'Capybara'),
+    'caranguejo': (_caranguejo(), 'Caranguejo', 'Crab'), 'tatu': (_tatu(), 'Tatu-bola', 'Armadillo'), 'marreco': (_marreco(), 'Marreco', 'Duck'), 'esquilo': (_esquilo(), 'Esquilo', 'Squirrel'),
+    'pinguim': (_pinguim(), 'Pinguim', 'Penguin'), 'escorpiao': (_escorpiao(), 'Escorpião', 'Scorpion'), 'ratazana': (_ratazana(), 'Ratazana', 'Rat'),
     'curupira': (_curupira(), 'Curupira', 'Curupira'), 'boitata': (_boitata(), 'Boitatá', 'Boitatá'),
 }
 

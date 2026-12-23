@@ -1,0 +1,14 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "minecraft:snowy_beach",
+    "minecraft:frozen_river",
+    "minecraft:ice_spikes"
+  ],
+  "spawners": {
+    "type": "povosdomundo:pinguim",
+    "weight": 12,
+    "minCount": 3,
+    "maxCount": 6
+  }
+}

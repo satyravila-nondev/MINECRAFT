@@ -31,6 +31,7 @@ public class PovosDoMundo {
                 com.povosdomundo.mata.Mata.ITENS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.devorador.Devoradores.ITENS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.cozinha.Cozinha.ITENS.getEntries().forEach(item -> output.accept(item.get()));
+                com.povosdomundo.bicho.Bichos.ITENS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.fera.Feras.ITENS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.covil.Covil.ITENS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.alfa.Alfas.especies().keySet().forEach(e -> output.accept(com.povosdomundo.alfa.TrofeuBlock.de(e, 2.0F, "")));
@@ -58,6 +59,7 @@ public class PovosDoMundo {
         com.povosdomundo.contrato.Contratos.iniciar(modBus);
         com.povosdomundo.rival.Rivais.iniciar(modBus);
         com.povosdomundo.cozinha.Cozinha.iniciar(modBus);
+        com.povosdomundo.bicho.Bichos.iniciar(modBus);
         com.povosdomundo.devorador.Devoradores.iniciar(modBus);
         ModItems.EFEITOS.register(modBus);
         TABS.register(modBus);

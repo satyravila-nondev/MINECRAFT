@@ -956,6 +956,237 @@
       }
     ]
   },
+  "caranguejo.ambiente": {
+    "subtitle": "legenda.povosdomundo.caranguejo.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/caranguejo_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/caranguejo_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/caranguejo_ambiente_3"
+      }
+    ]
+  },
+  "caranguejo.dor": {
+    "subtitle": "legenda.povosdomundo.caranguejo.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/caranguejo_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/caranguejo_dor_2"
+      }
+    ]
+  },
+  "caranguejo.morte": {
+    "subtitle": "legenda.povosdomundo.caranguejo.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/caranguejo_morte"
+      }
+    ]
+  },
+  "tatu.ambiente": {
+    "subtitle": "legenda.povosdomundo.tatu.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/tatu_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/tatu_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/tatu_ambiente_3"
+      }
+    ]
+  },
+  "tatu.dor": {
+    "subtitle": "legenda.povosdomundo.tatu.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/tatu_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/tatu_dor_2"
+      }
+    ]
+  },
+  "tatu.morte": {
+    "subtitle": "legenda.povosdomundo.tatu.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/tatu_morte"
+      }
+    ]
+  },
+  "marreco.ambiente": {
+    "subtitle": "legenda.povosdomundo.marreco.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/marreco_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/marreco_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/marreco_ambiente_3"
+      }
+    ]
+  },
+  "marreco.dor": {
+    "subtitle": "legenda.povosdomundo.marreco.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/marreco_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/marreco_dor_2"
+      }
+    ]
+  },
+  "marreco.morte": {
+    "subtitle": "legenda.povosdomundo.marreco.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/marreco_morte"
+      }
+    ]
+  },
+  "esquilo.ambiente": {
+    "subtitle": "legenda.povosdomundo.esquilo.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/esquilo_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/esquilo_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/esquilo_ambiente_3"
+      }
+    ]
+  },
+  "esquilo.dor": {
+    "subtitle": "legenda.povosdomundo.esquilo.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/esquilo_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/esquilo_dor_2"
+      }
+    ]
+  },
+  "esquilo.morte": {
+    "subtitle": "legenda.povosdomundo.esquilo.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/esquilo_morte"
+      }
+    ]
+  },
+  "pinguim.ambiente": {
+    "subtitle": "legenda.povosdomundo.pinguim.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/pinguim_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/pinguim_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/pinguim_ambiente_3"
+      }
+    ]
+  },
+  "pinguim.dor": {
+    "subtitle": "legenda.povosdomundo.pinguim.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/pinguim_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/pinguim_dor_2"
+      }
+    ]
+  },
+  "pinguim.morte": {
+    "subtitle": "legenda.povosdomundo.pinguim.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/pinguim_morte"
+      }
+    ]
+  },
+  "escorpiao.ambiente": {
+    "subtitle": "legenda.povosdomundo.escorpiao.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/escorpiao_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/escorpiao_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/escorpiao_ambiente_3"
+      }
+    ]
+  },
+  "escorpiao.dor": {
+    "subtitle": "legenda.povosdomundo.escorpiao.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/escorpiao_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/escorpiao_dor_2"
+      }
+    ]
+  },
+  "escorpiao.morte": {
+    "subtitle": "legenda.povosdomundo.escorpiao.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/escorpiao_morte"
+      }
+    ]
+  },
+  "ratazana.ambiente": {
+    "subtitle": "legenda.povosdomundo.ratazana.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/ratazana_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/ratazana_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/ratazana_ambiente_3"
+      }
+    ]
+  },
+  "ratazana.dor": {
+    "subtitle": "legenda.povosdomundo.ratazana.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/ratazana_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/ratazana_dor_2"
+      }
+    ]
+  },
+  "ratazana.morte": {
+    "subtitle": "legenda.povosdomundo.ratazana.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/ratazana_morte"
+      }
+    ]
+  },
   "curupira.ambiente": {
     "subtitle": "legenda.povosdomundo.curupira.ambiente",
     "sounds": [

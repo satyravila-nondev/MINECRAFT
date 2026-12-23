@@ -124,6 +124,20 @@ def troll(assada):
     return _fim(im, 2005)
 
 
+def caranguejo(assada):
+    im, casca = np.zeros((32, 32, 4)), 'jakfogo' if assada else 'rubra'
+    _massa(im, 7, 25, 5, 3.4, casca, -.8, 0, 3); _massa(im, 12, 18, 5.4, 4, casca, -.9, 0, 3)
+    _massa(im, 4, 28, 2.4, 2, 'ursoclaro' if assada else 'candle', 0, 0, 4)
+    _massa(im, 20, 13, 8.5, 6.4, casca, -.6, .05, 3, 3); _massa(im, 26, 6, 5.4, 2.6, casca, -1.0, 0, 3); _massa(im, 17, 6, 5, 2.2, casca, -1.2, 0, 3)
+    for x, y in ((20, 8), (22, 6), (18, 9), (24, 9)):                      # dentes da pinca
+        _massa(im, x, y, 1.1, 1.1, 'bone', 0, 0, 4)
+    if assada:
+        _grelha(im)
+    for x, y in ((18, 15), (22, 12), (24, 15), (11, 17), (15, 13)):
+        P(im, x, y, RAMPS['bone'][3])
+    return _fim(im, 2006)
+
+
 def _tigela(im, conteudo, tom=3):
     """Tigela de madeira lascada, com o caldo ate a borda."""
     for y in range(15, 29):
@@ -228,7 +242,7 @@ def assado():
     return _fim(im, 2016)
 
 
-CARNES = {'carne_auroque': auroque, 'carne_javali': javali, 'cauda_crocodilo': crocodilo, 'perna_aranha': perna_aranha, 'carne_troll': troll}
+CARNES = {'carne_auroque': auroque, 'carne_javali': javali, 'cauda_crocodilo': crocodilo, 'perna_aranha': perna_aranha, 'carne_troll': troll, 'pata_caranguejo': caranguejo}
 PRATOS = {'ensopado_acampamento': ensopado, 'moqueca_brejo': moqueca, 'caldo_cristal': caldo, 'espetinho_goblin': espetinho, 'torta_ana': torta, 'pao_viagem': pao, 'assado_troll': assado}
 
 
@@ -269,10 +283,10 @@ TEXTOS = {
         **{I + a: b for a, b in {
             'carne_auroque': 'Costela de Auroque', 'carne_auroque_assada': 'Costela de Auroque Assada', 'carne_javali': 'Pernil de Javali', 'carne_javali_assada': 'Pernil de Javali Assado',
             'cauda_crocodilo': 'Cauda de Crocodilo', 'cauda_crocodilo_assada': 'Cauda de Crocodilo Assada', 'perna_aranha': 'Perna de Aranha de Cristal', 'perna_aranha_assada': 'Perna de Aranha Assada',
-            'carne_troll': 'Carne de Troll', 'carne_troll_assada': 'Carne de Troll Assada', 'ensopado_acampamento': 'Ensopado do Acampamento', 'moqueca_brejo': 'Moqueca do Brejo', 'caldo_cristal': 'Caldo de Cristal',
+            'carne_troll': 'Carne de Troll', 'carne_troll_assada': 'Carne de Troll Assada', 'pata_caranguejo': 'Pata de Caranguejo', 'pata_caranguejo_assada': 'Pata de Caranguejo Assada', 'ensopado_acampamento': 'Ensopado do Acampamento', 'moqueca_brejo': 'Moqueca do Brejo', 'caldo_cristal': 'Caldo de Cristal',
             'espetinho_goblin': 'Espetinho Goblin', 'torta_ana': 'Torta Anã', 'pao_viagem': 'Pão de Viagem Élfico', 'assado_troll': 'Assado de Troll'}.items()},
         **{D + a: b for a, b in {
-            'carne_auroque': 'Alimenta uma família. Ou um orc.', 'carne_javali': 'Ainda tem cerda.', 'cauda_crocodilo': 'Tem gosto de galinha. Dizem.', 'perna_aranha': 'Crua, faz mal.', 'carne_troll': 'Continua se mexendo. Não coma crua.',
+            'carne_auroque': 'Alimenta uma família. Ou um orc.', 'carne_javali': 'Ainda tem cerda.', 'cauda_crocodilo': 'Tem gosto de galinha. Dizem.', 'perna_aranha': 'Crua, faz mal.', 'carne_troll': 'Continua se mexendo. Não coma crua.', 'pata_caranguejo': 'Quebre a casca antes.',
             'ensopado_acampamento': 'Ferve desde ontem.', 'moqueca_brejo': 'O brejo inteiro numa tigela.', 'caldo_cristal': 'Brilha no escuro. Você também.', 'espetinho_goblin': 'Come-se correndo. Melhor não perguntar o que é.',
             'torta_ana': 'Um pedaço vale um turno na mina.', 'pao_viagem': 'Leve, doce e dura a estrada inteira.', 'assado_troll': 'A carne ainda cicatriza. Dentro de você.', 'banquete': 'Coloque no chão e chame os amigos: 8 porções.'}.items()},
         'block.povosdomundo.banquete': 'Banquete dos Povos', K + 'cheio': 'Você não aguenta mais nem uma garfada.',
@@ -281,10 +295,10 @@ TEXTOS = {
         **{I + a: b for a, b in {
             'carne_auroque': 'Raw Aurochs Rib', 'carne_auroque_assada': 'Roast Aurochs Rib', 'carne_javali': 'Raw Boar Ham', 'carne_javali_assada': 'Roast Boar Ham',
             'cauda_crocodilo': 'Raw Crocodile Tail', 'cauda_crocodilo_assada': 'Roast Crocodile Tail', 'perna_aranha': 'Crystal Spider Leg', 'perna_aranha_assada': 'Roast Spider Leg',
-            'carne_troll': 'Raw Troll Meat', 'carne_troll_assada': 'Roast Troll Meat', 'ensopado_acampamento': 'Camp Stew', 'moqueca_brejo': 'Marsh Moqueca', 'caldo_cristal': 'Crystal Broth',
+            'carne_troll': 'Raw Troll Meat', 'carne_troll_assada': 'Roast Troll Meat', 'pata_caranguejo': 'Crab Claw', 'pata_caranguejo_assada': 'Roast Crab Claw', 'ensopado_acampamento': 'Camp Stew', 'moqueca_brejo': 'Marsh Moqueca', 'caldo_cristal': 'Crystal Broth',
             'espetinho_goblin': 'Goblin Skewer', 'torta_ana': 'Dwarven Pie', 'pao_viagem': 'Elven Travel Bread', 'assado_troll': 'Troll Roast'}.items()},
         **{D + a: b for a, b in {
-            'carne_auroque': 'Feeds a family. Or one orc.', 'carne_javali': 'Bristles included.', 'cauda_crocodilo': 'Tastes like chicken. They say.', 'perna_aranha': 'Harmful when raw.', 'carne_troll': 'Still moving. Do not eat it raw.',
+            'carne_auroque': 'Feeds a family. Or one orc.', 'carne_javali': 'Bristles included.', 'cauda_crocodilo': 'Tastes like chicken. They say.', 'perna_aranha': 'Harmful when raw.', 'carne_troll': 'Still moving. Do not eat it raw.', 'pata_caranguejo': 'Crack the shell first.',
             'ensopado_acampamento': 'Boiling since yesterday.', 'moqueca_brejo': 'The whole marsh in a bowl.', 'caldo_cristal': 'Glows in the dark. So will you.', 'espetinho_goblin': 'Eaten on the run. Better not ask.',
             'torta_ana': 'One slice is worth a shift in the mine.', 'pao_viagem': 'Light, sweet, and lasts the whole road.', 'assado_troll': 'The meat still heals. Inside you.', 'banquete': 'Place it and call your friends: 8 servings.'}.items()},
         'block.povosdomundo.banquete': 'Feast of the Peoples', K + 'cheio': 'You cannot take another bite.',
@@ -331,7 +345,7 @@ def gerar():
     receitas()
     gravar(os.path.join(DATA, 'loot_tables/blocks/banquete.json'), {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': MOD + 'banquete'}],
            'conditions': [{'condition': 'minecraft:block_state_property', 'block': MOD + 'banquete', 'properties': {'porcoes': '8'}}]}]})
-    for bicho, item, a, b in (('auroque', 'carne_auroque', 2, 4), ('javali', 'carne_javali', 1, 2), ('crocodilo', 'cauda_crocodilo', 1, 2), ('aranha_cristal', 'perna_aranha', 1, 3), ('troll', 'carne_troll', 1, 3)):
+    for bicho, item, a, b in (('auroque', 'carne_auroque', 2, 4), ('javali', 'carne_javali', 1, 2), ('crocodilo', 'cauda_crocodilo', 1, 2), ('aranha_cristal', 'perna_aranha', 1, 3), ('troll', 'carne_troll', 1, 3), ('caranguejo', 'pata_caranguejo', 1, 2)):
         _despojo(bicho, item, a, b)
     for lang, t in TEXTOS.items():
         p = os.path.join(ASSETS, 'lang', lang + '.json')

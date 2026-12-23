@@ -280,11 +280,12 @@ PAGINAS = {
               '§lO fim§r\nele deixa a arma, esmeraldas, a carta do tipo dele e a Insígnia com o nome. Venda a Insígnia no quadro de um povo que não seja amigo do dele: 10 esmeraldas e 8 de reputação por patente.\n\n'
               'Só existe um rival por vez, e ele não entra nas cidades.'),
     'carnes': ('Carnes de caça',
-               'Cinco bichos agora deixam carne própria. Asse na fornalha, no defumador ou na fogueira. Bicho que morre queimando já deixa a carne assada.\n\n'
+               'Seis bichos deixam carne própria. Asse na fornalha, no defumador ou na fogueira. Bicho que morre queimando já deixa a carne assada.\n\n'
                '§lAuroque§r\na costela é a carne que mais alimenta do jogo.\n\n'
                '§lJavali e Crocodilo§r\npernil e cauda, boas para receitas.\n\n'
                '§lAranha de Cristal§r\na perna crua envenena. Assada, deixa ver no escuro por um tempo.\n\n'
-               '§lTroll§r\ncrua, dá enjoo e fome. Assada, ainda cicatriza: cura um pouco.'),
+               '§lTroll§r\ncrua, dá enjoo e fome. Assada, ainda cicatriza: cura um pouco.\n\n'
+               '§lCaranguejo§r\na pata é petisco: pouca, mas fácil de achar na praia.'),
     'pratos': ('Pratos',
                'Misturam a caça com a horta. Dá para comer de barriga cheia, por causa do bônus.\n\n'
                '§lEnsopado do Acampamento§r\ncostela assada, batata assada, cenoura, cogumelo marrom e tigela. Força por 2 minutos.\n\n'
@@ -299,6 +300,28 @@ PAGINAS = {
                  'Cada porção enche metade da fome, dá 4 corações extras e Força por 3 minutos. Sirva antes de um chefe, de uma invasão ou do seu rival.\n\n'
                  '§lReceita§r\nem cima, Pão de Viagem, vela e Torta Anã. No meio, maçã, costela de auroque assada e pernil de javali assado. Embaixo, três lajes de madeira.\n\n'
                  'Só dá para recolher a mesa enquanto ninguém mexeu nela.'),
+    'caranguejo': (None,
+                   'Anda pela areia, pelas pedras do litoral e entre as raízes do mangue, sempre de lado.\n\n'
+                   'Não procura briga, mas quem bate nele leva um beliscão. Entra na água e não se afoga.\n\n'
+                   'Deixa uma ou duas patas, boas de assar, e muito de vez em quando uma concha de náutilo.\n\nAlga faz com que ele siga você e crie família.'),
+    'tatu': (None,
+             'Cava pela savana e pela selva rala. Se você chegar correndo ou bater nele, vira uma bola.\n\n'
+             'Fechado, só um quarto do golpe passa. Fogo passa inteiro. Fique quieto por perto e em poucos segundos ele abre.\n\n'
+             'Às vezes deixa um escudo de casco, a mesma peça do capacete de tartaruga.\n\nOlho de aranha ou frutas doces fazem com que ele siga você.'),
+    'marreco': (None,
+                'Vive em bando na beira dos rios e no pântano. Nada bem e desce de lugar alto batendo as asas, sem se machucar.\n\n'
+                'Deixa carne de ave e penas, longe de qualquer galinheiro.\n\nSementes ou pão fazem com que ele siga você.'),
+    'esquilo': (None,
+                'Vive nas florestas e sobe por tronco e parede. Foge de quem chega andando.\n\n'
+                'Agachado, ou com comida na mão, dá para chegar perto: frutas doces, sementes de abóbora ou maçã.\n\n'
+                'Deixa às vezes uma pele de coelho ou sementes. O Curupira conta esquilo também.'),
+    'pinguim': (None,
+                'Fica em bando nas praias geladas, nos rios congelados e nos picos de gelo. Na terra é lento, na água é um dos mais rápidos.\n\n'
+                'Deixa penas e, às vezes, o peixe que estava guardando.\n\nBacalhau ou salmão fazem com que ele siga você.'),
+    'pragas': ('Escorpião e ratazana',
+               'Duas pragas fracas, para ninguém andar distraído.\n\n'
+               '§lEscorpião§r\nno deserto e nos ermos, à noite. A ferroada envenena por 3 segundos. De dia só ataca quem mexe com ele. Costuma deixar olho de aranha.\n\n'
+               '§lRatazana§r\nembaixo da terra, em bandos de até quatro. Morde pouco, mas pula em você e chama as outras. Foge de gato e de jaguatirica: leve um para a mina.'),
     'materiais': ('Materiais',
                   'Os guerreiros de cada povo deixam o material dele, e os moradores vendem.\n\n'
                   'Goblins: Sucata Torta\nKobolds: Escama de Mina\nLizardfolk: Couro Escamado\nAnões: Lingote Rúnico\n'

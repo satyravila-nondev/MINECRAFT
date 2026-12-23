@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": {
+    "item": "povosdomundo:pata_caranguejo"
+  },
+  "result": "povosdomundo:pata_caranguejo_assada",
+  "experience": 0.35,
+  "cookingtime": 100
+}

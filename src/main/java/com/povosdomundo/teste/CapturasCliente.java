@@ -606,6 +606,18 @@ public final class CapturasCliente {
             new Tela("cozinha_mochila", () -> Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(Minecraft.getInstance().player))),
             new Tela("cozinha_livro", () -> GuiaScreen.abrir(18, 1)),
             new Tela("cozinha_indice", () -> GuiaScreen.abrir(-1, 0)),
+            new Tela("bichos_todos_0", () -> {
+                Minecraft.getInstance().setScreen(null);
+                servidor(CenaVisual::bichos);
+            }),
+            new Tela("bichos_todos", () -> { }),
+            new Tela("bichos_esquerda_0", () -> servidor(p -> CenaVisual.bichosDePerto(p, 2.8D))),
+            new Tela("bichos_esquerda", () -> { }),
+            new Tela("bichos_direita_0", () -> servidor(p -> CenaVisual.bichosDePerto(p, -2.4D))),
+            new Tela("bichos_direita", () -> { }),
+            new Tela("bichos_livro_1", () -> GuiaScreen.abrir(18, 3)),
+            new Tela("bichos_livro_2", () -> GuiaScreen.abrir(18, 7)),
+            new Tela("bichos_livro_3", () -> GuiaScreen.abrir(18, 4)),
             new Tela("montaria_familia_0", () -> {
                 Minecraft.getInstance().setScreen(null);
                 servidor(CenaMontaria::familia);

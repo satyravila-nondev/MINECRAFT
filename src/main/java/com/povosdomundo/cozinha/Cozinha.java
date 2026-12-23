@@ -33,6 +33,8 @@ public final class Cozinha {
     public static final RegistryObject<Item> TROLL = carne("carne_troll", com(com(comida(3, 0.1F), MobEffects.CONFUSION, 8, 0), MobEffects.HUNGER, 20, 0)),
             TROLL_ASSADA = carne("carne_troll_assada", com(comida(6, 0.6F), MobEffects.REGENERATION, 5, 0));
 
+    public static final RegistryObject<Item> CARANGUEJO = carne("pata_caranguejo", comida(1, 0.3F)), CARANGUEJO_ASSADA = carne("pata_caranguejo_assada", comida(5, 0.7F));
+
     // ------------------------------------------------------------------ pratos: matam a fome e dao um bonus
     public static final RegistryObject<Item> ENSOPADO = ITENS.register("ensopado_acampamento", () -> new PratoItem(com(comida(12, 0.8F), MobEffects.DAMAGE_BOOST, 120, 0), 32, true));
     public static final RegistryObject<Item> MOQUECA = ITENS.register("moqueca_brejo", () -> new PratoItem(com(com(comida(10, 0.8F), MobEffects.WATER_BREATHING, 240, 0), MobEffects.DOLPHINS_GRACE, 60, 0), 32, true));

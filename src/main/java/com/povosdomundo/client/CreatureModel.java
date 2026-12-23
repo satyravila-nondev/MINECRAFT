@@ -79,7 +79,7 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
         }
         float bote = pico(f, 0.0F, 0.22F, 0.45F);       // prepara
         float golpe = pico(f, 0.22F, 0.42F, 1.0F);      // acerta e volta
-        float cabeca = 0.0F, boca = 0.0F, patas = 0.0F;
+        float cabeca = 0.0F, boca = 0.0F, patas = 0.0F, rabo = 0.0F;
         switch (id) {
             case "javali", "javali_guerra", "auroque" -> {
                 cabeca = bote * 0.45F - golpe * 0.75F + corrida * 0.50F;
@@ -104,6 +104,10 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
                 cabeca = bote * 0.35F - golpe * 0.45F;
                 inclinar(-bote * 0.12F + golpe * 0.08F, 0.0F, 0.0F);
             }
+            case "escorpiao" -> {      // o rabo vem por cima, como um chicote
+                cabeca = -golpe * 0.10F;
+                rabo = golpe * 0.75F - bote * 0.35F;
+            }
             case "devorador" -> {
                 boolean suga = entity instanceof com.povosdomundo.devorador.Devorador d && d.sugando(), engasga = entity instanceof com.povosdomundo.devorador.Devorador e && e.engasgado();
                 float treme = suga ? Mth.sin(ageInTicks * 1.9F) * 0.05F : engasga ? Mth.sin(ageInTicks * 0.9F) * 0.30F : 0.0F;
@@ -127,9 +131,14 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
             walk *= 1.0F - asas;
             root.y -= asas * bate * 1.5F;
         }
+        boolean enrolado = entity instanceof com.povosdomundo.bicho.Bichinho b && b.bola();
         ModelPart cranio = null, cauda = null;
         for (Anim a : anims) {
             ModelPart p = a.part;
+            if ("tatu".equals(id)) {      // com medo, some tudo e fica so a bola
+                p.visible = enrolado == "bola".equals(a.kind);
+                if (enrolado) continue;
+            }
             switch (a.kind) {
                 case "head" -> {
                     cranio = p;
@@ -167,6 +176,7 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
                     }
                     cauda = p;
                     p.yRot += balanco;
+                    p.xRot += rabo;
                 }
                 case "jaw" -> {
                     if (cranio != null) {      // a boca acompanha a cabeca

@@ -1,6 +1,12 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.41.0:
+- Sete bichos pequenos que só combinam com o lugar onde vivem, sem ligação com povos, reputação ou contratos: Caranguejo (praia e mangue), Tatu-bola (savana), Marreco (rio e pântano), Esquilo (floresta), Pinguim (praia gelada e gelo), Escorpião (deserto e ermos, à noite) e Ratazana (cavernas).
+- Cada um tem um jeito: o caranguejo belisca de volta, o tatu vira bola e só leva um quarto do dano, o esquilo foge e sobe em árvore, o escorpião envenena por 3 segundos e a ratazana foge de gato.
+- Pata de Caranguejo, crua e assada, que também serve no Espetinho Goblin.
+- Na config, `bichos.nascem` e `bichos.pragas` desligam o nascimento deles.
+
 Novidades da v0.40.0:
 - Carnes de caça: Auroque, Javali, Crocodilo, Aranha de Cristal e Troll deixam carne própria, crua e assada (fornalha, defumador ou fogueira).
 - Sete pratos que misturam a caça com ingredientes do jogo, cada um com um bônus: Ensopado do Acampamento, Moqueca do Brejo, Caldo de Cristal, Espetinho Goblin, Torta Anã, Pão de Viagem Élfico e Assado de Troll.

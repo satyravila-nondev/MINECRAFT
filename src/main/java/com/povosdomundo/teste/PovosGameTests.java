@@ -3913,7 +3913,7 @@ public class PovosGameTests {
         BlockPos b = pista(h);
         piso(level, b, 10);
         var feitos = level.getRecipeManager().getRecipes().stream().map(x -> x.getResultItem(level.registryAccess()).getItem()).collect(java.util.stream.Collectors.toSet());
-        var crus = java.util.Set.of(com.povosdomundo.cozinha.Cozinha.AUROQUE.get(), com.povosdomundo.cozinha.Cozinha.JAVALI.get(), com.povosdomundo.cozinha.Cozinha.CROCODILO.get(), com.povosdomundo.cozinha.Cozinha.ARANHA.get(), com.povosdomundo.cozinha.Cozinha.TROLL.get());
+        var crus = java.util.Set.of(com.povosdomundo.cozinha.Cozinha.AUROQUE.get(), com.povosdomundo.cozinha.Cozinha.JAVALI.get(), com.povosdomundo.cozinha.Cozinha.CROCODILO.get(), com.povosdomundo.cozinha.Cozinha.ARANHA.get(), com.povosdomundo.cozinha.Cozinha.TROLL.get(), com.povosdomundo.cozinha.Cozinha.CARANGUEJO.get());
         for (var i : com.povosdomundo.cozinha.Cozinha.ITENS.getEntries()) if (!crus.contains(i.get())) igual(h, feitos.contains(i.get()), true, "receita de " + i.getId());
 
         var p = aventureiro(level);
@@ -3954,5 +3954,60 @@ public class PovosGameTests {
         for (var i : level.getEntitiesOfClass(ItemEntity.class, perto)) i.discard();
         p.removeAllEffects();
         h.succeed();
+    }
+
+    /** Bichos de habitat: todos nascem e deixam algo, cada um com o seu jeito, e as pragas so saem no escuro. */
+    @GameTest(template = VAZIO, batch = "bichos", timeoutTicks = 300)
+    public static void bichosDeHabitat(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        limpar(h);
+        BlockPos b = pista(h);
+        piso(level, b, 10);
+        var p = aventureiro(level);
+        p.getInventory().clearContent();
+        p.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+        AABB perto = new AABB(b).inflate(12.0D);
+        var pesos = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
+        for (var e : com.povosdomundo.bicho.Bichos.Especie.values()) {
+            var m = (net.minecraft.world.entity.Mob) e.tipo.get().create(level);
+            igual(h, (double) m.getMaxHealth(), e.vida, "vida de " + e.id);
+            igual(h, m instanceof net.minecraft.world.entity.monster.Monster, e.praga(), "lado de " + e.id);
+            igual(h, pesos.stream().anyMatch(x -> x.getMobSettings().getMobs(e.tipo.get().getCategory()).unwrap().stream().anyMatch(s -> s.type == e.tipo.get())), true, "tem onde nascer: " + e.id);
+            igual(h, level.getServer().getLootData().getLootTable(m.getType().getDefaultLootTable()) != net.minecraft.world.level.storage.loot.LootTable.EMPTY, true, "despojos de " + e.id);
+        }
+
+        var tatu = (com.povosdomundo.bicho.Bichinho) solta(level, com.povosdomundo.bicho.Bichos.Especie.TATU.tipo.get(), b, 4, 0);
+        tatu.hurt(level.damageSources().playerAttack(p), 1.0F);
+        igual(h, tatu.bola(), true, "o tatu fecha");
+        tatu.invulnerableTime = 0;
+        tatu.hurt(level.damageSources().playerAttack(p), 4.0F);
+        igual(h, tatu.getHealth(), 8.0F, "fechado, passa um quarto");
+
+        var c = (com.povosdomundo.bicho.Bichinho) solta(level, com.povosdomundo.bicho.Bichos.Especie.CARANGUEJO.tipo.get(), b, -4, 0);
+        var esquilo = (com.povosdomundo.bicho.Bichinho) solta(level, com.povosdomundo.bicho.Bichos.Especie.ESQUILO.tipo.get(), b, -4, 3);
+        var par = (com.povosdomundo.bicho.Bichinho) solta(level, com.povosdomundo.bicho.Bichos.Especie.ESQUILO.tipo.get(), b, -4, 5);
+        for (var x : java.util.List.of(c, esquilo, par)) x.setInLove(null);
+        igual(h, esquilo.canMate(c), false, "especies nao se misturam");
+        igual(h, esquilo.canMate(par), true, "mesma especie cruza");
+        igual(h, esquilo.getBreedOffspring(level, par).getType() == esquilo.getType(), true, "filhote da mesma especie");
+        c.hurt(level.damageSources().onFire(), 10000.0F);
+        igual(h, contar(level, perto, com.povosdomundo.cozinha.Cozinha.CARANGUEJO.get()) + contar(level, perto, com.povosdomundo.cozinha.Cozinha.CARANGUEJO_ASSADA.get()) >= 1, true, "pata do caranguejo");
+        esquilo.discard();
+        par.discard();
+
+        var escorpiao = solta(level, com.povosdomundo.bicho.Bichos.Especie.ESCORPIAO.tipo.get(), b, 0, 5);
+        var alvo = solta(level, EntityType.PIG, b, 0, 6);
+        escorpiao.doHurtTarget(alvo);
+        igual(h, alvo.hasEffect(net.minecraft.world.effect.MobEffects.POISON) && alvo.isAlive(), true, "a ferroada envenena");
+        escorpiao.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 100));
+        igual(h, escorpiao.hasEffect(net.minecraft.world.effect.MobEffects.POISON), false, "e nao envenena ele mesmo");
+        escorpiao.discard();
+        alvo.discard();
+        h.runAfterDelay(130, () -> {
+            igual(h, tatu.isAlive() && !tatu.bola(), true, "o tatu abre depois");
+            tatu.discard();
+            for (var i : level.getEntitiesOfClass(ItemEntity.class, perto)) i.discard();
+            h.succeed();
+        });
     }
 }

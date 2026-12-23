@@ -45,6 +45,7 @@ import contratos as CO
 import rival as RV
 import rasga_monte as RM
 import cozinha as CZ
+import bichos as BI
 import cidades as CI                                      # noqa: E402
 import acampamento_orc as AO                              # noqa: E402
 import catacumbas_mortos as CM                            # noqa: E402
@@ -197,7 +198,7 @@ def gerar():
         warriors.append(mob)
     write_warriors(warriors)
     monstros = []
-    for fn in CK.CRIATURAS + MO.MONTARIAS + CK.HUMANOIDES + BO.BOSSES + [FE.boneco_sucata, MA.casco_ilha, LE.curupira, LE.boitata, FR.auroque, FR.lebre_galhada, FR.capivara, DV.devorador, RM.rasga_monte, JK.jakiro]:
+    for fn in CK.CRIATURAS + MO.MONTARIAS + CK.HUMANOIDES + BO.BOSSES + [FE.boneco_sucata, MA.casco_ilha, LE.curupira, LE.boitata, FR.auroque, FR.lebre_galhada, FR.capivara, DV.devorador, RM.rasga_monte, JK.jakiro] + BI.TODOS:
         mob = fn()
         mob.allocate()
         mob.texs = []
@@ -264,6 +265,7 @@ def gerar():
     LE.gerar()
     FR.gerar()
     DV.gerar()
+    BI.gerar()
     CZ.gerar()
     CO.gerar()
     RV.gerar()

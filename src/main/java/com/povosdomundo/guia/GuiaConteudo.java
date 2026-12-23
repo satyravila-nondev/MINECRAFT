@@ -108,9 +108,10 @@ public final class GuiaConteudo {
         livro.add(new Capitulo("cacada", "minecraft:spyglass", List.of(texto("alfas", MOD + "trofeu_alfa"), texto("montar_alfa", "minecraft:lead"),
                 texto("covil", MOD + "bussola_covil"), criatura("guardiao_caverna"), texto("aegis", MOD + "aegis"))));
         livro.add(new Capitulo("mata", MOD + "fruto_colosso", List.of(texto("casco_ilha", "minecraft:moss_block"), texto("altar_ilha", "minecraft:chiseled_deepslate"), texto("fruto", MOD + "fruto_colosso"),
-                criatura("curupira"), texto("respeito", MOD + "assobio_curupira"), criatura("boitata"), texto("fogo", MOD + "lanterna_boitata"))));
+                criatura("curupira"), texto("respeito", MOD + "assobio_curupira"), criatura("boitata"), texto("fogo", MOD + "lanterna_boitata"), criatura("esquilo"))));
         livro.add(new Capitulo("feras", MOD + "trompa_auroque", List.of(criatura("auroque"), texto("trompa_auroque", MOD + "trompa_auroque"), criatura("lebre_galhada"), texto("caca", MOD + "faca_esfolar"), criatura("capivara"), criatura("devorador"), texto("engasgo", MOD + "bucho_devorador"), texto("contratos", MOD + "cartaz_contrato"))));
-        livro.add(new Capitulo("campo", MOD + "ensopado_acampamento", List.of(texto("carnes", MOD + "carne_auroque_assada"), texto("pratos", MOD + "ensopado_acampamento"), texto("banquete", MOD + "banquete"))));
+        livro.add(new Capitulo("campo", MOD + "ensopado_acampamento", List.of(texto("carnes", MOD + "carne_auroque_assada"), texto("pratos", MOD + "ensopado_acampamento"), texto("banquete", MOD + "banquete"),
+                criatura("caranguejo"), criatura("tatu"), criatura("marreco"), criatura("pinguim"), new Pagina("pragas", MOD + "ovo_escorpiao", "escorpiao"))));
         return livro;
     }
 
@@ -124,10 +125,10 @@ public final class GuiaConteudo {
             case "corcel_ossudo" -> "morto";
             case "guardiao_caverna" -> "kobold";
             case "curupira" -> "elfo";
-            case "boitata", "capivara" -> "lizardfolk";
-            case "auroque" -> "anao";
-            case "devorador" -> "orc";
-            case "lebre_galhada" -> "elfo";
+            case "boitata", "capivara", "caranguejo", "marreco" -> "lizardfolk";
+            case "auroque", "pinguim" -> "anao";
+            case "devorador", "tatu", "pragas" -> "orc";
+            case "lebre_galhada", "esquilo" -> "elfo";
             default -> id;
         };
     }

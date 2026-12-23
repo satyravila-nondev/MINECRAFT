@@ -1,0 +1,197 @@
+package com.povosdomundo.bicho;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
+import net.minecraft.world.entity.ai.goal.BreedGoal;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.FollowParentGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.PanicGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.TemptGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.phys.Vec3;
+
+import javax.annotation.Nullable;
+
+/**
+ * Os mansos. Cada um tem um jeito: o caranguejo belisca quem bate nele, o tatu vira bola, o marreco e o pinguim nadam bem,
+ * e o esquilo foge de longe e sobe pelas paredes.
+ */
+public class Bichinho extends Animal {
+
+    private static final EntityDataAccessor<Boolean> BOLA = SynchedEntityData.defineId(Bichinho.class, EntityDataSerializers.BOOLEAN);
+
+    private final Bichos.Especie especie;
+    private int enrolado;
+
+    public Bichinho(EntityType<? extends Bichinho> tipo, Level mundo, Bichos.Especie especie) {
+        super(tipo, mundo);
+        this.especie = especie;
+        if (mundo != null && !mundo.isClientSide) objetivos();
+        if (aquatico()) this.setPathfindingMalus(BlockPathTypes.WATER, 0.0F);
+        if (aquatico()) this.setMaxUpStep(1.0F);
+    }
+
+    public Bichos.Especie especie() {
+        return especie;
+    }
+
+    /** So o tatu e o esquilo dao pele. */
+    public boolean temPelo() {
+        return e(Bichos.Especie.TATU) || e(Bichos.Especie.ESQUILO);
+    }
+
+    private boolean e(Bichos.Especie qual) {
+        return especie == qual;
+    }
+
+    private boolean aquatico() {
+        return e(Bichos.Especie.MARRECO) || e(Bichos.Especie.PINGUIM) || e(Bichos.Especie.CARANGUEJO);
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(BOLA, false);
+    }
+
+    /** O construtor da classe de cima chama registerGoals antes de a especie existir, entao os objetivos entram depois. */
+    private void objetivos() {
+        Ingredient comida = Ingredient.of(especie.comida.get().toArray(Item[]::new));
+        if (!e(Bichos.Especie.CARANGUEJO)) this.goalSelector.addGoal(0, new FloatGoal(this));
+        if (e(Bichos.Especie.CARANGUEJO)) {
+            this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.3D, false));
+            this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        } else if (!e(Bichos.Especie.TATU)) {
+            this.goalSelector.addGoal(1, new PanicGoal(this, 1.6D));
+        }
+        this.goalSelector.addGoal(2, new BreedGoal(this, 1.0D));
+        this.goalSelector.addGoal(3, new TemptGoal(this, 1.1D, comida, e(Bichos.Especie.ESQUILO)));
+        if (e(Bichos.Especie.ESQUILO)) {
+            this.goalSelector.addGoal(4, new AvoidEntityGoal<>(this, Player.class, 7.0F, 1.1D, 1.5D, p -> !(p instanceof Player j && (j.isCrouching() || j.isCreative() || comida.test(j.getMainHandItem())))));
+        }
+        this.goalSelector.addGoal(5, new FollowParentGoal(this, 1.1D));
+        this.goalSelector.addGoal(6, aquatico() ? new RandomStrollGoal(this, 0.9D, 100) : new WaterAvoidingRandomStrollGoal(this, 0.9D));
+        this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 6.0F));
+        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+    }
+
+    // ------------------------------------------------------------------ tatu-bola
+    public boolean bola() {
+        return this.entityData.get(BOLA);
+    }
+
+    private void enrolar(int tempo) {
+        enrolado = tempo;
+        if (bola()) return;
+        this.entityData.set(BOLA, true);
+        this.getNavigation().stop();
+        this.playSound(SoundEvents.ARMOR_EQUIP_TURTLE, 0.7F, 1.2F);
+    }
+
+    @Override
+    public boolean hurt(DamageSource fonte, float dano) {
+        boolean protegido = bola() && !fonte.is(DamageTypeTags.BYPASSES_ARMOR) && !fonte.is(DamageTypeTags.IS_FIRE);
+        boolean feriu = super.hurt(fonte, protegido ? dano * 0.25F : dano);
+        if (feriu && e(Bichos.Especie.TATU) && this.isAlive() && !this.level().isClientSide && fonte.getEntity() instanceof LivingEntity) enrolar(100);
+        return feriu;
+    }
+
+    @Override
+    protected boolean isImmobile() {
+        return super.isImmobile() || bola();
+    }
+
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        if (this.tickCount % 10 == 0 && e(Bichos.Especie.TATU)) {      // quem chega correndo assusta
+            for (Player p : this.level().getEntitiesOfClass(Player.class, this.getBoundingBox().inflate(5.0D), p -> p.isSprinting() && !p.isSpectator())) enrolar(60);
+        }
+    }
+
+    // ------------------------------------------------------------------ corpo
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (!this.level().isClientSide && enrolado > 0 && --enrolado == 0) this.entityData.set(BOLA, false);
+        Vec3 v = this.getDeltaMovement();
+        if (e(Bichos.Especie.MARRECO) && !this.onGround() && !this.isInWater() && v.y < 0.0D) this.setDeltaMovement(v.multiply(1.0D, 0.6D, 1.0D));      // bate as asas e cai devagar
+    }
+
+    @Override
+    public boolean causeFallDamage(float altura, float vezes, DamageSource fonte) {
+        return !e(Bichos.Especie.MARRECO) && !e(Bichos.Especie.ESQUILO) && super.causeFallDamage(altura, vezes, fonte);
+    }
+
+    @Override
+    public boolean onClimbable() {
+        return e(Bichos.Especie.ESQUILO) && this.horizontalCollision || super.onClimbable();
+    }
+
+    @Override
+    public boolean canBreatheUnderwater() {
+        return e(Bichos.Especie.CARANGUEJO) || super.canBreatheUnderwater();
+    }
+
+    @Override
+    protected float getWaterSlowDown() {
+        return e(Bichos.Especie.PINGUIM) ? 0.96F : aquatico() ? 0.92F : super.getWaterSlowDown();
+    }
+
+    // ------------------------------------------------------------------ criar
+    @Override
+    public boolean isFood(ItemStack item) {
+        return especie.comida.get().contains(item.getItem());
+    }
+
+    /** Todos usam esta mesma classe, e o jogo so compara a classe. */
+    @Override
+    public boolean canMate(Animal outro) {
+        return outro.getType() == this.getType() && super.canMate(outro);
+    }
+
+    @Nullable
+    @Override
+    public AgeableMob getBreedOffspring(ServerLevel mundo, AgeableMob outro) {
+        return (Bichinho) especie.tipo.get().create(mundo);
+    }
+
+    @Override
+    public float getWalkTargetValue(BlockPos pos, net.minecraft.world.level.LevelReader mundo) {
+        return 0.0F;      // nao procura grama: vive na areia, na neve e na lama
+    }
+
+    @Override
+    protected float getStandingEyeHeight(net.minecraft.world.entity.Pose pose, net.minecraft.world.entity.EntityDimensions d) {
+        return d.height * 0.8F;
+    }
+
+    @Override public int getAmbientSoundInterval() { return 240; }
+    @Override protected float getSoundVolume() { return 0.5F; }
+    @Override protected SoundEvent getAmbientSound() { return bola() ? null : especie.voz.ambiente(); }
+    @Override protected SoundEvent getHurtSound(DamageSource s) { return bola() ? SoundEvents.SHIELD_BLOCK : especie.voz.dor(); }
+    @Override protected SoundEvent getDeathSound() { return especie.voz.morte(); }
+}

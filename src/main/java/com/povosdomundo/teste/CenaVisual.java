@@ -549,6 +549,31 @@ final class CenaVisual {
         p.teleportTo(m, XL + 0.2D, y, Z - 2.0D, 0.0F, 32.0F);
     }
 
+    /** Bichos de habitat: os sete lado a lado, com as duas cores de cada um. O tatu do fundo esta fechado. */
+    static void bichos(ServerPlayer p) {
+        int y = palco(p, 6000L);
+        ServerLevel m = p.serverLevel();
+        double[] onde = {4.6D, 3.0D, 1.6D, 0.4D, -0.8D, -2.4D, -4.2D};
+        for (var e : com.povosdomundo.bicho.Bichos.Especie.values()) {
+            for (int fila = 0; fila < 2; fila++) {
+                var b = e.tipo.get().create(m);
+                for (int i = 0; i < 64 && Math.floorMod(b.getUUID().hashCode(), 2) != fila; i++) b.setUUID(java.util.UUID.randomUUID());
+                float giro = e == com.povosdomundo.bicho.Bichos.Especie.CARANGUEJO ? 270.0F : 200.0F - fila * 50.0F;
+                b.moveTo(XL + onde[e.ordinal()], y, Z + fila * 1.8D, giro, 0.0F);
+                b.setYBodyRot(giro);
+                b.setYHeadRot(giro);
+                b.setNoAi(true);
+                m.addFreshEntity(b);
+                if (e == com.povosdomundo.bicho.Bichos.Especie.TATU && fila == 1) b.hurt(m.damageSources().mobAttack(b), 0.5F);
+            }
+        }
+        p.teleportTo(m, XL + 0.2D, y + 0.6D, Z - 4.4D, 0.0F, 16.0F);
+    }
+
+    static void bichosDePerto(ServerPlayer p, double x) {
+        p.teleportTo(p.serverLevel(), XL + x, p.getY(), Z - 2.4D, 0.0F, 26.0F);
+    }
+
     static void boitataDePerto(ServerPlayer p) {
         ServerLevel m = p.serverLevel();
         var c = m.getEntitiesOfClass(com.povosdomundo.mata.Boitata.class, new AABB(XL - 80, -64, Z - 80, XL + 80, 300, Z + 80)).get(0);

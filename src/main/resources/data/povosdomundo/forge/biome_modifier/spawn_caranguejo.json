@@ -1,0 +1,14 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "minecraft:beach",
+    "minecraft:mangrove_swamp",
+    "minecraft:stony_shore"
+  ],
+  "spawners": {
+    "type": "povosdomundo:caranguejo",
+    "weight": 12,
+    "minCount": 2,
+    "maxCount": 4
+  }
+}
