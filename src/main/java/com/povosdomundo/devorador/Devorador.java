@@ -89,6 +89,7 @@ public class Devorador extends Monster implements Golpeador {
     @Nullable private BlockPos destino;
     @Nullable private Lugar.Tipo tipoDestino;
     private int nomeDestino = 0, naCidade = 0;
+    private float rumo = 0.0F;
 
     public Devorador(EntityType<? extends Devorador> tipo, Level mundo) {
         super(tipo, mundo);
@@ -303,6 +304,7 @@ public class Devorador extends Monster implements Golpeador {
     public void comecarASugar() {
         this.entityData.set(ESTADO, 1);
         relogio = SUGA;
+        rumo = this.getYRot();
         espera = 200 + this.random.nextInt(60);
         this.level().playSound(null, this.blockPosition(), Sons.DEVORADOR_SUGA.get(), SoundSource.HOSTILE, 1.0F + estagio() * 0.4F, this.getVoicePitch());
     }
@@ -311,8 +313,9 @@ public class Devorador extends Monster implements Golpeador {
         LivingEntity alvo = this.getTarget();
         if (alvo != null) {      // vira devagar: da para correr para o lado
             float quer = (float) Math.toDegrees(Math.atan2(alvo.getZ() - this.getZ(), alvo.getX() - this.getX())) - 90.0F;
-            this.setYRot(Mth.approachDegrees(this.getYRot(), quer, 2.5F));
+            rumo = Mth.approachDegrees(rumo, quer, 2.5F);
         }
+        this.setYRot(rumo);      // o ultimo passo que ele dava nao pode vira-lo
         this.yBodyRot = this.yHeadRot = this.getYRot();
         Vec3 frente = Vec3.directionFromRotation(0.0F, this.getYRot());
         Vec3 boca = this.position().add(frente.scale(this.getBbWidth() * 0.6D)).add(0.0D, this.getBbHeight() * 0.35D, 0.0D);
