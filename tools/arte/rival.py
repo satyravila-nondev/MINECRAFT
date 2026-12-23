@@ -150,7 +150,7 @@ def insignia():
     return MT._contorno(envelhecer(im, 1901, escala=1, tom=1.0, rachas=.7, contraste=.45))
 
 
-I, D, V = 'item.povosdomundo.', 'desc.povosdomundo.', 'rival.povosdomundo.'
+I, D, V = 'item.povosdomundo.', 'tooltip.povosdomundo.', 'rival.povosdomundo.'
 NOMES = {
     'goblin': ['Snikk', 'Grizna', 'Bolgo', 'Tikrat', 'Zub', 'Murg', 'Fiksha', 'Krenk'],
     'kobold': ['Yipka', 'Drekk', 'Sizzo', 'Kurmak', 'Ratsu', 'Vikk', 'Meepra', 'Tozz'],

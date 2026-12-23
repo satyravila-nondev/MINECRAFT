@@ -100,8 +100,8 @@ public final class ClientSetup {
             ResourceLocation id = ForgeRegistries.ITEMS.getKey(event.getItemStack().getItem());
             if (event.getItemStack().getItem() instanceof com.povosdomundo.cartas.CartaItem) return;   // descricao propria
             if (id == null || !PovosDoMundo.MOD_ID.equals(id.getNamespace())) return;
-            event.getToolTip().add(1, Component.translatable("tooltip." + PovosDoMundo.MOD_ID + "." + id.getPath())
-                    .withStyle(ChatFormatting.GRAY));
+            String dica = "tooltip." + PovosDoMundo.MOD_ID + "." + id.getPath();
+            if (net.minecraft.client.resources.language.I18n.exists(dica)) event.getToolTip().add(1, Component.translatable(dica).withStyle(ChatFormatting.GRAY));
             if (event.getItemStack().getItem() instanceof RaceArmorItem peca) conjunto(event, peca.povo());
         }
 

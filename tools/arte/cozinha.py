@@ -263,7 +263,7 @@ def banquete():
 
 
 # ------------------------------------------------------------------ textos
-I, D, K = 'item.povosdomundo.', 'desc.povosdomundo.', 'cozinha.povosdomundo.'
+I, D, K = 'item.povosdomundo.', 'tooltip.povosdomundo.', 'cozinha.povosdomundo.'
 TEXTOS = {
     'pt_br': {
         **{I + a: b for a, b in {

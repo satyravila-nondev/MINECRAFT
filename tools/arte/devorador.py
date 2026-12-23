@@ -122,7 +122,7 @@ def maca():
 
 
 # ------------------------------------------------------------------ textos
-E, I, D, V = 'entity.povosdomundo.', 'item.povosdomundo.', 'desc.povosdomundo.', 'devorador.povosdomundo.'
+E, I, D, V = 'entity.povosdomundo.', 'item.povosdomundo.', 'tooltip.povosdomundo.', 'devorador.povosdomundo.'
 TEXTOS = {
     'pt_br': {
         E + 'devorador': 'Devorador', I + 'ovo_devorador': 'Ovo Gerador de Devorador', D + 'ovo_devorador': 'Por enquanto, cabe no colo.',

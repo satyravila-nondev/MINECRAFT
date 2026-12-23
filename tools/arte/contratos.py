@@ -48,7 +48,7 @@ def cartaz():
     return MT._contorno(envelhecer(im, 1810, escala=1, tom=1.0, rachas=.5, contraste=.4))
 
 
-I, D, V = 'item.povosdomundo.', 'desc.povosdomundo.', 'contrato.povosdomundo.'
+I, D, V = 'item.povosdomundo.', 'tooltip.povosdomundo.', 'contrato.povosdomundo.'
 # id: (nome, versos da charada, como acorda)
 PT = {
     'rasga_monte': ('Rasga-Monte', ['Doze irmãos do mesmo pasto,', 'um atrás do outro, sem trocar de rastro.', 'O cheiro sobe, a serra escuta,', 'e quem tem fome desce à luta.'], 'Doze do mesmo pasto. Lá longe, alguma coisa farejou o ar.'),

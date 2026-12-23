@@ -270,7 +270,7 @@ def laco():
 
 
 # ------------------------------------------------------------------ textos
-E, I, D, F = 'entity.povosdomundo.', 'item.povosdomundo.', 'desc.povosdomundo.', 'feras.povosdomundo.'
+E, I, D, F = 'entity.povosdomundo.', 'item.povosdomundo.', 'tooltip.povosdomundo.', 'feras.povosdomundo.'
 TEXTOS = {
     'pt_br': {
         E + 'auroque': 'Auroque das Brumas', E + 'lebre_galhada': 'Lebre Galhada', E + 'capivara': 'Capivara do Brejo',
