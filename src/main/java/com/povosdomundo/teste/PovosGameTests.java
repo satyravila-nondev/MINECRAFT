@@ -1038,13 +1038,13 @@ public class PovosGameTests {
             }
             igual(h, capitulo != null, true, "capitulo carregado pelo FTB Quests");
             var lista = (java.util.List<?>) capitulo.getClass().getMethod("getQuests").invoke(capitulo);
-            igual(h, lista.size(), 60, "missoes carregadas");
+            igual(h, lista.size(), 63, "missoes carregadas");
             int comDependencia = 0;
             for (Object q : lista) {
                 igual(h, ((java.util.Collection<?>) q.getClass().getMethod("getTasks").invoke(q)).isEmpty(), false, "tarefas da missao");
                 if ((boolean) q.getClass().getMethod("hasDependencies").invoke(q)) comDependencia++;
             }
-            igual(h, comDependencia, 59, "missoes ligadas a uma anterior");
+            igual(h, comDependencia, 62, "missoes ligadas a uma anterior");
             com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
         }
         h.succeed();
@@ -3411,5 +3411,227 @@ public class PovosGameTests {
             porco.discard();
             h.succeed();
         });
+    }
+
+    private static <T extends net.minecraft.world.entity.Entity> T solta(ServerLevel level, net.minecraft.world.entity.EntityType<T> tipo, BlockPos b, double x, double z) {
+        T e = tipo.create(level);
+        e.moveTo(b.getX() + 0.5D + x, b.getY(), b.getZ() + 0.5D + z, 0.0F, 0.0F);
+        level.addFreshEntity(e);
+        return e;
+    }
+
+    private static void piso(ServerLevel level, BlockPos b, int r) {
+        for (BlockPos q : BlockPos.betweenClosed(b.offset(-r, -1, -r), b.offset(r, -1, r))) level.setBlock(q, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+    }
+
+    /** Manada de auroques: com bezerro, so o maior investe e os outros guardam; sem bezerro, todos investem; a trompa leva a manada. */
+    @GameTest(template = VAZIO, batch = "fera_auroque", timeoutTicks = 500)
+    public static void auroques(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        limpar(h);
+        BlockPos b = pista(h);
+        piso(level, b, 20);
+        var tipo = ModEntities.AUROQUE.get();
+        var bois = new java.util.ArrayList<com.povosdomundo.fera.Auroque>();
+        for (int i = 0; i < 4; i++) {
+            var a = solta(level, tipo, b, i * 3 - 5, i % 2 * 3);
+            a.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(50.0D + i * 8);
+            a.setHealth(a.getMaxHealth());
+            bois.add(a);
+        }
+        var maior = bois.get(3);
+        igual(h, maior.porte() > bois.get(0).porte() + 0.15F, true, "mais vida, maior");
+        var bezerro = solta(level, tipo, b, 0, -2);
+        bezerro.setBaby(true);
+        var zumbi = net.minecraft.world.entity.EntityType.HUSK.create(level);
+        zumbi.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 14.5D, 180.0F, 0.0F);
+        zumbi.setNoAi(true);
+        zumbi.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(900.0D);
+        zumbi.setHealth(900.0F);
+        level.addFreshEntity(zumbi);
+        bois.get(0).hurt(level.damageSources().mobAttack(zumbi), 1.0F);
+        h.runAfterDelay(30, () -> {
+            igual(h, maior.getTarget() == zumbi, true, "o maior investe");
+            for (int i = 0; i < 3; i++) igual(h, bois.get(i).guardando(), true, "guarda " + i);
+        });
+        h.runAfterDelay(140, () -> {
+            igual(h, zumbi.getHealth() < 900.0F, true, "o maior acertou");
+            for (int i = 0; i < 3; i++) igual(h, bois.get(i).distanceTo(bezerro) < 8.0F, true, "perto do bezerro: " + bois.get(i).distanceTo(bezerro));
+            bezerro.discard();
+            bois.get(0).hurt(level.damageSources().mobAttack(zumbi), 1.0F);
+        });
+        h.runAfterDelay(165, () -> {
+            for (var a : bois) igual(h, a.getTarget() == zumbi, true, "sem bezerro, todos investem");
+            zumbi.discard();
+        });
+        h.runAfterDelay(190, () -> {
+            for (var a : bois) igual(h, a.getTarget() == null && !a.guardando(), true, "sem ameaca, voltam a pastar");
+            var p = aventureiro(level);
+            p.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+            igual(h, com.povosdomundo.fera.Auroque.chamar(p), 4, "a trompa chamou os quatro");
+            igual(h, maior.seguindo(), true, "seguem");
+            maior.hurt(level.damageSources().playerAttack(p), 1.0F);
+            maior.die(level.damageSources().playerAttack(p));
+            igual(h, contar(level, new AABB(b).inflate(24.0D), com.povosdomundo.fera.Feras.COURO.get()) >= 2, true, "deixou couro grosso");
+            for (var a : bois) a.discard();
+            h.succeed();
+        });
+    }
+
+    /** Pele conforme os golpes, venda no quadro, bicho de criacao sem valor. */
+    @GameTest(template = VAZIO, batch = "fera_pele")
+    public static void esfolar(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        limpar(h);
+        BlockPos b = pista(h);
+        piso(level, b, 6);
+        var p = aventureiro(level);
+        var mao = net.minecraft.world.InteractionHand.MAIN_HAND;
+        p.getInventory().clearContent();
+        p.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+        p.setItemInHand(mao, new ItemStack(com.povosdomundo.fera.Feras.FACA.get()));
+        AABB area = new AABB(b).inflate(12.0D);
+        int[] golpes = {1, 3, 6};
+        for (int i = 0; i < 3; i++) {
+            var porco = porco(level, b.offset(2, 0, 2));
+            for (int k = 1; k < golpes[i]; k++) {
+                porco.invulnerableTime = 0;
+                porco.hurt(level.damageSources().playerAttack(p), 0.5F);
+            }
+            porco.invulnerableTime = 0;
+            porco.hurt(level.damageSources().playerAttack(p), 100.0F);
+            igual(h, contar(level, area, com.povosdomundo.fera.Feras.PELES.get(2 - i).get()), 1, golpes[i] + " golpes");
+        }
+        igual(h, p.getMainHandItem().getDamageValue(), 3, "a faca gastou");
+        p.setItemInHand(mao, ItemStack.EMPTY);
+        var solto = porco(level, b.offset(2, 0, 2));
+        var perfeita = com.povosdomundo.fera.PeleItem.de(solto, 2);
+        perfeita.setCount(5);
+        solto.getPersistentData().putBoolean("povos_criado", true);
+        var criado = com.povosdomundo.fera.PeleItem.de(solto, 2);
+        solto.discard();
+        p.setItemInHand(mao, perfeita);
+        igual(h, com.povosdomundo.fera.Feras.vender(p, mao, com.povosdomundo.entity.Race.ELFO), true, "vendeu");
+        igual(h, p.getInventory().countItem(net.minecraft.world.item.Items.EMERALD), 8, "cinco peles perfeitas de porco");
+        p.setItemInHand(mao, criado);
+        com.povosdomundo.fera.Feras.vender(p, mao, com.povosdomundo.entity.Race.ELFO);
+        igual(h, p.getMainHandItem() == criado, true, "bicho de criacao fica na mao");
+        p.setItemInHand(mao, new ItemStack(net.minecraft.world.item.Items.STICK));
+        igual(h, com.povosdomundo.fera.Feras.vender(p, mao, com.povosdomundo.entity.Race.ELFO), false, "graveto abre o quadro");
+        p.getInventory().clearContent();
+        h.succeed();
+    }
+
+    /** O laco: isca chama, pequeno fica preso, forte arrebenta, fraco vai para o saco, volta ao chao e vale no quadro. */
+    @GameTest(template = VAZIO, batch = "fera_laco", timeoutTicks = 500)
+    public static void laco(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        limpar(h);
+        BlockPos b = pista(h);
+        piso(level, b, 14);
+        var p = aventureiro(level);
+        var mao = net.minecraft.world.InteractionHand.MAIN_HAND;
+        p.getInventory().clearContent();
+        var bloco = com.povosdomundo.fera.Feras.LACO.get().defaultBlockState();
+        var armado = com.povosdomundo.fera.LacoBlock.ARMADO;
+        var presa = com.povosdomundo.fera.Feras.PRESA.get();
+        level.setBlock(b, bloco, 3);
+        var laco = (com.povosdomundo.fera.LacoBlock.Laco) level.getBlockEntity(b);
+        var toque = new net.minecraft.world.phys.BlockHitResult(b.getCenter(), net.minecraft.core.Direction.UP, b, false);
+        p.setItemInHand(mao, new ItemStack(net.minecraft.world.item.Items.CARROT, 2));
+        level.getBlockState(b).use(level, p, mao, toque);
+        igual(h, laco.isca().is(net.minecraft.world.item.Items.CARROT) && p.getMainHandItem().getCount() == 1, true, "isca posta");
+        var porco = solta(level, net.minecraft.world.entity.EntityType.PIG, b, 7, 5);
+        AABB area = new AABB(b).inflate(4.0D);
+        h.succeedWhen(() -> {
+            igual(h, contar(level, area, presa), 1, "porco preso");
+            igual(h, porco.isRemoved(), true, "o porco sumiu");
+            igual(h, level.getBlockState(b).getValue(armado), false, "desarmou");
+            igual(h, laco.isca().isEmpty(), true, "a isca foi comida");
+            for (var i : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area)) i.discard();
+            p.setItemInHand(mao, ItemStack.EMPTY);
+            level.getBlockState(b).use(level, p, mao, toque);
+            igual(h, level.getBlockState(b).getValue(armado), true, "armou de novo");
+
+            var boi = solta(level, ModEntities.AUROQUE.get(), b, 0, 0);
+            igual(h, com.povosdomundo.fera.Feras.prende(boi), true, "auroque pode ser preso");
+            laco.pisou(level, boi);
+            igual(h, boi.isRemoved(), false, "forte demais");
+            boi.setHealth(10.0F);
+            laco.pisou(level, boi);
+            igual(h, boi.isRemoved(), true, "fraco, ficou");
+            igual(h, contar(level, area, presa), 1, "auroque amarrado");
+            ItemStack saco = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area).get(0).getItem().copy();
+            level.setBlock(b, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            p.setItemInHand(mao, saco.copy());
+            var chao = b.offset(0, -1, 3);
+            p.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(p, mao, new net.minecraft.world.phys.BlockHitResult(chao.getCenter(), net.minecraft.core.Direction.UP, chao, false)));
+            var solto = level.getEntitiesOfClass(com.povosdomundo.fera.Auroque.class, new AABB(b).inflate(8.0D));
+            igual(h, solto.size(), 1, "voltou ao chao");
+            igual(h, solto.get(0).getHealth(), 10.0F, "com a mesma vida");
+            igual(h, p.getMainHandItem().isEmpty(), true, "saco vazio");
+            solto.get(0).discard();
+            p.setItemInHand(mao, saco);
+            igual(h, com.povosdomundo.fera.Feras.vender(p, mao, com.povosdomundo.entity.Race.ELFO), true, "entregue vivo");
+            igual(h, p.getInventory().countItem(net.minecraft.world.item.Items.EMERALD), 15, "quanto vale um auroque vivo");
+            for (var i : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area)) i.discard();
+            p.getInventory().clearContent();
+        });
+    }
+
+    /** A paz da capivara e a sorte da lebre. */
+    @GameTest(template = VAZIO, batch = "fera_capivara", timeoutTicks = 200)
+    public static void capivaraELebre(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        limpar(h);
+        BlockPos b = pista(h);
+        piso(level, b, 14);
+        var p = aventureiro(level);
+        p.getInventory().clearContent();
+        p.setLastHurtMob(null);
+        p.getPersistentData().remove("povos_capivara_ate");
+        p.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+        var zumbi = net.minecraft.world.entity.EntityType.HUSK.create(level);
+        zumbi.moveTo(b.getX() + 6.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+        zumbi.setNoAi(true);
+        level.addFreshEntity(zumbi);
+        zumbi.setTarget(p);
+        igual(h, zumbi.getTarget() == p, true, "sem capivara, o monstro mira");
+        zumbi.setTarget(null);
+        var uma = solta(level, ModEntities.CAPIVARA.get(), b, 2, 0);
+        var outra = solta(level, ModEntities.CAPIVARA.get(), b, -2, 1);
+        igual(h, com.povosdomundo.fera.Capivara.protege(p), true, "em paz");
+        zumbi.setTarget(p);
+        igual(h, zumbi.getTarget() == null, true, "perto dela, ninguem mira");
+        p.setLastHurtMob(zumbi);
+        igual(h, com.povosdomundo.fera.Capivara.protege(p), false, "quem briga nao tem paz");
+        p.setLastHurtMob(null);
+        uma.die(level.damageSources().playerAttack(p));
+        igual(h, com.povosdomundo.fera.Capivara.protege(p), false, "matou uma, perdeu a paz");
+        p.getPersistentData().remove("povos_capivara_ate");
+        igual(h, com.povosdomundo.fera.Capivara.protege(p), true, "passado o dia, a paz volta");
+        outra.discard();
+
+        var lebre = solta(level, ModEntities.LEBRE_GALHADA.get(), b, 4, 4);
+        lebre.setNoAi(true);
+        lebre.imitar(p);
+        int fugiu = 0;
+        var flecha = new net.minecraft.world.entity.projectile.Arrow(level, 0, 0, 0);
+        for (int i = 0; i < 200; i++) {
+            lebre.invulnerableTime = 0;
+            if (!lebre.hurt(level.damageSources().arrow(flecha, p), 0.01F)) fugiu++;
+        }
+        igual(h, fugiu > 120 && fugiu < 180, true, "desvia de tres em cada quatro flechas: " + fugiu);
+        lebre.invulnerableTime = 0;
+        lebre.hurt(level.damageSources().playerAttack(p), 0.01F);
+        igual(h, com.povosdomundo.fera.Feras.sorteDeCarta(lebre), 1.0D, "sem pe de lebre");
+        p.getInventory().add(new ItemStack(com.povosdomundo.fera.Feras.PE.get()));
+        igual(h, com.povosdomundo.fera.Feras.sorteDeCarta(lebre), 1.25D, "com pe de lebre");
+        lebre.invulnerableTime = 0;
+        lebre.hurt(level.damageSources().playerAttack(p), 100.0F);
+        igual(h, contar(level, new AABB(b).inflate(10.0D), com.povosdomundo.fera.Feras.PE.get()), 1, "deixou o pe");
+        p.getInventory().clearContent();
+        zumbi.discard();
+        h.succeed();
     }
 }

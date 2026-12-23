@@ -12,20 +12,26 @@ import net.minecraft.world.phys.Vec3;
  * INVESTIDA dos javalis: a cada 4 s, se o alvo estiver entre 4 e 14 blocos, corre em linha reta
  * e acerta com dano extra e um empurrao forte.
  */
-final class Investida {
+public final class Investida {
 
     private final Mob javali;
     private final float dano;
+    private final java.util.function.Supplier<net.minecraft.sounds.SoundEvent> voz;
     private int espera = 40;
     private int correndo = 0;
 
     Investida(Mob javali, float dano) {
+        this(javali, dano, () -> Sons.Voz.JAVALI.dor());
+    }
+
+    public Investida(Mob javali, float dano, java.util.function.Supplier<net.minecraft.sounds.SoundEvent> voz) {
+        this.voz = voz;
         this.javali = javali;
         this.dano = dano;
     }
 
     /** Chamado a cada tick, so no servidor. */
-    void tick() {
+    public void tick() {
         LivingEntity alvo = javali.getTarget();
         if (espera > 0) espera--;
         if (correndo > 0) {
@@ -50,7 +56,7 @@ final class Investida {
                 correndo = 25;
                 espera = 80;
                 javali.level().broadcastEntityEvent(javali, Golpeador.EVENTO_ESPECIAL);
-                javali.playSound(Sons.Voz.JAVALI.dor(), 1.2F, 0.9F);
+                javali.playSound(voz.get(), 1.2F, 0.9F);
             }
         }
     }

@@ -1,6 +1,13 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.36.0:
+- Auroque das Brumas: manada nas florestas frias. Bater em um chama todos; os adultos cercam o bezerro e o maior investe. A trompa dele faz a manada seguir você e atropelar o que você atacar.
+- Lebre Galhada: rara, corre mais que você, desvia de flecha e imita um creeper nas suas costas. Só cai em laço com cenoura dourada. O pé dá sorte e aumenta a queda de cartas.
+- Capivara do Brejo: perto dela nenhum monstro comum ataca você, e na água ao lado dela a vida volta devagar. Quem mata uma perde a paz por um dia.
+- Faca de Esfolar: pele comum, boa ou perfeita, conforme o número de golpes. Armadilha de Laço: pega vivo bicho pequeno ou enfraquecido.
+- O quadro de missões compra pele e bicho vivo: use nele com o item na mão. Valores na seção `feras` da config.
+
 Novidades da v0.35.0:
 - Curupira: conta os bichos mortos em cada floresta, selva ou taiga. Primeiro assobia, depois as pegadas enganam, os bichos somem e ele vem. Oferenda acalma, e quem respeita a mata ganha o Assobio que o chama para ajudar.
 - Boitatá: cobra de fogo do pântano. De longe parece uma luz andando. Só ataca quem leva fogo na mão.

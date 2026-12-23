@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "armado=true": {
+      "model": "povosdomundo:block/laco"
+    },
+    "armado=false": {
+      "model": "povosdomundo:block/laco_solto"
+    }
+  }
+}

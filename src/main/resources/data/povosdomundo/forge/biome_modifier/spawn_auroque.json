@@ -1,0 +1,17 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "minecraft:taiga",
+    "minecraft:snowy_taiga",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:snowy_plains",
+    "minecraft:grove"
+  ],
+  "spawners": {
+    "type": "povosdomundo:auroque",
+    "weight": 5,
+    "minCount": 4,
+    "maxCount": 6
+  }
+}

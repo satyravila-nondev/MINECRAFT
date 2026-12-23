@@ -74,6 +74,7 @@ public class QuadroBlock extends HorizontalDirectionalBlock {
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (player instanceof ServerPlayer p) {
+            if (com.povosdomundo.fera.Feras.vender(p, hand, state.getValue(POVO))) return InteractionResult.CONSUME;
             if (caixa) entregarTudo(p, state.getValue(POVO));
             else abrir(p, pos, state.getValue(POVO));
         }

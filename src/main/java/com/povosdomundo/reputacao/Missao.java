@@ -199,6 +199,11 @@ public record Missao(Race povo, long dia, int vaga, boolean caca, String alvo, i
         return andaram;
     }
 
+    /** Bicho entregue vivo conta como cacado nas missoes aceitas. */
+    public static void entregouVivo(net.minecraft.server.level.ServerPlayer p, LivingEntity bicho) {
+        if (!contarCaca(p, bicho).isEmpty()) Rede.estado(p);
+    }
+
     static ListTag escrever(List<Missao> lista) {
         ListTag l = new ListTag();
         for (Missao m : lista) l.add(m.escrever());

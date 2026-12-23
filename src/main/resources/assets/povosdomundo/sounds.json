@@ -824,6 +824,105 @@
       }
     ]
   },
+  "auroque.ambiente": {
+    "subtitle": "legenda.povosdomundo.auroque.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/auroque_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/auroque_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/auroque_ambiente_3"
+      }
+    ]
+  },
+  "auroque.dor": {
+    "subtitle": "legenda.povosdomundo.auroque.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/auroque_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/auroque_dor_2"
+      }
+    ]
+  },
+  "auroque.morte": {
+    "subtitle": "legenda.povosdomundo.auroque.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/auroque_morte"
+      }
+    ]
+  },
+  "lebre.ambiente": {
+    "subtitle": "legenda.povosdomundo.lebre.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/lebre_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/lebre_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/lebre_ambiente_3"
+      }
+    ]
+  },
+  "lebre.dor": {
+    "subtitle": "legenda.povosdomundo.lebre.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/lebre_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/lebre_dor_2"
+      }
+    ]
+  },
+  "lebre.morte": {
+    "subtitle": "legenda.povosdomundo.lebre.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/lebre_morte"
+      }
+    ]
+  },
+  "capivara.ambiente": {
+    "subtitle": "legenda.povosdomundo.capivara.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/capivara_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/capivara_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/capivara_ambiente_3"
+      }
+    ]
+  },
+  "capivara.dor": {
+    "subtitle": "legenda.povosdomundo.capivara.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/capivara_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/capivara_dor_2"
+      }
+    ]
+  },
+  "capivara.morte": {
+    "subtitle": "legenda.povosdomundo.capivara.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/capivara_morte"
+      }
+    ]
+  },
   "curupira.ambiente": {
     "subtitle": "legenda.povosdomundo.curupira.ambiente",
     "sounds": [
@@ -1094,6 +1193,33 @@
       {
         "name": "povosdomundo:evento/fruto_cresce",
         "attenuation_distance": 32
+      }
+    ]
+  },
+  "evento.trompa_auroque": {
+    "subtitle": "legenda.povosdomundo.evento.trompa_auroque",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/trompa_auroque",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "evento.laco_fecha": {
+    "subtitle": "legenda.povosdomundo.evento.laco_fecha",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/laco_fecha",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "evento.esfolar": {
+    "subtitle": "legenda.povosdomundo.evento.esfolar",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/esfolar",
+        "attenuation_distance": 12
       }
     ]
   },

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " F",
+    "P "
+  ],
+  "key": {
+    "F": {
+      "item": "povosdomundo:sucata_torta"
+    },
+    "P": {
+      "item": "minecraft:bone"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:faca_esfolar",
+    "count": 1
+  }
+}

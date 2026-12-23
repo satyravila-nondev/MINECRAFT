@@ -18,7 +18,7 @@ public final class Sons {
     public enum Voz {
         GOBLIN, KOBOLD, LIZARDFOLK, ANAO, ELFO, ORC, MORTO, EXILADO,
         JAVALI, ARANHA, CROCODILO, TROLL, ENT, LOBO, CERVO, CORCEL, DRAGONETE, URSO,
-        PUDGE, AXE, MIRANA, DRUIDA, LICH, INVOCADOR, GUARDIAO, CURUPIRA, BOITATA;
+        PUDGE, AXE, MIRANA, DRUIDA, LICH, INVOCADOR, GUARDIAO, CURUPIRA, BOITATA, AUROQUE, LEBRE, CAPIVARA;
 
         private final RegistryObject<SoundEvent> ambiente = registrar(id() + ".ambiente"), dor = registrar(id() + ".dor"), morte = registrar(id() + ".morte");
 
@@ -44,7 +44,7 @@ public final class Sons {
             FLECHA_LUA = evento("flecha_lua"), RAIZES = evento("raizes"), GELO = evento("gelo"), ORBES = evento("orbes"),
             ESCUDO_DE_LUZ = evento("escudo_de_luz"), PANCADA = evento("pancada"), ALFA_RUGE = evento("alfa_ruge"), ALFA_CANSA = evento("alfa_cansa"),
             BONECO = evento("boneco"), ECO = evento("eco"), CORDA = evento("corda"), CRESCE = evento("cresce"),
-            ILHA_PASSO = evento("ilha_passo"), ILHA_VOZ = evento("ilha_voz"), ILHA_SACODE = evento("ilha_sacode"), ILHA_ALTAR = evento("ilha_altar"), FRUTO_CRESCE = evento("fruto_cresce"), ASSOBIO_MATA = evento("assobio_mata"), CURUPIRA_RI = evento("curupira_ri");
+            ILHA_PASSO = evento("ilha_passo"), ILHA_VOZ = evento("ilha_voz"), ILHA_SACODE = evento("ilha_sacode"), ILHA_ALTAR = evento("ilha_altar"), FRUTO_CRESCE = evento("fruto_cresce"), ASSOBIO_MATA = evento("assobio_mata"), CURUPIRA_RI = evento("curupira_ri"), TROMPA_AUROQUE = evento("trompa_auroque"), LACO_FECHA = evento("laco_fecha"), ESFOLAR = evento("esfolar");
 
     public static Voz de(Race povo) {
         return Voz.valueOf(povo.name());

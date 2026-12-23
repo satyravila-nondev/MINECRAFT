@@ -145,6 +145,14 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<com.povosdomundo.mata.Boitata>> BOITATA = ENTITIES.register("boitata",
             () -> EntityType.Builder.of(com.povosdomundo.mata.Boitata::new, MobCategory.MONSTER).sized(1.2F, 1.2F).fireImmune().clientTrackingRange(10).updateInterval(1).build("boitata"));
 
+    // bichos de caca e de amizade
+    public static final RegistryObject<EntityType<com.povosdomundo.fera.Auroque>> AUROQUE = ENTITIES.register("auroque",
+            () -> EntityType.Builder.of(com.povosdomundo.fera.Auroque::new, MobCategory.CREATURE).sized(1.7F, 1.9F).immuneTo(net.minecraft.world.level.block.Blocks.POWDER_SNOW).clientTrackingRange(10).build("auroque"));
+    public static final RegistryObject<EntityType<com.povosdomundo.fera.LebreGalhada>> LEBRE_GALHADA = ENTITIES.register("lebre_galhada",
+            () -> EntityType.Builder.of(com.povosdomundo.fera.LebreGalhada::new, MobCategory.CREATURE).sized(0.6F, 0.8F).clientTrackingRange(8).build("lebre_galhada"));
+    public static final RegistryObject<EntityType<com.povosdomundo.fera.Capivara>> CAPIVARA = ENTITIES.register("capivara",
+            () -> EntityType.Builder.of(com.povosdomundo.fera.Capivara::new, MobCategory.CREATURE).sized(1.0F, 1.1F).clientTrackingRange(10).build("capivara"));
+
     // ferramentas dos povos
     public static final RegistryObject<EntityType<com.povosdomundo.ferramentas.Boneco>> BONECO_SUCATA = ENTITIES.register("boneco_sucata",
             () -> EntityType.Builder.of(com.povosdomundo.ferramentas.Boneco::new, MobCategory.MISC).sized(0.7F, 1.9F).clientTrackingRange(8).build("boneco_sucata"));
@@ -206,6 +214,9 @@ public final class ModEntities {
         event.put(ESPIRITO_FORJA.get(), EspiritoForja.createAttributes().build());
         event.put(GUARDIAO_CAVERNA.get(), com.povosdomundo.entity.boss.Guardiao.createAttributes().build());
         event.put(CASCO_ILHA.get(), com.povosdomundo.mata.CascoIlha.createAttributes().build());
+        event.put(AUROQUE.get(), com.povosdomundo.fera.Auroque.createAttributes().build());
+        event.put(LEBRE_GALHADA.get(), com.povosdomundo.fera.LebreGalhada.createAttributes().build());
+        event.put(CAPIVARA.get(), com.povosdomundo.fera.Capivara.createAttributes().build());
         event.put(CURUPIRA.get(), com.povosdomundo.mata.Curupira.createAttributes().build());
         event.put(BOITATA.get(), com.povosdomundo.mata.Boitata.createAttributes().build());
         event.put(BONECO_SUCATA.get(), com.povosdomundo.ferramentas.Boneco.createAttributes().build());
@@ -229,6 +240,12 @@ public final class ModEntities {
             event.register(montaria, SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     Animal::checkAnimalSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
         }
+        for (EntityType<? extends Animal> bicho : java.util.List.of(AUROQUE.get(), LEBRE_GALHADA.get())) {      // na neve tambem
+            event.register(bicho, SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    (type, level, reason, pos, random) -> level.getBlockState(pos.below()).isSolid() && level.getRawBrightness(pos, 0) > 8, SpawnPlacementRegisterEvent.Operation.REPLACE);
+        }
+        event.register(CAPIVARA.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> level.getBlockState(pos.below()).isSolid() && level.getRawBrightness(pos, 0) > 8, SpawnPlacementRegisterEvent.Operation.REPLACE);
         event.register(CROCODILO_GIGANTE.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,      // vive na lama, nao so na grama
                 (type, level, reason, pos, random) -> level.getBlockState(pos.below()).isSolid() && level.getRawBrightness(pos, 0) > 8,
                 SpawnPlacementRegisterEvent.Operation.REPLACE);

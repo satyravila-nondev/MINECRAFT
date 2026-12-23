@@ -149,7 +149,8 @@ public final class Caca {
         if (selvagem(a) && a.getTarget() != p) cacou(p, a.blockPosition(), a.isBaby() ? 2.0D : 1.0D);
     }
 
-    private static boolean selvagem(Animal a) {
+    /** Sem dono, sem nome e que nao nasceu da mao de um jogador. */
+    public static boolean selvagem(Animal a) {
         return !a.getPersistentData().getBoolean(CRIADO) && !a.hasCustomName() && !a.isLeashed() && !(a instanceof TamableAnimal t && t.isTame()) && !(a instanceof AbstractHorse c && c.isTamed());
     }
 

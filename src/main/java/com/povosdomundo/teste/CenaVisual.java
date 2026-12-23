@@ -371,6 +371,64 @@ final class CenaVisual {
         p.teleportTo(m, XL + 0.5D, y + 3.0D, Z - 5.0D, 0.0F, 18.0F);
     }
 
+    private static <T extends net.minecraft.world.entity.Mob> T parado(ServerLevel m, net.minecraft.world.entity.EntityType<T> tipo, double x, double y, double z, float giro) {
+        T e = tipo.create(m);
+        e.moveTo(x, y, z, giro, 0.0F);
+        e.setYBodyRot(giro);
+        e.setYHeadRot(giro);
+        e.setNoAi(true);
+        m.addFreshEntity(e);
+        return e;
+    }
+
+    /** Circulo de adultos em volta do bezerro, o maior na frente. */
+    static void manada(ServerPlayer p) {
+        int y = palco(p, 5000L);
+        ServerLevel m = p.serverLevel();
+        parado(m, ModEntities.AUROQUE.get(), XL + 0.5D, y, Z + 8.0D, 180.0F).setBaby(true);
+        for (int i = 0; i < 4; i++) {
+            double g = Math.toRadians(20 + i * 90);
+            var a = parado(m, ModEntities.AUROQUE.get(), XL + 0.5D + Math.cos(g) * 4.2D, y, Z + 8.0D + Math.sin(g) * 4.2D, 20.0F + i * 90.0F - 90.0F);
+            a.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(52.0D + i * 5);
+        }
+        var maior = parado(m, ModEntities.AUROQUE.get(), XL - 1.2D, y, Z + 0.5D, 195.0F);
+        maior.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(75.0D);
+        p.teleportTo(m, XL + 1.8D, y + 1.8D, Z - 5.0D, 5.0F, 14.0F);
+    }
+
+    static void lebres(ServerPlayer p) {
+        int y = palco(p, 5000L);
+        ServerLevel m = p.serverLevel();
+        parado(m, ModEntities.LEBRE_GALHADA.get(), XL - 0.4D, y, Z + 0.5D, 140.0F);
+        parado(m, ModEntities.LEBRE_GALHADA.get(), XL + 1.6D, y, Z + 0.9D, 60.0F);
+        p.teleportTo(m, XL + 0.6D, y + 0.1D, Z - 1.9D, 0.0F, 24.0F);
+    }
+
+    static void capivaras(ServerPlayer p) {
+        int y = palco(p, 5000L);
+        ServerLevel m = p.serverLevel();
+        for (int i = 0; i < 3; i++) parado(m, ModEntities.CAPIVARA.get(), XL - 1.6D + i * 2.0D, y, Z + 1.0D + (i % 2) * 1.2D, 150.0F + i * 40.0F).setBaby(i == 2);
+        p.teleportTo(m, XL + 0.6D, y + 0.3D, Z - 2.8D, 0.0F, 16.0F);
+    }
+
+    static void lacos(ServerPlayer p) {
+        int y = palco(p, 5000L);
+        ServerLevel m = p.serverLevel();
+        var l = com.povosdomundo.fera.Feras.LACO.get().defaultBlockState();
+        m.setBlock(new BlockPos(XL - 1, y, Z), l, 3);
+        ((com.povosdomundo.fera.LacoBlock.Laco) m.getBlockEntity(new BlockPos(XL - 1, y, Z))).trocar(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLDEN_CARROT));
+        m.setBlock(new BlockPos(XL + 1, y, Z), l.setValue(com.povosdomundo.fera.LacoBlock.ARMADO, false), 3);
+        p.teleportTo(m, XL + 0.5D, y + 0.1D, Z - 1.6D, 0.0F, 38.0F);
+    }
+
+    static void mochilaDeCaca(ServerPlayer p) {
+        int y = palco(p, 5000L);
+        ServerLevel m = p.serverLevel();
+        p.getInventory().clearContent();
+        for (var i : com.povosdomundo.fera.Feras.ITENS.getEntries()) p.getInventory().add(new net.minecraft.world.item.ItemStack(i.get()));
+        p.teleportTo(m, XL + 0.5D, y, Z, 0.0F, 10.0F);
+    }
+
     static void boitataDePerto(ServerPlayer p) {
         ServerLevel m = p.serverLevel();
         var c = m.getEntitiesOfClass(com.povosdomundo.mata.Boitata.class, new AABB(XL - 80, -64, Z - 80, XL + 80, 300, Z + 80)).get(0);

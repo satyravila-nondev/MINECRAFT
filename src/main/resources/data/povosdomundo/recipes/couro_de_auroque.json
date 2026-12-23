@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "povosdomundo:couro_auroque"
+    }
+  ],
+  "result": {
+    "item": "minecraft:leather",
+    "count": 4
+  }
+}

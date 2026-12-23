@@ -233,6 +233,26 @@ PAGINAS = {
              '§lTocha de Boitatá§r\nescama, cipó e osso. Faz 8, e queimam até debaixo da água.\n\n'
              '§lLanterna de Boitatá§r\nquatro ferros, uma corrente, um vidro e três escamas. Em qualquer mão, você enxerga no escuro. E o Boitatá não se ofende com ela.\n\n'
              '§lNa fornalha§r\numa escama assa 32 itens.'),
+    'auroque': (None,
+                'Boi peludo do tempo das cavernas, em manadas de 4 a 6 nas florestas frias e na neve.\n\n'
+                'Bater em um chama todos. Se houver bezerro, os adultos fecham um círculo em volta dele e só o maior investe. Sem bezerro, investem todos.\n\n'
+                'Eles raspam o chão antes de correr. Saia da frente na última hora.'),
+    'trompa_auroque': ('A trompa',
+                       'O Auroque deixa muita carne, couro grosso e, às vezes, a trompa.\n\n'
+                       'Toque perto de uma manada e ela segue você por um minuto. O que você atacar, ela atropela. Dá para levar a manada até um inimigo.\n\n'
+                       'Se eles estiverem bravos com você, a trompa não adianta. Trigo faz os auroques terem filhotes.'),
+    'lebre_galhada': (None,
+                      'Quase ninguém viu uma de perto. Ela corre mais que você, desvia de flecha e, enquanto foge, imita um creeper bem nas suas costas.\n\n'
+                      'Correr não resolve. Arme um laço com cenoura dourada, afaste-se uns dez blocos e espere quieto. Agachado, você assusta menos.\n\n'
+                      'Viva, ela vale um bom dinheiro no quadro. Morta, deixa o §lPé de Lebre§r: na mochila, dá sorte e as cartas caem mais.'),
+    'caca': ('Faca, laço e quadro',
+             '§lFaca de Esfolar§r\nem qualquer mão, tira a pele no último golpe. Poucos golpes, pele perfeita. Muitos golpes ou fogo, pele comum.\n\n'
+             '§lLaço§r\nponha comida de isca e saia de perto. Pega vivo bicho pequeno, ou grande com menos de 40% da vida. Forte demais, ele arrebenta.\n\n'
+             '§lQuadro de missões§r\nuse a pele ou o bicho amarrado nele para vender. Vivo vale muito mais, e bicho grande rende reputação. Bicho de criação não vale nada.'),
+    'capivara': (None,
+                 'Vive em família no pântano e é amiga de todo mundo. Não se caça: não deixa nada.\n\n'
+                 'Perto de uma capivara nenhum monstro comum ataca você. Dentro da água, ao lado dela, a vida volta devagar. É o único lugar seguro do brejo.\n\n'
+                 'A paz some por 10 segundos se você bater em alguém, e por um dia inteiro se você matar uma. Chefes não ligam para capivaras.\n\nMelancia faz com que elas sigam você.'),
     'materiais': ('Materiais',
                   'Os guerreiros de cada povo deixam o material dele, e os moradores vendem.\n\n'
                   'Goblins: Sucata Torta\nKobolds: Escama de Mina\nLizardfolk: Couro Escamado\nAnões: Lingote Rúnico\n'
@@ -818,6 +838,19 @@ def missoes():
     quest('A luz que anda', -6, 5.5, ['Se você vir uma lanterna sozinha no pântano, apague a sua.', '',
           'Ou não. Vença um Boitatá e faça a lanterna dele.'], [matar('boitata', 1), item_tarefa(MOD + 'lanterna_boitata')],
           [item('minecraft:emerald', 10), item('minecraft:blaze_rod', 4), xp(500)], [mata], MOD + 'lanterna_boitata')
+    quests[-1]['optional'] = True
+    quest('Sem um arranhão', -6, 7, ['Curtidor nenhum paga bem por pele furada.', '',
+          'Faça a Faca de Esfolar e consiga uma pele perfeita: poucos golpes, bem dados. O quadro de missões compra.'], [item_tarefa(MOD + 'faca_esfolar'), item_tarefa(MOD + 'pele_perfeita')],
+          [item(MOD + 'laco', 3), item('minecraft:emerald', 6), xp(250)], [recado], MOD + 'pele_perfeita')
+    quests[-1]['optional'] = True
+    caca = quests[-1]['id']
+    quest('Tem um creeper atrás de mim?', -8, 7, ['Não tem. É a lebre.', '',
+          'Arme um laço com cenoura dourada, suma da vista dela e tenha paciência.'], [item_tarefa(MOD + 'pe_lebre')],
+          [item('minecraft:golden_carrot', 6), item('minecraft:emerald', 12), xp(500)], [caca], MOD + 'pe_lebre')
+    quests[-1]['optional'] = True
+    quest('A manada', -8, 5.5, ['Mexeu com um, mexeu com todos. Agora imagine todos do seu lado.', '',
+          'Consiga a Trompa de Auroque nas florestas frias.'], [item_tarefa(MOD + 'trompa_auroque')],
+          [item('minecraft:emerald', 10), item('minecraft:golden_apple', 2), xp(500)], [caca], MOD + 'trompa_auroque')
     quests[-1]['optional'] = True
     capitulo = {'id': capitulo_id, 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Povos do Mundo', 'icon': MOD + 'emblema_elfo',
                 'subtitle': ['O Pacto Quebrado'], 'default_quest_shape': '', 'default_hide_dependency_lines': False, 'quests': quests, 'quest_links': []}

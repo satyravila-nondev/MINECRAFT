@@ -108,7 +108,8 @@ public final class GuiaConteudo {
         livro.add(new Capitulo("cacada", "minecraft:spyglass", List.of(texto("alfas", MOD + "trofeu_alfa"), texto("montar_alfa", "minecraft:lead"),
                 texto("covil", MOD + "bussola_covil"), criatura("guardiao_caverna"), texto("aegis", MOD + "aegis"))));
         livro.add(new Capitulo("mata", MOD + "fruto_colosso", List.of(texto("casco_ilha", "minecraft:moss_block"), texto("altar_ilha", "minecraft:chiseled_deepslate"), texto("fruto", MOD + "fruto_colosso"),
-                criatura("curupira"), texto("respeito", MOD + "assobio_curupira"), criatura("boitata"), texto("fogo", MOD + "lanterna_boitata"))));
+                criatura("curupira"), texto("respeito", MOD + "assobio_curupira"), criatura("boitata"), texto("fogo", MOD + "lanterna_boitata"),
+                criatura("auroque"), texto("trompa_auroque", MOD + "trompa_auroque"), criatura("lebre_galhada"), texto("caca", MOD + "faca_esfolar"), criatura("capivara"))));
         return livro;
     }
 
@@ -122,7 +123,9 @@ public final class GuiaConteudo {
             case "corcel_ossudo" -> "morto";
             case "guardiao_caverna" -> "kobold";
             case "curupira" -> "elfo";
-            case "boitata" -> "lizardfolk";
+            case "boitata", "capivara" -> "lizardfolk";
+            case "auroque" -> "anao";
+            case "lebre_galhada" -> "elfo";
             default -> id;
         };
     }

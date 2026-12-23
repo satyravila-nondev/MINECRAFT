@@ -1,0 +1,13 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp"
+  ],
+  "spawners": {
+    "type": "povosdomundo:capivara",
+    "weight": 12,
+    "minCount": 2,
+    "maxCount": 4
+  }
+}

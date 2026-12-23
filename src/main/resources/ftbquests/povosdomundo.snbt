@@ -2458,6 +2458,137 @@
 			]
 			optional: true
 		}
+		{
+			id: "50564D0000000137"
+			title: "Sem um arranhão"
+			x: -6.0d
+			y: 7.0d
+			icon: "povosdomundo:pele_perfeita"
+			description: [
+				"Curtidor nenhum paga bem por pele furada."
+				""
+				"Faça a Faca de Esfolar e consiga uma pele perfeita: poucos golpes, bem dados. O quadro de missões compra."
+			]
+			dependencies: [
+				"50564D0000000109"
+			]
+			tasks: [
+				{
+					id: "50564D0000000132"
+					type: "item"
+					item: "povosdomundo:faca_esfolar"
+				}
+				{
+					id: "50564D0000000133"
+					type: "item"
+					item: "povosdomundo:pele_perfeita"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000134"
+					type: "item"
+					item: "povosdomundo:laco"
+					count: 3
+				}
+				{
+					id: "50564D0000000135"
+					type: "item"
+					item: "minecraft:emerald"
+					count: 6
+				}
+				{
+					id: "50564D0000000136"
+					type: "xp"
+					xp: 250
+				}
+			]
+			optional: true
+		}
+		{
+			id: "50564D000000013C"
+			title: "Tem um creeper atrás de mim?"
+			x: -8.0d
+			y: 7.0d
+			icon: "povosdomundo:pe_lebre"
+			description: [
+				"Não tem. É a lebre."
+				""
+				"Arme um laço com cenoura dourada, suma da vista dela e tenha paciência."
+			]
+			dependencies: [
+				"50564D0000000137"
+			]
+			tasks: [
+				{
+					id: "50564D0000000138"
+					type: "item"
+					item: "povosdomundo:pe_lebre"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000139"
+					type: "item"
+					item: "minecraft:golden_carrot"
+					count: 6
+				}
+				{
+					id: "50564D000000013A"
+					type: "item"
+					item: "minecraft:emerald"
+					count: 12
+				}
+				{
+					id: "50564D000000013B"
+					type: "xp"
+					xp: 500
+				}
+			]
+			optional: true
+		}
+		{
+			id: "50564D0000000141"
+			title: "A manada"
+			x: -8.0d
+			y: 5.5d
+			icon: "povosdomundo:trompa_auroque"
+			description: [
+				"Mexeu com um, mexeu com todos. Agora imagine todos do seu lado."
+				""
+				"Consiga a Trompa de Auroque nas florestas frias."
+			]
+			dependencies: [
+				"50564D0000000137"
+			]
+			tasks: [
+				{
+					id: "50564D000000013D"
+					type: "item"
+					item: "povosdomundo:trompa_auroque"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D000000013E"
+					type: "item"
+					item: "minecraft:emerald"
+					count: 10
+				}
+				{
+					id: "50564D000000013F"
+					type: "item"
+					item: "minecraft:golden_apple"
+					count: 2
+				}
+				{
+					id: "50564D0000000140"
+					type: "xp"
+					xp: 500
+				}
+			]
+			optional: true
+		}
 	]
 	quest_links: []
 }

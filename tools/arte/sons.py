@@ -630,6 +630,97 @@ def _boitata():
     return ambiente, dor, morte
 
 
+def _auroque():
+    """Mugido fundo que vem do peito, com bafo."""
+    def ambiente(v):
+        s = Som(2.8, 1010 + v)
+        s.fala(0, 1.5 + .2 * v, ('uoo', 'uou', 'mou')[v], ([62, 84, 80, 58], [70, 66, 92, 54], [58, 74, 70, 50])[v], 1, aspero=.45, sopro=.3, corpo=.62, sub=.6, ataque=.15, solta=.5)
+        s.chiado(1.5, .7, 200, 1600, .3, .1)
+        return s.sala(1.2, .28, 3000).pronto(.5)
+
+    def dor(v):
+        s = Som(1.1, 1020 + v)
+        s.fala(0, .5, 'oau', [96 + 8 * v, 120, 70], 1, aspero=.8, sopro=.35, corpo=.64, sub=.5, ataque=.015)
+        s.chiado(.3, .4, 200, 2200, .5, .05)
+        return s.pronto(.52)
+
+    def morte(v):
+        s = Som(3.0, 1030)
+        s.fala(0, 1.8, 'oauu', [110, 96, 64, 36], 1, aspero=.75, sopro=.45, corpo=.6, sub=.6, ataque=.03, solta=.6)
+        s.chiado(1.4, 1.2, 150, 1400, .5, .2)
+        return s.sala(1.2, .3, 3000).pronto(.55)
+    return ambiente, dor, morte
+
+
+def _lebre():
+    def ambiente(v):
+        s = Som(.9, 1040 + v)
+        for k in range(3 + v):
+            s.fala(k * .11, .07, 'i', [620 + 40 * v, 780, 560], .7, aspero=.4, sopro=.5, corpo=1.6, ataque=.005)
+        return s.pronto(.36)
+
+    def dor(v):
+        s = Som(.5, 1050 + v)
+        s.fala(0, .2, 'ie', [900 + 90 * v, 1250, 700], 1, aspero=.6, sopro=.3, corpo=1.6, ataque=.005)
+        return s.pronto(.46)
+
+    def morte(v):
+        s = Som(1.0, 1060)
+        s.fala(0, .55, 'iea', [1200, 980, 420], 1, aspero=.6, sopro=.4, corpo=1.5, ataque=.005, solta=.5)
+        return s.pronto(.48)
+    return ambiente, dor, morte
+
+
+def _capivara():
+    """Assobio curto, estalos de dente e um ronronar satisfeito."""
+    def ambiente(v):
+        s = Som(1.5, 1070 + v)
+        if v == 0:
+            for k in range(9):
+                s.fala(k * .085, .06, 'o', [190, 230, 170], .8, aspero=.25, sopro=.3, corpo=1.05, ataque=.008)
+        elif v == 1:
+            s.fala(0, .32, 'ui', [520, 760, 980], .8, aspero=.1, sopro=.45, corpo=1.3, ataque=.02)
+        else:
+            s.ronco(0, 1.0, [66, 74, 60], .7, 60, 1100, 'ou', 1.0, .4, .2)
+        return s.pronto(.38)
+
+    def dor(v):
+        s = Som(.6, 1080 + v)
+        s.fala(0, .24, 'ai', [420 + 50 * v, 610, 340], 1, aspero=.5, sopro=.3, corpo=1.2, ataque=.008)
+        return s.pronto(.46)
+
+    def morte(v):
+        s = Som(1.4, 1090)
+        s.fala(0, .8, 'aeu', [560, 400, 180], 1, aspero=.45, sopro=.4, corpo=1.15, ataque=.01, solta=.6)
+        return s.pronto(.48)
+    return ambiente, dor, morte
+
+
+def trompa_auroque():
+    """Chifre sem metal: uma nota rouca que quebra para cima e volta."""
+    s = Som(4.0, 1100)
+    _trompa(s, 0, 1.3, 73)
+    _trompa(s, 1.2, 2.2, 110, .9)
+    _trompa(s, 1.24, 2.1, 73, .6)
+    return s.sala(2.2, .4, 2600).pronto(.6)
+
+
+def laco_fecha():
+    s = Som(.9, 1110)
+    s.chiado(0, .16, 900, 7000, .9, .01)
+    s.estalo(.12, [240, 620, 1500], .05, 1)
+    s.ranger(.16, .45, 26, 60, [320, 780, 1500], .6)
+    return s.pronto(.5)
+
+
+def esfolar():
+    s = Som(1.0, 1120)
+    for k in range(3):
+        s.chiado(k * .22, .18, 500 + 200 * k, 6500, .8, .03, .4, 30)
+    s.estalo(.7, [180, 420], .05, .7)
+    return s.pronto(.42)
+
+
 def assobio_mata():
     """Assobio comprido que sobe, para e desce, como quem chama do meio das arvores."""
     s = Som(3.2, 995)
@@ -663,6 +754,7 @@ VOZES = {   # nome: (tres funcoes, legenda pt, legenda en)
     'pudge': (_pudge(), 'Pudge', 'Pudge'), 'axe': (_axe(), 'Axe', 'Axe'), 'mirana': (_mirana(), 'Mirana', 'Mirana'), 'druida': (_druida(), 'Lone Druid', 'Lone Druid'),
     'lich': (_lich(), 'Lich', 'Lich'), 'invocador': (_invocador(), 'Invoker', 'Invoker'),
     'guardiao': (_guardiao(), 'Guardião da Caverna', 'Cave Guardian'),
+    'auroque': (_auroque(), 'Auroque', 'Aurochs'), 'lebre': (_lebre(), 'Lebre Galhada', 'Antlered Hare'), 'capivara': (_capivara(), 'Capivara', 'Capybara'),
     'curupira': (_curupira(), 'Curupira', 'Curupira'), 'boitata': (_boitata(), 'Boitatá', 'Boitatá'),
 }
 
@@ -913,6 +1005,7 @@ EVENTOS = {   # nome: (funcao, legenda pt, legenda en, alcance em blocos)
     'ilha_passo': (ilha_passo, 'Casco-Ilha caminha', 'Shell Isle walks', 64), 'ilha_voz': (ilha_voz, 'Casco-Ilha geme', 'Shell Isle groans', 96),
     'ilha_sacode': (ilha_sacode, 'Casco-Ilha se sacode', 'Shell Isle shakes', 64), 'ilha_altar': (ilha_altar, 'Altar copia a carta', 'Altar copies the card', 32),
     'fruto_cresce': (fruto_cresce, 'Algo cresce demais', 'Something grows too much', 32),
+    'trompa_auroque': (trompa_auroque, 'Trompa de Auroque toca', 'Aurochs horn sounds', 64), 'laco_fecha': (laco_fecha, 'Laço fecha', 'A snare snaps', 24), 'esfolar': (esfolar, 'Pele arrancada', 'A pelt is taken', 12),
     'assobio_mata': (assobio_mata, 'Assobio no mato', 'A whistle in the woods', 40), 'curupira_ri': (curupira_ri, 'Curupira ri', 'Curupira laughs', 32),
     'pancada': (pancada, 'O chão treme', 'The ground shakes', 40),
 }
