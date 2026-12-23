@@ -1,6 +1,12 @@
-# Povos do Mundo – v0.32.0 (Forge 1.20.1)
+# Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.33.0:
+- Uma ferramenta por povo, com receita que mistura o material dele com itens do jogo. Só monta quem já foi Amigo do povo (a do coveiro se aprende negociando com ele).
+- Boneco de Sucata (atrai monstros e explode), Picareta do Eco (minérios brilham através da pedra), Arpão de Corda (puxa itens, bichos, amigos e o barco), Marreta de Túnel (3x3), Semente Trepadeira (escada ou ponte por 1 minuto), Boleadeira (prende quem foge), Pá do Coveiro (mostra onde você morreu) e Arpéu de Prisma (puxa e deixa pendurado).
+- Mapa-Charada: três versos no lugar do X. A cova só abre com a Pá do Coveiro.
+- Valores na seção `ferramentas` da config, incluindo `precisa_aprender`.
+
 Novidades da v0.32.0:
 - Guardião da Caverna: mora em covis raros no fundo do mundo, longe uns dos outros como as Cidades Antigas. Bate com os dois punhos no chão (pule), derruba o teto e segura a primeira flecha ou magia a cada 5 segundos.
 - Vencido, volta em 2 horas de mundo aberto, mais forte a cada vitória. Uma barra perto do ninho mostra quanto falta, a brasa do ninho cresce, e quem lutou recebe um aviso quando ele renasce.

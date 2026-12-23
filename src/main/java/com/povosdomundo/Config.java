@@ -122,6 +122,7 @@ public final class Config {
         com.povosdomundo.reputacao.ReputacaoConfig.definir(b);
         com.povosdomundo.alfa.AlfaConfig.definir(b);
         com.povosdomundo.covil.CovilConfig.definir(b);
+        com.povosdomundo.ferramentas.FerramentasConfig.definir(b);
 
         b.push("guia");
         GUIDE_ON_FIRST_JOIN = b.comment("Entregar o Livro dos Povos na primeira vez que o jogador entra no mundo")

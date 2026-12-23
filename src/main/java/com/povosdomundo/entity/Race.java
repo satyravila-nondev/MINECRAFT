@@ -73,6 +73,7 @@ public enum Race implements net.minecraft.util.StringRepresentable {
                 offers.add(sell(1, new ItemStack(Items.BONE_MEAL, 12)));
                 offers.add(sell(2, new ItemStack(Items.SOUL_SAND, 6)));
                 offers.add(sell(6, new ItemStack(Items.EXPERIENCE_BOTTLE, 3)));
+                offers.add(sell(10, new ItemStack(com.povosdomundo.ferramentas.Ferramentas.MAPA.get())));
             }
             case EXILADO -> {
                 offers.add(buy(new ItemStack(Items.AMETHYST_SHARD, 8), 1));

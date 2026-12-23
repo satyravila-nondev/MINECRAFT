@@ -148,6 +148,7 @@ public class RaceVillager extends AbstractVillager {
     @Override
     protected void rewardTradeXp(MerchantOffer offer) {
         if (this.getTradingPlayer() instanceof ServerPlayer p && Reputacao.contarTroca(p, race)) Reputacao.mudar(p, race, ReputacaoConfig.TROCA.get(), false);
+        if (race.hostil() && this.getTradingPlayer() instanceof ServerPlayer p) com.povosdomundo.ferramentas.Aprendizado.ensinar(p, race);      // o coveiro ensina a quem negocia com ele
         if (offer.shouldRewardExp()) {
             int xp = 3 + this.random.nextInt(4);
             this.level().addFreshEntity(new ExperienceOrb(this.level(), this.getX(), this.getY() + 0.5D, this.getZ(), xp));

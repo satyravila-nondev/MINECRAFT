@@ -1,0 +1,24 @@
+{
+  "type": "povosdomundo:ensinada",
+  "povo": "anao",
+  "category": "equipment",
+  "pattern": [
+    "MBM",
+    "MBM",
+    " E "
+  ],
+  "key": {
+    "M": {
+      "item": "povosdomundo:lingote_runico"
+    },
+    "B": {
+      "item": "minecraft:iron_block"
+    },
+    "E": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:marreta_tunel"
+  }
+}

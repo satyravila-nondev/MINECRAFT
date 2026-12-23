@@ -2191,7 +2191,90 @@
 			optional: true
 		}
 		{
-			id: "50564D0000000117"
+			id: "50564D0000000116"
+			title: "Coisa de família"
+			x: 4.0d
+			y: 2.0d
+			icon: "povosdomundo:boneco_sucata"
+			description: [
+				"Os goblins só mostram o Boneco de Sucata para quem é Amigo. Dizem que é segredo. Dizem isso gritando."
+				""
+				"Suba a amizade com eles, faça o boneco e deixe os monstros brigarem com uma lata."
+			]
+			dependencies: [
+				"50564D0000000109"
+			]
+			tasks: [
+				{
+					id: "50564D0000000112"
+					type: "item"
+					item: "povosdomundo:boneco_sucata"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000113"
+					type: "item"
+					item: "minecraft:gunpowder"
+					count: 8
+				}
+				{
+					id: "50564D0000000114"
+					type: "item"
+					item: "povosdomundo:sucata_torta"
+					count: 6
+				}
+				{
+					id: "50564D0000000115"
+					type: "xp"
+					xp: 300
+				}
+			]
+			optional: true
+		}
+		{
+			id: "50564D000000011B"
+			title: "Uma lua, três versos"
+			x: 4.0d
+			y: 4.0d
+			icon: "povosdomundo:mapa_charada"
+			description: [
+				"O coveiro das catacumbas troca coisas, ensina a fazer a pá dele e vende mapas sem desenho nenhum."
+				""
+				"Leia a charada em voz alta. Ajuda."
+			]
+			dependencies: [
+				"50564D0000000109"
+			]
+			tasks: [
+				{
+					id: "50564D0000000117"
+					type: "item"
+					item: "povosdomundo:pa_coveiro"
+				}
+				{
+					id: "50564D0000000118"
+					type: "item"
+					item: "povosdomundo:mapa_charada"
+				}
+			]
+			rewards: [
+				{
+					id: "50564D0000000119"
+					type: "item"
+					item: "minecraft:emerald"
+					count: 12
+				}
+				{
+					id: "50564D000000011A"
+					type: "xp"
+					xp: 400
+				}
+			]
+			optional: true
+		}
+		{
+			id: "50564D0000000121"
 			title: "Não acorde o dono"
 			x: -2.0d
 			y: 4.0d
@@ -2208,12 +2291,12 @@
 			]
 			tasks: [
 				{
-					id: "50564D0000000112"
+					id: "50564D000000011C"
 					type: "item"
 					item: "povosdomundo:bussola_covil"
 				}
 				{
-					id: "50564D0000000113"
+					id: "50564D000000011D"
 					type: "kill"
 					entity: "povosdomundo:guardiao_caverna"
 					value: 1L
@@ -2221,19 +2304,19 @@
 			]
 			rewards: [
 				{
-					id: "50564D0000000114"
+					id: "50564D000000011E"
 					type: "item"
 					item: "minecraft:golden_apple"
 					count: 4
 				}
 				{
-					id: "50564D0000000115"
+					id: "50564D000000011F"
 					type: "item"
 					item: "minecraft:diamond"
 					count: 4
 				}
 				{
-					id: "50564D0000000116"
+					id: "50564D0000000120"
 					type: "xp"
 					xp: 1000
 				}

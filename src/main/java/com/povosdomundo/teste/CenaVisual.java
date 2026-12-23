@@ -278,6 +278,108 @@ final class CenaVisual {
         p.openMenu(new SimpleMenuProvider((id, inv, quem) -> ChestMenu.threeRows(id, inv, caixa), Component.literal("Covil do Guardião")));
     }
 
+    private static final List<net.minecraftforge.registries.RegistryObject<net.minecraft.world.item.Item>> FERRAMENTAS = List.of(
+            com.povosdomundo.ferramentas.Ferramentas.BONECO, com.povosdomundo.ferramentas.Ferramentas.PICARETA, com.povosdomundo.ferramentas.Ferramentas.ARPAO, com.povosdomundo.ferramentas.Ferramentas.MARRETA,
+            com.povosdomundo.ferramentas.Ferramentas.SEMENTE, com.povosdomundo.ferramentas.Ferramentas.BOLEADEIRA, com.povosdomundo.ferramentas.Ferramentas.PA, com.povosdomundo.ferramentas.Ferramentas.ARPEU);
+
+    /** Limpa a cena das ferramentas: um terreno proprio, para as paredes nao ficarem no caminho das outras fotos. */
+    private static int oficina(ServerPlayer p) {
+        limpar(p, 6000L);
+        ServerLevel m = p.serverLevel();
+        for (int dx = -1; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) m.getChunk((XF >> 4) + dx, (Z >> 4) + dz);
+        int y = m.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, XF - 12, Z - 12);
+        for (BlockPos q : BlockPos.betweenClosed(XF - 10, y, Z - 4, XF + 10, y + 9, Z + 12)) m.setBlock(q, Blocks.AIR.defaultBlockState(), 2);
+        for (var e : m.getEntities(p, new AABB(XF - 40, y - 4, Z - 40, XF + 40, y + 30, Z + 40))) e.discard();
+        return y;
+    }
+
+    private static final int XF = X - 200;
+
+    static void ferramentas(ServerPlayer p) {
+        int y = oficina(p);
+        ServerLevel m = p.serverLevel();
+        for (BlockPos q : BlockPos.betweenClosed(XF - 3, y, Z + 1, XF + 4, y + 3, Z + 1)) m.setBlock(q, Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 2);
+        for (int i = 0; i < 8; i++) {
+            var q = new net.minecraft.world.entity.decoration.ItemFrame(m, new BlockPos(XF + 2 - i % 4, y + 2 - i / 4, Z), net.minecraft.core.Direction.NORTH);
+            q.setItem(new ItemStack(FERRAMENTAS.get(i).get()), false);
+            q.setInvisible(true);
+            m.addFreshEntity(q);
+        }
+        p.teleportTo(m, XF + 1.0D, y + 0.4D, Z - 1.6D, 0.0F, 0.0F);
+    }
+
+    static void boneco(ServerPlayer p) {
+        int y = oficina(p);
+        ServerLevel m = p.serverLevel();
+        var b = ModEntities.BONECO_SUCATA.get().create(m);
+        b.moveTo(XF + 0.5D, y, Z + 0.5D, 165.0F, 0.0F);
+        b.setYBodyRot(165.0F);
+        b.setYHeadRot(170.0F);
+        m.addFreshEntity(b);
+        for (int i = 0; i < 4; i++) {
+            Mob z = EntityType.HUSK.create(m);
+            double a = Math.PI * (0.05D + 0.3D * i);
+            z.moveTo(XF + 0.5D + Math.cos(a) * 3.2D, y, Z + 0.8D + Math.sin(a) * 2.6D, 0.0F, 0.0F);
+            z.setNoAi(true);
+            float giro = (float) Math.toDegrees(Math.atan2(-(b.getX() - z.getX()), b.getZ() - z.getZ()));
+            z.setYRot(giro);
+            z.setYBodyRot(giro);
+            z.setYHeadRot(giro);
+            m.addFreshEntity(z);
+        }
+        p.teleportTo(m, XF + 0.5D, y + 0.2D, Z - 4.0D, 0.0F, 6.0F);
+    }
+
+    static void trepadeira(ServerPlayer p) {
+        int y = oficina(p);
+        ServerLevel m = p.serverLevel();
+        var pedra = Blocks.STONE.defaultBlockState();
+        for (BlockPos q : BlockPos.betweenClosed(XF + 2, y, Z + 3, XF + 6, y + 6, Z + 5)) m.setBlock(q, pedra, 2);
+        for (BlockPos q : BlockPos.betweenClosed(XF - 6, y, Z + 3, XF - 4, y + 3, Z + 5)) m.setBlock(q, pedra, 2);
+        var muda = com.povosdomundo.ferramentas.Ferramentas.TREPADEIRA.get().defaultBlockState().setValue(com.povosdomundo.ferramentas.TrepadeiraBlock.RESTA, 11);
+        for (int x : new int[]{3, 5}) m.setBlock(new BlockPos(XF + x, y, Z + 2), muda.setValue(com.povosdomundo.ferramentas.TrepadeiraBlock.RUMO, net.minecraft.core.Direction.SOUTH), 3);
+        for (int z : new int[]{3, 4}) m.setBlock(new BlockPos(XF - 3, y + 3, Z + z), muda.setValue(com.povosdomundo.ferramentas.TrepadeiraBlock.RUMO, net.minecraft.core.Direction.EAST).setValue(com.povosdomundo.ferramentas.TrepadeiraBlock.PONTE, true), 3);
+        m.setBlock(new BlockPos(XF, y, Z - 1), com.povosdomundo.ferramentas.Ferramentas.COVA.get().defaultBlockState(), 3);
+        p.teleportTo(m, XF + 0.5D, y + 2.6D, Z - 5.5D, 0.0F, 14.0F);
+    }
+
+    static void parede(ServerPlayer p) {
+        int y = oficina(p);
+        ServerLevel m = p.serverLevel();
+        for (BlockPos q : BlockPos.betweenClosed(XF - 8, y, Z + 1, XF + 8, y + 7, Z + 7)) m.setBlock(q, Blocks.DEEPSLATE.defaultBlockState(), 2);
+        Block[] tipos = {Blocks.DEEPSLATE_DIAMOND_ORE, Blocks.DEEPSLATE_IRON_ORE, Blocks.DEEPSLATE_GOLD_ORE, Blocks.DEEPSLATE_REDSTONE_ORE, Blocks.DEEPSLATE_EMERALD_ORE, Blocks.DEEPSLATE_LAPIS_ORE};
+        int[][] onde = {{-3, 1, 3}, {-1, 4, 5}, {3, 2, 4}, {5, 4, 3}, {0, 1, 6}, {-5, 3, 4}};
+        for (int i = 0; i < 6; i++) for (int k = 0; k < 4; k++) m.setBlock(new BlockPos(XF + onde[i][0] + (k & 1), y + onde[i][1] + (k >> 1), Z + onde[i][2]), tipos[i].defaultBlockState(), 2);
+        p.teleportTo(m, XF + 0.5D, y + 0.6D, Z - 3.5D, 0.0F, -4.0F);
+    }
+
+    static void corda(ServerPlayer p) {
+        int y = oficina(p);
+        ServerLevel m = p.serverLevel();
+        for (BlockPos q : BlockPos.betweenClosed(XF - 3, y, Z + 8, XF + 3, y + 9, Z + 9)) m.setBlock(q, Blocks.DEEPSLATE_TILES.defaultBlockState(), 2);
+        p.setGameMode(GameType.CREATIVE);
+        p.getInventory().selected = 0;
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(com.povosdomundo.ferramentas.Ferramentas.ARPEU.get()));
+        p.teleportTo(m, XF + 0.5D, y, Z - 1.5D, 20.0F, -30.0F);
+    }
+
+    static void cordaPresa(ServerPlayer p) {
+        p.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
+        com.povosdomundo.ferramentas.Corda.lancar(p, true);
+    }
+
+    static void itensDasFerramentas(ServerPlayer p) {
+        p.stopUsingItem();
+        p.getInventory().clearContent();
+        p.setGameMode(GameType.SPECTATOR);
+        SimpleContainer caixa = new SimpleContainer(27);
+        for (int i = 0; i < 8; i++) caixa.setItem(9 + i, new ItemStack(FERRAMENTAS.get(i).get()));
+        ItemStack mapa = new ItemStack(com.povosdomundo.ferramentas.Ferramentas.MAPA.get());
+        com.povosdomundo.ferramentas.MapaCharadaItem.sortear(mapa, p.serverLevel(), p.blockPosition(), p.getRandom());
+        caixa.setItem(17, mapa);
+        p.openMenu(new SimpleMenuProvider((id, inv, quem) -> ChestMenu.threeRows(id, inv, caixa), Component.literal("Ferramentas dos povos")));
+    }
+
     static List<EntityType<? extends Mob>> terra() {
         return List.of(ModEntities.LOBO_GIGANTE.get(), ModEntities.CERVO_REAL.get(), ModEntities.CORCEL_OSSUDO.get());
     }

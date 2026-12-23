@@ -932,6 +932,42 @@
       }
     ]
   },
+  "evento.boneco": {
+    "subtitle": "legenda.povosdomundo.evento.boneco",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/boneco",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "evento.eco": {
+    "subtitle": "legenda.povosdomundo.evento.eco",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/eco",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "evento.corda": {
+    "subtitle": "legenda.povosdomundo.evento.corda",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/corda",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "evento.cresce": {
+    "subtitle": "legenda.povosdomundo.evento.cresce",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/cresce",
+        "attenuation_distance": 24
+      }
+    ]
+  },
   "evento.alfa_ruge": {
     "subtitle": "legenda.povosdomundo.evento.alfa_ruge",
     "sounds": [

@@ -1,0 +1,28 @@
+{
+  "type": "povosdomundo:ensinada",
+  "povo": "elfo",
+  "category": "equipment",
+  "pattern": [
+    " V ",
+    "SMS",
+    " F "
+  ],
+  "key": {
+    "M": {
+      "item": "povosdomundo:seda_elfica"
+    },
+    "V": {
+      "item": "minecraft:vine"
+    },
+    "S": {
+      "item": "minecraft:wheat_seeds"
+    },
+    "F": {
+      "item": "minecraft:bone_meal"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:semente_trepadeira",
+    "count": 4
+  }
+}

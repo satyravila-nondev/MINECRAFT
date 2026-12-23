@@ -86,6 +86,7 @@ public final class Reputacao {
         boolean subiu = novo.ordinal() > velho.ordinal();
         p.displayClientMessage(texto(subiu ? "subiu" : "desceu", Ataque.povo(povo), novo.nome().copy().withStyle(s -> s.withColor(novo.cor)))
                 .append(" ").append(texto("nivel." + novo.name().toLowerCase(Locale.ROOT) + ".explica").withStyle(ChatFormatting.GRAY)), false);
+        if (novo.ordinal() >= Nivel.AMIGO.ordinal()) com.povosdomundo.ferramentas.Aprendizado.ensinar(p, povo);
         p.level().playSound(null, p.blockPosition(), subiu ? SoundEvents.PLAYER_LEVELUP : SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 0.8F, subiu ? 1.2F : 0.6F);
     }
 

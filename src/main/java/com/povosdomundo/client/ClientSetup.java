@@ -46,6 +46,8 @@ public final class ClientSetup {
         @SubscribeEvent
         public static void onModels(net.minecraftforge.client.event.ModelEvent.RegisterAdditional event) {
             event.register(GanchoRenderer.PONTA);
+            event.register(com.povosdomundo.ferramentas.cliente.CordaRenderer.PONTA_ARPAO);
+            event.register(com.povosdomundo.ferramentas.cliente.CordaRenderer.PONTA_ARPEU);
         }
 
         @SubscribeEvent

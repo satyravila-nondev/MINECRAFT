@@ -1,0 +1,27 @@
+{
+  "type": "povosdomundo:ensinada",
+  "povo": "exilado",
+  "category": "equipment",
+  "pattern": [
+    "MGM",
+    " T ",
+    " L "
+  ],
+  "key": {
+    "M": {
+      "item": "povosdomundo:lasca_prisma"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "T": {
+      "item": "minecraft:tripwire_hook"
+    },
+    "L": {
+      "item": "minecraft:lead"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:arpeu_prisma"
+  }
+}

@@ -100,7 +100,8 @@ public final class GuiaConteudo {
         livro.add(new Capitulo("montarias", "minecraft:saddle", List.of(
                 texto("montarias", "minecraft:saddle"), criatura("lobo_gigante"), criatura("cervo_real"), criatura("corcel_ossudo"), criatura("crocodilo_gigante"), criatura("dragonete"))));
         livro.add(new Capitulo("itens", MOD + "peitoral_orc", List.of(
-                texto("materiais", MOD + "lingote_runico"), texto("conjuntos", MOD + "capacete_orc"), texto("bussolas", MOD + "bussola_goblin"))));
+                texto("materiais", MOD + "lingote_runico"), texto("conjuntos", MOD + "capacete_orc"), texto("bussolas", MOD + "bussola_goblin"),
+                texto("ferramentas", MOD + "marreta_tunel"), texto("ferramentas_2", MOD + "arpeu_prisma"), texto("charadas", MOD + "mapa_charada"))));
         livro.add(new Capitulo("guerra", "minecraft:shield", List.of(
                 texto("reputacao", "minecraft:emerald"), texto("quadro", "minecraft:oak_sign"), texto("falar", MOD + "bandeira_paz"), texto("companheiro", MOD + "trompa_orc"),
                 texto("aliancas", "minecraft:white_banner"), texto("invasoes", "minecraft:goat_horn"), texto("hordas", MOD + "osso_maldito"))));

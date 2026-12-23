@@ -136,6 +136,14 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<Gancho>> GANCHO = ENTITIES.register("gancho",
             () -> EntityType.Builder.<Gancho>of(Gancho::new, MobCategory.MISC).sized(0.5F, 0.5F).noSave().noSummon().clientTrackingRange(8).updateInterval(1).build("gancho"));
 
+    // ferramentas dos povos
+    public static final RegistryObject<EntityType<com.povosdomundo.ferramentas.Boneco>> BONECO_SUCATA = ENTITIES.register("boneco_sucata",
+            () -> EntityType.Builder.of(com.povosdomundo.ferramentas.Boneco::new, MobCategory.MISC).sized(0.7F, 1.9F).clientTrackingRange(8).build("boneco_sucata"));
+    public static final RegistryObject<EntityType<com.povosdomundo.ferramentas.Boleadeira>> BOLEADEIRA = ENTITIES.register("boleadeira",
+            () -> EntityType.Builder.<com.povosdomundo.ferramentas.Boleadeira>of(com.povosdomundo.ferramentas.Boleadeira::new, MobCategory.MISC).sized(0.5F, 0.25F).clientTrackingRange(6).updateInterval(5).build("boleadeira"));
+    public static final RegistryObject<EntityType<com.povosdomundo.ferramentas.Corda>> CORDA = ENTITIES.register("corda",
+            () -> EntityType.Builder.<com.povosdomundo.ferramentas.Corda>of(com.povosdomundo.ferramentas.Corda::new, MobCategory.MISC).sized(0.3F, 0.3F).noSave().noSummon().clientTrackingRange(8).updateInterval(1).build("corda"));
+
     private static MobCategory categoria(Race raca) {
         return raca.hostil() ? MobCategory.MONSTER : MobCategory.CREATURE;
     }
@@ -188,6 +196,7 @@ public final class ModEntities {
         event.put(INVOCADOR.get(), Invocador.createAttributes().build());
         event.put(ESPIRITO_FORJA.get(), EspiritoForja.createAttributes().build());
         event.put(GUARDIAO_CAVERNA.get(), com.povosdomundo.entity.boss.Guardiao.createAttributes().build());
+        event.put(BONECO_SUCATA.get(), com.povosdomundo.ferramentas.Boneco.createAttributes().build());
         event.put(PUDGE.get(), Pudge.createAttributes().build());
         event.put(JAVALI_GUERRA.get(), JavaliGuerra.createAttributes().build());
         event.put(LOBO_GIGANTE.get(), LoboGigante.createAttributes().build());

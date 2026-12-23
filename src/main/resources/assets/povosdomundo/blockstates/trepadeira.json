@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=north,fase=0,ponte=false": {
+      "model": "povosdomundo:block/trepadeira_parede"
+    },
+    "facing=north,fase=1,ponte=false": {
+      "model": "povosdomundo:block/trepadeira_parede"
+    },
+    "facing=north,fase=2,ponte=false": {
+      "model": "povosdomundo:block/trepadeira_parede_seca"
+    },
+    "facing=north,fase=0,ponte=true": {
+      "model": "povosdomundo:block/trepadeira_ponte"
+    },
+    "facing=north,fase=1,ponte=true": {
+      "model": "povosdomundo:block/trepadeira_ponte"
+    },
+    "facing=north,fase=2,ponte=true": {
+      "model": "povosdomundo:block/trepadeira_ponte_seca"
+    },
+    "facing=east,fase=0,ponte=false": {
+      "model": "povosdomundo:block/trepadeira_parede",
+      "y": 90
+    },
+    "facing=east,fase=1,ponte=false": {
+      "model": "povosdomundo:block/trepadeira_parede",
+      "y": 90
+    },
+    "facing=east,fase=2,ponte=false": {
+      "model": "povosdomundo:block/trepadeira_parede_seca",
+      "y": 90
+    },
+    "facing=east,fase=0,ponte=true": {
+      "model": "povosdomundo:block/trepadeira_ponte",
+      "y": 90
+    },
+    "facing=east,fase=1,ponte=true": {
+      "model": "povosdomundo:block/trepadeira_ponte",
+      "y": 90
+    },
+    "facing=east,fase=2,ponte=true": {
+      "model": "povosdomundo:block/trepadeira_ponte_seca",
+      "y": 90
+    },
+    "facing=south,fase=0,ponte=false": {
+      "model": "povosdomundo:block/trepadeira_parede",
+      "y": 180
+    },
+    "facing=south,fase=1,ponte=false": {
+      "model": "povosdomundo:block/trepadeira_parede",
+      "y": 180
+    },
+    "facing=south,fase=2,ponte=false": {
+      "model": "povosdomundo:block/trepadeira_parede_seca",
+      "y": 180
+    },
+    "facing=south,fase=0,ponte=true": {
+      "model": "povosdomundo:block/trepadeira_ponte",
+      "y": 180
+    },
+    "facing=south,fase=1,ponte=true": {
+      "model": "povosdomundo:block/trepadeira_ponte",
+      "y": 180
+    },
+    "facing=south,fase=2,ponte=true": {
+      "model": "povosdomundo:block/trepadeira_ponte_seca",
+      "y": 180
+    },
+    "facing=west,fase=0,ponte=false": {
+      "model": "povosdomundo:block/trepadeira_parede",
+      "y": 270
+    },
+    "facing=west,fase=1,ponte=false": {
+      "model": "povosdomundo:block/trepadeira_parede",
+      "y": 270
+    },
+    "facing=west,fase=2,ponte=false": {
+      "model": "povosdomundo:block/trepadeira_parede_seca",
+      "y": 270
+    },
+    "facing=west,fase=0,ponte=true": {
+      "model": "povosdomundo:block/trepadeira_ponte",
+      "y": 270
+    },
+    "facing=west,fase=1,ponte=true": {
+      "model": "povosdomundo:block/trepadeira_ponte",
+      "y": 270
+    },
+    "facing=west,fase=2,ponte=true": {
+      "model": "povosdomundo:block/trepadeira_ponte_seca",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "type": "povosdomundo:ensinada",
+  "povo": "goblin",
+  "category": "equipment",
+  "pattern": [
+    " C ",
+    "MPM",
+    " E "
+  ],
+  "key": {
+    "M": {
+      "item": "povosdomundo:sucata_torta"
+    },
+    "C": {
+      "item": "minecraft:carved_pumpkin"
+    },
+    "P": {
+      "item": "minecraft:gunpowder"
+    },
+    "E": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:boneco_sucata",
+    "count": 2
+  }
+}

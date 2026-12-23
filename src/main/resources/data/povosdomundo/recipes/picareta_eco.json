@@ -1,0 +1,24 @@
+{
+  "type": "povosdomundo:ensinada",
+  "povo": "kobold",
+  "category": "equipment",
+  "pattern": [
+    "MAM",
+    " E ",
+    " E "
+  ],
+  "key": {
+    "M": {
+      "item": "povosdomundo:escama_mina"
+    },
+    "A": {
+      "item": "minecraft:amethyst_block"
+    },
+    "E": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:picareta_eco"
+  }
+}

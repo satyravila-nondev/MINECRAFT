@@ -1,0 +1,27 @@
+{
+  "type": "povosdomundo:ensinada",
+  "povo": "lizardfolk",
+  "category": "equipment",
+  "pattern": [
+    " MF",
+    " LM",
+    "E  "
+  ],
+  "key": {
+    "M": {
+      "item": "povosdomundo:couro_escamado"
+    },
+    "F": {
+      "item": "minecraft:iron_ingot"
+    },
+    "L": {
+      "item": "minecraft:lead"
+    },
+    "E": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:arpao_corda"
+  }
+}

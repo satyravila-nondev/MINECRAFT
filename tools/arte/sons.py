@@ -744,6 +744,47 @@ def alfa_cansa():
     return s.sala(.8, .2, 2600).pronto(.55)
 
 
+def boneco():
+    """Latas, corrente e um sino rachado sacudidos de qualquer jeito."""
+    s = Som(1.5, 860)
+    for k, t in enumerate((.02, .16, .27, .45, .58, .74, .83)):
+        s.estalo(t, [420 + 90 * (k * 7 % 5), 1130 + 130 * (k * 3 % 4), 2700], .07 + .02 * (k % 3), .5, .5)
+    s.cristal(.05, 610, .5, .22)
+    s.cristal(.6, 545, .6, .2)
+    s.chiado(0, .9, 1800, 6000, .16, .02, .8, 14)
+    return s.sala(.4, .15, 4000).pronto(.5)
+
+
+def eco():
+    """Uma batida na pedra e a resposta afinada voltando de longe."""
+    s = Som(3.2, 870)
+    s.estalo(0, [180, 420, 1500], .09, .8, .5)
+    for k in range(5):
+        s.cristal(.12 + .34 * k, 880 * (1 - .06 * k), .9, .4 * .68 ** k)
+        s.cristal(.14 + .34 * k, 1322 * (1 - .06 * k), .7, .22 * .68 ** k)
+    return s.sala(1.6, .45, 5000).pronto(.5)
+
+
+def corda():
+    """Corda desenrolando depressa e um estalo quando estica."""
+    s = Som(1.1, 880)
+    s.chiado(0, .55, 900, 5200, .6, .02, .7, 45)
+    s.estalo(.02, [240, 700], .06, .5, .6)
+    s.ranger(.45, .3, 260, 420, [500, 1200], .4)
+    return s.pronto(.45)
+
+
+def cresce():
+    """Madeira verde se torcendo e folhas abrindo."""
+    s = Som(2.0, 890)
+    s.ranger(0, 1.2, 90, 210, [300, 780, 1500], .6)
+    s.ranger(.3, 1.1, 130, 300, [420, 1000], .4)
+    s.chiado(.1, 1.6, 2200, 8000, .3, .3, .8, 18)
+    for k in range(9):
+        s.estalo(.12 + .15 * k, [700 + 160 * (k % 4), 2100], .03, .3, .7)
+    return s.sala(.5, .2, 5000).pronto(.45)
+
+
 EVENTOS = {   # nome: (funcao, legenda pt, legenda en, alcance em blocos)
     'trompa_invasao': (trompa_invasao, 'Trompa de guerra toca', 'War horn sounds', 96), 'horda': (horda, 'Os mortos se levantam', 'The dead rise', 64),
     'rugido_campeao': (rugido_campeao, 'Campeão ruge', 'Champion roars', 40), 'boss_acorda': (boss_acorda, 'Um deus desperta', 'A god awakens', 96),
@@ -751,6 +792,8 @@ EVENTOS = {   # nome: (funcao, legenda pt, legenda en, alcance em blocos)
     'grito_axe': (grito_axe, 'Axe provoca', 'Axe taunts', 64), 'flecha_lua': (flecha_lua, 'Flecha da lua voa', 'Moon arrow flies', 48),
     'raizes': (raizes, 'Raízes rasgam o chão', 'Roots tear the ground', 40), 'gelo': (gelo, 'Gelo estoura', 'Ice bursts', 40),
     'orbes': (orbes, 'Orbes se alinham', 'Orbs align', 48), 'escudo_de_luz': (escudo_luz, 'Escudo de luz se abre', 'Shield of light opens', 24),
+    'boneco': (boneco, 'Boneco de sucata chocalha', 'Scrap dummy rattles', 24), 'eco': (eco, 'Pedra responde', 'Stone answers', 24),
+    'corda': (corda, 'Corda voa', 'Rope flies', 24), 'cresce': (cresce, 'Trepadeira cresce', 'Vine grows', 24),
     'alfa_ruge': (alfa_ruge, 'Alfa ruge', 'Alpha roars', 64), 'alfa_cansa': (alfa_cansa, 'Alfa perde o fôlego', 'Alpha runs out of breath', 40),
     'pancada': (pancada, 'O chão treme', 'The ground shakes', 40),
 }

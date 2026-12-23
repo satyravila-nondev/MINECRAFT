@@ -206,6 +206,22 @@ PAGINAS = {
                   'Elfos: Seda Élfica\nOrcs: Presa de Guerra\nMortos-vivos: Osso Maldito\nExilados: Lasca de Prisma\n\n'
                   'Com o material e itens comuns do mundo você faz as armaduras, as bússolas e as armas dos guerreiros. Todas as receitas aparecem no livro de receitas da bancada de trabalho.\n\n'
                   'Dá para fazer Sucata Torta em casa: 2 pepitas de ferro, 1 cobre e 1 cascalho.'),
+    'ferramentas': ('Ferramentas dos povos',
+                    'Quem chega a Amigo de um povo aprende a fazer a ferramenta dele. Sem aprender, a bancada não monta nada.\n\n'
+                    '§lGoblins: Boneco de Sucata§r\nchocalha e os monstros esquecem de você. Se quebrarem, explode. Abóbora esculpida, pólvora, graveto e sucata.\n\n'
+                    '§lKobolds: Picareta do Eco§r\nbotão direito e os minérios em volta brilham através da pedra. Bloco de ametista, gravetos e escama.\n\n'
+                    '§lLizardfolk: Arpão de Corda§r\npuxa itens, bichos e amigos até você. Preso em algo grande, você é que vai. No barco, crave na margem. Ferro, laço, graveto e couro.\n\n'
+                    '§lAnões: Marreta de Túnel§r\nabre 3x3 de uma vez, mais devagar que uma picareta. Agachado, quebra um só. Dois blocos de ferro, graveto e lingotes.'),
+    'ferramentas_2': ('Mais ferramentas',
+                      '§lElfos: Semente Trepadeira§r\nnuma parede vira escada. No chão, olhando para um buraco, vira ponte. Seca em 1 minuto. Trepadeira, sementes de trigo, farinha de osso e seda.\n\n'
+                      '§lOrcs: Boleadeira§r\narremesse em bicho que foge e ele fica preso por 5 segundos. Cai no chão e dá para pegar de volta. Pedregulho, linha e presa.\n\n'
+                      '§lExilados: Arpéu de Prisma§r\nsegure o botão direito: ele crava em qualquer bloco, puxa e deixa você pendurado. Solte para cair ou se lançar adiante. Ouro, gancho de armadilha, laço e lascas.\n\n'
+                      '§lMortos-vivos: Pá do Coveiro§r\no coveiro das catacumbas não tem amigos, mas ensina a quem faz uma troca com ele. Areia das almas, graveto e ossos.'),
+    'charadas': ('Pá e charadas',
+                 'Use a Pá do Coveiro olhando para o ar: uma linha de fogo azul aponta para onde você morreu, com a distância e a altura.\n\n'
+                 '§lMapa-Charada§r\nos guerreiros mortos-vivos às vezes carregam um, e o coveiro vende por 10 esmeraldas. Em vez de um X, ele tem três versos: como é o lugar, para que lado fica e quantos passos dar a partir de onde você abriu o mapa.\n\n'
+                 'Leve o mapa junto. Chegando perto, ele começa a brilhar e almas sobem da terra mexida.\n\n'
+                 'Só a Pá do Coveiro abre a cova. Dentro há diamantes, material dos povos e outras coisas. De vez em quando, também o dono.'),
     'conjuntos': ('Armaduras',
                   'Cada povo tem as quatro peças. Todas partem de uma peça comum: couro para os goblins; ferro para kobolds, lizardfolk e anões; diamante para os demais.\n\n'
                   '§lBônus das quatro§r\n'
@@ -744,6 +760,14 @@ def missoes():
     quest('Que olho grande você tem', -2, 2, ['De vez em quando nasce um que não parou de crescer. Os olhos dele acendem no escuro, e os seus deveriam ir para o outro lado.', '',
           'Vença um Alfa. Quando ele cansar, suba nas costas dele com o botão direito.'], [{'id': novo(), 'type': 'advancement', 'advancement': MOD + 'alfa', 'criterion': ''}],
           [item('minecraft:golden_apple', 2), xp(400)], [inicio], MOD + 'trofeu_alfa', 'diamond', 1.5)
+    quests[-1]['optional'] = True
+    quest('Coisa de família', 4, 2, ['Os goblins só mostram o Boneco de Sucata para quem é Amigo. Dizem que é segredo. Dizem isso gritando.', '',
+          'Suba a amizade com eles, faça o boneco e deixe os monstros brigarem com uma lata.'], [item_tarefa(MOD + 'boneco_sucata')],
+          [item('minecraft:gunpowder', 8), item(MOD + 'sucata_torta', 6), xp(300)], [recado], MOD + 'boneco_sucata')
+    quests[-1]['optional'] = True
+    quest('Uma lua, três versos', 4, 4, ['O coveiro das catacumbas troca coisas, ensina a fazer a pá dele e vende mapas sem desenho nenhum.', '',
+          'Leia a charada em voz alta. Ajuda.'], [item_tarefa(MOD + 'pa_coveiro'), item_tarefa(MOD + 'mapa_charada')],
+          [item('minecraft:emerald', 12), xp(400)], [recado], MOD + 'mapa_charada')
     quests[-1]['optional'] = True
     quest('Não acorde o dono', -2, 4, ['Os anões têm um mapa do fundo do mundo. Em três lugares dele alguém escreveu a mesma palavra: "não".', '',
           'Faça a Bússola do Covil, desça e vença o Guardião da Caverna. Ele volta depois. Você também pode voltar.'], [item_tarefa(MOD + 'bussola_covil'), matar('guardiao_caverna', 1)],

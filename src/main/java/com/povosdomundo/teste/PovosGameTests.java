@@ -1038,13 +1038,13 @@ public class PovosGameTests {
             }
             igual(h, capitulo != null, true, "capitulo carregado pelo FTB Quests");
             var lista = (java.util.List<?>) capitulo.getClass().getMethod("getQuests").invoke(capitulo);
-            igual(h, lista.size(), 55, "missoes carregadas");
+            igual(h, lista.size(), 57, "missoes carregadas");
             int comDependencia = 0;
             for (Object q : lista) {
                 igual(h, ((java.util.Collection<?>) q.getClass().getMethod("getTasks").invoke(q)).isEmpty(), false, "tarefas da missao");
                 if ((boolean) q.getClass().getMethod("hasDependencies").invoke(q)) comDependencia++;
             }
-            igual(h, comDependencia, 54, "missoes ligadas a uma anterior");
+            igual(h, comDependencia, 56, "missoes ligadas a uma anterior");
             com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
         }
         h.succeed();
@@ -2958,5 +2958,239 @@ public class PovosGameTests {
         chunks(level, 14000, 14000, 4, false);
         for (int i = 1; i < 4; i++) chunks(level, 14000 + i * 160, 14000, 4, false);
         h.succeed();
+    }
+
+    // ------------------------------------------------------------------ ferramentas dos povos
+    /** Sem amizade a bancada nao monta; ao virar Amigo aprende, e continua sabendo se a amizade acabar. */
+    @GameTest(template = VAZIO, batch = "ferr_aprender")
+    public static void ferramentaSeAprende(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        var p = aventureiro(level);
+        int n = 0;
+        for (var r : level.getRecipeManager().getRecipes()) if (r instanceof com.povosdomundo.ferramentas.ReceitaEnsinada) n++;
+        igual(h, n, 8, "uma receita por povo");
+        var menu = new net.minecraft.world.inventory.CraftingMenu(1, p.getInventory(), net.minecraft.world.inventory.ContainerLevelAccess.create(level, h.absolutePos(BlockPos.ZERO)));
+        level.players().add(p);
+        p.containerMenu = menu;
+        try {
+            var M = ModItems.MATERIAIS.get(Race.ANAO).get();
+            for (int i : new int[]{1, 3, 4, 6}) menu.getSlot(i).set(new ItemStack(M));
+            for (int i : new int[]{2, 5}) menu.getSlot(i).set(new ItemStack(net.minecraft.world.item.Items.IRON_BLOCK));
+            menu.getSlot(8).set(new ItemStack(net.minecraft.world.item.Items.STICK));
+            igual(h, menu.getSlot(0).getItem().isEmpty(), true, "desconhecido nao monta");
+            com.povosdomundo.reputacao.Reputacao.gravar(p, Race.ANAO, 40, false);
+            igual(h, com.povosdomundo.ferramentas.Aprendizado.sabe(p, Race.ANAO), true, "amigo aprende");
+            igual(h, com.povosdomundo.ferramentas.Aprendizado.sabe(p, Race.ORC), false, "so com aquele povo");
+            menu.slotsChanged(menu.getSlot(1).container);
+            igual(h, menu.getSlot(0).getItem().is(com.povosdomundo.ferramentas.Ferramentas.MARRETA.get()), true, "agora monta: " + menu.getSlot(0).getItem());
+            com.povosdomundo.reputacao.Reputacao.gravar(p, Race.ANAO, -50, false);
+            igual(h, com.povosdomundo.ferramentas.Aprendizado.sabe(p, Race.ANAO), true, "nao desaprende");
+        } finally {
+            level.players().remove(p);
+            p.containerMenu = p.inventoryMenu;
+        }
+        h.succeed();
+    }
+
+    /** O zumbi troca o jogador pela lata, e a lata quebrada explode em cima dele sem quebrar blocos. */
+    @GameTest(template = VAZIO, batch = "ferr_boneco", timeoutTicks = 200)
+    public static void bonecoChamaEExplode(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos b = pista(h);
+        var boneco = ModEntities.BONECO_SUCATA.get().create(level);
+        boneco.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D);
+        level.addFreshEntity(boneco);
+        var zumbi = EntityType.HUSK.create(level);
+        zumbi.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 9.5D, 180.0F, 0.0F);
+        level.addFreshEntity(zumbi);
+        h.runAfterDelay(25, () -> igual(h, zumbi.getTarget() == boneco, true, "alvo: " + zumbi.getTarget()));
+        h.runAfterDelay(70, () -> {
+            igual(h, zumbi.distanceTo(boneco) < 6.0F, true, "veio atras: " + zumbi.distanceTo(boneco));
+            zumbi.setPos(boneco.getX() + 1.0D, boneco.getY(), boneco.getZ());
+            float antes = zumbi.getHealth();
+            boneco.hurt(level.damageSources().generic(), 100.0F);
+            igual(h, boneco.isRemoved(), true, "quebrou");
+            igual(h, zumbi.getHealth() < antes, true, "a explosao fere: " + zumbi.getHealth());
+            igual(h, level.getBlockState(b.below()).is(net.minecraft.world.level.block.Blocks.STONE), true, "chao inteiro");
+            zumbi.discard();
+            h.succeed();
+        });
+    }
+
+    /** Nove blocos de uma vez na parede olhada; agachado, um; o que guarda coisas dentro fica. */
+    @GameTest(template = VAZIO, batch = "ferr_marreta")
+    public static void marretaAbreTunel(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos b = pista(h), meio = b.offset(0, 1, 6);
+        var pedra = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        for (BlockPos q : BlockPos.betweenClosed(meio.offset(-2, -1, 0), meio.offset(2, 3, 2))) level.setBlock(q, pedra, 2);
+        level.setBlock(meio.offset(1, 1, 0), net.minecraft.world.level.block.Blocks.FURNACE.defaultBlockState(), 2);
+        var p = aventureiro(level);
+        ItemStack marreta = new ItemStack(com.povosdomundo.ferramentas.Ferramentas.MARRETA.get());
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, marreta);
+        p.moveTo(meio.getX() + 0.5D, b.getY(), meio.getZ() - 2.5D, 0.0F, 0.0F);
+        p.setShiftKeyDown(true);
+        p.gameMode.destroyBlock(meio.above(2));
+        igual(h, vazios(level, meio), 1, "agachado quebra um");
+        level.setBlock(meio.above(2), pedra, 2);
+        p.setShiftKeyDown(false);
+        p.gameMode.destroyBlock(meio);
+        igual(h, vazios(level, meio), 8, "3x3 menos a fornalha");
+        igual(h, level.getBlockState(meio.south()).is(net.minecraft.world.level.block.Blocks.STONE), true, "so uma camada");
+        igual(h, marreta.getDamageValue(), 9, "gasto por bloco");
+        for (BlockPos q : BlockPos.betweenClosed(meio.offset(-2, -1, 0), meio.offset(2, 3, 2))) level.removeBlock(q, false);
+        level.getEntitiesOfClass(ItemEntity.class, new AABB(meio).inflate(8.0D)).forEach(net.minecraft.world.entity.Entity::discard);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        h.succeed();
+    }
+
+    private static int vazios(ServerLevel level, BlockPos meio) {
+        int n = 0;
+        for (BlockPos q : BlockPos.betweenClosed(meio.offset(-2, -1, 0), meio.offset(2, 3, 2))) if (level.getBlockState(q).isAir()) n++;
+        return n;
+    }
+
+    /** Sobe a parede ate o topo dela, atravessa o buraco ate o outro lado, e nao fica nada depois. */
+    @GameTest(template = VAZIO, batch = "ferr_semente", timeoutTicks = 200)
+    public static void sementeViraEscadaEPonte(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos b = pista(h), pe = b.offset(0, 0, 5);
+        var pedra = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        for (int y = 0; y < 6; y++) level.setBlock(pe.offset(0, y, 1), pedra, 2);
+        var muda = com.povosdomundo.ferramentas.Ferramentas.TREPADEIRA.get().defaultBlockState().setValue(com.povosdomundo.ferramentas.TrepadeiraBlock.RUMO, net.minecraft.core.Direction.SOUTH)
+                .setValue(com.povosdomundo.ferramentas.TrepadeiraBlock.RESTA, 11);
+        level.setBlock(pe, muda, 3);
+        BlockPos beira = b.offset(5, -1, 0);      // logo depois da borda da pista
+        level.setBlock(beira.offset(6, 0, 0), pedra, 2);
+        level.setBlock(beira, muda.setValue(com.povosdomundo.ferramentas.TrepadeiraBlock.PONTE, true).setValue(com.povosdomundo.ferramentas.TrepadeiraBlock.RUMO, net.minecraft.core.Direction.EAST), 3);
+        h.runAfterDelay(60, () -> {
+            var t = com.povosdomundo.ferramentas.Ferramentas.TREPADEIRA.get();
+            int alto = 0, longe = 0;
+            for (int i = 0; i < 12; i++) {
+                if (level.getBlockState(pe.above(i)).is(t)) alto++;
+                if (level.getBlockState(beira.east(i)).is(t)) longe++;
+            }
+            igual(h, alto, 6, "altura da parede");
+            igual(h, longe, 6, "tamanho do buraco");
+            igual(h, level.getBlockState(pe).isLadder(level, pe, porcoSolto(level)), true, "da para escalar");
+            igual(h, level.getBlockState(beira).getCollisionShape(level, beira).max(net.minecraft.core.Direction.Axis.Y), 1.0D, "ponte rente ao chao");
+            // adianta o relogio: seca e some
+            for (int fase = 0; fase < 2; fase++) level.getBlockState(beira).tick(level, beira, level.random);
+            igual(h, level.getBlockState(beira).isAir(), true, "sumiu");
+            for (int i = 0; i < 12; i++) {
+                level.removeBlock(pe.above(i), false);
+                level.removeBlock(pe.offset(0, i, 1), false);
+                level.removeBlock(beira.east(i), false);
+            }
+            h.succeed();
+        });
+    }
+
+    private static net.minecraft.world.entity.animal.Pig porcoSolto(ServerLevel level) {
+        return net.minecraft.world.entity.EntityType.PIG.create(level);
+    }
+
+    /** O arpao traz item e porco sem ferir, vai ate o troll em vez de trazer, e o arpeu puxa quem segura o botao. */
+    @GameTest(template = VAZIO, batch = "ferr_corda", timeoutTicks = 300)
+    public static void cordasPuxam(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        limpar(h);
+        BlockPos b = pista(h);
+        var p = aventureiro(level);
+        p.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 8.0F);
+        var porco = net.minecraft.world.entity.EntityType.PIG.create(level);
+        porco.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 9.5D, 0.0F, 0.0F);
+        level.addFreshEntity(porco);
+        float vida = porco.getHealth();
+        com.povosdomundo.ferramentas.Corda.lancar(p, false);
+        h.runAfterDelay(45, () -> {
+            igual(h, porco.distanceTo(p) < 3.5F, true, "o porco veio: " + porco.distanceTo(p));
+            igual(h, porco.getHealth(), vida, "sem se ferir");
+            porco.discard();
+            com.povosdomundo.ferramentas.Corda.de(p).forEach(net.minecraft.world.entity.Entity::discard);
+            var item = new ItemEntity(level, b.getX() + 0.5D, b.getY() + 0.1D, b.getZ() + 9.5D, new ItemStack(net.minecraft.world.item.Items.DIAMOND), 0, 0, 0);
+            level.addFreshEntity(item);
+            com.povosdomundo.ferramentas.Corda.lancar(p, false);
+            h.runAfterDelay(40, () -> {
+                igual(h, item.distanceTo(p) < 3.5F, true, "o item veio: " + item.distanceTo(p));
+                item.discard();
+                com.povosdomundo.ferramentas.Corda.de(p).forEach(net.minecraft.world.entity.Entity::discard);
+                var troll = ModEntities.TROLL.get().create(level);
+                troll.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 9.5D, 180.0F, 0.0F);
+                troll.setNoAi(true);
+                level.addFreshEntity(troll);
+                p.setDeltaMovement(0.0D, 0.0D, 0.0D);
+                var corda = com.povosdomundo.ferramentas.Corda.lancar(p, false);
+                h.runAfterDelay(12, () -> {
+                    igual(h, corda.presa() && corda.levaDono() && corda.alvo() == troll, true, "presa no grande");
+                    igual(h, p.getDeltaMovement().z > 0.2D, true, "leva o dono: " + p.getDeltaMovement());
+                    troll.discard();
+                    corda.discard();
+                    for (BlockPos q : BlockPos.betweenClosed(b.offset(-1, 0, 12), b.offset(1, 8, 12))) level.setBlock(q, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+                    p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(com.povosdomundo.ferramentas.Ferramentas.ARPEU.get()));
+                    p.setXRot(-20.0F);
+                    p.setDeltaMovement(0.0D, 0.0D, 0.0D);
+                    p.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
+                    var gancho = com.povosdomundo.ferramentas.Corda.lancar(p, true);
+                    h.runAfterDelay(12, () -> {
+                        igual(h, gancho.presa(), true, "cravou");
+                        igual(h, p.getDeltaMovement().z > 0.3D && p.getDeltaMovement().y > 0.05D, true, "sobe: " + p.getDeltaMovement());
+                        p.stopUsingItem();
+                        h.runAfterDelay(3, () -> {
+                            igual(h, gancho.isRemoved(), true, "soltou o botao, soltou a corda");
+                            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                            p.setDeltaMovement(0.0D, 0.0D, 0.0D);
+                            for (BlockPos q : BlockPos.betweenClosed(b.offset(-1, 0, 12), b.offset(1, 8, 12))) level.removeBlock(q, false);
+                            h.succeed();
+                        });
+                    });
+                });
+            });
+        });
+    }
+
+    /** Boleadeira prende e volta para o chao; o mapa sorteia longe, a cova aparece perto do dono e so a pa abre. */
+    @GameTest(template = VAZIO, batch = "ferr_mapa", timeoutTicks = 200)
+    public static void boleadeiraPaEMapa(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos b = pista(h);
+        var p = aventureiro(level);
+        p.getInventory().clearContent();
+        p.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 5.0F);
+        var porco = porco(level, b.offset(0, 0, 7));
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(com.povosdomundo.ferramentas.Ferramentas.BOLEADEIRA.get()));
+        p.getMainHandItem().use(level, p, net.minecraft.world.InteractionHand.MAIN_HAND);
+        igual(h, p.getMainHandItem().isEmpty(), true, "arremessada");
+
+        ItemStack mapa = new ItemStack(com.povosdomundo.ferramentas.Ferramentas.MAPA.get());
+        com.povosdomundo.ferramentas.MapaCharadaItem.sortear(mapa, level, b, level.random);
+        double longe = Math.hypot(mapa.getTag().getInt("CovaX") - b.getX(), mapa.getTag().getInt("CovaZ") - b.getZ());
+        igual(h, longe >= 148.0D && longe <= 452.0D, true, "distancia " + longe);
+        igual(h, com.povosdomundo.ferramentas.MapaCharadaItem.versos(mapa).size(), 3, "tres versos");
+        mapa.getTag().putInt("CovaX", b.getX());
+        mapa.getTag().putInt("CovaZ", b.getZ() + 4);
+        p.getInventory().setItem(9, mapa);
+        h.runAfterDelay(25, () -> {
+            igual(h, com.povosdomundo.event.Atordoar.atordoado(porco), true, "porco preso");
+            igual(h, contar(level, new AABB(b).inflate(16.0D), com.povosdomundo.ferramentas.Ferramentas.BOLEADEIRA.get()), 1, "caiu no chao");
+            porco.discard();
+        });
+        h.onEachTick(() -> mapa.inventoryTick(level, p, 9, false));
+        h.runAfterDelay(45, () -> {
+            BlockPos cova = b.offset(0, 0, 4);
+            igual(h, level.getBlockState(cova).is(com.povosdomundo.ferramentas.Ferramentas.COVA.get()), true, "cova enterrada");
+            var toque = new net.minecraft.world.phys.BlockHitResult(cova.getCenter(), net.minecraft.core.Direction.UP, cova, false);
+            level.getBlockState(cova).use(level, p, net.minecraft.world.InteractionHand.MAIN_HAND, toque);
+            igual(h, level.getBlockState(cova).is(com.povosdomundo.ferramentas.Ferramentas.COVA.get()), true, "sem a pa nao abre");
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(com.povosdomundo.ferramentas.Ferramentas.PA.get()));
+            level.getBlockState(cova).use(level, p, net.minecraft.world.InteractionHand.MAIN_HAND, toque);
+            igual(h, level.getBlockState(cova).isAir(), true, "aberta");
+            igual(h, mapa.isEmpty(), true, "mapa gasto");
+            igual(h, level.getEntitiesOfClass(ItemEntity.class, new AABB(cova).inflate(4.0D)).size() >= 4, true, "tesouro");
+            p.getInventory().clearContent();
+            limpar(h);
+            level.getEntitiesOfClass(ItemEntity.class, new AABB(b).inflate(20.0D)).forEach(net.minecraft.world.entity.Entity::discard);
+            h.succeed();
+        });
     }
 }

@@ -1,0 +1,24 @@
+{
+  "type": "povosdomundo:ensinada",
+  "povo": "morto",
+  "category": "equipment",
+  "pattern": [
+    " M ",
+    "SMS",
+    " E "
+  ],
+  "key": {
+    "M": {
+      "item": "povosdomundo:osso_maldito"
+    },
+    "S": {
+      "item": "minecraft:soul_sand"
+    },
+    "E": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:pa_coveiro"
+  }
+}

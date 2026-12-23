@@ -1,0 +1,25 @@
+{
+  "type": "povosdomundo:ensinada",
+  "povo": "orc",
+  "category": "equipment",
+  "pattern": [
+    "C C",
+    "LML",
+    " C "
+  ],
+  "key": {
+    "M": {
+      "item": "povosdomundo:presa_guerra"
+    },
+    "C": {
+      "item": "minecraft:cobblestone"
+    },
+    "L": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:boleadeira",
+    "count": 2
+  }
+}

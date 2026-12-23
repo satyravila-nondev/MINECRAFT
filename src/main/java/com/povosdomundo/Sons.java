@@ -42,7 +42,8 @@ public final class Sons {
     public static final RegistryObject<SoundEvent> TROMPA_INVASAO = evento("trompa_invasao"), HORDA = evento("horda"), RUGIDO_CAMPEAO = evento("rugido_campeao"),
             BOSS_ACORDA = evento("boss_acorda"), BOSS_FURIA = evento("boss_furia"), CORRENTE = evento("corrente"), GRITO_AXE = evento("grito_axe"),
             FLECHA_LUA = evento("flecha_lua"), RAIZES = evento("raizes"), GELO = evento("gelo"), ORBES = evento("orbes"),
-            ESCUDO_DE_LUZ = evento("escudo_de_luz"), PANCADA = evento("pancada"), ALFA_RUGE = evento("alfa_ruge"), ALFA_CANSA = evento("alfa_cansa");
+            ESCUDO_DE_LUZ = evento("escudo_de_luz"), PANCADA = evento("pancada"), ALFA_RUGE = evento("alfa_ruge"), ALFA_CANSA = evento("alfa_cansa"),
+            BONECO = evento("boneco"), ECO = evento("eco"), CORDA = evento("corda"), CRESCE = evento("cresce");
 
     public static Voz de(Race povo) {
         return Voz.valueOf(povo.name());

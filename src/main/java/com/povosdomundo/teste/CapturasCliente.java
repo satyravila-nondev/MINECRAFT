@@ -438,6 +438,35 @@ public final class CapturasCliente {
                 Minecraft.getInstance().setScreen(null);
                 servidor(CenaVisual::itensDoCovil);
             }),
+            new Tela("ferr_quadros_0", () -> {
+                Minecraft.getInstance().setScreen(null);
+                Minecraft.getInstance().options.hideGui = true;
+                servidor(CenaVisual::ferramentas);
+            }),
+            new Tela("ferr_quadros", () -> { }),
+            new Tela("ferr_boneco_0", () -> servidor(CenaVisual::boneco)),
+            new Tela("ferr_boneco", () -> { }),
+            new Tela("ferr_trepadeira_0", () -> servidor(CenaVisual::trepadeira)),
+            new Tela("ferr_trepadeira", () -> { }),
+            new Tela("ferr_eco_0", () -> servidor(CenaVisual::parede)),
+            new Tela("ferr_eco_1", () -> { }),
+            new Tela("ferr_eco", () -> com.povosdomundo.ferramentas.cliente.EcoCliente.ecoar(Minecraft.getInstance().player.blockPosition())),
+            new Tela("ferr_corda_0", () -> {
+                Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+                servidor(CenaVisual::corda);
+            }),
+            new Tela("ferr_corda", () -> servidor(CenaVisual::cordaPresa)),
+            new Tela("ferr_livro", () -> {
+                Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+                GuiaScreen.abrir(13, 3);
+            }),
+            new Tela("ferr_livro_2", () -> GuiaScreen.abrir(13, 4)),
+            new Tela("ferr_livro_3", () -> GuiaScreen.abrir(13, 5)),
+            new Tela("ferr_itens", () -> {
+                Minecraft.getInstance().setScreen(null);
+                Minecraft.getInstance().options.hideGui = false;
+                servidor(CenaVisual::itensDasFerramentas);
+            }),
             new Tela("montaria_familia_0", () -> {
                 Minecraft.getInstance().setScreen(null);
                 servidor(CenaMontaria::familia);
