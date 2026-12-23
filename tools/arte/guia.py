@@ -252,7 +252,7 @@ PAGINAS = {
                  'Perto de uma capivara nenhum monstro comum ataca você. Dentro da água, ao lado dela, a vida volta devagar. É o único lugar seguro do brejo.\n\n'
                  'A paz some por 10 segundos se você bater em alguém, e por um dia inteiro se você matar uma. Chefes não ligam para capivaras.\n\nMelancia faz com que elas sigam você.'),
     'devorador': (None,
-                  'Começa do tamanho de um cachorro e foge de você. Mas come. A cada quatro bichos ele cresce, até cinco vezes.\n\n'
+                  'Começa do tamanho de um cachorro e foge de você. Mas come. A cada quatro bichos ele cresce, até o quinto tamanho.\n\n'
                   'Pequeno, morre fácil e deixa quase nada. Adulto, é uma briga de chefe, e a barriga guarda tudo o que ele engoliu pelo caminho. Você decide quando parar.\n\n'
                   'Só não espere demais: adulto, ele vai para a cidade mais próxima, come por 5 minutos e some com o prêmio.'),
     'engasgo': ('Como engasgar',
