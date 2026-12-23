@@ -375,6 +375,8 @@ RECEITAS = {   # ferramenta: (povo, desenho, letras, quantas). M e o material do
 
 
 def receitas():
+    for nome, jeito in (('picareta_eco', 'pickaxe'), ('marreta_tunel', 'hammer'), ('pa_coveiro', 'hammer')):
+        gravar(os.path.join(DATA, f'weapon_attributes/{nome}.json'), {'parent': 'bettercombat:' + jeito})
     for nome, (povo, desenho, letras, n) in RECEITAS.items():
         gravar(os.path.join(DATA, f'recipes/{nome}.json'), {
             'type': MOD + 'ensinada', 'povo': povo, 'category': 'equipment', 'pattern': desenho,

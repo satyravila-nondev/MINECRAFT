@@ -305,7 +305,7 @@ final class CenaVisual {
             q.setInvisible(true);
             m.addFreshEntity(q);
         }
-        p.teleportTo(m, XF + 1.0D, y + 0.4D, Z - 1.6D, 0.0F, 0.0F);
+        p.teleportTo(m, XF + 1.0D, y + 0.4D, Z - 0.9D, 0.0F, 0.0F);
     }
 
     static void boneco(ServerPlayer p) {
@@ -360,7 +360,7 @@ final class CenaVisual {
         p.setGameMode(GameType.CREATIVE);
         p.getInventory().selected = 0;
         p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(com.povosdomundo.ferramentas.Ferramentas.ARPEU.get()));
-        p.teleportTo(m, XF + 0.5D, y, Z - 1.5D, 20.0F, -30.0F);
+        p.teleportTo(m, XF + 0.5D, y, Z - 1.5D, 8.0F, -30.0F);
     }
 
     static void cordaPresa(ServerPlayer p) {

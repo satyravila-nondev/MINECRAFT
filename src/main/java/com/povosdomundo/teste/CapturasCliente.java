@@ -453,6 +453,7 @@ public final class CapturasCliente {
             new Tela("ferr_eco", () -> com.povosdomundo.ferramentas.cliente.EcoCliente.ecoar(Minecraft.getInstance().player.blockPosition())),
             new Tela("ferr_corda_0", () -> {
                 Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+                Minecraft.getInstance().player.getInventory().selected = 0;
                 servidor(CenaVisual::corda);
             }),
             new Tela("ferr_corda", () -> servidor(CenaVisual::cordaPresa)),

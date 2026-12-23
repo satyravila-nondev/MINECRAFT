@@ -1,5 +1,6 @@
 package com.povosdomundo.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -21,7 +22,9 @@ public final class LuzAtraves extends RenderType {
     }
 
     public static void fechar(MultiBufferSource.BufferSource b) {
+        RenderSystem.disableDepthTest();      // o estado NO_DEPTH_TEST do jogo so deixa como esta, nao desliga
         b.endBatch(TIPO);
+        RenderSystem.enableDepthTest();
     }
 
     /** As doze arestas, cada uma com duas fitas em cruz, e um leve brilho nas faces. */
