@@ -1038,13 +1038,13 @@ public class PovosGameTests {
             }
             igual(h, capitulo != null, true, "capitulo carregado pelo FTB Quests");
             var lista = (java.util.List<?>) capitulo.getClass().getMethod("getQuests").invoke(capitulo);
-            igual(h, lista.size(), 57, "missoes carregadas");
+            igual(h, lista.size(), 58, "missoes carregadas");
             int comDependencia = 0;
             for (Object q : lista) {
                 igual(h, ((java.util.Collection<?>) q.getClass().getMethod("getTasks").invoke(q)).isEmpty(), false, "tarefas da missao");
                 if ((boolean) q.getClass().getMethod("hasDependencies").invoke(q)) comDependencia++;
             }
-            igual(h, comDependencia, 56, "missoes ligadas a uma anterior");
+            igual(h, comDependencia, 57, "missoes ligadas a uma anterior");
             com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
         }
         h.succeed();
@@ -3188,6 +3188,119 @@ public class PovosGameTests {
             p.getInventory().clearContent();
             limpar(h);
             level.getEntitiesOfClass(ItemEntity.class, new AABB(b).inflate(20.0D)).forEach(net.minecraft.world.entity.Entity::discard);
+            h.succeed();
+        });
+    }
+
+    // ------------------------------------------------------------------ guardioes da mata
+    /** Anda sem subir em parede, copia uma carta so, da um fruto so e derruba quem insiste em bater. */
+    @GameTest(template = VAZIO, batch = "mata_ilha", timeoutTicks = 200)
+    public static void cascoIlha(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        limpar(h);
+        BlockPos b = pista(h);
+        var ilha = ModEntities.CASCO_ILHA.get().create(level);
+        ilha.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+        level.addFreshEntity(ilha);
+        var p = aventureiro(level);
+        igual(h, ilha.getParts().length, 11, "partes");
+        igual(h, ilha.getParts()[0].getId(), ilha.getId() + 1, "numero da primeira parte");
+        h.runAfterDelay(2, () -> {
+            igual(h, level.getEntityOrPart(ilha.altar().getId()) == ilha.altar(), true, "o clique acha o altar");
+            var carta = new ItemStack(com.povosdomundo.cartas.Cartas.item(com.povosdomundo.cartas.TipoCarta.TROLL, com.povosdomundo.cartas.NivelCarta.RARA));
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.STICK));
+            ilha.altar().interact(p, net.minecraft.world.InteractionHand.MAIN_HAND);
+            igual(h, ilha.altarAceso(), true, "graveto nao gasta o altar");
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, carta);
+            ilha.altar().interact(p, net.minecraft.world.InteractionHand.MAIN_HAND);
+            ilha.altar().interact(p, net.minecraft.world.InteractionHand.MAIN_HAND);
+            igual(h, p.getInventory().countItem(carta.getItem()), 2, "a carta e uma copia so");
+            igual(h, ilha.altarAceso(), false, "altar apagado");
+            ilha.fruto().interact(p, net.minecraft.world.InteractionHand.MAIN_HAND);
+            ilha.fruto().interact(p, net.minecraft.world.InteractionHand.MAIN_HAND);
+            igual(h, p.getInventory().countItem(com.povosdomundo.mata.Mata.FRUTO.get()), 1, "um fruto so");
+            var salvo = new net.minecraft.nbt.CompoundTag();
+            ilha.addAdditionalSaveData(salvo);
+            var outra = ModEntities.CASCO_ILHA.get().create(level);
+            outra.readAdditionalSaveData(salvo);
+            igual(h, outra.altarAceso() || outra.comFruto(), false, "o altar gasto e o fruto colhido ficam gravados");
+
+            var costas = ilha.noMundo(new net.minecraft.world.phys.Vec3(0.0D, 2.0D, -7.4D));
+            p.moveTo(costas.x, costas.y, costas.z, 0.0F, 0.0F);
+            igual(h, ilha.noCipo(p), 0, "agarrado no cipo de tras");
+            var frente = ilha.noMundo(new net.minecraft.world.phys.Vec3(0.0D, 2.0D, 7.4D));
+            p.moveTo(frente.x, frente.y, frente.z, 0.0F, 0.0F);
+            igual(h, ilha.noCipo(p), -1, "na frente nao ha cipo");
+            var alto = ilha.noMundo(new net.minecraft.world.phys.Vec3(1.0D, com.povosdomundo.mata.CascoIlha.TOPO, 0.0D));
+            p.moveTo(alto.x, alto.y, alto.z, 0.0F, 0.0F);
+            igual(h, ilha.aBordo(p), true, "em cima dela");
+
+            float vida = ilha.getHealth();
+            ilha.getParts()[0].hurt(level.damageSources().playerAttack(p), 14.0F);
+            igual(h, ilha.sacudindo(0.0F) < 0.0F, true, "um golpe ela aguenta");
+            ilha.getParts()[0].hurt(level.damageSources().playerAttack(p), 20.0F);
+            igual(h, ilha.sacudindo(0.0F) >= 0.0F, true, "se sacode");
+            igual(h, ilha.getHealth(), vida, "nao perde vida");
+            double z = ilha.getZ();
+            h.runAfterDelay(com.povosdomundo.mata.CascoIlha.SACUDIDA + 2, () -> {
+                igual(h, ilha.sacudindo(0.0F) < 0.0F, true, "parou de se sacudir");
+                igual(h, Math.abs(ilha.getZ() - z) < 0.01D, true, "nao anda enquanto se sacode");
+                ilha.andar(0.0F);
+                h.runAfterDelay(40, () -> {
+                    igual(h, ilha.getZ() - z > 1.0D, true, "andou: " + (ilha.getZ() - z));
+                    igual(h, Math.abs(ilha.getY() - b.getY()) < 1.5D, true, "pes no chao: " + (ilha.getY() - b.getY()));
+                    ilha.discard();
+                    h.succeed();
+                });
+            });
+        });
+    }
+
+    /** O fruto: montaria para sempre e com bagagem, companheiro por um tempo, inimigo com premio dobrado. */
+    @GameTest(template = VAZIO, batch = "mata_fruto", timeoutTicks = 100)
+    public static void frutoDoColosso(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        limpar(h);
+        BlockPos b = pista(h);
+        var p = aventureiro(level);
+        var lobo = ModEntities.LOBO_GIGANTE.get().create(level);
+        lobo.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+        level.addFreshEntity(lobo);
+        var fruto = new ItemStack(com.povosdomundo.mata.Mata.FRUTO.get(), 9);
+        java.util.function.Consumer<net.minecraft.world.entity.LivingEntity> dar = e -> fruto.interactLivingEntity(p, e, net.minecraft.world.InteractionHand.MAIN_HAND);
+        dar.accept(lobo);
+        igual(h, fruto.getCount(), 9, "selvagem nao come");
+        lobo.setTamed(true);
+        lobo.setOwnerUUID(p.getUUID());
+        float vida = lobo.getMaxHealth(), largura = lobo.getBbWidth();
+        dar.accept(lobo);
+        igual(h, fruto.getCount(), 8, "comeu um");
+        igual(h, lobo.getBbWidth() > largura * 1.4F && lobo.getMaxHealth() > vida * 1.3F, true, "maior e com mais vida");
+        dar.accept(lobo);
+        igual(h, fruto.getCount(), 8, "so uma vez");
+        lobo.bagagem().setItem(5, new ItemStack(net.minecraft.world.item.Items.DIAMOND, 7));
+        var salvo = new net.minecraft.nbt.CompoundTag();
+        lobo.saveWithoutId(salvo);
+        var volta = ModEntities.LOBO_GIGANTE.get().create(level);
+        volta.load(salvo);
+        igual(h, volta.temBagagem() && volta.bagagem().getItem(5).getCount() == 7 && com.povosdomundo.alfa.Alfas.tamanho(volta) > 1.4F, true, "tamanho e bagagem ficam gravados");
+
+        var amigo = ModEntities.WARRIORS.get(com.povosdomundo.entity.WarriorType.values()[0]).get().create(level);
+        amigo.moveTo(b.getX() + 4.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+        amigo.acompanhar(p.getUUID());
+        level.addFreshEntity(amigo);
+        dar.accept(amigo);
+        igual(h, com.povosdomundo.alfa.Alfas.tamanho(amigo), 2.0F, "companheiro gigante");
+        amigo.getPersistentData().putLong(com.povosdomundo.alfa.Alfas.ENCOLHE, level.getGameTime() + 5L);
+        var troll = ModEntities.TROLL.get().create(level);
+        troll.moveTo(b.getX() - 4.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+        level.addFreshEntity(troll);
+        dar.accept(troll);
+        igual(h, com.povosdomundo.alfa.Alfas.alfa(troll), true, "troll gigante");
+        igual(h, fruto.getCount(), 6, "tres frutos no total");
+        h.runAfterDelay(10, () -> {
+            igual(h, com.povosdomundo.alfa.Alfas.tamanho(amigo), 1.0F, "o efeito passou");
+            for (var e : java.util.List.of(lobo, amigo, troll)) e.discard();
             h.succeed();
         });
     }

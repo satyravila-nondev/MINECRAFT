@@ -4,6 +4,7 @@ import com.povosdomundo.PovosDoMundo;
 import com.povosdomundo.entity.anim.Golpeador;
 import com.povosdomundo.entity.anim.Movimento;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -16,9 +17,13 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Containers;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -38,6 +43,7 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
@@ -265,7 +271,8 @@ public abstract class Montaria extends AbstractHorse implements Golpeador {
             return InteractionResult.sidedSuccess(!servidor);
         }
         if (p.isSecondaryUseActive()) {
-            this.openCustomInventoryScreen(p);
+            if (temBagagem() && this.isSaddled()) abrirBagagem(p);
+            else this.openCustomInventoryScreen(p);
             return InteractionResult.sidedSuccess(!servidor);
         }
         if (!this.isSaddled()) {
@@ -274,6 +281,43 @@ public abstract class Montaria extends AbstractHorse implements Golpeador {
         }
         this.doPlayerRide(p);
         return InteractionResult.sidedSuccess(!servidor);
+    }
+
+    // ------------------------------------------------------------------ bagagem de quem comeu o Fruto do Colosso
+    private static final int LUGARES = 27;
+    @Nullable
+    private SimpleContainer bagagem;
+
+    public boolean temBagagem() {
+        return bagagem != null || this.getPersistentData().getBoolean("povos_bagagem");
+    }
+
+    public void darBagagem() {
+        this.getPersistentData().putBoolean("povos_bagagem", true);
+        bagagem();
+    }
+
+    public SimpleContainer bagagem() {
+        if (bagagem == null) {
+            bagagem = new SimpleContainer(LUGARES) {
+                @Override
+                public boolean stillValid(Player p) {
+                    return Montaria.this.isAlive() && p.distanceToSqr(Montaria.this) < 64.0D;
+                }
+            };
+        }
+        return bagagem;
+    }
+
+    private void abrirBagagem(Player p) {
+        if (this.level().isClientSide) return;
+        p.openMenu(new SimpleMenuProvider((id, inv, quem) -> ChestMenu.threeRows(id, inv, bagagem()), Component.translatable("mata." + PovosDoMundo.MOD_ID + ".bagagem", this.getDisplayName())));
+    }
+
+    @Override
+    protected void dropEquipment() {
+        super.dropEquipment();
+        if (bagagem != null) Containers.dropContents(this.level(), this, bagagem);
     }
 
     private String id() {
@@ -435,11 +479,21 @@ public abstract class Montaria extends AbstractHorse implements Golpeador {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("Cor", this.entityData.get(COR));
+        if (bagagem != null) {
+            NonNullList<ItemStack> itens = NonNullList.withSize(LUGARES, ItemStack.EMPTY);
+            for (int i = 0; i < LUGARES; i++) itens.set(i, bagagem.getItem(i));
+            tag.put("Bagagem", ContainerHelper.saveAllItems(new CompoundTag(), itens));
+        }
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        if (tag.contains("Bagagem")) {
+            NonNullList<ItemStack> itens = NonNullList.withSize(LUGARES, ItemStack.EMPTY);
+            ContainerHelper.loadAllItems(tag.getCompound("Bagagem"), itens);
+            for (int i = 0; i < LUGARES; i++) bagagem().setItem(i, itens.get(i));
+        }
         cor(tag.contains("Cor") ? tag.getInt("Cor") : Math.floorMod(this.getUUID().hashCode(), cores()));      // quem nasceu antes das cores
     }
 

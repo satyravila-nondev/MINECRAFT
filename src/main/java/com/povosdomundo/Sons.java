@@ -43,7 +43,8 @@ public final class Sons {
             BOSS_ACORDA = evento("boss_acorda"), BOSS_FURIA = evento("boss_furia"), CORRENTE = evento("corrente"), GRITO_AXE = evento("grito_axe"),
             FLECHA_LUA = evento("flecha_lua"), RAIZES = evento("raizes"), GELO = evento("gelo"), ORBES = evento("orbes"),
             ESCUDO_DE_LUZ = evento("escudo_de_luz"), PANCADA = evento("pancada"), ALFA_RUGE = evento("alfa_ruge"), ALFA_CANSA = evento("alfa_cansa"),
-            BONECO = evento("boneco"), ECO = evento("eco"), CORDA = evento("corda"), CRESCE = evento("cresce");
+            BONECO = evento("boneco"), ECO = evento("eco"), CORDA = evento("corda"), CRESCE = evento("cresce"),
+            ILHA_PASSO = evento("ilha_passo"), ILHA_VOZ = evento("ilha_voz"), ILHA_SACODE = evento("ilha_sacode"), ILHA_ALTAR = evento("ilha_altar"), FRUTO_CRESCE = evento("fruto_cresce");
 
     public static Voz de(Race povo) {
         return Voz.valueOf(povo.name());

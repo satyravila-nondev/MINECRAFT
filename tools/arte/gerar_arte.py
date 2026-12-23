@@ -37,6 +37,7 @@ import reputacao as RP
 import alfas as AF
 import covil as CV
 import ferramentas as FE
+import mata as MA
 import cidades as CI                                      # noqa: E402
 import acampamento_orc as AO                              # noqa: E402
 import catacumbas_mortos as CM                            # noqa: E402
@@ -189,7 +190,7 @@ def gerar():
         warriors.append(mob)
     write_warriors(warriors)
     monstros = []
-    for fn in CK.CRIATURAS + MO.MONTARIAS + CK.HUMANOIDES + BO.BOSSES + [FE.boneco_sucata, JK.jakiro]:
+    for fn in CK.CRIATURAS + MO.MONTARIAS + CK.HUMANOIDES + BO.BOSSES + [FE.boneco_sucata, MA.casco_ilha, JK.jakiro]:
         mob = fn()
         mob.allocate()
         mob.texs = []
@@ -252,6 +253,7 @@ def gerar():
     RP.gerar()
     AF.gerar()
     out['covil'] = CV.gerar()
+    MA.gerar()
     FE.gerar(next(m for m in out['monstros'] if m.name == 'boneco_sucata'))
     return out
 

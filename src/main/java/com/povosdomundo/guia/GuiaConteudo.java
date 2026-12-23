@@ -107,6 +107,7 @@ public final class GuiaConteudo {
                 texto("aliancas", "minecraft:white_banner"), texto("invasoes", "minecraft:goat_horn"), texto("hordas", MOD + "osso_maldito"))));
         livro.add(new Capitulo("cacada", "minecraft:spyglass", List.of(texto("alfas", MOD + "trofeu_alfa"), texto("montar_alfa", "minecraft:lead"),
                 texto("covil", MOD + "bussola_covil"), criatura("guardiao_caverna"), texto("aegis", MOD + "aegis"))));
+        livro.add(new Capitulo("mata", MOD + "fruto_colosso", List.of(texto("casco_ilha", "minecraft:moss_block"), texto("altar_ilha", "minecraft:chiseled_deepslate"), texto("fruto", MOD + "fruto_colosso"))));
         return livro;
     }
 

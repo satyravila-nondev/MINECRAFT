@@ -469,6 +469,36 @@ public final class CapturasCliente {
                 Minecraft.getInstance().options.hideGui = false;
                 servidor(CenaVisual::itensDasFerramentas);
             }),
+            new Tela("ilha_fora_0", () -> {
+                Minecraft.getInstance().setScreen(null);
+                Minecraft.getInstance().options.hideGui = true;
+                servidor(CenaVisual::ilha);
+            }),
+            new Tela("ilha_fora", () -> { }),
+            new Tela("ilha_cara_0", () -> servidor(CenaVisual::ilhaDeFrente)),
+            new Tela("ilha_cara", () -> { }),
+            new Tela("ilha_sobe_0", () -> servidor(CenaVisual::ilhaSubir)),
+            new Tela("ilha_sobe_1", () -> {      // sobe andando para a frente, com a tecla de verdade
+                Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+                Minecraft.getInstance().options.keyUp.setDown(true);
+            }),
+            new Tela("ilha_sobe", () -> CenaVisual.medir("subindo")),
+            new Tela("ilha_sobe_2", () -> { }),
+            new Tela("ilha_sobe_3", () -> CenaVisual.medir("subindo mais")),
+            new Tela("ilha_sobe_4", () -> { }),
+            new Tela("ilha_alto", () -> {
+                Minecraft.getInstance().options.keyUp.setDown(false);
+                CenaVisual.medir("no alto");
+            }),
+            new Tela("ilha_alto_1", () -> Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON)),
+            new Tela("ilha_alto_2", () -> CenaVisual.medir("no alto, um pouco depois")),
+            new Tela("ilha_mapa", () -> {
+                Minecraft.getInstance().options.hideGui = false;
+                Minecraft.getInstance().player.setXRot(20.0F);
+            }),
+            new Tela("ilha_livro", () -> GuiaScreen.abrir(16, 0)),
+            new Tela("ilha_livro_2", () -> GuiaScreen.abrir(16, 1)),
+            new Tela("ilha_livro_3", () -> GuiaScreen.abrir(16, 2)),
             new Tela("montaria_familia_0", () -> {
                 Minecraft.getInstance().setScreen(null);
                 servidor(CenaMontaria::familia);

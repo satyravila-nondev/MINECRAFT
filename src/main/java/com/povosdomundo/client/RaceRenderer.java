@@ -118,6 +118,7 @@ public class RaceRenderer<T extends Mob> extends MobRenderer<T, RaceModel<T>> {
         event.registerEntityRenderer(net.minecraft.world.entity.EntityType.DRAGON_FIREBALL, JakiroCliente.BolaRenderer::new);
         event.registerEntityRenderer(ModEntities.ESFERA_GELO.get(), EsferaGeloRenderer::new);
         event.registerEntityRenderer(ModEntities.BONECO_SUCATA.get(), ctx -> new RaceRenderer<>(ctx, "boneco_sucata", 1, 1.0F));
+        event.registerEntityRenderer(ModEntities.CASCO_ILHA.get(), com.povosdomundo.mata.cliente.CascoIlhaRenderer::new);
         event.registerEntityRenderer(ModEntities.BOLEADEIRA.get(), com.povosdomundo.ferramentas.cliente.BoleadeiraRenderer::new);
         event.registerEntityRenderer(ModEntities.CORDA.get(), com.povosdomundo.ferramentas.cliente.CordaRenderer::new);
         event.registerEntityRenderer(ModEntities.GANCHO.get(), GanchoRenderer::new);

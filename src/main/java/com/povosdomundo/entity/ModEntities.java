@@ -136,6 +136,10 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<Gancho>> GANCHO = ENTITIES.register("gancho",
             () -> EntityType.Builder.<Gancho>of(Gancho::new, MobCategory.MISC).sized(0.5F, 0.5F).noSave().noSummon().clientTrackingRange(8).updateInterval(1).build("gancho"));
 
+    // guardioes da mata
+    public static final RegistryObject<EntityType<com.povosdomundo.mata.CascoIlha>> CASCO_ILHA = ENTITIES.register("casco_ilha",
+            () -> EntityType.Builder.of(com.povosdomundo.mata.CascoIlha::new, MobCategory.MISC).sized(6.0F, 10.0F).fireImmune().clientTrackingRange(12).updateInterval(2).build("casco_ilha"));
+
     // ferramentas dos povos
     public static final RegistryObject<EntityType<com.povosdomundo.ferramentas.Boneco>> BONECO_SUCATA = ENTITIES.register("boneco_sucata",
             () -> EntityType.Builder.of(com.povosdomundo.ferramentas.Boneco::new, MobCategory.MISC).sized(0.7F, 1.9F).clientTrackingRange(8).build("boneco_sucata"));
@@ -196,6 +200,7 @@ public final class ModEntities {
         event.put(INVOCADOR.get(), Invocador.createAttributes().build());
         event.put(ESPIRITO_FORJA.get(), EspiritoForja.createAttributes().build());
         event.put(GUARDIAO_CAVERNA.get(), com.povosdomundo.entity.boss.Guardiao.createAttributes().build());
+        event.put(CASCO_ILHA.get(), com.povosdomundo.mata.CascoIlha.createAttributes().build());
         event.put(BONECO_SUCATA.get(), com.povosdomundo.ferramentas.Boneco.createAttributes().build());
         event.put(PUDGE.get(), Pudge.createAttributes().build());
         event.put(JAVALI_GUERRA.get(), JavaliGuerra.createAttributes().build());

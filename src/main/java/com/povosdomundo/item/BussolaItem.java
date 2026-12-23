@@ -66,10 +66,15 @@ public class BussolaItem extends Item {
 
     @Nullable
     public static BlockPos procurar(ServerLevel mundo, Lugar.Tipo tipo, BlockPos daqui) {
+        return procurar(mundo, tipo, daqui, ALCANCE);
+    }
+
+    @Nullable
+    public static BlockPos procurar(ServerLevel mundo, Lugar.Tipo tipo, BlockPos daqui, int alcance) {
         Structure estrutura = tipo.estrutura(mundo);
         if (estrutura == null) return null;
         var achado = mundo.getChunkSource().getGenerator().findNearestMapStructure(mundo,
-                HolderSet.direct(mundo.registryAccess().registryOrThrow(Registries.STRUCTURE).wrapAsHolder(estrutura)), daqui, ALCANCE, false);
+                HolderSet.direct(mundo.registryAccess().registryOrThrow(Registries.STRUCTURE).wrapAsHolder(estrutura)), daqui, alcance, false);
         return achado == null ? null : achado.getFirst();
     }
 

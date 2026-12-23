@@ -293,7 +293,42 @@ final class CenaVisual {
         return y;
     }
 
-    private static final int XF = X - 200;
+    private static final int XF = X - 200, XI = X - 420;
+    private static com.povosdomundo.mata.CascoIlha ilha;
+
+    /** A Casco-Ilha andando para o sul, vista de lado. */
+    static void ilha(ServerPlayer p) {
+        limpar(p, 5000L);
+        ServerLevel m = p.serverLevel();
+        p.setGameMode(GameType.SPECTATOR);
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 3; dz++) m.getChunk((XI >> 4) + dx, (Z >> 4) + dz);
+        int y = m.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, XI, Z);
+        for (var e : m.getEntities(p, new AABB(XI - 60, y - 4, Z - 60, XI + 60, y + 40, Z + 60))) e.discard();
+        ilha = ModEntities.CASCO_ILHA.get().create(m);
+        ilha.moveTo(XI + 0.5D, y, Z - 10.5D, 0.0F, 0.0F);
+        m.addFreshEntity(ilha);
+        ilha.andar(0.0F);
+        p.teleportTo(m, XI + 19.5D, y + 6.5D, Z + 7.5D, 132.0F, 4.0F);
+    }
+
+    static void ilhaDeFrente(ServerPlayer p) {
+        p.teleportTo(p.serverLevel(), ilha.getX() + 5.5D, ilha.getY() + 1.0D, ilha.getZ() + 17.0D, 158.0F, -8.0F);
+    }
+
+    /** No chao, colado nos cipos de tras. */
+    static void ilhaSubir(ServerPlayer p) {
+        p.setGameMode(GameType.CREATIVE);
+        p.getAbilities().flying = false;
+        p.onUpdateAbilities();
+        p.teleportTo(p.serverLevel(), ilha.getX(), ilha.getY(), ilha.getZ() - 8.2D, 0.0F, 0.0F);
+    }
+
+    static void medir(String quando) {
+        var p = net.minecraft.client.Minecraft.getInstance().player;
+        for (var e : net.minecraft.client.Minecraft.getInstance().level.entitiesForRendering()) {
+            if (e instanceof com.povosdomundo.mata.CascoIlha c) com.mojang.logging.LogUtils.getLogger().info("Casco-Ilha, {}: jogador {} acima do chao dela e {} do meio, ela em z {}", quando, p.getY() - c.getY(), p.position().subtract(c.position()).horizontalDistance(), c.getZ());
+        }
+    }
 
     static void ferramentas(ServerPlayer p) {
         int y = oficina(p);

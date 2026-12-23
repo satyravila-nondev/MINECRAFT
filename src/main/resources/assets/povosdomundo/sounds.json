@@ -986,6 +986,51 @@
       }
     ]
   },
+  "evento.ilha_passo": {
+    "subtitle": "legenda.povosdomundo.evento.ilha_passo",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/ilha_passo",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "evento.ilha_voz": {
+    "subtitle": "legenda.povosdomundo.evento.ilha_voz",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/ilha_voz",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "evento.ilha_sacode": {
+    "subtitle": "legenda.povosdomundo.evento.ilha_sacode",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/ilha_sacode",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "evento.ilha_altar": {
+    "subtitle": "legenda.povosdomundo.evento.ilha_altar",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/ilha_altar",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "evento.fruto_cresce": {
+    "subtitle": "legenda.povosdomundo.evento.fruto_cresce",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/fruto_cresce",
+        "attenuation_distance": 32
+      }
+    ]
+  },
   "evento.pancada": {
     "subtitle": "legenda.povosdomundo.evento.pancada",
     "sounds": [

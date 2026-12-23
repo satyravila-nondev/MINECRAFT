@@ -22,10 +22,10 @@ class Part:
 
 
 class Creature(MB.Mob):
-    def __init__(self, name, java, parts, cubes, palettes, scale, hitbox):
+    def __init__(self, name, java, parts, cubes, palettes, scale, hitbox, folha=MB.TEX):
         self.parts = {p.name: p for p in parts}
         pivots = {p.name: p.pivot for p in parts}
-        super().__init__(name, java, pivots, cubes, palettes, scale, hitbox)
+        super().__init__(name, java, pivots, cubes, palettes, scale, hitbox, folha)
 
     def java_method(self):
         f = lambda v: f'{float(v)}F'
@@ -42,7 +42,7 @@ class Creature(MB.Mob):
             L.append(f'        {MB.camel(c.part)}.addOrReplaceChild("{c.java_name}", CubeListBuilder.create().texOffs({c.uv[0]}, {c.uv[1]}){mir}'
                      f'.addBox({f(c.origin[0])}, {f(c.origin[1])}, {f(c.origin[2])}, {f(c.size[0])}, {f(c.size[1])}, {f(c.size[2])}), '
                      f'PartPose.offsetAndRotation({f(ox)}, {f(oy)}, {f(oz)}, {f(rx)}, {f(ry)}, {f(rz)}));')
-        L += [f'        return LayerDefinition.create(mesh, {TEX}, {TEX});', '    }']
+        L += [f'        return LayerDefinition.create(mesh, {self.folha}, {self.folha});', '    }']
         return '\n'.join(L)
 
     def java_anim(self):

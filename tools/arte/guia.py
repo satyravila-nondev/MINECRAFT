@@ -52,7 +52,7 @@ INTERFACE = {
               T + 'capitulo.comeco': 'O começo', T + 'capitulo.goblin': 'Goblins', T + 'capitulo.kobold': 'Kobolds',
               T + 'capitulo.lizardfolk': 'Lizardfolk', T + 'capitulo.anao': 'Anões', T + 'capitulo.elfo': 'Elfos',
               T + 'capitulo.orc': 'Orcs', T + 'capitulo.morto': 'Mortos-vivos', T + 'capitulo.exilado': 'Exilados', T + 'capitulo.fim': 'O último inimigo', T + 'capitulo.arena': 'A arena',
-              T + 'capitulo.cartas': 'Cartas', T + 'capitulo.montarias': 'Montarias', T + 'capitulo.itens': 'Armaduras e bússolas', T + 'capitulo.guerra': 'Paz e guerra', T + 'capitulo.cacada': 'A caçada',
+              T + 'capitulo.cartas': 'Cartas', T + 'capitulo.montarias': 'Montarias', T + 'capitulo.itens': 'Armaduras e bússolas', T + 'capitulo.guerra': 'Paz e guerra', T + 'capitulo.cacada': 'A caçada', T + 'capitulo.mata': 'Guardiões da mata',
               'montaria.povosdomundo.sem_sela': 'Coloque uma sela primeiro. Agachado, você abre a bagagem.',
               'montaria.povosdomundo.selvagem.lobo_gigante': 'Ele fareja a sua mão. Ofereça carne crua.',
               'montaria.povosdomundo.selvagem.javali_guerra': 'Ele bufa. Ofereça cenoura, batata ou beterraba.',
@@ -95,7 +95,7 @@ INTERFACE = {
               T + 'capitulo.comeco': 'The beginning', T + 'capitulo.goblin': 'Goblins', T + 'capitulo.kobold': 'Kobolds',
               T + 'capitulo.lizardfolk': 'Lizardfolk', T + 'capitulo.anao': 'Dwarves', T + 'capitulo.elfo': 'Elves',
               T + 'capitulo.orc': 'Orcs', T + 'capitulo.morto': 'Undead', T + 'capitulo.exilado': 'Exiles', T + 'capitulo.arena': 'The arena', T + 'capitulo.fim': 'The last enemy',
-              T + 'capitulo.cartas': 'Cards', T + 'capitulo.montarias': 'Mounts', T + 'capitulo.itens': 'Armour and compasses', T + 'capitulo.guerra': 'Peace and war', T + 'capitulo.cacada': 'The hunt',
+              T + 'capitulo.cartas': 'Cards', T + 'capitulo.montarias': 'Mounts', T + 'capitulo.itens': 'Armour and compasses', T + 'capitulo.guerra': 'Peace and war', T + 'capitulo.cacada': 'The hunt', T + 'capitulo.mata': 'Guardians of the wild',
               'montaria.povosdomundo.sem_sela': 'It needs a saddle first. Sneak to open its inventory.',
               'montaria.povosdomundo.selvagem.lobo_gigante': 'It sniffs your hand. Offer raw meat.',
               'montaria.povosdomundo.selvagem.javali_guerra': 'It snorts. Offer a carrot, potato or beetroot.',
@@ -200,6 +200,21 @@ PAGINAS = {
               'O Guardião sempre deixa um §lAegis§r. Com ele em qualquer uma das mãos, um golpe mortal não mata: o escudo se parte e você continua de pé, como com o Totem da Imortalidade.\n\n'
               'Só não salva de cair no vazio.\n\n'
               'Da segunda vitória em diante ele deixa também um §lQueijo§r. Uma mordida devolve a vida toda na hora, e não precisa estar com fome. Guarde para o pior momento.'),
+    'casco_ilha': ('Casco-Ilha',
+                   'Se o chão tremer num campo aberto, olhe em volta. Ela parece um morro com uma árvore em cima, até o morro dar um passo.\n\n'
+                   'Não ataca ninguém. Mora em planícies, savanas, desertos e campinas, e são poucas.\n\n'
+                   '§lComo subir§r\nhá cipós dos dois lados e atrás. Encoste e ande para a frente. Agache para ficar parado. São três degraus, e ela continua andando enquanto você sobe.\n\n'
+                   '§lDo alto§r\nna primeira vez que chega lá em cima você ganha um mapa com as cidades próximas marcadas.\n\n'
+                   '§lSem bater§r\nela aguenta um pouco. Depois avisa. Depois se sacode e derruba todo mundo.'),
+    'altar_ilha': ('O altar nas costas',
+                   'Alguém construiu um templo em cima dela, ou ela passou por baixo de um. Sobraram as colunas e o altar.\n\n'
+                   'Enquanto a carta de luz estiver girando sobre a pedra, toque o altar com uma carta sua. Você fica com a sua e ganha uma igual, até de Campeão ou de boss.\n\n'
+                   'Só funciona uma vez em cada Casco-Ilha. Escolha bem, ou ache outra.'),
+    'fruto': ('Fruto do Colosso',
+              'Nasce na árvore da Casco-Ilha, um de cada vez. Depois de colhido, leva 7 dias para nascer outro.\n\n'
+              '§lNa sua montaria§r\nela cresce para sempre, com mais vida e uma bagagem de 27 espaços. Agachado, clique nela para abrir.\n\n'
+              '§lNo companheiro§r\no guerreiro que anda com você fica gigante por 1 minuto.\n\n'
+              '§lEm um inimigo§r\nele também cresce, bate mais forte, e deixa o dobro de coisas. Por sua conta e risco.'),
     'materiais': ('Materiais',
                   'Os guerreiros de cada povo deixam o material dele, e os moradores vendem.\n\n'
                   'Goblins: Sucata Torta\nKobolds: Escama de Mina\nLizardfolk: Couro Escamado\nAnões: Lingote Rúnico\n'
@@ -772,6 +787,10 @@ def missoes():
     quest('Não acorde o dono', -2, 4, ['Os anões têm um mapa do fundo do mundo. Em três lugares dele alguém escreveu a mesma palavra: "não".', '',
           'Faça a Bússola do Covil, desça e vença o Guardião da Caverna. Ele volta depois. Você também pode voltar.'], [item_tarefa(MOD + 'bussola_covil'), matar('guardiao_caverna', 1)],
           [item('minecraft:golden_apple', 4), item('minecraft:diamond', 4), xp(1000)], [bussola], MOD + 'aegis', 'diamond', 1.5)
+    quests[-1]['optional'] = True
+    quest('O morro andou', -4, 4, ['Os cartógrafos desistiram desta região. O morro nunca está onde eles desenharam.', '',
+          'Procure uma Casco-Ilha em campo aberto, suba pelos cipós enquanto ela anda e chegue ao alto.'], [{'id': novo(), 'type': 'advancement', 'advancement': MOD + 'casco_ilha', 'criterion': ''}],
+          [item('minecraft:spyglass'), item('minecraft:emerald', 8), xp(500)], [inicio], 'minecraft:moss_block', 'diamond', 1.5)
     quests[-1]['optional'] = True
     capitulo = {'id': capitulo_id, 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Povos do Mundo', 'icon': MOD + 'emblema_elfo',
                 'subtitle': ['O Pacto Quebrado'], 'default_quest_shape': '', 'default_hide_dependency_lines': False, 'quests': quests, 'quest_links': []}

@@ -47,7 +47,7 @@ public final class Montada {
     // ------------------------------------------------------------------ cansar
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void aoCausarDano(LivingDamageEvent event) {
-        if (!(event.getEntity() instanceof Mob m) || m instanceof Montaria || !(m.level() instanceof ServerLevel mundo) || !Alfas.alfa(m)) return;
+        if (!(event.getEntity() instanceof Mob m) || m instanceof Montaria || !(m.level() instanceof ServerLevel mundo) || !Alfas.alfa(m) || !Alfas.especie(m)) return;
         float resta = m.getHealth() - event.getAmount();
         if (resta <= 0.0F || resta > m.getMaxHealth() * AlfaConfig.CANSA_COM.get() || montado(m) || m.getPersistentData().getLong(DESCANSOU) > mundo.getGameTime()) return;
         cansar(mundo, m);

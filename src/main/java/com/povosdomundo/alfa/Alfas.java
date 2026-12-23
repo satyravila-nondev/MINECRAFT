@@ -79,6 +79,10 @@ public final class Alfas {
     private static final String RECORDES = "PovosAlfas", NOVO = "povos_alfa_novo", VISTO = "povos_alfa_visto";
     private static final double AVISA = 26.0D;
 
+    /** Hora em que passa o efeito do Fruto do Colosso no companheiro. */
+    public static final String ENCOLHE = "povos_fruto_ate";
+    private static java.util.Set<EntityType<?>> tipos;
+
     /** Quem pode nascer gigante, na ordem em que aparece no livro. */
     public static Map<String, EntityType<? extends Mob>> especies() {
         Map<String, EntityType<? extends Mob>> m = new LinkedHashMap<>();
@@ -89,6 +93,12 @@ public final class Alfas {
         return m;
     }
 
+    /** Guerreiros tambem tem tamanho, mas so crescem com o Fruto do Colosso. */
+    public static boolean especie(LivingEntity e) {
+        if (tipos == null) tipos = java.util.Set.copyOf(especies().values());
+        return tipos.contains(e.getType());
+    }
+
     public static void iniciar(IEventBus modBus) {
         ATRIBUTOS.register(modBus);
         modBus.addListener(Alfas::aoDarAtributos);
@@ -97,6 +107,7 @@ public final class Alfas {
 
     private static void aoDarAtributos(EntityAttributeModificationEvent event) {
         especies().values().forEach(t -> event.add(t, TAMANHO.get()));
+        ModEntities.WARRIORS.values().forEach(t -> event.add(t.get(), TAMANHO.get()));
     }
 
     public static MutableComponent texto(String chave, Object... partes) {
@@ -132,6 +143,14 @@ public final class Alfas {
 
     /** Transforma a criatura em Alfa deste tamanho. */
     public static void tornar(Mob m, double tamanho) {
+        if (m.getAttribute(TAMANHO.get()) == null) return;
+        crescer(m, tamanho);
+        m.setCustomName(texto("nome", m.getType().getDescription()).withStyle(ChatFormatting.GOLD));
+        m.getPersistentData().putBoolean(NOVO, true);
+    }
+
+    /** So o tamanho e a forca que vem com ele. */
+    public static void crescer(Mob m, double tamanho) {
         AttributeInstance a = m.getAttribute(TAMANHO.get());
         if (a == null) return;
         a.setBaseValue(tamanho);
@@ -140,9 +159,20 @@ public final class Alfas {
         somar(m, Attributes.ATTACK_DAMAGE, extra * AlfaConfig.DANO.get(), AttributeModifier.Operation.MULTIPLY_BASE);
         somar(m, Attributes.ATTACK_KNOCKBACK, extra * AlfaConfig.EMPURRAO.get(), AttributeModifier.Operation.ADDITION);
         somar(m, Attributes.KNOCKBACK_RESISTANCE, 0.5D, AttributeModifier.Operation.ADDITION);
-        m.setCustomName(texto("nome", m.getType().getDescription()).withStyle(ChatFormatting.GOLD));
-        m.getPersistentData().putBoolean(NOVO, true);
         m.setHealth(m.getMaxHealth());
+        m.refreshDimensions();
+    }
+
+    public static void encolher(Mob m) {
+        m.getPersistentData().remove(ENCOLHE);
+        AttributeInstance t = m.getAttribute(TAMANHO.get());
+        if (t == null) return;
+        t.setBaseValue(1.0D);
+        for (Attribute qual : List.of(Attributes.MAX_HEALTH, Attributes.ATTACK_DAMAGE, Attributes.ATTACK_KNOCKBACK, Attributes.KNOCKBACK_RESISTANCE)) {
+            AttributeInstance a = m.getAttribute(qual);
+            if (a != null) a.removeModifier(EXTRA);
+        }
+        m.setHealth(Math.min(m.getHealth(), m.getMaxHealth()));
         m.refreshDimensions();
     }
 
@@ -166,7 +196,7 @@ public final class Alfas {
     public static void aoNascer(MobSpawnEvent.FinalizeSpawn event) {
         Mob m = event.getEntity();
         MobSpawnType como = event.getSpawnType();
-        if (como != MobSpawnType.NATURAL && como != MobSpawnType.CHUNK_GENERATION || m.getAttribute(TAMANHO.get()) == null) return;
+        if (como != MobSpawnType.NATURAL && como != MobSpawnType.CHUNK_GENERATION || !especie(m)) return;
         RandomSource sorte = event.getLevel().getRandom();
         int umEm = AlfaConfig.UM_EM.get();
         if (umEm == 0 || sorte.nextInt(umEm) != 0 || m.isBaby()) return;
@@ -192,6 +222,10 @@ public final class Alfas {
         if (m.maxUpStep() < 1.1F) m.setMaxUpStep(1.1F);
         if (!(m.level() instanceof ServerLevel mundo) || !m.isAlive()) return;
         CompoundTag dados = m.getPersistentData();
+        if (dados.contains(ENCOLHE) && mundo.getGameTime() >= dados.getLong(ENCOLHE)) {
+            encolher(m);
+            return;
+        }
         if (dados.getBoolean(NOVO)) {      // a cria sorteia a vida normal depois de virar Alfa
             dados.remove(NOVO);
             if (m instanceof AgeableMob a && a.isBaby()) a.setAge(0);
@@ -199,7 +233,7 @@ public final class Alfas {
         }
         Montada.tick(mundo, m);
         if (m.tickCount % 10 == 0 && m.horizontalCollision) abrirCaminho(mundo, m);
-        if (m.tickCount % 20 == 0 && !dados.getBoolean(VISTO)) avisar(mundo, m);
+        if (m.tickCount % 20 == 0 && especie(m) && !dados.getBoolean(VISTO)) avisar(mundo, m);
     }
 
     /** Grande demais para a mata: derruba as folhas no caminho. */
@@ -232,7 +266,7 @@ public final class Alfas {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void aoMorrer(LivingDeathEvent event) {
-        if (!conta(event.getEntity()) || !(event.getEntity().getKillCredit() instanceof ServerPlayer p)) return;
+        if (!conta(event.getEntity()) || !especie(event.getEntity()) || !(event.getEntity().getKillCredit() instanceof ServerPlayer p)) return;
         anotar(p, ForgeRegistries.ENTITY_TYPES.getKey(event.getEntity().getType()).getPath(), tamanho(event.getEntity()));
     }
 
@@ -246,6 +280,7 @@ public final class Alfas {
             ItemStack s = i.getItem();
             if (s.isStackable()) s.setCount(Math.min(s.getMaxStackSize(), Math.round(s.getCount() * k)));
         }
+        if (!especie(morto)) return;
         String quem = morto.getKillCredit() instanceof Player p ? p.getGameProfile().getName() : "";
         ItemStack trofeu = TrofeuBlock.de(ForgeRegistries.ENTITY_TYPES.getKey(morto.getType()).getPath(), k, quem);
         event.getDrops().add(new ItemEntity(morto.level(), morto.getX(), morto.getY() + 0.5D, morto.getZ(), trofeu));

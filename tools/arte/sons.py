@@ -785,6 +785,54 @@ def cresce():
     return s.sala(.5, .2, 5000).pronto(.45)
 
 
+def ilha_passo():
+    """Uma pata do tamanho de uma casa assentando na terra."""
+    s = Som(1.8, 910)
+    s.soma(np.sin(2 * np.pi * np.cumsum(62 * np.exp(-s.t * 6) + 26) / SR) * np.exp(-s.t * 3.2), 0, 1.6)
+    s.soma(s.ruido(30, 500) * np.exp(-s.t * 6), .02, .9)
+    s.chiado(.1, 1.0, 500, 3200, .18, .05, .5, 12)
+    return s.sala(.9, .25, 1800).pronto(.6)
+
+
+def ilha_voz():
+    """Gemido longo e fundo, de bicho velho e calmo."""
+    s = Som(5.5, 920)
+    s.fala(.1, 3.6, 'uou', [38, 61, 57, 34], 1.0, aspero=.35, sopro=.35, corpo=.45, sub=.7, ataque=.5, solta=.9)
+    s.fala(.3, 3.2, 'oo', [76, 122, 114, 68], .35, aspero=.2, sopro=.4, corpo=.5, sub=.3, ataque=.6, solta=.8)
+    s.soma(s.ruido(20, 90) * np.interp(s.t, [0, 1, 3.4, 5.5], [0, .8, .4, 0]), 0, .8)
+    return s.sala(2.4, .45, 1800).pronto(.6)
+
+
+def ilha_sacode():
+    """Casco rangendo, pedras rolando e um bufo."""
+    s = Som(3.6, 930)
+    s.ranger(0, 2.4, 14, 50, [110, 260, 540], .9)
+    s.ronco(.3, 2.0, [44, 66, 58, 36], .9, 45, 1500, 'ouo', .5, .5, .2)
+    for k in range(28):
+        s.estalo(.3 + s.r.uniform(0, 2.4), [s.r.uniform(140, 500), s.r.uniform(600, 1500)], .03, .5, .8)
+    s.soma(s.ruido(25, 160) * np.interp(s.t, [0, .8, 2.2, 3.6], [0, 1, .8, 0]), 0, 1)
+    return s.sala(1.2, .3, 2600).pronto(.62)
+
+
+def ilha_altar():
+    """Dois sinos iguais, um depois do outro: a carta e a copia."""
+    s = Som(3.4, 940)
+    for t in (0, .7):
+        for k, f in enumerate((392, 588, 784, 1176)):
+            s.cristal(t + .03 * k, f, 1.1, .45 - .07 * k)
+    s.chiado(.6, 1.6, 2500, 8000, .16, .4, .6, 9)
+    return s.coro().sala(1.8, .4).pronto(.52)
+
+
+def fruto_cresce():
+    """Ossos e couro esticando depressa."""
+    s = Som(2.0, 950)
+    s.ranger(0, 1.3, 40, 160, [180, 430, 900], .8)
+    s.ronco(.4, 1.1, [80, 60, 42], .7, 50, 1500, 'eao', .6, .5, .3)
+    s.soma(np.sin(2 * np.pi * np.cumsum(60 + 90 * np.clip(s.t / 1.2, 0, 1) ** 2) / SR) * np.interp(s.t, [0, 1.1, 2], [0, .8, 0]), 0, .8)
+    return s.sala(.7, .2, 3500).pronto(.55)
+
+
 EVENTOS = {   # nome: (funcao, legenda pt, legenda en, alcance em blocos)
     'trompa_invasao': (trompa_invasao, 'Trompa de guerra toca', 'War horn sounds', 96), 'horda': (horda, 'Os mortos se levantam', 'The dead rise', 64),
     'rugido_campeao': (rugido_campeao, 'Campeão ruge', 'Champion roars', 40), 'boss_acorda': (boss_acorda, 'Um deus desperta', 'A god awakens', 96),
@@ -795,6 +843,9 @@ EVENTOS = {   # nome: (funcao, legenda pt, legenda en, alcance em blocos)
     'boneco': (boneco, 'Boneco de sucata chocalha', 'Scrap dummy rattles', 24), 'eco': (eco, 'Pedra responde', 'Stone answers', 24),
     'corda': (corda, 'Corda voa', 'Rope flies', 24), 'cresce': (cresce, 'Trepadeira cresce', 'Vine grows', 24),
     'alfa_ruge': (alfa_ruge, 'Alfa ruge', 'Alpha roars', 64), 'alfa_cansa': (alfa_cansa, 'Alfa perde o fôlego', 'Alpha runs out of breath', 40),
+    'ilha_passo': (ilha_passo, 'Casco-Ilha caminha', 'Shell Isle walks', 64), 'ilha_voz': (ilha_voz, 'Casco-Ilha geme', 'Shell Isle groans', 96),
+    'ilha_sacode': (ilha_sacode, 'Casco-Ilha se sacode', 'Shell Isle shakes', 64), 'ilha_altar': (ilha_altar, 'Altar copia a carta', 'Altar copies the card', 32),
+    'fruto_cresce': (fruto_cresce, 'Algo cresce demais', 'Something grows too much', 32),
     'pancada': (pancada, 'O chão treme', 'The ground shakes', 40),
 }
 ACAO = {'ambiente': ('%s resmunga', '%s mutters', 3), 'dor': ('%s se fere', '%s hurts', 2), 'morte': ('%s morre', '%s dies', 1)}

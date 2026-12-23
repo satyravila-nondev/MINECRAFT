@@ -1,6 +1,11 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.34.0:
+- Casco-Ilha: jabuti do tamanho de um morro, com árvore e ruínas nas costas. Anda pelos campos abertos, não ataca ninguém e dá para subir nele pelos cipós enquanto ele caminha.
+- Do alto, um mapa com as cidades próximas. No altar, uma cópia de uma carta, uma vez por Casco-Ilha. Quem bate demais no casco é derrubado.
+- Fruto do Colosso, da árvore dela: a montaria cresce para sempre e ganha bagagem, o companheiro fica gigante por 1 minuto, o inimigo cresce e deixa o dobro.
+
 Novidades da v0.33.1:
 - Guardião da Caverna com corpo novo: queixo enorme com presas, chifres largos de touro, couraça com fileiras de espinhos, braços até o chão e rabo curto.
 
