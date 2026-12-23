@@ -360,12 +360,7 @@ final class CenaVisual {
         p.setGameMode(GameType.CREATIVE);
         p.getInventory().selected = 0;
         p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(com.povosdomundo.ferramentas.Ferramentas.ARPEU.get()));
-        p.teleportTo(m, XF + 0.5D, y, Z - 1.5D, 8.0F, -30.0F);
-    }
-
-    static void cordaPresa(ServerPlayer p) {
-        p.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
-        com.povosdomundo.ferramentas.Corda.lancar(p, true);
+        p.teleportTo(m, XF + 0.5D, y, Z - 8.5D, 8.0F, -18.0F);
     }
 
     static void itensDasFerramentas(ServerPlayer p) {

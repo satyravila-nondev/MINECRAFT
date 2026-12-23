@@ -452,12 +452,13 @@ public final class CapturasCliente {
             new Tela("ferr_eco_1", () -> { }),
             new Tela("ferr_eco", () -> com.povosdomundo.ferramentas.cliente.EcoCliente.ecoar(Minecraft.getInstance().player.blockPosition())),
             new Tela("ferr_corda_0", () -> {
-                Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
                 Minecraft.getInstance().player.getInventory().selected = 0;
                 servidor(CenaVisual::corda);
             }),
-            new Tela("ferr_corda", () -> servidor(CenaVisual::cordaPresa)),
+            new Tela("ferr_corda", () -> Minecraft.getInstance().options.keyUse.setDown(true)),      // o clique de verdade: soltar o botao recolhe a corda
+            new Tela("ferr_corda_costas", () -> Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK)),
             new Tela("ferr_livro", () -> {
+                Minecraft.getInstance().options.keyUse.setDown(false);
                 Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
                 GuiaScreen.abrir(13, 3);
             }),
