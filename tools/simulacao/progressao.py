@@ -214,7 +214,7 @@ def main():
     for nome, c in CENARIOS.items():
         for perfil in ('completo', 'direto'):
             r = random.Random(11)
-            js = [jornada(r, perfil, c) for _ in range(vezes)]
+            js = [jornada(r, perfil, c) for _ in range(max(1, vezes // 4))]
             m = {k: round(st.median(j[0][k] for j in js), 1) for k in ('Campeão exilado', 'Portal aberto', 'Invoker')}
             m.update({k: round(st.mean(j[1][k] for j in js), 1) for k in ('minerar', 'netherita', 'mortes')}, vezes_morto=round(st.mean(j[3] for j in js), 1))
             saida['cenarios'][nome + ', ' + perfil] = m
