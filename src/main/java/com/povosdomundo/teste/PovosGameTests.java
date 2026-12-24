@@ -4034,7 +4034,8 @@ public class PovosGameTests {
         igual(h, com.povosdomundo.alfa.Alfas.alfa(troll), true, "troll gigante");
         igual(h, fruto.getCount(), 6, "tres frutos no total");
         h.runAfterDelay(10, () -> {
-            igual(h, com.povosdomundo.alfa.Alfas.tamanho(amigo), 1.0F, "o efeito passou");
+            igual(h, com.povosdomundo.alfa.Alfas.tamanho(amigo), 1.0F, "o efeito passou (vivo " + amigo.isAlive() + ", tiques " + amigo.tickCount
+                    + ", chunk ativo " + level.isPositionEntityTicking(amigo.blockPosition()) + ", em " + amigo.blockPosition() + ")");
             for (var e : java.util.List.of(lobo, amigo, troll)) e.discard();
             h.succeed();
         });
