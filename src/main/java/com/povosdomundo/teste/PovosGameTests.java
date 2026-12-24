@@ -3116,7 +3116,6 @@ public class PovosGameTests {
             var p = assobiador(level, b.offset(0, 0, 8));
             igual(h, estabulo.assobiar(p, null), false, "sem montaria: " + tipo);
             var m = selada(de, tipo, alto, p);
-            m.setHealth(9.0F);
             if (m instanceof com.povosdomundo.entity.montaria.Montaria x) {
                 x.darBagagem();
                 x.bagagem().setItem(5, new ItemStack(net.minecraft.world.item.Items.DIAMOND, 7));
@@ -3124,7 +3123,8 @@ public class PovosGameTests {
             var copia = new net.minecraft.nbt.CompoundTag();
             m.saveWithoutId(copia);
             copia.putString("id", net.minecraft.world.entity.EntityType.getKey(tipo).toString());
-            if (de == level && m instanceof com.povosdomundo.entity.montaria.Montaria) com.povosdomundo.alfa.Alfas.crescer(m, 1.5D);
+            if (de == level && m instanceof com.povosdomundo.entity.montaria.Montaria) com.povosdomundo.alfa.Alfas.crescer(m, 1.5D);      // crescer cura
+            m.setHealth(9.0F);
             float largura = m.getBbWidth();
             igual(h, estabulo.assobiar(p, null), true, "assobiou: " + tipo + " de " + de.dimension().location());
             var vieram = doDono(level, b, p);
