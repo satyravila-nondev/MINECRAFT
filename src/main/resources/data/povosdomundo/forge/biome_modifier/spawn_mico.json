@@ -1,0 +1,14 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "minecraft:jungle",
+    "minecraft:sparse_jungle",
+    "minecraft:bamboo_jungle"
+  ],
+  "spawners": {
+    "type": "povosdomundo:mico",
+    "weight": 30,
+    "minCount": 2,
+    "maxCount": 4
+  }
+}

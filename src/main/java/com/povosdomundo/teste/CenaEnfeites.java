@@ -37,7 +37,7 @@ final class CenaEnfeites {
             servidor.accept(CenaEnfeites::montar);
         }
         if (t == 80) servidor.accept(p -> soltar(p, 2));
-        if (t == 60) for (int i = 0; i < 3; i++) EnfeitesVisuais.passarBando(mc);
+        if (t == 60) for (int i = 0; i < 3; i++) EnfeitesVisuais.passarBando(mc, 0.0D, 90.0D);
         if (t == 90) EnfeitesVisuais.encher(mc, true, false);
         if (t >= 100 && t < 220 && t % 2 == 0) CapturasCliente.foto(String.format("mundo_dia_%02d", (t - 100) / 2));
         if (t == 150) servidor.accept(p -> p.serverLevel().getEntitiesOfClass(Enfeite.class, area()).forEach(Enfeite::decolar));
@@ -68,6 +68,28 @@ final class CenaEnfeites {
                     String.format("%.3f", mc.getSingleplayerServer().getAverageTickTime()), mc.particleEngine.countParticles());
         }
         return false;
+    }
+
+    /** Os de terra firme soltos no campinho, e depois o bando passando no ceu. */
+    static boolean terra(Minecraft mc, Consumer<Consumer<ServerPlayer>> servidor) {
+        t++;
+        if (t == 1) servidor.accept(CenaEnfeites::montar);
+        if (t == 60) servidor.accept(p -> {
+            ServerLevel m = p.serverLevel();
+            var tipos = java.util.Arrays.stream(Bichos.Especie.values()).filter(e -> e.ordinal() >= Bichos.Especie.MICO.ordinal() && e.ordinal() <= Bichos.Especie.TSURU.ordinal()).toList();
+            for (int i = 0; i < tipos.size() * 2; i++) {
+                var e = tipos.get(i % tipos.size());
+                var b = e.tipo.get().create(m);
+                double x = X - 6.0D + (i % 9) * 1.6D, z = Z + 5.0D + i / 9 * 4.0D;
+                b.moveTo(x, m.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z)), z, i * 47.0F, 0.0F);
+                m.addFreshEntity(b);
+            }
+        });
+        if (t >= 80 && t < 200 && t % 2 == 0) CapturasCliente.foto(String.format("campo_%02d", (t - 80) / 2));
+        if (t == 200) servidor.accept(p -> p.teleportTo(p.serverLevel(), X + 0.5D, y + 0.8D, Z + 0.2D, 0.0F, -32.0F));
+        if (t == 205) for (int i = 0; i < 4; i++) EnfeitesVisuais.passarBando(mc, 0.0D, 110.0D);
+        if (t >= 280 && t < 350 && t % 2 == 0) CapturasCliente.foto(String.format("ceu_%02d", (t - 280) / 2));
+        return t > 355;
     }
 
     static void quadro() {

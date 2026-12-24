@@ -1,0 +1,12 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "minecraft:cherry_grove"
+  ],
+  "spawners": {
+    "type": "povosdomundo:tsuru",
+    "weight": 8,
+    "minCount": 2,
+    "maxCount": 3
+  }
+}

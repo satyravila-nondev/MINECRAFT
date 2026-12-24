@@ -58,10 +58,10 @@ public final class CapturasCliente {
             }
             return;
         }
-        if (SO.equals("enfeites")) {      // filme e medicao dos bichos de enfeite
+        if (SO.equals("enfeites") || SO.equals("terra")) {      // filme e medicao dos bichos de enfeite; filme dos de terra firme
             if (t < 60) return;
             if (filme != null && filme.terminou()) mc.stop();
-            else if (filme == null && CenaEnfeites.tick(mc, CapturasCliente::servidor)) mc.setScreen(filme = new CenaGolpes(SO));
+            else if (filme == null && (SO.equals("terra") ? CenaEnfeites.terra(mc, CapturasCliente::servidor) : CenaEnfeites.tick(mc, CapturasCliente::servidor))) mc.setScreen(filme = new CenaGolpes(SO));
             return;
         }
         if (t == 20) servidor(p -> p.setGameMode(net.minecraft.world.level.GameType.CREATIVE));     // sobraram monstros dos testes neste mundo

@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -26,6 +27,7 @@ import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -38,14 +40,15 @@ import javax.annotation.Nullable;
 
 /**
  * Os mansos. Cada um tem um jeito: o caranguejo belisca quem bate nele, o tatu vira bola, o marreco e o pinguim nadam bem,
- * e o esquilo foge de longe e sobe pelas paredes.
+ * e o esquilo foge de longe e sobe pelas paredes. O mico tambem sobe, o suricato da o alarme quando ve monstro, o calango foge
+ * de quem anda em pe, o caracol se esconde no casco e o ourico vira uma bola que espeta quem bate com a mao.
  */
 public class Bichinho extends Animal {
 
     private static final EntityDataAccessor<Boolean> BOLA = SynchedEntityData.defineId(Bichinho.class, EntityDataSerializers.BOOLEAN);
 
     private final Bichos.Especie especie;
-    private int enrolado;
+    private int enrolado, alarme;
     /** So na tela, de 0 a 1: na agua, encolhido de medo e no ar. O primeiro e o do tick anterior. */
     private final float[] nado = new float[2], medo = new float[2], voo = new float[2];
 
@@ -74,6 +77,14 @@ public class Bichinho extends Animal {
         return e(Bichos.Especie.MARRECO) || e(Bichos.Especie.PINGUIM) || e(Bichos.Especie.CARANGUEJO);
     }
 
+    private boolean seFecha() {
+        return e(Bichos.Especie.TATU) || e(Bichos.Especie.CARACOL) || e(Bichos.Especie.OURICO);
+    }
+
+    private boolean trepa() {
+        return e(Bichos.Especie.ESQUILO) || e(Bichos.Especie.MICO);
+    }
+
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
@@ -87,12 +98,13 @@ public class Bichinho extends Animal {
         if (e(Bichos.Especie.CARANGUEJO)) {
             this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.3D, false));
             this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        } else if (!e(Bichos.Especie.TATU)) {
+        } else if (!seFecha()) {
             this.goalSelector.addGoal(1, new PanicGoal(this, 1.6D));
         }
         this.goalSelector.addGoal(2, new BreedGoal(this, 1.0D));
         this.goalSelector.addGoal(3, new TemptGoal(this, 1.1D, comida, e(Bichos.Especie.ESQUILO)));
-        if (e(Bichos.Especie.ESQUILO)) {
+        if (e(Bichos.Especie.SURICATO)) this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Monster.class, 9.0F, 1.2D, 1.6D));
+        if (e(Bichos.Especie.ESQUILO) || e(Bichos.Especie.CALANGO)) {
             this.goalSelector.addGoal(4, new AvoidEntityGoal<>(this, Player.class, 7.0F, 1.1D, 1.5D, p -> !(p instanceof Player j && (j.isCrouching() || j.isCreative() || comida.test(j.getMainHandItem())))));
         }
         this.goalSelector.addGoal(5, new FollowParentGoal(this, 1.1D));
@@ -101,7 +113,7 @@ public class Bichinho extends Animal {
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
     }
 
-    // ------------------------------------------------------------------ tatu-bola
+    // ------------------------------------------------------------------ os que se fecham: tatu, caracol e ourico
     public boolean bola() {
         return this.entityData.get(BOLA);
     }
@@ -123,6 +135,11 @@ public class Bichinho extends Animal {
         return Mth.lerp(parcial, voo[0], voo[1]);
     }
 
+    /** Para o filme de teste: a pose de medo sem precisar do mundo andando. */
+    public void posar(float fechado) {
+        medo[0] = medo[1] = fechado;
+    }
+
     private void enrolar(int tempo) {
         enrolado = tempo;
         if (bola()) return;
@@ -135,7 +152,10 @@ public class Bichinho extends Animal {
     public boolean hurt(DamageSource fonte, float dano) {
         boolean protegido = bola() && !fonte.is(DamageTypeTags.BYPASSES_ARMOR) && !fonte.is(DamageTypeTags.IS_FIRE);
         boolean feriu = super.hurt(fonte, protegido ? dano * 0.25F : dano);
-        if (feriu && e(Bichos.Especie.TATU) && this.isAlive() && !this.level().isClientSide && fonte.getEntity() instanceof LivingEntity) enrolar(100);
+        if (feriu && seFecha() && this.isAlive() && !this.level().isClientSide && fonte.getEntity() instanceof LivingEntity) enrolar(100);
+        if (feriu && e(Bichos.Especie.OURICO) && !this.level().isClientSide && !fonte.is(DamageTypes.THORNS) && fonte.getDirectEntity() instanceof LivingEntity quem && quem != this) {
+            quem.hurt(this.damageSources().thorns(this), 2.0F);      // so quem bate de perto; flecha nao volta
+        }
         return feriu;
     }
 
@@ -147,8 +167,13 @@ public class Bichinho extends Animal {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
-        if (this.tickCount % 10 == 0 && e(Bichos.Especie.TATU)) {      // quem chega correndo assusta
+        if (this.tickCount % 10 == 0 && seFecha()) {      // quem chega correndo assusta
             for (Player p : this.level().getEntitiesOfClass(Player.class, this.getBoundingBox().inflate(5.0D), p -> p.isSprinting() && !p.isSpectator())) enrolar(60);
+        }
+        if (alarme > 0) alarme--;
+        else if (this.tickCount % 20 == 0 && e(Bichos.Especie.SURICATO) && !this.level().getEntitiesOfClass(Monster.class, this.getBoundingBox().inflate(10.0D, 4.0D, 10.0D), this::hasLineOfSight).isEmpty()) {
+            this.playSound(especie.voz.dor(), 0.9F, 1.1F);
+            alarme = 160;
         }
     }
 
@@ -170,12 +195,12 @@ public class Bichinho extends Animal {
 
     @Override
     public boolean causeFallDamage(float altura, float vezes, DamageSource fonte) {
-        return !e(Bichos.Especie.MARRECO) && !e(Bichos.Especie.ESQUILO) && super.causeFallDamage(altura, vezes, fonte);
+        return !e(Bichos.Especie.MARRECO) && !trepa() && super.causeFallDamage(altura, vezes, fonte);
     }
 
     @Override
     public boolean onClimbable() {
-        return e(Bichos.Especie.ESQUILO) && this.horizontalCollision || super.onClimbable();
+        return trepa() && this.horizontalCollision || super.onClimbable();
     }
 
     @Override

@@ -51,6 +51,12 @@ final class PassosBicho {
             case "pinguim" -> pinguim(e, anda, olhar, cabeca);
             case "escorpiao" -> escorpiao(e, anda, olhar, cabeca);
             case "ratazana" -> ratazana(e, anda, olhar, cabeca);
+            case "mico" -> mico(e, anda, olhar, cabeca);
+            case "suricato" -> suricato(e, anda, olhar, cabeca);
+            case "calango" -> calango(e, anda, olhar, cabeca);
+            case "jararaca" -> jararaca(e, anda, olhar, cabeca);
+            case "caracol" -> caracol(e, anda, olhar);
+            case "ourico" -> ourico(e, anda, olhar, cabeca);
             default -> throw new IllegalArgumentException("Bicho sem passos: " + id);
         }
     }
@@ -300,6 +306,172 @@ final class PassosBicho {
         quatro(e, c, anda, passada, apoio, 3.0F, 1.5F, 0.0F, 0.5F, 0.55F, 0.05F, 0.0F);
     }
 
+    // ------------------------------------------------------------------ mico
+    private void mico(Estado e, float anda, float olhar, float cabeca) {
+        float passada = 6.0F, apoio = 0.50F, c = ciclo(e, passada, apoio), t = e.idade + e.semente * 17, parado = 1.0F - anda;
+        float senta = parado * trecho(t, 280.0F, 190.0F), coca = senta * trecho(t + 200.0F, 140.0F, 40.0F);
+        ModelPart corpo = p("body"), frente = p("frente"), head = p("head");
+        corpo.y -= anda * (0.3F + 0.6F * Math.abs(Mth.sin(c * VOLTA))) - parado * 0.12F * Mth.sin(t * 0.13F);
+        corpo.xRot += anda * 0.07F * Mth.sin(c * 2.0F * VOLTA) - senta * 0.95F;
+        frente.yRot -= anda * 0.12F * Mth.sin(c * VOLTA);
+        frente.xRot -= senta * 0.10F;
+        head.xRot += cabeca * 0.6F + senta * 1.0F - anda * 0.06F * Mth.sin(c * 2.0F * VOLTA);
+        head.yRot += olhar * 0.6F + parado * arisco(t) * 0.7F * (1.0F - coca);
+        head.zRot += parado * trecho(t + 70.0F, 190.0F, 50.0F) * 0.35F - coca * 0.30F;      // entorta a cabeca, curioso
+        orelhas(t, anda, c, 0.0F);
+        // o rabo sobe num S e enrola na ponta
+        float onda = Mth.sin(t * 0.08F), passo = anda * Mth.sin(c * VOLTA);
+        p("cauda").xRot += 0.55F + senta * 0.55F + anda * 0.25F + onda * 0.06F;
+        p("cauda_2").xRot += 0.45F + Mth.sin(t * 0.08F - 0.8F) * 0.09F;
+        p("cauda_3").xRot += -0.75F + Mth.sin(t * 0.08F - 1.6F) * 0.14F;
+        p("cauda_4").xRot += -1.10F + Mth.sin(t * 0.08F - 2.4F) * 0.20F;
+        p("cauda").yRot += Mth.sin(t * 0.05F) * 0.18F + passo * 0.20F;
+        p("cauda_2").yRot += Mth.sin(t * 0.05F - 0.8F) * 0.16F + passo * 0.15F;
+        quatro(e, c, anda, passada, apoio, 4.0F, 1.8F, 0.0F, 0.5F, 0.55F, 0.05F, -corpo.xRot * anda);
+        p("perna_fe").xRot += senta * 0.85F;      // apoiado numa mao, a outra coca a orelha
+        p("perna_fd").xRot += senta * (0.85F * (1.0F - coca / Math.max(senta, 0.01F))) - coca * (1.75F + 0.25F * Mth.sin(t * 1.6F));
+        p("perna_fd").zRot -= coca * 0.25F;
+    }
+
+    // ------------------------------------------------------------------ suricato
+    private void suricato(Estado e, float anda, float olhar, float cabeca) {
+        float passada = 5.4F, apoio = 0.46F, c = ciclo(e, passada, apoio), t = e.idade + e.semente * 17, parado = 1.0F - anda;
+        float vigia = parado * trecho(t, 340.0F, 250.0F), cava = parado * trecho(t + 80.0F, 340.0F, 70.0F);
+        ModelPart corpo = p("body"), frente = p("frente"), head = p("head");
+        corpo.y -= anda * (0.3F + 0.5F * Mth.sin(c * 2.0F * VOLTA)) + parado * 0.10F * Mth.sin(t * 0.12F);
+        corpo.xRot += anda * 0.07F * Mth.sin(c * 2.0F * VOLTA + 0.8F) - vigia * 1.38F + cava * 0.16F;
+        corpo.yRot += anda * 0.07F * Mth.sin(c * VOLTA) + vigia * 0.10F * Mth.sin(t * 0.03F);
+        frente.yRot -= anda * 0.14F * Mth.sin(c * VOLTA);
+        frente.xRot += -vigia * 0.10F + cava * 0.10F;
+        head.xRot += cabeca * 0.6F + vigia * 1.42F + cava * (0.35F + 0.08F * Mth.sin(t * 0.8F));
+        head.yRot += olhar * 0.5F + vigia * arisco(t * 0.7F) * 1.1F;      // varre o horizonte aos trancos
+        p("focinho").xRot += Mth.sin(t * 1.3F) * (0.04F + 0.10F * cava);
+        orelhas(t, anda, c, 0.0F);
+        rabo(t, c, anda, 0.14F, "cauda", "cauda_2", "cauda_3");
+        p("cauda").xRot += vigia * 1.12F + anda * 0.55F - 0.12F;
+        p("cauda_2").xRot += vigia * 0.12F + anda * 0.12F;
+        quatro(e, c, anda, passada, apoio, 3.0F, 1.6F, 0.0F, 0.5F, 0.55F, 0.05F, 0.0F);
+        for (int lado = -1; lado <= 1; lado += 2) {      // em pe, os bracos caem sobre a barriga; no chao, cava com uma mao de cada vez
+            ModelPart mao = p(lado < 0 ? "perna_fe" : "perna_fd");
+            mao.xRot += vigia * (0.95F + 0.05F * Mth.sin(t * 0.09F + lado)) + cava * 0.75F * Mth.sin(t * 0.9F + (lado < 0 ? 0.0F : PI));
+            mao.zRot += vigia * lado * 0.10F;
+        }
+    }
+
+    // ------------------------------------------------------------------ calango
+    private void calango(Estado e, float anda, float olhar, float cabeca) {
+        float passada = 6.4F, apoio = 0.50F, c = ciclo(e, passada, apoio), t = e.idade + e.semente * 17, parado = 1.0F - anda;
+        float flexao = parado * trecho(t, 200.0F, 56.0F) * (0.5F + 0.5F * Mth.sin(t * 0.55F)), s = Mth.sin(c * VOLTA);
+        ModelPart corpo = p("body"), head = p("head");
+        corpo.y -= flexao * 1.3F + anda * 0.5F - parado * 0.25F;      // parado, deita a barriga; de vez em quando faz flexao para marcar o lugar
+        corpo.xRot -= flexao * 0.16F;
+        p("frente").yRot += anda * 0.30F * s;
+        p("tras").yRot += anda * 0.30F * s;
+        corpo.yRot -= anda * 0.10F * s;
+        head.yRot += olhar * 0.6F - anda * 0.26F * s + parado * arisco(t) * 0.55F;
+        head.xRot += cabeca * 0.6F - parado * 0.16F - flexao * 0.22F;
+        p("papo").y += (0.5F + 0.5F * Mth.sin(t * 0.30F)) * 0.45F * parado + flexao * 0.7F;
+        String[] gomos = {"cauda", "cauda_2", "cauda_3"};
+        for (int i = 0; i < gomos.length; i++) {
+            ModelPart g = p(gomos[i]);
+            g.yRot += anda * 0.42F * Mth.sin(c * VOLTA - 0.9F - i * 0.9F) + parado * Mth.sin(t * 0.045F - i * 0.9F) * 0.20F;
+            g.xRot += i == 0 ? -0.10F + anda * 0.16F : anda * 0.06F + 0.05F;
+        }
+        String[] nomes = {"fe", "fd", "te", "td"};
+        float[] fases = {0.0F, 0.5F, 0.5F, 0.0F};
+        for (int i = 0; i < 4; i++) {
+            float f = fase(c + fases[i]), lado = i % 2 == 0 ? -1.0F : 1.0F, calor = parado * pulso(t + i * 45, 180.0F, 14.0F);      // levanta um pe de cada vez da areia quente
+            pisar(nomes[i], 3.0F, 3.0F, lado * 3.3F, (i < 2 ? -1.0F : 1.0F) + desliza(f, apoio) * passada * 0.5F * anda, 23.7F - levanta(f, apoio) * 1.5F * anda - calor * 1.6F);
+        }
+    }
+
+    // ------------------------------------------------------------------ jararaca
+    /** Cada gomo segue o caminho do que vai na frente: a onda desce pelo corpo na velocidade do chao. Parada, enrola e ergue a cabeca. */
+    private void jararaca(Estado e, float anda, float olhar, float cabeca) {
+        float t = e.idade + e.semente * 17, atraso = 0.95F, largo = 0.55F, c = ciclo(e, VOLTA / atraso * 4.0F, 1.0F) * VOLTA;
+        float arma = bico(e.golpe, 0.0F, 0.22F, 0.42F), bote = bico(e.golpe, 0.20F, 0.40F, 1.0F), rosca = (1.0F - anda) * (1.0F - 0.55F * bote), ergue = Math.max(rosca * (0.75F + 0.08F * Mth.sin(t * 0.06F)), 0.9F * Math.max(arma, bote));
+        ModelPart corpo = p("body"), head = p("head"), lingua = p("lingua");
+        corpo.x += anda * largo * 4.0F / atraso * Mth.cos(c) - rosca * 3.6F;
+        corpo.z += rosca * 7.5F + arma * 2.0F - bote * 7.0F;
+        corpo.y -= 4.0F * Mth.sin(ergue);
+        corpo.xRot -= ergue;
+        corpo.yRot += anda * largo * Mth.sin(c);
+        p("gomo_1").xRot += ergue;
+        for (int i = 1; i < 7; i++) {
+            ModelPart g = p("gomo_" + i);
+            g.yRot += anda * largo * (Mth.sin(c - i * atraso) - Mth.sin(c - (i - 1) * atraso)) + (i == 1 ? 0.0F : rosca * (0.92F + i * 0.05F));
+            if (i == 6) g.yRot += (1.0F - anda) * Mth.sin(t * 0.12F) * 0.20F + arma * Mth.sin(t * 3.0F) * 0.25F;      // a ponta do rabo treme antes do bote
+        }
+        head.xRot += ergue + cabeca * 0.4F - bote * 0.35F;
+        head.yRot += olhar * 0.6F * rosca - anda * largo * 0.8F * Mth.sin(c) + rosca * Mth.sin(t * 0.04F) * 0.25F;
+        p("queixo").xRot += Math.max(bote, arma * 0.5F) * 0.95F;
+        float prova = Math.max(pulso(t, 58.0F, 12.0F), pulso(t + 16.0F, 116.0F, 10.0F)) * (1.0F - bote);
+        lingua.visible = prova > 0.05F;
+        lingua.z += 2.2F * (1.0F - prova);
+        lingua.xRot += Mth.sin(t * 2.2F) * 0.35F;
+    }
+
+    // ------------------------------------------------------------------ caracol
+    private void caracol(Estado e, float anda, float olhar) {
+        float t = e.idade + e.semente * 17, c = ciclo(e, 5.0F, 1.0F), parado = (1.0F - anda) * (1.0F - e.medo), some = suave(e.medo), espia = parado * trecho(t, 260.0F, 120.0F);
+        ModelPart corpo = p("body"), frente = p("frente"), casco = p("casco");
+        float estica = anda * 0.11F * Mth.sin(c * VOLTA) + parado * 0.02F * Mth.sin(t * 0.06F);      // o pe estica e encolhe, e o casco vem atras
+        corpo.zScale = (1.0F + estica) * (1.0F - 0.45F * some);
+        corpo.xScale = 1.0F - estica * 0.4F;
+        frente.z += some * 5.0F;
+        frente.xRot += -0.12F - espia * 0.28F + anda * 0.07F * Mth.sin(c * VOLTA + 1.0F) + some * 0.5F;
+        frente.yRot += olhar * 0.5F + espia * Mth.sin(t * 0.05F) * 0.45F;
+        frente.visible = p("cauda").visible = some < 0.8F;
+        p("cauda").yRot += Mth.sin(t * 0.04F) * 0.12F;
+        for (int lado = -1; lado <= 1; lado += 2) {
+            ModelPart h = p(lado < 0 ? "haste_e" : "haste_d");
+            float recolhe = Math.max(some * 2.0F, pulso(t + lado * 37, 170.0F, 14.0F) * 0.6F);
+            h.yScale = Math.max(0.1F, 1.0F - recolhe);
+            h.zRot += lado * (0.22F + 0.10F * Mth.sin(t * 0.07F + lado));
+            h.xRot += -0.10F + Mth.sin(t * 0.055F + lado * 1.4F) * 0.22F;
+        }
+        float balanco = anda * Mth.sin(c * VOLTA - 1.0F), treme = some * pulso(t, 44.0F, 9.0F) * Mth.sin(t * 2.3F) * 0.04F;
+        casco.y += some * 1.9F;
+        casco.z -= estica * 4.0F;
+        casco.xRot += balanco * 0.05F + treme;
+        casco.zRot += anda * 0.04F * Mth.sin(c * PI) + treme;
+        for (int i = 1; i <= 3; i++) {
+            ModelPart g = p("cogu_" + i);
+            g.xRot += -anda * 0.10F * Mth.sin(c * VOLTA - 1.8F - i * 0.4F) + 0.04F * Mth.sin(t * 0.07F + i);
+            g.zRot += (i == 2 ? -0.18F : i == 3 ? 0.20F : 0.05F) + 0.05F * Mth.sin(t * 0.06F + i * 1.7F) + treme * 3.0F;
+        }
+    }
+
+    // ------------------------------------------------------------------ ourico
+    private void ourico(Estado e, float anda, float olhar, float cabeca) {
+        float medo = e.medo, fecha = suave(medo / 0.55F);
+        boolean virou = medo > 0.55F;
+        for (String n : new String[]{"body", "perna_fe", "perna_fd", "perna_te", "perna_td"}) p(n).visible = !virou;
+        ModelPart bola = p("bola");
+        bola.visible = virou;
+        if (virou) {      // os espinhos arrepiam quando treme
+            float k = Mth.clamp((medo - 0.55F) / 0.45F, 0.0F, 1.0F), treme = pulso(e.idade + e.semente * 7, 38.0F, 9.0F) * Mth.sin(e.idade * 2.4F), tam = 0.86F + 0.14F * suave(k) + Math.abs(treme) * 0.04F;
+            bola.xScale = bola.yScale = bola.zScale = tam;
+            bola.y += 3.5F * (1.0F - tam);
+            bola.xRot += Mth.sin(k * PI * 2.0F) * 0.30F * (1.0F - k) + treme * 0.05F;
+            bola.zRot += treme * 0.04F;
+            return;
+        }
+        float passada = 3.4F, apoio = 0.56F, c = ciclo(e, passada, apoio), t = e.idade + e.semente * 17, parado = 1.0F - anda, fareja = parado * (1.0F - fecha) * trecho(t, 190.0F, 110.0F);
+        ModelPart corpo = p("body"), head = p("head"), nariz = p("focinho");
+        corpo.y += anda * 0.25F * Mth.sin(c * 2.0F * VOLTA) + parado * 0.12F * Mth.sin(t * 0.10F) + fecha * 1.0F;
+        corpo.zRot += anda * 0.11F * Mth.sin(c * VOLTA);
+        corpo.yRot += anda * 0.08F * Mth.cos(c * VOLTA);
+        corpo.xRot += fareja * 0.08F + fecha * 0.2F;
+        head.yRot += olhar * 0.6F * (1.0F - fareja) - anda * 0.10F * Mth.sin(c * VOLTA) + fareja * Mth.sin(t * 0.08F) * 0.5F;
+        head.xRot += cabeca * 0.5F * (1.0F - fareja) + fareja * 0.25F + fecha * 1.1F + anda * 0.06F * Mth.sin(c * 2.0F * VOLTA);
+        nariz.xRot += Mth.sin(t * 1.2F) * (0.06F + 0.14F * fareja);
+        nariz.yRot += Mth.sin(t * 0.7F) * 0.12F * fareja;
+        orelhas(t, anda, c, 0.4F * fecha);
+        quatro(e, c, anda, passada, apoio, 2.4F, 1.1F, 0.0F, 0.5F, 0.5F, 0.0F, 0.0F);
+        for (String n : new String[]{"fe", "fd", "te", "td"}) p("perna_" + n).y -= fecha * 1.2F;
+    }
+
     // ------------------------------------------------------------------ enfeites
     void enfeitar(Estado e, float sobe, float curva) {
         float anda = suave(e.forca * 7.0F) * (1.0F - e.medo), olhar = Mth.clamp(e.giro, -75.0F, 75.0F) * GRAU, cabeca = Mth.clamp(e.inclina, -50.0F, 50.0F) * GRAU;
@@ -309,24 +481,26 @@ final class PassosBicho {
 
     /** O modelo esta deitado, na pose de voo; no chao o corpo se ergue sobre as pernas e as asas se fecham. */
     private void ave(Estado e, float anda, float olhar, float cabeca, float sobe, float curva) {
-        boolean coruja = id.equals("coruja"), gaivota = id.equals("gaivota"), miudo = !coruja && !gaivota;
+        boolean coruja = id.equals("coruja"), urubu = id.equals("urubu"), plana = urubu || id.equals("gaivota"), tsuru = id.equals("tsuru"), tucano = id.equals("tucano"), miudo = tucano || id.equals("passarinho");
         float t = e.idade + e.semente * 17, voo = suave(e.voo), nado = e.nado * (1.0F - voo), chao = anda * (1.0F - voo) * (1.0F - nado), parado = (1.0F - anda) * (1.0F - voo) * (1.0F - nado), sono = suave(e.medo);
-        float passada = miudo ? 4.0F : 3.6F, apoio = miudo ? 0.40F : 0.60F, c = ciclo(e, passada, apoio), acordado = parado * (1.0F - sono);
+        float passada = tsuru ? 9.0F : miudo ? 4.0F : 3.6F, apoio = miudo ? 0.40F : 0.60F, c = ciclo(e, passada, apoio), acordado = parado * (1.0F - sono);
         float cisca = coruja ? 0.0F : acordado * trecho(t, 190.0F, 60.0F), bica = cisca * (0.5F + 0.5F * Mth.sin(t * 0.75F)), arruma = acordado * trecho(t + 95.0F, 230.0F, 44.0F);
         float pulo = miudo ? Math.abs(Mth.sin(c * VOLTA)) * 1.6F * chao : 0.0F, bamboleio = miudo ? 0.0F : Mth.sin(c * VOLTA) * chao;
-        float ergue = (coruja ? 1.05F : miudo ? 0.45F : 0.14F) * (1.0F - voo) * (1.0F - 0.7F * nado) - cisca * (miudo ? 0.75F : 0.55F) - bica * 0.15F;
+        float ergue = (coruja ? 1.05F : miudo ? 0.45F : urubu ? 0.55F : 0.14F) * (1.0F - voo) * (1.0F - 0.7F * nado) - cisca * (tsuru ? 0.20F : miudo ? 0.75F : 0.55F) - bica * 0.15F;
 
         // asas: o passarinho bate em rajadas e se fecha entre elas, a gaivota plana, a coruja bate devagar e sem barulho
-        float ritmo = miudo ? 1.75F : gaivota ? 0.42F : 0.50F, rajada = miudo ? (Mth.sin(t * 0.32F) > -0.45F || sobe > 0.15F ? 1.0F : 0.0F) : gaivota ? Math.max(trecho(t, 120.0F, 46.0F), suave(sobe * 2.5F)) : Math.max(0.55F, suave(sobe * 3.0F));
-        float batida = Mth.sin(e.idade * ritmo + e.semente), atraso = Mth.sin(e.idade * ritmo + e.semente - 1.0F), forca = (miudo ? 1.0F : gaivota ? 0.60F : 0.75F) * rajada;
+        float ritmo = tucano ? 1.15F : miudo ? 1.75F : tsuru ? 0.36F : plana ? 0.42F : 0.50F, rajada = miudo ? (Mth.sin(t * 0.32F) > -0.45F || sobe > 0.15F ? 1.0F : 0.0F) : plana ? Math.max(trecho(t, urubu ? 260.0F : 120.0F, 46.0F), suave(sobe * 2.5F)) : Math.max(0.55F, suave(sobe * 3.0F));
+        float batida = Mth.sin(e.idade * ritmo + e.semente), atraso = Mth.sin(e.idade * ritmo + e.semente - 1.0F), forca = (miudo ? 1.0F : plana ? 0.60F : 0.75F) * rajada;
         float aberta = voo * (miudo && rajada == 0.0F ? 0.35F : 1.0F), sacode = acordado * trecho(t + 150.0F, 310.0F, 16.0F) * (0.4F + 0.4F * Mth.sin(t * 1.9F));
+        float danca = tsuru ? acordado * trecho(t + 30.0F, 520.0F, 90.0F) : 0.0F, salta = danca * Math.abs(Mth.sin(t * 0.16F)) * 3.0F;      // o tsuru abre as asas e pula no lugar
+        sacode += danca * (0.95F + 0.30F * Mth.sin(t * 0.32F));
         for (int lado = -1; lado <= 1; lado += 2) {
             String n = lado < 0 ? "e" : "d";
             ModelPart asa = p("asa_" + n), ponta = p("ponta_" + n);
-            asa.zRot -= lado * (aberta * (1.52F + (gaivota ? 0.16F : 0.05F) + batida * forca) + sacode + (1.0F - voo) * 0.05F);
+            asa.zRot -= lado * (aberta * (1.52F + (urubu ? 0.26F : plana ? 0.16F : 0.05F) + batida * forca) + sacode + (1.0F - voo) * 0.05F);
             asa.yRot += lado * aberta * 0.10F;
             if (ponta != null) {
-                ponta.zRot -= lado * (-3.05F * (1.0F - aberta) + aberta * ((gaivota ? -0.30F : -0.10F) + atraso * forca * 0.65F));
+                ponta.zRot -= lado * (-3.05F * (1.0F - aberta) * (1.0F - danca) + aberta * ((urubu ? 0.10F : plana ? -0.30F : -0.10F) + atraso * forca * 0.65F));
                 ponta.yRot += lado * aberta * 0.12F;
             }
         }
@@ -334,7 +508,7 @@ final class PassosBicho {
         ModelPart corpo = p("body"), cara = p("head");
         corpo.xRot -= ergue + voo * (0.10F + sobe * 0.45F);
         corpo.zRot += curva * voo * 0.55F + bamboleio * 0.12F;
-        corpo.y += -pulo - voo * (batida * forca * (miudo ? 0.5F : 0.9F)) + nado * (1.4F + 0.4F * Mth.sin(t * 0.10F)) + parado * 0.12F * Mth.sin(t * 0.12F);
+        corpo.y += -pulo - salta - voo * (batida * forca * (miudo ? 0.5F : 0.9F)) + nado * (1.4F + 0.4F * Mth.sin(t * 0.10F)) + parado * 0.12F * Mth.sin(t * 0.12F);
         corpo.x += bamboleio * 0.5F;
         cara.xRot += ergue * (cisca > 0.1F ? 0.4F : 1.0F) + voo * sobe * 0.35F + cabeca * 0.6F * (1.0F - cisca) + sono * 0.35F + arruma * 0.55F - bica * 0.2F;
         cara.yRot += olhar * 0.6F * (1.0F - arruma) * (1.0F - sono) + arruma * 2.1F;
@@ -346,6 +520,11 @@ final class PassosBicho {
         } else {
             cara.yRot += acordado * (1.0F - cisca) * (1.0F - arruma) * arisco(t) * 0.6F;
             cara.z += chao * (miudo ? 0.0F : 0.7F * Mth.sin(c * 2.0F * VOLTA));
+        }
+        if (tsuru) {      // o pescoco estica no voo, desce ate o chao para ciscar e fica para tras a cada passo
+            float vai = Mth.sin(c * 2.0F * VOLTA) * chao * 0.16F, dobra = voo * 1.30F + cisca * 2.05F + bica * 0.15F;
+            cara.xRot += dobra + vai - danca * 0.35F;
+            p("cabeca").xRot += -voo * 1.25F - cisca * 0.75F - vai + danca * (0.30F + 0.25F * Mth.sin(t * 0.32F));
         }
         p("bico").xRot += 0.35F * Math.max(bica, pulso(t + 40.0F, miudo ? 70.0F : 150.0F, 8.0F) * (1.0F - sono));
         ModelPart cauda = p("cauda");
@@ -360,7 +539,8 @@ final class PassosBicho {
                 perna.xRot += chao * 0.5F * Mth.sin(c * 2.0F * VOLTA);
             } else {
                 float f = fase(c + (lado < 0 ? 0.0F : 0.5F));
-                pe(n, desliza(f, apoio) * passada * 0.5F * chao, levanta(f, apoio) * 1.3F * chao, levanta(f, apoio) * 0.6F * chao, 3.0F);
+                pe(n, desliza(f, apoio) * passada * 0.5F * chao, levanta(f, apoio) * (tsuru ? 2.6F : 1.3F) * chao, levanta(f, apoio) * 0.6F * chao, tsuru ? 8.0F : 3.0F);
+                perna.y -= salta;
             }
             perna.xRot += voo * 1.35F + nado * (0.5F + 0.4F * Mth.sin(t * 0.25F + (lado < 0 ? 0.0F : PI)));
             perna.y += nado * 1.4F - voo * 0.6F;

@@ -79,6 +79,12 @@ final class CenaGolpes extends Screen {
             new Cena("enfeites_para", 2, java.util.stream.Stream.concat(java.util.Arrays.stream(new String[]{"passarinho", "coruja", "gaivota", "cogumelo"}).map(id -> new Ator(id, Modo.PARADO)),
                     java.util.stream.Stream.of(new Ator("coruja", Modo.QUIETO))).toList()));
 
+    private static final List<Cena> TERRA = List.of(
+            new Cena("terra_anda", 1, java.util.Arrays.stream(new String[]{"mico", "suricato", "calango", "jararaca", "caracol", "ourico", "tucano", "urubu", "tsuru"}).map(id -> new Ator(id, Modo.PASSEAR)).toList()),
+            new Cena("terra_voa", 1, List.of(new Ator("tucano", Modo.VOAR), new Ator("urubu", Modo.VOAR), new Ator("tsuru", Modo.VOAR), new Ator("urubu", Modo.PLANAR), new Ator("tsuru", Modo.PLANAR),
+                    new Ator("jararaca", Modo.GOLPE), new Ator("caracol", Modo.QUIETO), new Ator("ourico", Modo.QUIETO))),
+            new Cena("terra_para", 2, java.util.Arrays.stream(new String[]{"mico", "suricato", "calango", "jararaca", "caracol", "ourico", "tucano", "urubu", "tsuru"}).map(id -> new Ator(id, Modo.PARADO)).toList()));
+
     private final List<Mob> mobs = new ArrayList<>();
     private final List<Cena> cenas;
     private int cena = 0, tick = -4;
@@ -89,6 +95,7 @@ final class CenaGolpes extends Screen {
         this.cenas = switch (quais) {
             case "bichos" -> BICHOS;
             case "enfeites" -> ENFEITES;
+            case "terra" -> TERRA;
             default -> CENAS;
         };
     }
@@ -109,6 +116,7 @@ final class CenaGolpes extends Screen {
                 f.cor(i++ % f.especie().variantes);
                 f.posar(a.modo == Modo.VOAR || a.modo == Modo.PLANAR ? 1.0F : 0.0F, a.modo == Modo.VOAR ? 0.5F : 0.0F, a.modo == Modo.QUIETO ? 1.0F : 0.0F);
             }
+            if (m instanceof com.povosdomundo.bicho.Bichinho b) b.posar(a.modo == Modo.QUIETO ? 1.0F : 0.0F);
             if (m instanceof Golpeador g) {
                 m.tickCount = BASE - 20;
                 for (int k = 0; k < 3; k++) g.movimento().guarda(a.modo != Modo.ANDAR, BASE - 20 + k * 5);

@@ -1,0 +1,12 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "minecraft:mushroom_fields"
+  ],
+  "spawners": {
+    "type": "povosdomundo:caracol",
+    "weight": 6,
+    "minCount": 1,
+    "maxCount": 3
+  }
+}

@@ -1,6 +1,10 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.60.0:
+- Nove bichos de terra firme nos biomas que estavam vazios. Selvas: tucano, mico e jararaca (envenena; agachado, dá para passar). Deserto: suricato, que fica de vigia. Terracota: urubu. Deserto e terracota: calango. Cerejeiras: tsuru. Campo de cogumelos: caracol-cogumelo. Florestas e colinas de cascalho: ouriço, que espeta quem bate de perto.
+- Tucano, urubu e tsuru usam a mesma base leve dos enfeites (`bicho/Enfeite.java`); os outros são `Bichinho` ou `Praga`. Os modelos ficam em `tools/arte/bichos_terra.py`.
+
 Novidades da v0.59.0:
 - Assobio: a tecla H chama a última montaria montada, de qualquer lugar ou dimensão. Ela aparece a uns 12 blocos e vem correndo. Segurar a tecla abre a lista para escolher outra. Vale para as seis do mod e para cavalo, burro e mula, com dono, adultos e selados.
 - Deixada longe de casa, a montaria volta sozinha quando o dono se afasta 64 blocos ou se teleporta: para perto do Marco da vila ou, sem ele, da cama. Sem casa, espera o assobio. Presa com laço, fica onde está. Em casa continua à vista e pode morrer.

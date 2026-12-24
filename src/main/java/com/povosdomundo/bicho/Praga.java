@@ -26,7 +26,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
-/** As duas pragas, fracas: o escorpiao envenena por pouco tempo e so ataca primeiro no escuro; a ratazana vem em bando e foge de gato. */
+/** As pragas, fracas: o escorpiao envenena por pouco tempo e so ataca primeiro no escuro; a ratazana vem em bando e foge de gato; a jararaca envenena e so da o bote em quem passa perto sem agachar. */
 public class Praga extends Monster implements Golpeador {
 
     private final Bichos.Especie especie;
@@ -43,9 +43,13 @@ public class Praga extends Monster implements Golpeador {
         return especie == Bichos.Especie.ESCORPIAO;
     }
 
+    private boolean venenosa() {
+        return escorpiao() || especie == Bichos.Especie.JARARACA;
+    }
+
     private void objetivos() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        if (!escorpiao()) {
+        if (especie == Bichos.Especie.RATAZANA) {
             this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Cat.class, 8.0F, 1.1D, 1.3D));
             this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Ocelot.class, 8.0F, 1.1D, 1.3D));
             this.goalSelector.addGoal(2, new LeapAtTargetGoal(this, 0.3F));
@@ -55,19 +59,23 @@ public class Praga extends Monster implements Golpeador {
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 6.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, p -> !escorpiao() || this.getLightLevelDependentMagicValue() < 0.5F));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, p -> switch (especie) {
+            case ESCORPIAO -> this.getLightLevelDependentMagicValue() < 0.5F;
+            case JARARACA -> !p.isCrouching() && p.distanceToSqr(this) < 25.0D;
+            default -> true;
+        }));
     }
 
     @Override
     public boolean doHurtTarget(Entity alvo) {
         if (!super.doHurtTarget(alvo)) return false;
-        if (escorpiao() && alvo instanceof LivingEntity v) v.addEffect(new MobEffectInstance(MobEffects.POISON, 60), this);
+        if (venenosa() && alvo instanceof LivingEntity v) v.addEffect(new MobEffectInstance(MobEffects.POISON, escorpiao() ? 60 : 80), this);
         return true;
     }
 
     @Override
     public boolean canBeAffected(MobEffectInstance efeito) {
-        return !(escorpiao() && efeito.getEffect() == MobEffects.POISON) && super.canBeAffected(efeito);
+        return !(venenosa() && efeito.getEffect() == MobEffects.POISON) && super.canBeAffected(efeito);
     }
 
     @Override

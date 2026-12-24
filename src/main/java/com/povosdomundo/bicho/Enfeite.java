@@ -84,6 +84,11 @@ public class Enfeite extends PathfinderMob {
         return especie == qual;
     }
 
+    /** Os que planam em circulos, alto. */
+    private boolean plana() {
+        return e(Bichos.Especie.GAIVOTA) || e(Bichos.Especie.URUBU);
+    }
+
     private boolean ave() {
         return !e(Bichos.Especie.COGUMELO);
     }
@@ -108,7 +113,8 @@ public class Enfeite extends PathfinderMob {
             return;
         }
         if (--espera > 0) return;
-        if (ave() && this.random.nextInt(4) == 0) decolar();
+        if (ave() && this.random.nextInt(e(Bichos.Especie.TSURU) ? 12 : 4) == 0) decolar();
+        else if (e(Bichos.Especie.TSURU)) passear(2.0D, 5.0D);
         else passear(ave() ? 1.0D : 2.0D, ave() ? 1.5D : 4.0D);
         espera = 40 + this.random.nextInt(ave() ? 120 : 200);
     }
@@ -169,7 +175,7 @@ public class Enfeite extends PathfinderMob {
         pousando = false;
         centro = this.position();
         volta = this.random.nextFloat() * Mth.TWO_PI;
-        espera = e(Bichos.Especie.GAIVOTA) ? 300 + this.random.nextInt(400) : 70 + this.random.nextInt(140);
+        espera = plana() ? 300 + this.random.nextInt(400) : 70 + this.random.nextInt(140);
     }
 
     private void pousar() {
@@ -214,12 +220,12 @@ public class Enfeite extends PathfinderMob {
     /** O proximo ponto do voo: a gaivota roda em circulos largos, os outros vao de galho em galho. */
     private void rumo() {
         tempo = 80;
-        double r = e(Bichos.Especie.GAIVOTA) ? 11.0D : 9.0D;
-        volta += e(Bichos.Especie.GAIVOTA) ? 0.7F : (this.random.nextFloat() - 0.5F) * 4.0F;
+        double r = e(Bichos.Especie.URUBU) ? 15.0D : plana() ? 11.0D : 9.0D;
+        volta += plana() ? 0.7F : (this.random.nextFloat() - 0.5F) * 4.0F;
         double x = centro.x + Math.cos(volta) * r, z = centro.z + Math.sin(volta) * r;
         BlockPos pos = BlockPos.containing(x, this.getY(), z);
         double chao = this.level().hasChunkAt(pos) ? this.level().getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) : centro.y;
-        double alto = chao + (e(Bichos.Especie.GAIVOTA) ? 7.0D : 2.5D) + this.random.nextDouble() * 4.0D;
+        double alto = chao + (e(Bichos.Especie.URUBU) ? 15.0D : plana() ? 7.0D : 2.5D) + this.random.nextDouble() * 4.0D;
         alvo = new Vec3(x, Math.min(alto, this.getY() + 10.0D), z);
     }
 

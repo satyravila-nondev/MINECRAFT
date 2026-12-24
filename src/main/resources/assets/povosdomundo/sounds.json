@@ -1319,6 +1319,303 @@
       }
     ]
   },
+  "tucano.ambiente": {
+    "subtitle": "legenda.povosdomundo.tucano.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/tucano_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/tucano_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/tucano_ambiente_3"
+      }
+    ]
+  },
+  "tucano.dor": {
+    "subtitle": "legenda.povosdomundo.tucano.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/tucano_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/tucano_dor_2"
+      }
+    ]
+  },
+  "tucano.morte": {
+    "subtitle": "legenda.povosdomundo.tucano.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/tucano_morte"
+      }
+    ]
+  },
+  "mico.ambiente": {
+    "subtitle": "legenda.povosdomundo.mico.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/mico_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/mico_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/mico_ambiente_3"
+      }
+    ]
+  },
+  "mico.dor": {
+    "subtitle": "legenda.povosdomundo.mico.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/mico_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/mico_dor_2"
+      }
+    ]
+  },
+  "mico.morte": {
+    "subtitle": "legenda.povosdomundo.mico.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/mico_morte"
+      }
+    ]
+  },
+  "jararaca.ambiente": {
+    "subtitle": "legenda.povosdomundo.jararaca.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/jararaca_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/jararaca_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/jararaca_ambiente_3"
+      }
+    ]
+  },
+  "jararaca.dor": {
+    "subtitle": "legenda.povosdomundo.jararaca.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/jararaca_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/jararaca_dor_2"
+      }
+    ]
+  },
+  "jararaca.morte": {
+    "subtitle": "legenda.povosdomundo.jararaca.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/jararaca_morte"
+      }
+    ]
+  },
+  "suricato.ambiente": {
+    "subtitle": "legenda.povosdomundo.suricato.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/suricato_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/suricato_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/suricato_ambiente_3"
+      }
+    ]
+  },
+  "suricato.dor": {
+    "subtitle": "legenda.povosdomundo.suricato.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/suricato_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/suricato_dor_2"
+      }
+    ]
+  },
+  "suricato.morte": {
+    "subtitle": "legenda.povosdomundo.suricato.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/suricato_morte"
+      }
+    ]
+  },
+  "urubu.ambiente": {
+    "subtitle": "legenda.povosdomundo.urubu.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/urubu_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/urubu_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/urubu_ambiente_3"
+      }
+    ]
+  },
+  "urubu.dor": {
+    "subtitle": "legenda.povosdomundo.urubu.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/urubu_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/urubu_dor_2"
+      }
+    ]
+  },
+  "urubu.morte": {
+    "subtitle": "legenda.povosdomundo.urubu.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/urubu_morte"
+      }
+    ]
+  },
+  "calango.ambiente": {
+    "subtitle": "legenda.povosdomundo.calango.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/calango_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/calango_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/calango_ambiente_3"
+      }
+    ]
+  },
+  "calango.dor": {
+    "subtitle": "legenda.povosdomundo.calango.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/calango_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/calango_dor_2"
+      }
+    ]
+  },
+  "calango.morte": {
+    "subtitle": "legenda.povosdomundo.calango.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/calango_morte"
+      }
+    ]
+  },
+  "tsuru.ambiente": {
+    "subtitle": "legenda.povosdomundo.tsuru.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/tsuru_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/tsuru_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/tsuru_ambiente_3"
+      }
+    ]
+  },
+  "tsuru.dor": {
+    "subtitle": "legenda.povosdomundo.tsuru.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/tsuru_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/tsuru_dor_2"
+      }
+    ]
+  },
+  "tsuru.morte": {
+    "subtitle": "legenda.povosdomundo.tsuru.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/tsuru_morte"
+      }
+    ]
+  },
+  "caracol.ambiente": {
+    "subtitle": "legenda.povosdomundo.caracol.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/caracol_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/caracol_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/caracol_ambiente_3"
+      }
+    ]
+  },
+  "caracol.dor": {
+    "subtitle": "legenda.povosdomundo.caracol.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/caracol_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/caracol_dor_2"
+      }
+    ]
+  },
+  "caracol.morte": {
+    "subtitle": "legenda.povosdomundo.caracol.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/caracol_morte"
+      }
+    ]
+  },
+  "ourico.ambiente": {
+    "subtitle": "legenda.povosdomundo.ourico.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/ourico_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/ourico_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/ourico_ambiente_3"
+      }
+    ]
+  },
+  "ourico.dor": {
+    "subtitle": "legenda.povosdomundo.ourico.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/ourico_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/ourico_dor_2"
+      }
+    ]
+  },
+  "ourico.morte": {
+    "subtitle": "legenda.povosdomundo.ourico.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/ourico_morte"
+      }
+    ]
+  },
   "curupira.ambiente": {
     "subtitle": "legenda.povosdomundo.curupira.ambiente",
     "sounds": [

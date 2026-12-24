@@ -4825,6 +4825,54 @@ public class PovosGameTests {
         });
     }
 
+    /** Terra firme: a jararaca envenena e so ve quem passa em pe, o ourico espeta, o caracol se fecha, o suricato foge de monstro e o calango, de gente. */
+    @GameTest(template = VAZIO, batch = "terra_firme", timeoutTicks = 400)
+    public static void bichosDeTerraFirme(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        limpar(h);
+        BlockPos b = pista(h);
+        piso(level, b, 14);
+        level.setDayTime(6000L);
+        var p = aventureiro(level);
+        p.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
+
+        var ourico = (com.povosdomundo.bicho.Bichinho) solta(level, com.povosdomundo.bicho.Bichos.Especie.OURICO.tipo.get(), b, 4, 0);
+        var porco = solta(level, EntityType.PIG, b, 4, 1);
+        float antes = porco.getHealth();
+        ourico.hurt(level.damageSources().mobAttack(porco), 1.0F);
+        igual(h, ourico.bola() && porco.getHealth() == antes - 2.0F, true, "o ourico fecha e espeta");
+        porco.invulnerableTime = 0;
+        ourico.invulnerableTime = 0;
+        var flecha = new net.minecraft.world.entity.projectile.Arrow(level, porco);
+        ourico.hurt(level.damageSources().arrow(flecha, porco), 1.0F);
+        igual(h, porco.getHealth(), antes - 2.0F, "flecha nao espeta quem atirou");
+
+        var caracol = (com.povosdomundo.bicho.Bichinho) solta(level, com.povosdomundo.bicho.Bichos.Especie.CARACOL.tipo.get(), b, -4, 0);
+        caracol.hurt(level.damageSources().mobAttack(porco), 1.0F);
+        igual(h, caracol.bola(), true, "o caracol some no casco");
+
+        var cobra = solta(level, com.povosdomundo.bicho.Bichos.Especie.JARARACA.tipo.get(), b, 0, 8);
+        var alvo = solta(level, EntityType.PIG, b, 0, 9);
+        cobra.doHurtTarget(alvo);
+        igual(h, alvo.hasEffect(net.minecraft.world.effect.MobEffects.POISON), true, "a mordida envenena");
+        cobra.discard();
+        alvo.discard();
+        porco.discard();
+
+        var suricato = solta(level, com.povosdomundo.bicho.Bichos.Especie.SURICATO.tipo.get(), b, -8, -8);
+        var zumbi = (Mob) solta(level, EntityType.HUSK, b, -8, -4);
+        zumbi.setNoAi(true);
+        zumbi.setSilent(true);
+        double perto = suricato.distanceTo(zumbi);
+        double[] longe = {0.0D};
+        h.onEachTick(() -> longe[0] = Math.max(longe[0], suricato.distanceTo(zumbi)));
+        h.succeedWhen(() -> {
+            igual(h, longe[0] > perto + 2.0D, true, "o suricato corre do monstro; ficou a " + longe[0]);
+            igual(h, !ourico.bola() && !caracol.bola(), true, "os que se fecham abrem depois");
+            for (var m : java.util.List.of(ourico, caracol, suricato, zumbi)) m.discard();
+        });
+    }
+
     /** O Dobrao: quem deixa e quanto, o limite por dia, as lojas sem esmeralda e os moradores de mundos antigos. */
     @GameTest(template = VAZIO, batch = "vintem", timeoutTicks = 200)
     public static void moedaDosPovos(GameTestHelper h) {

@@ -1067,6 +1067,137 @@ def _cogumelo():
     return ambiente, dor, morte
 
 
+def _voz_bicho(semente, falas, dor_, morte_, alto=.32):
+    """Bicho de garganta simples. falas: por variacao, (quando, dura, vogais, alturas, forca); dor_ e morte_: (dura, vogais, alturas)."""
+    def montar(dur, seed, lista, jeito):
+        s = Som(dur, seed)
+        for em, d, vog, f0, forca in lista:
+            s.fala(em, d, vog, f0, forca, **jeito)
+        return s
+
+    def fabrica(jeito, extra=None):
+        def ambiente(v):
+            s = montar(max(e + d for e, d, *_ in falas[v]) + .45, semente + v, falas[v], jeito)
+            if extra:
+                extra(s, v)
+            return s.pronto(alto)
+
+        def dor(v):
+            return montar(dor_[0] + .25, semente + 10 + v, [(0, dor_[0], dor_[1], [f * (1 + .07 * v) for f in dor_[2]], 1)], jeito).pronto(.42)
+
+        def morte(v):
+            return montar(morte_[0] + .35, semente + 20, [(0, morte_[0], morte_[1], morte_[2], 1)], jeito).pronto(.42)
+        return ambiente, dor, morte
+    return fabrica
+
+
+def _tucano():
+    """Ronco seco de sapo, em serie, com o bico estalando."""
+    falas = [[(k * .24, .15, 'eo', [430 - 8 * k, 520, 360], .9) for k in range(n)] for n in (4, 6, 3)]
+    return _voz_bicho(3200, falas, (.2, 'ea', [620, 760, 430]), (.5, 'eou', [640, 460, 200]))(dict(aspero=.75, sopro=.3, corpo=1.3, ataque=.01), lambda s, v: [s.estalo(.05 + k * .24, [1700, 2600], .02, .5, .5) for k in range(3 + v)])
+
+
+def _mico():
+    """Assobio fino que desce, e uma tagarelice."""
+    falas = [[(0, .3, 'i', [2300, 2900, 2100], .9), (.36, .24, 'i', [2500, 2800, 2000], .7)], [(k * .09, .06, 'ie', [1900 + 80 * (k % 3), 2200, 1700], .8) for k in range(9)], [(0, .5, 'iu', [2700, 2500, 1700], .9)]]
+    return _voz_bicho(3300, falas, (.18, 'ia', [2300, 2900, 1700]), (.5, 'iea', [2500, 1900, 800]))(dict(aspero=.2, sopro=.15, corpo=1.8, ataque=.008))
+
+
+def _suricato():
+    """Latidinho curto e repetido; o de dor e tambem o alarme."""
+    falas = [[(k * .17, .07, 'ua', [900, 1150, 760], .8) for k in range(n)] for n in (3, 5, 2)]
+    return _voz_bicho(3400, falas, (.16, 'ia', [1500, 1900, 1200]), (.45, 'iau', [1500, 1050, 420]))(dict(aspero=.5, sopro=.3, corpo=1.65, ataque=.005))
+
+
+def _urubu():
+    """Nao canta: so bufa e chia."""
+    def ambiente(v):
+        s = Som(1.3, 3500 + v)
+        s.chiado(0, .8 - .15 * v, 700, 3800, .8, .08, .4, 22); s.fala(.1, .5, 'uo', [120, 105, 90], .35, aspero=1.0, sopro=.9, corpo=.9)
+        return s.pronto(.3)
+
+    def dor(v):
+        s = Som(.6, 3510 + v)
+        s.chiado(0, .3, 900, 5200, .9, .01, .5, 40); s.fala(0, .26, 'ea', [340 + 40 * v, 420, 240], .8, aspero=1.0, sopro=.7, corpo=1.1, ataque=.008)
+        return s.pronto(.42)
+
+    def morte(v):
+        s = Som(1.1, 3520)
+        s.chiado(0, .75, 600, 4000, .8, .02, .5, 26); s.fala(0, .6, 'eou', [380, 240, 110], .8, aspero=1.0, sopro=.7, corpo=1.0, ataque=.01, solta=.6)
+        return s.pronto(.42)
+    return ambiente, dor, morte
+
+
+def _calango():
+    """Quase mudo: estalinhos de lingua e um sopro."""
+    def ambiente(v):
+        s = Som(.8, 3600 + v)
+        for k in range(3 + v):
+            s.estalo(k * .1, [1500 + 200 * k, 2700], .015, .6, .4)
+        return s.pronto(.22)
+
+    def dor(v):
+        s = Som(.4, 3610 + v)
+        s.chiado(0, .18, 2200 + 200 * v, 8000, .8, .006); s.estalo(0, [1800, 2900], .02, .6, .5)
+        return s.pronto(.38)
+
+    def morte(v):
+        s = Som(.7, 3620)
+        s.chiado(0, .45, 1600, 7000, .7, .01); s.estalo(.05, [1200, 2000], .03, .6, .6)
+        return s.pronto(.4)
+    return ambiente, dor, morte
+
+
+def _jararaca():
+    """Chiado comprido; o rabo treme nas folhas."""
+    def ambiente(v):
+        s = Som(1.6, 3700 + v)
+        s.chiado(0, 1.1 - .2 * v, 2600, 9500, .7, .12); s.chiado(.3, .6, 1800, 5200, .4, .1, .9, 42)
+        return s.pronto(.3)
+
+    def dor(v):
+        s = Som(.5, 3710 + v)
+        s.chiado(0, .3, 2000 + 250 * v, 10000, 1, .005)
+        return s.pronto(.44)
+
+    def morte(v):
+        s = Som(1.2, 3720)
+        s.chiado(0, .9, 1200, 8000, .9, .01, .3, 18)
+        return s.pronto(.44)
+    return ambiente, dor, morte
+
+
+def _tsuru():
+    """Trombeta rolada, que ecoa longe."""
+    falas = [[(0, .55, 'eo', [620, 860, 700], .95), (.6, .4, 'eo', [660, 840, 640], .7)], [(k * .3, .22, 'o', [740, 880, 700], .85) for k in range(3)], [(0, .8, 'oe', [560, 820, 640], .9)]]
+    return _voz_bicho(3800, falas, (.25, 'eo', [900, 1150, 700]), (.7, 'eou', [950, 700, 280]))(dict(aspero=.5, sopro=.2, corpo=1.05, ataque=.02, tremor=.05), lambda s, v: s.sala(.8, .18, 4500))
+
+
+def _caracol():
+    """Gosma e borbulha."""
+    def ambiente(v):
+        s = Som(1.1, 3900 + v)
+        s.bolhas(0, .8, 6 + 2 * v, 160, 480, .6); s.chiado(.1, .5, 400, 1600, .25, .1)
+        return s.pronto(.26)
+
+    def dor(v):
+        s = Som(.5, 3910 + v)
+        s.bolhas(0, .2, 5, 220, 700, .8); s.fala(0, .16, 'u', [420 + 50 * v, 300], .5, aspero=.2, sopro=.4, corpo=1.3)
+        return s.pronto(.4)
+
+    def morte(v):
+        s = Som(1.0, 3920)
+        s.bolhas(0, .7, 12, 120, 500, .8); s.fala(0, .45, 'ou', [380, 160], .5, aspero=.3, sopro=.5, corpo=1.2)
+        return s.pronto(.42)
+    return ambiente, dor, morte
+
+
+def _ourico():
+    """Funga e bufa baixinho."""
+    falas = [[(k * .13, .06, 'u', [260 + 20 * (k % 2), 300], .5) for k in range(n)] for n in (5, 7, 4)]
+    return _voz_bicho(4000, falas, (.16, 'i', [1300, 1600, 1000]), (.45, 'iu', [1400, 900, 400]), .26)(dict(aspero=.4, sopro=.8, corpo=1.6, ataque=.006), lambda s, v: [s.chiado(k * .13, .07, 900, 4200, .5, .01) for k in range(5 + v)])
+
+
 VOZES = {   # nome: (tres funcoes, legenda pt, legenda en)
     'goblin': (_povo('goblin'), 'Goblin', 'Goblin'), 'kobold': (_povo('kobold'), 'Kobold', 'Kobold'), 'lizardfolk': (_lagarto(), 'Lizardfolk', 'Lizardfolk'),
     'anao': (_povo('anao'), 'Anão', 'Dwarf'), 'elfo': (_povo('elfo'), 'Elfo', 'Elf'), 'orc': (_povo('orc'), 'Orc', 'Orc'), 'morto': (_morto(), 'Morto-vivo', 'Undead'),
@@ -1082,6 +1213,8 @@ VOZES = {   # nome: (tres funcoes, legenda pt, legenda en)
     'caranguejo': (_caranguejo(), 'Caranguejo', 'Crab'), 'tatu': (_tatu(), 'Tatu-bola', 'Armadillo'), 'marreco': (_marreco(), 'Marreco', 'Duck'), 'esquilo': (_esquilo(), 'Esquilo', 'Squirrel'),
     'pinguim': (_pinguim(), 'Pinguim', 'Penguin'), 'escorpiao': (_escorpiao(), 'Escorpião', 'Scorpion'), 'ratazana': (_ratazana(), 'Ratazana', 'Rat'),
     'passarinho': (_passarinho(), 'Passarinho', 'Little Bird'), 'coruja': (_coruja(), 'Coruja', 'Owl'), 'gaivota': (_gaivota(), 'Gaivota', 'Seagull'), 'cogumelo': (_cogumelo(), 'Cogumelo Vivo', 'Living Mushroom'),
+    'tucano': (_tucano(), 'Tucano', 'Toucan'), 'mico': (_mico(), 'Mico', 'Marmoset'), 'jararaca': (_jararaca(), 'Jararaca', 'Pit Viper'), 'suricato': (_suricato(), 'Suricato', 'Meerkat'), 'urubu': (_urubu(), 'Urubu', 'Vulture'),
+    'calango': (_calango(), 'Calango', 'Desert Lizard'), 'tsuru': (_tsuru(), 'Tsuru', 'Crane'), 'caracol': (_caracol(), 'Caracol-cogumelo', 'Mushroom Snail'), 'ourico': (_ourico(), 'Ouriço', 'Hedgehog'),
     'curupira': (_curupira(), 'Curupira', 'Curupira'), 'boitata': (_boitata(), 'Boitatá', 'Boitatá'),
 }
 

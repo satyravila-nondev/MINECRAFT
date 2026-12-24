@@ -271,6 +271,10 @@ def particulas():
 
 TODOS = [caranguejo, tatu, marreco, esquilo, pinguim, escorpiao, ratazana, passarinho, coruja, gaivota, cogumelo]
 
+import bichos_terra as BT      # usa as pecas daqui de cima, por isso so entra agora
+
+TODOS += BT.TODOS
+
 # ------------------------------------------------------------------ mundo e textos
 E, I, D = 'entity.povosdomundo.', 'item.povosdomundo.', 'tooltip.povosdomundo.'
 NOMES = {   # id: (pt, en, frase do ovo pt, frase do ovo en)
@@ -285,6 +289,15 @@ NOMES = {   # id: (pt, en, frase do ovo pt, frase do ovo en)
     'coruja': ('Coruja', 'Owl', 'De dia, não incomode.', 'Do not disturb by day.'),
     'gaivota': ('Gaivota', 'Seagull', 'Cuidado com o lanche.', 'Watch your lunch.'),
     'cogumelo': ('Cogumelo Vivo', 'Living Mushroom', 'Aquele ali acabou de piscar?', 'Did that one just blink?'),
+    'tucano': ('Tucano', 'Toucan', 'O bico chega antes.', 'The beak arrives first.'),
+    'mico': ('Mico', 'Marmoset', 'Esconda a melancia.', 'Hide the melon.'),
+    'jararaca': ('Jararaca', 'Pit Viper', 'Olhe onde pisa.', 'Watch your step.'),
+    'suricato': ('Suricato', 'Meerkat', 'Tem sempre um de vigia.', 'One of them is always on watch.'),
+    'urubu': ('Urubu', 'Vulture', 'Ele só está de olho.', 'It is only looking.'),
+    'calango': ('Calango', 'Desert Lizard', 'Piscou, sumiu.', 'Blink and it is gone.'),
+    'tsuru': ('Tsuru', 'Crane', 'Dança quando acha que ninguém vê.', 'Dances when it thinks no one is watching.'),
+    'caracol': ('Caracol-cogumelo', 'Mushroom Snail', 'Leva a horta nas costas.', 'Carries its garden on its back.'),
+    'ourico': ('Ouriço', 'Hedgehog', 'Não bata com a mão.', 'Do not punch it.'),
 }
 VISUAIS = {   # onde aparecem os que sao so efeito visual
     'borboletas': ['plains', 'sunflower_plains', 'meadow', 'forest', 'flower_forest', 'birch_forest', 'old_growth_birch_forest', 'cherry_grove', 'jungle', 'sparse_jungle', 'bamboo_jungle'],
@@ -321,6 +334,25 @@ def gerar():
     FR._nasce('coruja', 'coruja', ['taiga', 'snowy_taiga', 'old_growth_pine_taiga', 'old_growth_spruce_taiga', 'dark_forest'], 6, 1, 1)
     FR._nasce('gaivota', 'gaivota', ['beach', 'stony_shore', 'ocean', 'deep_ocean', 'cold_ocean', 'deep_cold_ocean', 'lukewarm_ocean', 'deep_lukewarm_ocean', 'warm_ocean'], 8, 2, 4)
     FR._nasce('cogumelo', 'cogumelo', ['dark_forest', 'mushroom_fields'], 10, 1, 3)
+    # terra firme
+    FR._cai('mico', (m + 'cocoa_beans', 1, 2, .4))
+    FR._cai('jararaca', (m + 'spider_eye', 1, 1, .4), (m + 'leather', 1, 1, .25))
+    FR._cai('suricato', (m + 'rabbit_hide', 1, 1, .4))
+    FR._cai('calango', (m + 'spider_eye', 1, 1, .2))
+    FR._cai('caracol', (m + 'red_mushroom', 0, 2, 1), (m + 'slime_ball', 1, 1, .35))
+    FR._cai('ourico', (m + 'sweet_berries', 1, 2, .4))
+    FR._cai('tucano', (m + 'feather', 1, 1, 1))
+    FR._cai('urubu', (m + 'feather', 1, 2, 1), (m + 'bone', 1, 1, .25))
+    FR._cai('tsuru', (m + 'feather', 1, 2, 1))
+    FR._nasce('mico', 'mico', ['jungle', 'sparse_jungle', 'bamboo_jungle'], 30, 2, 4)
+    FR._nasce('jararaca', 'jararaca', ['jungle', 'sparse_jungle', 'bamboo_jungle'], 40, 1, 1)
+    FR._nasce('suricato', 'suricato', ['desert'], 8, 3, 5)
+    FR._nasce('calango', 'calango', ['desert', 'badlands', 'eroded_badlands', 'wooded_badlands'], 8, 1, 3)
+    FR._nasce('caracol', 'caracol', ['mushroom_fields'], 6, 1, 3)
+    FR._nasce('ourico', 'ourico', ['forest', 'flower_forest', 'birch_forest', 'windswept_gravelly_hills'], 6, 1, 2)
+    FR._nasce('tucano', 'tucano', ['jungle', 'sparse_jungle', 'bamboo_jungle'], 10, 1, 3)
+    FR._nasce('urubu', 'urubu', ['badlands', 'eroded_badlands', 'wooded_badlands'], 10, 2, 4)
+    FR._nasce('tsuru', 'tsuru', ['cherry_grove'], 8, 2, 3)
     for nome, biomas in VISUAIS.items():
         gravar(os.path.join(DATA, f'tags/worldgen/biome/{nome}.json'), {'replace': False, 'values': [m + b for b in biomas]})
     particulas()

@@ -331,6 +331,20 @@ PAGINAS = {
     'coruja': (None, 'Vive nas taigas e na floresta negra. Aparece de noite, voa em silêncio e vira a cabeça quase para trás.\n\nDe dia, dorme no galho. Se você passar em pé por perto, ela acorda e muda de árvore.'),
     'gaivota': (None, 'Plana em círculos sobre as praias e o mar, e descansa boiando. As malhadas de marrom são as mais novas.\n\nAvistou gaivota no mar aberto? Não quer dizer que tem terra: ela vai longe.'),
     'cogumelo': (None, 'Mora na floresta negra e no campo de cogumelos. Anda gingando e às vezes dança sozinho.\n\nQuando alguém chega perto, ele se enterra e finge que é só um cogumelo. Espere quieto que ele volta.'),
+    'tucano': (None, 'Pula de galho em galho nas selvas, com um bico quase do tamanho do corpo. Existe o de bico laranja e o de bico verde.\n\nVoa em rajadas curtas. Se um se assusta, os outros vão atrás.'),
+    'mico': (None, 'Vive em bando nas selvas e sobe por tronco e parede. Senta para se coçar, entorta a cabeça e olha para tudo.\n\n'
+             'Não foge de gente. Melancia, cacau ou maçã fazem com que ele siga você e crie família.'),
+    'jararaca': (None, 'Fica enrolada no chão das selvas e sai à noite. Só dá o bote em quem passa a menos de 5 blocos em pé: agachado, dá para passar.\n\n'
+                 'A mordida envenena por 4 segundos. Leite cura.'),
+    'suricato': (None, 'Mora em família no deserto. Um fica em pé, de vigia, enquanto os outros cavam.\n\n'
+                 'Quando vê um monstro, grita e o bando corre. Bom vizinho para quem acampa no deserto.\n\nOvo ou olho de aranha fazem com que ele siga você.'),
+    'urubu': (None, 'Plana em círculos bem alto sobre os ermos de terracota, quase sem bater as asas, e desce para descansar.\n\nNão ataca ninguém. Existe o de cabeça preta e o de cabeça vermelha.'),
+    'calango': (None, 'Toma sol no deserto e na terracota, levantando um pé de cada vez da areia quente. De vez em quando faz flexão, para mostrar de quem é o lugar.\n\n'
+                'Foge de quem chega em pé. Agachado, ou com melancia ou olho de aranha na mão, dá para chegar perto.'),
+    'tsuru': (None, 'Passeia de dia entre as cerejeiras, em pernas de vara. O novo ainda é pardo.\n\nFique longe e espere: de vez em quando ele abre as asas e dança no lugar.'),
+    'caracol': (None, 'Anda devagar pelo campo de cogumelos, com três cogumelos crescendo no casco.\n\n'
+                'Se você bater nele ou chegar correndo, ele some no casco, e só um quarto do golpe passa.\n\nDeixa cogumelo e, às vezes, uma bola de slime. Cogumelo faz com que ele siga você.'),
+    'ourico': (None, 'Fareja o chão das florestas e das colinas de cascalho.\n\nAssustado, vira uma bola de espinhos. Quem bate de perto se espeta: 1 coração. Flecha não volta.\n\nFrutas doces ou maçã fazem com que ele siga você.'),
     'materiais': ('Materiais',
                   'Os guerreiros de cada povo deixam o material dele, os moradores vendem e os baús das cidades guardam um pouco.\n\n'
                   'Goblins: Sucata Torta\nKobolds: Escama de Mina\nLizardfolk: Couro Escamado\nAnões: Lingote Rúnico\n'

@@ -1,0 +1,14 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "minecraft:jungle",
+    "minecraft:sparse_jungle",
+    "minecraft:bamboo_jungle"
+  ],
+  "spawners": {
+    "type": "povosdomundo:jararaca",
+    "weight": 40,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

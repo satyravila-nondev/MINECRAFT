@@ -93,10 +93,15 @@ public final class EnfeitesVisuais {
     }
 
     /** Um V de aves cruzando o ceu, longe e alto. */
-    public static void passarBando(Minecraft mc) {
+    private static void passarBando(Minecraft mc) {
+        passarBando(mc, mc.level.random.nextDouble() * Math.PI * 2.0D, 210.0D);
+    }
+
+    /** a: para onde vao; antes: quantos ticks faltam para passarem perto do jogador. */
+    public static void passarBando(Minecraft mc, double a, double antes) {
         RandomSource r = mc.level.random;
-        double a = r.nextDouble() * Math.PI * 2.0D, vx = Math.cos(a) * 0.30D, vz = Math.sin(a) * 0.30D, lado = (r.nextBoolean() ? 1 : -1) * (18.0D + r.nextDouble() * 25.0D);
-        double x = mc.player.getX() - vx * 210.0D - Math.sin(a) * lado, z = mc.player.getZ() - vz * 210.0D + Math.cos(a) * lado, y = mc.player.getY() + 28.0D + r.nextDouble() * 12.0D;
+        double vx = Math.cos(a) * 0.30D, vz = Math.sin(a) * 0.30D, lado = (r.nextBoolean() ? 1 : -1) * (18.0D + r.nextDouble() * 25.0D);
+        double x = mc.player.getX() - vx * antes - Math.sin(a) * lado, z = mc.player.getZ() - vz * antes + Math.cos(a) * lado, y = mc.player.getY() + 28.0D + r.nextDouble() * 12.0D;
         int quantas = 5 + r.nextInt(5);
         for (int i = 0; i < quantas; i++) {
             double atras = (i + 1) / 2 * 2.2D, abre = (i % 2 == 0 ? 1 : -1) * (i + 1) / 2 * 1.9D;
