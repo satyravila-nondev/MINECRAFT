@@ -4758,7 +4758,7 @@ public class PovosGameTests {
         limpar(h);
         BlockPos b = pista(h);
         chunks(level, b.getX(), b.getZ(), 3, true);      // a ave voa longe, e num chunk parado ela ficaria presa no ar
-        piso(level, b, 12);
+        piso(level, b, 26);      // a pista fica 40 blocos no alto: fora dela a ave desceria ate o chao de verdade
         level.setDayTime(6000L);
         level.setWeatherParameters(6000, 0, false, false);
         level.setBlock(b.below(), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
@@ -4799,9 +4799,20 @@ public class PovosGameTests {
         var vizinho = (com.povosdomundo.bicho.Enfeite) solta(level, com.povosdomundo.bicho.Bichos.Especie.PASSARINHO.tipo.get(), b, 8, 6);
         passaro.hurt(level.damageSources().generic(), 0.5F);
         igual(h, passaro.voando() && vizinho.voando(), true, "o bando levanta junto");
-        boolean[] feito = {false};
-        double[] alto = {0.0D};
-        h.onEachTick(() -> alto[0] = Math.max(alto[0], passaro.getY() - b.getY()));
+        var bando = new java.util.ArrayList<>(java.util.List.of(passaro, vizinho));
+        for (int i = 0; i < 3; i++) {
+            var outro = (com.povosdomundo.bicho.Enfeite) solta(level, com.povosdomundo.bicho.Bichos.Especie.PASSARINHO.tipo.get(), b, i * 4 - 6, -6);
+            outro.decolar();
+            bando.add(outro);
+        }
+        boolean[] feito = {false}, pousou = new boolean[bando.size()];
+        double[] alto = new double[bando.size()];
+        h.onEachTick(() -> {
+            for (int i = 0; i < alto.length; i++) {
+                alto[i] = Math.max(alto[i], bando.get(i).getY() - b.getY());
+                if (!bando.get(i).voando()) pousou[i] = true;
+            }
+        });
         h.runAfterDelay(5, () -> {
             var P = com.povosdomundo.bicho.Bichos.Especie.PASSARINHO;
             var K = com.povosdomundo.bicho.Bichos.Especie.CORUJA;
@@ -4823,9 +4834,8 @@ public class PovosGameTests {
             feito[0] = true;
         });
         h.succeedWhen(() -> {
-            igual(h, feito[0] && passaro.isAlive() && alto[0] > 1.5D && !passaro.voando(), true, "voou e pousou; subiu " + alto[0]);
-            passaro.discard();
-            vizinho.discard();
+            for (int i = 0; i < alto.length; i++) igual(h, feito[0] && bando.get(i).isAlive() && alto[i] > 1.5D && pousou[i], true, "voou e pousou; ave " + i + " subiu " + alto[i] + ", pousou " + pousou[i] + ", esta em " + bando.get(i).position().subtract(Vec3.atLowerCornerOf(b)));
+            for (var ave : bando) ave.discard();
             chunks(level, b.getX(), b.getZ(), 3, false);
         });
     }
