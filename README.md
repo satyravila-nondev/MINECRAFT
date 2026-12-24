@@ -1,6 +1,10 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.62.0:
+- Nether e End. Deserto do Nether e deltas de basalto: besouro de brasa, manso, que come carvão. Vale das almas: verme de ossos, que ataca. Ilhas de fora do End: mariposa do End, com olhos que brilham nas asas. O cogumelo vivo ganhou as cores carmesim e distorcida, nas florestas do Nether.
+- O verme conta quantos há por perto antes de nascer, porque os biomas do vale limitam os monstros do jogo e ele não entra nessa conta. Os modelos ficam em `tools/arte/bichos_fora.py`; o filme no Nether e no End sai com `[fotos: nether]`.
+
 Novidades da v0.61.0:
 - Cinco bichos do oceano. Águas mornas e quentes: água-viva (encostar queima; os anéis brilham no escuro), arraia e cavalo-marinho. Quase todos os oceanos: tubarão, raro e sozinho, que só ataca quem está ferido. Praias nevadas e mares congelados: foca.
 - Os quatro que só vivem na água são `bicho/Marinho.java` e não calculam caminho, como os enfeites. A foca é um `Bichinho`. Os modelos ficam em `tools/arte/bichos_mar.py`; o filme no aquário sai com `[fotos: mar]`.

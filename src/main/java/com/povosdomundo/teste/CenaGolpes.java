@@ -90,6 +90,11 @@ final class CenaGolpes extends Screen {
             new Cena("mar_nada", 1, java.util.stream.Stream.concat(java.util.Arrays.stream(MARINHOS).map(id -> new Ator(id, Modo.PASSEAR)), java.util.stream.Stream.of(new Ator("tubarao", Modo.GOLPE), new Ator("foca", Modo.VOAR))).toList()),
             new Cena("mar_para", 2, java.util.Arrays.stream(MARINHOS).map(id -> new Ator(id, Modo.PARADO)).toList()));
 
+    private static final List<Cena> FORA = List.of(
+            new Cena("fora_anda", 1, List.of(new Ator("besouro_brasa", Modo.PASSEAR), new Ator("verme_ossos", Modo.PASSEAR), new Ator("mariposa", Modo.VOAR), new Ator("cogumelo", Modo.PASSEAR), new Ator("cogumelo", Modo.PASSEAR),
+                    new Ator("cogumelo", Modo.PASSEAR), new Ator("verme_ossos", Modo.GOLPE), new Ator("mariposa", Modo.PLANAR))),
+            new Cena("fora_para", 2, List.of(new Ator("besouro_brasa", Modo.PARADO), new Ator("verme_ossos", Modo.PARADO), new Ator("mariposa", Modo.PARADO), new Ator("cogumelo", Modo.PARADO))));
+
     private final List<Mob> mobs = new ArrayList<>();
     private final List<Cena> cenas;
     private int cena = 0, tick = -4;
@@ -102,6 +107,7 @@ final class CenaGolpes extends Screen {
             case "enfeites" -> ENFEITES;
             case "terra" -> TERRA;
             case "mar" -> MAR;
+            case "nether" -> FORA;
             default -> CENAS;
         };
     }

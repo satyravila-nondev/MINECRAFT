@@ -1,0 +1,13 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "minecraft:nether_wastes",
+    "minecraft:basalt_deltas"
+  ],
+  "spawners": {
+    "type": "povosdomundo:besouro_brasa",
+    "weight": 40,
+    "minCount": 2,
+    "maxCount": 3
+  }
+}

@@ -1225,6 +1225,77 @@ def _foca():
     return _voz_bicho(4600, falas, (.28, 'oa', [480, 620, 360]), (.7, 'oau', [520, 400, 170]))(dict(aspero=.85, sopro=.35, corpo=1.0, ataque=.012))
 
 
+def _besouro():
+    """Patinhas de pedra e um zumbido grave de casca, com um estalo de brasa no meio."""
+    def ambiente(v):
+        s = Som(1.2, 4700 + v)
+        for k in range(6 + v):
+            s.estalo(k * .07 + s.r.uniform(0, .02), [900 + 90 * k, 1700], .012, .5, .5)
+        s.chiado(.35, .55, 90, 520, .7, .1, .8, 46); s.estalo(.6 + .08 * v, [2600, 4100], .02, .5, .7)
+        return s.pronto(.26)
+
+    def dor(v):
+        s = Som(.5, 4710 + v)
+        s.estalo(0, [620 + 60 * v, 1300], .04, .9, .6); s.chiado(0, .28, 160, 1500, .8, .008, .7, 60)
+        return s.pronto(.42)
+
+    def morte(v):
+        s = Som(1.1, 4720)
+        s.chiado(0, .5, 120, 1200, .9, .01, .7, 34)
+        for k in range(5):
+            s.estalo(.12 + k * k * .03, [1100 - 120 * k, 2000], .03, .7, .7)
+        return s.pronto(.42)
+    return ambiente, dor, morte
+
+
+def _verme():
+    """Ossos que batem em fila, da cabeca ao rabo, com um sopro fundo por baixo."""
+    def ambiente(v):
+        s = Som(1.5, 4800 + v)
+        for k in range(7):
+            s.estalo(.05 + k * (.075 + .012 * v), [760 - 55 * k, 1480 - 90 * k], .025, .75 - .05 * k, .6)
+        s.fala(.15, .9, 'uo', [95 + 8 * v, 82, 70], .45, aspero=.9, sopro=1.0, corpo=.8)
+        return s.pronto(.34)
+
+    def dor(v):
+        s = Som(.6, 4810 + v)
+        for k in range(4):
+            s.estalo(k * .035, [980 - 110 * k + 60 * v, 1900], .025, .9, .6)
+        s.fala(0, .26, 'ea', [230 + 30 * v, 290, 170], .7, aspero=1.0, sopro=.8, corpo=.9, ataque=.008)
+        return s.pronto(.44)
+
+    def morte(v):
+        s = Som(1.6, 4820)
+        s.fala(0, .7, 'eou', [280, 180, 70], .8, aspero=1.0, sopro=.9, corpo=.85, ataque=.01, solta=.6)
+        for k in range(9):
+            s.estalo(.2 + k * k * .014, [900 - 60 * k, 1700 - 80 * k], .03, .8, .7)
+        return s.pronto(.44)
+    return ambiente, dor, morte
+
+
+def _mariposa():
+    """Asa de veludo batendo devagar e um tinido baixo."""
+    def ambiente(v):
+        s = Som(1.4, 4900 + v)
+        for k in range(4 + v):
+            s.chiado(k * .17, .12, 180, 1300, .7, .04)
+        s.estalo(.3 + .1 * v, [1760, 2637], .3, .22, .1)
+        return s.sala(.4, .2, 3000).pronto(.2)
+
+    def dor(v):
+        s = Som(.5, 4910 + v)
+        s.chiado(0, .16, 500, 3600, .8, .006); s.estalo(0, [2100 + 160 * v, 3300], .12, .5, .2)
+        return s.pronto(.36)
+
+    def morte(v):
+        s = Som(1.1, 4920)
+        for k in range(5):
+            s.chiado(k * (.09 + .02 * k), .1, 300, 2200, .7 - .1 * k, .01)
+        s.estalo(.05, [1500, 2240], .4, .4, .15)
+        return s.pronto(.38)
+    return ambiente, dor, morte
+
+
 VOZES = {   # nome: (tres funcoes, legenda pt, legenda en)
     'goblin': (_povo('goblin'), 'Goblin', 'Goblin'), 'kobold': (_povo('kobold'), 'Kobold', 'Kobold'), 'lizardfolk': (_lagarto(), 'Lizardfolk', 'Lizardfolk'),
     'anao': (_povo('anao'), 'Anão', 'Dwarf'), 'elfo': (_povo('elfo'), 'Elfo', 'Elf'), 'orc': (_povo('orc'), 'Orc', 'Orc'), 'morto': (_morto(), 'Morto-vivo', 'Undead'),
@@ -1244,6 +1315,7 @@ VOZES = {   # nome: (tres funcoes, legenda pt, legenda en)
     'agua_viva': (_submerso(4100, 3, 300, 900, None, .18), 'Água-viva', 'Jellyfish'), 'arraia': (_submerso(4200, 3, 140, 420, (150, 700)), 'Arraia', 'Stingray'), 'cavalo_marinho': (_submerso(4300, 5, 600, 1500, None, .16), 'Cavalo-marinho', 'Seahorse'),
     'tubarao': (_submerso(4400, 5, 90, 300, (80, 500), .32), 'Tubarão', 'Shark'), 'foca': (_foca(), 'Foca', 'Seal'),
     'calango': (_calango(), 'Calango', 'Desert Lizard'), 'tsuru': (_tsuru(), 'Tsuru', 'Crane'), 'caracol': (_caracol(), 'Caracol-cogumelo', 'Mushroom Snail'), 'ourico': (_ourico(), 'Ouriço', 'Hedgehog'),
+    'besouro_brasa': (_besouro(), 'Besouro de Brasa', 'Ember Beetle'), 'verme_ossos': (_verme(), 'Verme de Ossos', 'Bone Worm'), 'mariposa': (_mariposa(), 'Mariposa do End', 'End Moth'),
     'curupira': (_curupira(), 'Curupira', 'Curupira'), 'boitata': (_boitata(), 'Boitatá', 'Boitatá'),
 }
 

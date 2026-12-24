@@ -330,7 +330,7 @@ PAGINAS = {
                    'Cisca no chão e pousa na copa das árvores. Se um se assusta, o bando inteiro levanta. Agachado, dá para chegar perto.'),
     'coruja': (None, 'Vive nas taigas e na floresta negra. Aparece de noite, voa em silêncio e vira a cabeça quase para trás.\n\nDe dia, dorme no galho. Se você passar em pé por perto, ela acorda e muda de árvore.'),
     'gaivota': (None, 'Plana em círculos sobre as praias e o mar, e descansa boiando. As malhadas de marrom são as mais novas.\n\nAvistou gaivota no mar aberto? Não quer dizer que tem terra: ela vai longe.'),
-    'cogumelo': (None, 'Mora na floresta negra e no campo de cogumelos. Anda gingando e às vezes dança sozinho.\n\nQuando alguém chega perto, ele se enterra e finge que é só um cogumelo. Espere quieto que ele volta.'),
+    'cogumelo': (None, 'Mora na floresta negra e no campo de cogumelos. No Nether, vive nas florestas carmesim e distorcida, com as pintas acesas. Anda gingando e às vezes dança sozinho.\n\nQuando alguém chega perto, ele se enterra e finge que é só um cogumelo. Espere quieto que ele volta.'),
     'tucano': (None, 'Pula de galho em galho nas selvas, com um bico quase do tamanho do corpo. Existe o de bico laranja e o de bico verde.\n\nVoa em rajadas curtas. Se um se assusta, os outros vão atrás.'),
     'mico': (None, 'Vive em bando nas selvas e sobe por tronco e parede. Senta para se coçar, entorta a cabeça e olha para tudo.\n\n'
              'Não foge de gente. Melancia, cacau ou maçã fazem com que ele siga você e crie família.'),
@@ -351,6 +351,11 @@ PAGINAS = {
     'tubarao': (None, 'Ronda quase todos os oceanos, sempre sozinho.\n\n§lSó ataca quem está ferido.§r Com a vida cheia, dá para nadar do lado dele. Se ele vier, saia da água, suba no barco ou se cure: ele desiste.\n\n'
                 'Se você bater nele, ele vai embora.'),
     'foca': (None, 'Descansa nas praias nevadas e no gelo dos mares congelados. Na terra vai aos solavancos, na água é rápida.\n\nSe curva feito banana e bate palma. Peixe faz com que ela siga você e crie família.'),
+    'besouro_brasa': (None, 'Anda pelo deserto do Nether e pelos deltas de basalto. Não ataca ninguém e não se queima.\n\n'
+                      'De vez em quando abre a casca, mostra a brasa da barriga e tenta voar. Nunca sai do chão.\n\nCarvão faz com que ele siga você e crie família.'),
+    'verme_ossos': (None, 'Ronda o vale das almas. Anda depressa na areia que segura você, e morde: 1 coração e meio.\n\n'
+                    'Lute em chão firme. Ele ergue a frente do corpo antes do bote: é a hora de sair.\n\nDeixa ossos e, às vezes, terra das almas.'),
+    'mariposa': (None, 'Vive nas ilhas de fora do End. Pousada, abre e fecha as asas devagar, e os olhos delas brilham no escuro.\n\nVoa se você chegar em pé. Agachado, dá para ver de perto. Às vezes deixa uma linha.'),
     'materiais': ('Materiais',
                   'Os guerreiros de cada povo deixam o material dele, os moradores vendem e os baús das cidades guardam um pouco.\n\n'
                   'Goblins: Sucata Torta\nKobolds: Escama de Mina\nLizardfolk: Couro Escamado\nAnões: Lingote Rúnico\n'

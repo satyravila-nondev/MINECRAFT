@@ -1,6 +1,7 @@
 package com.povosdomundo.bicho;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -42,6 +43,7 @@ import javax.annotation.Nullable;
  * Os mansos. Cada um tem um jeito: o caranguejo belisca quem bate nele, o tatu vira bola, o marreco, o pinguim e a foca nadam bem,
  * e o esquilo foge de longe e sobe pelas paredes. O mico tambem sobe, o suricato da o alarme quando ve monstro, o calango foge
  * de quem anda em pe, o caracol se esconde no casco e o ourico vira uma bola que espeta quem bate com a mao.
+ * O besouro de brasa vive no Nether, come carvao e nao se queima.
  */
 public class Bichinho extends Animal {
 
@@ -58,6 +60,7 @@ public class Bichinho extends Animal {
         if (mundo != null && !mundo.isClientSide) objetivos();
         if (aquatico()) this.setPathfindingMalus(BlockPathTypes.WATER, 0.0F);
         if (aquatico()) this.setMaxUpStep(1.0F);
+        if (e(Bichos.Especie.BESOURO_BRASA)) this.setPathfindingMalus(BlockPathTypes.DANGER_FIRE, 0.0F);      // vive em cima de magma
     }
 
     public Bichos.Especie especie() {
@@ -184,6 +187,7 @@ public class Bichinho extends Animal {
         super.aiStep();
         this.updateSwingTime();      // bicho manso nao conta o tempo do golpe sozinho, e o caranguejo belisca
         if (this.level().isClientSide) {
+            if (e(Bichos.Especie.BESOURO_BRASA) && this.random.nextInt(50) == 0) this.level().addParticle(ParticleTypes.SMALL_FLAME, this.getX(), this.getY() + 0.5D, this.getZ(), 0.0D, 0.02D, 0.0D);
             boolean agua = this.isInWater();
             chegar(nado, agua && (e(Bichos.Especie.MARRECO) || e(Bichos.Especie.PINGUIM) || e(Bichos.Especie.FOCA)) && !this.onGround(), 0.15F);
             chegar(medo, bola(), 0.17F);

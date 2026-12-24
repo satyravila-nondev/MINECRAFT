@@ -75,6 +75,8 @@ public final class Bichos {
         OURICO(0.5F, 0.45F, 6.0D, 0.20D, 0.0D, 0.75F, 0.25F, Sons.Voz.OURICO, 0x45301E, 0xEBE5C8, () -> List.of(Items.SWEET_BERRIES, Items.APPLE)),
         JARARACA(0.8F, 0.35F, 8.0D, 0.23D, 2.0D, 0.85F, 0.3F, Sons.Voz.JARARACA, 0x45301E, 0x0C0A0C, null),
         FOCA(0.8F, 0.65F, 10.0D, 0.16D, 0.0D, 0.95F, 0.45F, Sons.Voz.FOCA, 0x7A7A80, 0xF6F5F0, () -> List.of(Items.COD, Items.SALMON, Items.TROPICAL_FISH)),
+        BESOURO_BRASA(0.75F, 0.55F, 10.0D, 0.17D, 0.0D, 0.85F, 0.4F, Sons.Voz.BESOURO_BRASA, 0x262226, 0xFFA638, () -> List.of(Items.COAL, Items.CHARCOAL)),
+        VERME_OSSOS(0.85F, 0.55F, 12.0D, 0.24D, 3.0D, 0.95F, 0.4F, Sons.Voz.VERME_OSSOS, 0xCBC29E, 0x45CDB0, null),
         // so na agua (Marinho), com o numero de cores no fim
         AGUA_VIVA(0.7F, 0.8F, 5.0D, 0.1D, 1.0D, 0.85F, 0.0F, Sons.Voz.AGUA_VIVA, 0xBC74F4, 0xDE6A9E, List::of, 2, false),
         ARRAIA(1.1F, 0.35F, 10.0D, 0.1D, 0.0D, 0.95F, 0.0F, Sons.Voz.ARRAIA, 0x2A3A46, 0xF6F5F0, List::of, 2, false),
@@ -87,7 +89,8 @@ public final class Bichos {
         PASSARINHO(0.35F, 0.4F, 3.0D, 0.2D, 0.55F, 0.15F, Sons.Voz.PASSARINHO, 0x4A2E1C, 0xDE8C3C, 4),
         CORUJA(0.5F, 0.8F, 6.0D, 0.15D, 0.7F, 0.25F, Sons.Voz.CORUJA, 0x65432A, 0xFFB43A, 2),
         GAIVOTA(0.5F, 0.55F, 5.0D, 0.2D, 0.7F, 0.25F, Sons.Voz.GAIVOTA, 0xF6F5F0, 0x7A7A80, 2),
-        COGUMELO(0.55F, 0.65F, 5.0D, 0.16D, 0.75F, 0.3F, Sons.Voz.COGUMELO, 0xA53227, 0xEBE5C8, 2);
+        COGUMELO(0.55F, 0.65F, 5.0D, 0.16D, 0.75F, 0.3F, Sons.Voz.COGUMELO, 0xA53227, 0xEBE5C8, 4),
+        MARIPOSA(0.7F, 0.45F, 4.0D, 0.12D, 0.9F, 0.3F, Sons.Voz.MARIPOSA, 0x50266F, 0xF2C4FF, 2);
 
         public final String id = name().toLowerCase(Locale.ROOT);
         public final float largura, altura, escala, sombra;
@@ -130,6 +133,11 @@ public final class Bichos {
             return this == AGUA_VIVA || this == ARRAIA || this == CAVALO_MARINHO || this == TUBARAO;
         }
 
+        /** Os do Nether andam no fogo e na lava rasa sem se queimar. */
+        public boolean doFogo() {
+            return this == BESOURO_BRASA || this == VERME_OSSOS;
+        }
+
         public boolean praga() {
             return comida == null;
         }
@@ -142,8 +150,8 @@ public final class Bichos {
         private EntityType<? extends Mob> criar() {
             if (enfeite) return EntityType.Builder.<Enfeite>of((t, m) -> new Enfeite(t, m, this), ENFEITE).sized(largura, altura).clientTrackingRange(5).build(id);
             if (mar()) return EntityType.Builder.<Marinho>of((t, m) -> new Marinho(t, m, this), this == TUBARAO ? MobCategory.WATER_CREATURE : MobCategory.WATER_AMBIENT).sized(largura, altura).clientTrackingRange(6).build(id);
-            return praga() ? EntityType.Builder.<Praga>of((t, m) -> new Praga(t, m, this), MobCategory.MONSTER).sized(largura, altura).clientTrackingRange(8).build(id)
-                    : EntityType.Builder.<Bichinho>of((t, m) -> new Bichinho(t, m, this), MobCategory.CREATURE).sized(largura, altura).clientTrackingRange(8).build(id);
+            EntityType.Builder<? extends Mob> b = praga() ? EntityType.Builder.<Praga>of((t, m) -> new Praga(t, m, this), MobCategory.MONSTER) : EntityType.Builder.<Bichinho>of((t, m) -> new Bichinho(t, m, this), MobCategory.CREATURE);
+            return (doFogo() ? b.fireImmune() : b).sized(largura, altura).clientTrackingRange(8).build(id);
         }
     }
 
@@ -179,9 +187,11 @@ public final class Bichos {
         }
     }
 
-    /** De dia e em chao firme (areia, neve e lama valem). As pragas, no escuro; a ratazana, so embaixo da terra. */
-    static boolean podeNascer(Especie e, ServerLevelAccessor mundo, BlockPos pos, RandomSource sorte) {
+    /** De dia e em chao firme (areia, neve e lama valem). As pragas, no escuro; a ratazana, so embaixo da terra. No Nether nao ha dia, e o verme conta quantos ja ha: la o vale limita os outros monstros, e ele sozinho encheria tudo. */
+    public static boolean podeNascer(Especie e, ServerLevelAccessor mundo, BlockPos pos, RandomSource sorte) {
         if (!mundo.getBlockState(pos.below()).isSolid() || !BichosConfig.liga(e.praga() ? BichosConfig.PRAGAS : BichosConfig.NASCEM)) return false;
+        if (e == Especie.BESOURO_BRASA) return true;
+        if (e == Especie.VERME_OSSOS) return mundo.getDifficulty() != Difficulty.PEACEFUL && sorte.nextInt(3) == 0 && mundo.getEntitiesOfClass(Praga.class, new AABB(pos).inflate(40.0D)).size() < 3;
         if (!e.praga()) return mundo.getRawBrightness(pos, 0) > 8;
         return mundo.getDifficulty() != Difficulty.PEACEFUL && Monster.isDarkEnoughToSpawn(mundo, pos, sorte) && (e != Especie.RATAZANA || pos.getY() < mundo.getLevel().getSeaLevel() && !mundo.canSeeSky(pos));
     }
@@ -199,7 +209,9 @@ public final class Bichos {
         boolean agua = chao.getFluidState().is(FluidTags.WATER);
         if (!mundo.isEmptyBlock(pos) || !(agua ? e == Especie.GAIVOTA : chao.isSolid() && chao.getFluidState().isEmpty())) return false;
         if (e == Especie.COGUMELO) {
-            if (!chao.is(BlockTags.DIRT) || mundo.getRawBrightness(pos, 0) < 5) return false;
+            if (!chao.is(BlockTags.NYLIUM) && (!chao.is(BlockTags.DIRT) || mundo.getRawBrightness(pos, 0) < 5)) return false;
+        } else if (e == Especie.MARIPOSA) {      // no End nao ha dia nem chuva
+            if (pos.getY() != mundo.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ())) return false;
         } else if (mundo.getLevel().isDay() == (e == Especie.CORUJA) || mundo.getLevel().isRaining() || pos.getY() != mundo.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ())) return false;
         int limite = BichosConfig.numero(BichosConfig.ENFEITES, 8);
         return limite > 0 && mundo.getEntitiesOfClass(Enfeite.class, new AABB(pos).inflate(48.0D, 32.0D, 48.0D)).size() < limite;

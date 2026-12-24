@@ -114,7 +114,8 @@ public final class GuiaConteudo {
                 criatura("caranguejo"), criatura("tatu"), criatura("marreco"), criatura("pinguim"), criatura("escorpiao"),
                 texto("enfeites", "minecraft:poppy"), criatura("passarinho"), criatura("coruja"), criatura("gaivota"), criatura("cogumelo"),
                 criatura("tucano"), criatura("mico"), criatura("jararaca"), criatura("suricato"), criatura("urubu"), criatura("calango"), criatura("tsuru"), criatura("caracol"), criatura("ourico"),
-                criatura("agua_viva"), criatura("arraia"), criatura("cavalo_marinho"), criatura("tubarao"), criatura("foca"))));
+                criatura("agua_viva"), criatura("arraia"), criatura("cavalo_marinho"), criatura("tubarao"), criatura("foca"),
+                criatura("besouro_brasa"), criatura("verme_ossos"), criatura("mariposa"))));
         livro.add(new Capitulo("vila", MOD + "marco_vila", List.of(texto("marco", MOD + "marco_vila"), texto("construtor", MOD + "esquadro_ferro"), texto("terreno_obra", "minecraft:grass_block"), texto("materiais_obra", "minecraft:oak_log"), texto("moradores", "minecraft:red_bed"))));
         return livro;
     }
@@ -126,13 +127,13 @@ public final class GuiaConteudo {
             case "cervo_real" -> "elfo";
             case "crocodilo_gigante" -> "lizardfolk";
             case "dragonete" -> "kobold";
-            case "corcel_ossudo" -> "morto";
+            case "corcel_ossudo", "verme_ossos" -> "morto";
             case "guardiao_caverna", "ratazana" -> "kobold";
             case "curupira" -> "elfo";
             case "boitata", "capivara", "caranguejo", "marreco", "gaivota", "tucano", "mico", "jararaca", "agua_viva", "arraia", "cavalo_marinho", "tubarao" -> "lizardfolk";
             case "auroque", "pinguim", "foca" -> "anao";
-            case "devorador", "tatu", "escorpiao", "suricato", "urubu", "calango" -> "orc";
-            case "lebre_galhada", "esquilo", "passarinho", "coruja", "cogumelo", "tsuru", "caracol", "ourico" -> "elfo";
+            case "devorador", "tatu", "escorpiao", "suricato", "urubu", "calango", "besouro_brasa" -> "orc";
+            case "lebre_galhada", "esquilo", "passarinho", "coruja", "cogumelo", "tsuru", "caracol", "ourico", "mariposa" -> "elfo";
             default -> id;
         };
     }

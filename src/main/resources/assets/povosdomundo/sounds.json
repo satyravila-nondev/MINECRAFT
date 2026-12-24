@@ -1781,6 +1781,105 @@
       }
     ]
   },
+  "besouro_brasa.ambiente": {
+    "subtitle": "legenda.povosdomundo.besouro_brasa.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/besouro_brasa_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/besouro_brasa_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/besouro_brasa_ambiente_3"
+      }
+    ]
+  },
+  "besouro_brasa.dor": {
+    "subtitle": "legenda.povosdomundo.besouro_brasa.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/besouro_brasa_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/besouro_brasa_dor_2"
+      }
+    ]
+  },
+  "besouro_brasa.morte": {
+    "subtitle": "legenda.povosdomundo.besouro_brasa.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/besouro_brasa_morte"
+      }
+    ]
+  },
+  "verme_ossos.ambiente": {
+    "subtitle": "legenda.povosdomundo.verme_ossos.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/verme_ossos_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/verme_ossos_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/verme_ossos_ambiente_3"
+      }
+    ]
+  },
+  "verme_ossos.dor": {
+    "subtitle": "legenda.povosdomundo.verme_ossos.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/verme_ossos_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/verme_ossos_dor_2"
+      }
+    ]
+  },
+  "verme_ossos.morte": {
+    "subtitle": "legenda.povosdomundo.verme_ossos.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/verme_ossos_morte"
+      }
+    ]
+  },
+  "mariposa.ambiente": {
+    "subtitle": "legenda.povosdomundo.mariposa.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/mariposa_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/mariposa_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/mariposa_ambiente_3"
+      }
+    ]
+  },
+  "mariposa.dor": {
+    "subtitle": "legenda.povosdomundo.mariposa.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/mariposa_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/mariposa_dor_2"
+      }
+    ]
+  },
+  "mariposa.morte": {
+    "subtitle": "legenda.povosdomundo.mariposa.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/mariposa_morte"
+      }
+    ]
+  },
   "curupira.ambiente": {
     "subtitle": "legenda.povosdomundo.curupira.ambiente",
     "sounds": [

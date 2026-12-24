@@ -4757,6 +4757,7 @@ public class PovosGameTests {
         ServerLevel level = h.getLevel();
         limpar(h);
         BlockPos b = pista(h);
+        chunks(level, b.getX(), b.getZ(), 3, true);      // a ave voa longe, e num chunk parado ela ficaria presa no ar
         piso(level, b, 12);
         level.setDayTime(6000L);
         level.setWeatherParameters(6000, 0, false, false);
@@ -4825,6 +4826,7 @@ public class PovosGameTests {
             igual(h, feito[0] && passaro.isAlive() && alto[0] > 1.5D && !passaro.voando(), true, "voou e pousou; subiu " + alto[0]);
             passaro.discard();
             vizinho.discard();
+            chunks(level, b.getX(), b.getZ(), 3, false);
         });
     }
 
@@ -4927,6 +4929,88 @@ public class PovosGameTests {
             igual(h, tubarao.isAlive() && longe[0] > 2.5D, true, "o tubarao nada; andou " + longe[0]);
             tubarao.discard();
             for (BlockPos q : BlockPos.betweenClosed(b.offset(-7, 0, -7), b.offset(7, 5, 7))) level.setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 18);
+        });
+    }
+
+    /** Nether e End: ninguem de la se queima, cada um no seu chao, o verme tem limite, os cogumelos tem a cor do lugar e nada pesa. */
+    @GameTest(template = VAZIO, batch = "nether", timeoutTicks = 400)
+    public static void bichosDoNetherEDoEnd(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        limpar(h);
+        BlockPos b = pista(h);
+        chunks(level, b.getX(), b.getZ(), 2, true);
+        piso(level, b, 12);
+        var B = com.povosdomundo.bicho.Bichos.Especie.BESOURO_BRASA;
+        var V = com.povosdomundo.bicho.Bichos.Especie.VERME_OSSOS;
+        var M = com.povosdomundo.bicho.Bichos.Especie.MARIPOSA;
+        var C = com.povosdomundo.bicho.Bichos.Especie.COGUMELO;
+        igual(h, B.tipo.get().fireImmune() && V.tipo.get().fireImmune() && !M.tipo.get().fireImmune(), true, "os do Nether nao queimam");
+
+        var sorte = net.minecraft.util.RandomSource.create(7L);
+        java.util.function.BooleanSupplier nasce = () -> java.util.stream.IntStream.range(0, 60).anyMatch(i -> com.povosdomundo.bicho.Bichos.podeNascer(V, level, b, sorte));
+        level.getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+        igual(h, com.povosdomundo.bicho.Bichos.podeNascer(B, level, b, sorte) && nasce.getAsBoolean(), true, "os dois nascem em chao firme");
+        igual(h, com.povosdomundo.bicho.Bichos.podeNascer(B, level, b.above(3), sorte), false, "no ar, nao");
+        var vermes = new java.util.ArrayList<Mob>();
+        for (int i = 0; i < 3; i++) vermes.add((Mob) solta(level, V.tipo.get(), b, i * 2 - 2, 6));
+        igual(h, nasce.getAsBoolean(), false, "tres vermes por perto bastam");
+        for (Mob m : vermes) m.discard();
+
+        level.setBlock(b.below(), net.minecraft.world.level.block.Blocks.WARPED_NYLIUM.defaultBlockState(), 2);
+        igual(h, com.povosdomundo.bicho.Bichos.enfeita(C, level, b), true, "cogumelo no nilio");
+        BlockPos livre = b.offset(0, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, b.getX(), b.getZ()) - b.getY(), 0);
+        level.setDayTime(18000L);
+        igual(h, com.povosdomundo.bicho.Bichos.enfeita(M, level, livre), true, "a mariposa nao olha a hora");
+        level.setDayTime(6000L);
+        igual(h, com.povosdomundo.bicho.Bichos.enfeita(M, level, livre.above()), false, "mas precisa de chao");
+        var tabela = level.getServer().getLootData().getLootTable(C.tipo.get().getDefaultLootTable());
+        for (int cor = 0; cor < 4; cor++) {
+            var cogu = (com.povosdomundo.bicho.Enfeite) solta(level, C.tipo.get(), b, 0, 0);
+            cogu.cor(cor);
+            var visto = new java.util.HashSet<net.minecraft.world.item.Item>();
+            var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level).withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, cogu)
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, cogu.position()).withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.DAMAGE_SOURCE, level.damageSources().generic())
+                    .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.ENTITY);
+            for (int i = 0; i < 60; i++) tabela.getRandomItems(params, i + 1L, x -> visto.add(x.getItem()));
+            igual(h, visto.contains(net.minecraft.world.item.Items.CRIMSON_FUNGUS), cor == 2, "fungo carmesim, cor " + cor);
+            igual(h, visto.contains(net.minecraft.world.item.Items.WARPED_FUNGUS), cor == 3, "fungo distorcido, cor " + cor);
+            igual(h, visto.contains(net.minecraft.world.item.Items.RED_MUSHROOM), cor < 2, "cogumelo comum, cor " + cor);
+            cogu.discard();
+        }
+
+        // o peso, contra bichos do jogo do mesmo tipo
+        var nossos = new java.util.ArrayList<Mob>();
+        var outros = new java.util.ArrayList<Mob>();
+        for (int i = 0; i < 20; i++) {
+            outros.add((Mob) solta(level, i % 2 == 0 ? EntityType.PIG : EntityType.SPIDER, b, i % 5 * 2 - 4, i / 5 - 8));
+            nossos.add((Mob) solta(level, i % 2 == 0 ? B.tipo.get() : V.tipo.get(), b, i % 5 * 2 - 4, i / 5 + 5));
+        }
+        double[] gasto = new double[2];
+        for (int rodada = 0; rodada < 14; rodada++) for (int k = 0; k < 2; k++) {
+            var grupo = k == 0 ? outros : nossos;
+            long antes = System.nanoTime();
+            for (int v = 0; v < 60; v++) for (Mob m : grupo) if (m.isAlive()) m.tick();
+            if (rodada >= 4) gasto[k] += (System.nanoTime() - antes) / 1000.0D / (10 * 60 * 20);
+        }
+        com.mojang.logging.LogUtils.getLogger().info("PESO|nether|porco e aranha {} us por tick|nosso {} us por tick", String.format("%.2f", gasto[0]), String.format("%.2f", gasto[1]));
+        igual(h, gasto[1] < gasto[0] * 1.5D, true, "bicho do Nether nao pesa: " + gasto[1] + " contra " + gasto[0]);
+        for (Mob m : outros) m.discard();
+        for (Mob m : nossos) m.discard();
+
+        var verme = (Mob) solta(level, V.tipo.get(), b, 0, 4);
+        var alvo = solta(level, EntityType.PIG, b, 0, 5);
+        float vida = alvo.getHealth();
+        verme.doHurtTarget(alvo);
+        igual(h, alvo.getHealth(), vida - 3.0F, "a mordida do verme");
+        verme.discard();
+        alvo.discard();
+        var besouro = (Mob) solta(level, B.tipo.get(), b, 0, -4);
+        besouro.setSecondsOnFire(5);
+        h.runAfterDelay(60, () -> {
+            igual(h, besouro.getHealth(), besouro.getMaxHealth(), "o fogo nao machuca o besouro");
+            besouro.discard();
+            chunks(level, b.getX(), b.getZ(), 2, false);
+            h.succeed();
         });
     }
 

@@ -26,7 +26,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
-/** As pragas, fracas: o escorpiao envenena por pouco tempo e so ataca primeiro no escuro; a ratazana vem em bando e foge de gato; a jararaca envenena e so da o bote em quem passa perto sem agachar. */
+/** As pragas, fracas: o escorpiao envenena por pouco tempo e so ataca primeiro no escuro; a ratazana vem em bando e foge de gato; a jararaca envenena e so da o bote em quem passa perto sem agachar; o verme de ossos ronda o vale das almas e nao afunda na areia de la. */
 public class Praga extends Monster implements Golpeador {
 
     private final Bichos.Especie especie;
@@ -41,6 +41,10 @@ public class Praga extends Monster implements Golpeador {
 
     private boolean escorpiao() {
         return especie == Bichos.Especie.ESCORPIAO;
+    }
+
+    private boolean verme() {
+        return especie == Bichos.Especie.VERME_OSSOS;
     }
 
     private boolean venenosa() {
@@ -80,7 +84,13 @@ public class Praga extends Monster implements Golpeador {
 
     @Override
     public MobType getMobType() {
-        return escorpiao() ? MobType.ARTHROPOD : super.getMobType();
+        return escorpiao() ? MobType.ARTHROPOD : verme() ? MobType.UNDEAD : super.getMobType();
+    }
+
+    /** A areia das almas segura quem anda nela, menos ele. */
+    @Override
+    protected float getBlockSpeedFactor() {
+        return verme() ? 1.0F : super.getBlockSpeedFactor();
     }
 
     @Override

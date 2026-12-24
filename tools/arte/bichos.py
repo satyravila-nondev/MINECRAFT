@@ -11,6 +11,7 @@ from PIL import Image
 import criaturas as CK
 import feras as FR
 from forja import ASSETS, DATA, gravar
+from sprites_2d import box_faces
 
 C, Part = CK.C, CK.Part
 PI = math.pi
@@ -206,16 +207,31 @@ def gaivota():
     return _ave('gaivota', (4, 4, 9), (4, 4, 4), (5, 6), (7, 5), 4, {'west': olho, 'east': olho}, pal, .7, (.5, .55), extra)
 
 
+class PintaAcesa(CK.Bicho):
+    """Os cogumelos do Nether tem as pintas acesas, como os fungos de la."""
+
+    def texture(self, v):
+        img, k = super().texture(v), self.HD
+        for c in self.cubes:
+            if v < 2 or c.role != 'pinta':
+                continue
+            for x0, y0, w, h in box_faces(c.uv[0], c.uv[1], *c.size).values():
+                x0, y0, w, h = (q * k for q in (x0, y0, w, h))
+                self.luz[y0:y0 + h, x0:x0 + w] = img[y0:y0 + h, x0:x0 + w] * (.6, .6, .6, 1)
+        return img
+
+
 def cogumelo():
-    """Pe gordinho com dois olhos e um chapeu grande demais. Assustado, afunda ate parecer um cogumelo comum."""
+    """Pe gordinho com dois olhos e um chapeu grande demais. Assustado, afunda ate parecer um cogumelo comum. Cores: vermelho, marrom, carmesim e distorcido."""
     rosto = (["......", ".B..B.", ".B..B.", "......"], {'B': ('breu', 0)})
     parts = [_junta('body', (0, 22, 0)), _junta('chapeu', (0, -6, 0), 'body'), _junta('aba', (0, -3, 0), 'chapeu'), _junta('perna_e', (-1.7, 22, 0)), _junta('perna_d', (1.7, 22, 0))]
     cubes = [C('body', 'pe', (-3, -6, -3), (6, 6, 6), 'claro', face={'south': rosto}), C('chapeu', 'chapeu', (-6, -3, -6), (12, 4, 12), 'casca'), C('chapeu', 'lamela', (-5, .6, -5), (10, 1, 10), 'claro'), C('aba', 'topo', (-4, -2, -4), (8, 3, 8), 'casca'),
              C('aba', 'pinta_1', (-3, -2.6, -2), (3, 1, 3), 'pinta'), C('aba', 'pinta_2', (1.4, -2.5, .6), (2, 1, 2), 'pinta'), C('chapeu', 'pinta_3', (-5, -2, -6.4), (3, 2, 1), 'pinta'), C('chapeu', 'pinta_4', (5.4, -2.4, -1), (1, 2, 3), 'pinta'), C('chapeu', 'pinta_5', (1, -2.2, 5.4), (3, 2, 1), 'pinta')]
     for n in 'ed':
         cubes.append(C('perna_' + n, 'pata', (-1, 0, -2), (2, 2, 3), 'claro'))
-    pal = [dict(casca='rubra', claro='candle', pinta='bone'), dict(casca='ursopelo', claro='ursoclaro', pinta='ursoclaro')]
-    return CK.Bicho('cogumelo', 'cogumelo', parts, cubes, pal, scale=(.75,) * 3, hitbox=(.55, .65))
+    pal = [dict(casca='rubra', claro='candle', pinta='bone'), dict(casca='ursopelo', claro='ursoclaro', pinta='ursoclaro'),
+           dict(casca='invcapa', claro='mortoroxo', pinta='luz'), dict(casca='scales', claro='exilroxo', pinta='orbeexort')]
+    return PintaAcesa('cogumelo', 'cogumelo', parts, cubes, pal, scale=(.75,) * 3, hitbox=(.55, .65))
 
 
 # desenhos de cima: a metade esquerda e uma asa, a direita e a outra
@@ -273,8 +289,9 @@ TODOS = [caranguejo, tatu, marreco, esquilo, pinguim, escorpiao, ratazana, passa
 
 import bichos_terra as BT      # usa as pecas daqui de cima, por isso so entra agora
 import bichos_mar as BM
+import bichos_fora as BF
 
-TODOS += BT.TODOS + BM.TODOS
+TODOS += BT.TODOS + BM.TODOS + BF.TODOS
 
 # ------------------------------------------------------------------ mundo e textos
 E, I, D = 'entity.povosdomundo.', 'item.povosdomundo.', 'tooltip.povosdomundo.'
@@ -304,6 +321,9 @@ NOMES = {   # id: (pt, en, frase do ovo pt, frase do ovo en)
     'cavalo_marinho': ('Cavalo-marinho', 'Seahorse', 'Não dá para montar.', 'You cannot ride it.'),
     'tubarao': ('Tubarão', 'Shark', 'Entre na água com a vida cheia.', 'Enter the water at full health.'),
     'foca': ('Foca', 'Seal', 'Aplaude por peixe.', 'Claps for fish.'),
+    'besouro_brasa': ('Besouro de Brasa', 'Ember Beetle', 'Come carvão. Não pergunte.', 'Eats coal. Do not ask.'),
+    'verme_ossos': ('Verme de Ossos', 'Bone Worm', 'Ninguém sabe de quem eram os ossos.', 'No one knows whose bones they were.'),
+    'mariposa': ('Mariposa do End', 'End Moth', 'Os olhos das asas não piscam.', 'The eyes on its wings never blink.'),
 }
 VISUAIS = {   # onde aparecem os que sao so efeito visual
     'borboletas': ['plains', 'sunflower_plains', 'meadow', 'forest', 'flower_forest', 'birch_forest', 'old_growth_birch_forest', 'cherry_grove', 'jungle', 'sparse_jungle', 'bamboo_jungle'],
@@ -335,11 +355,17 @@ def gerar():
     FR._cai('passarinho', (m + 'feather', 1, 1, .5))
     FR._cai('coruja', (m + 'feather', 1, 1, 1))
     FR._cai('gaivota', (m + 'feather', 1, 1, 1), (m + 'cod', 1, 1, .1))
-    FR._cai('cogumelo', (m + 'red_mushroom', 1, 1, .5), (m + 'brown_mushroom', 1, 1, .5))
+    FR._cai('cogumelo', (m + 'red_mushroom', 1, 1, .5), (m + 'brown_mushroom', 1, 1, .5), (m + 'crimson_fungus', 1, 1, .7), (m + 'warped_fungus', 1, 1, .7))
+    p = os.path.join(DATA, 'loot_tables/entities/cogumelo.json')      # cada cor deixa o fungo dela; a vermelha e a marrom deixam os dois comuns
+    d = json.load(open(p, encoding='utf-8'))
+    da_cor = lambda c: {'condition': 'minecraft:entity_properties', 'entity': 'this', 'predicate': {'nbt': '{Cor:%d}' % c}}
+    for pool, cores in zip(d['pools'], ((0, 1), (0, 1), (2,), (3,))):
+        pool['conditions'].append(da_cor(cores[0]) if len(cores) == 1 else {'condition': 'minecraft:any_of', 'terms': [da_cor(c) for c in cores]})
+    gravar(p, d)
     FR._nasce('passarinho', 'passarinho', ['forest', 'flower_forest', 'birch_forest', 'old_growth_birch_forest', 'plains', 'sunflower_plains', 'meadow', 'cherry_grove'], 10, 2, 4)
     FR._nasce('coruja', 'coruja', ['taiga', 'snowy_taiga', 'old_growth_pine_taiga', 'old_growth_spruce_taiga', 'dark_forest'], 6, 1, 1)
     FR._nasce('gaivota', 'gaivota', ['beach', 'stony_shore', 'ocean', 'deep_ocean', 'cold_ocean', 'deep_cold_ocean', 'lukewarm_ocean', 'deep_lukewarm_ocean', 'warm_ocean'], 8, 2, 4)
-    FR._nasce('cogumelo', 'cogumelo', ['dark_forest', 'mushroom_fields'], 10, 1, 3)
+    FR._nasce('cogumelo', 'cogumelo', ['dark_forest', 'mushroom_fields', 'crimson_forest', 'warped_forest'], 10, 1, 3)
     # mar
     FR._cai('agua_viva', (m + 'slime_ball', 1, 1, .5))
     FR._cai('arraia', (m + 'leather', 1, 1, .5), (m + 'prismarine_shard', 1, 1, .15))
@@ -352,6 +378,13 @@ def gerar():
     FR._nasce('cavalo_marinho', 'cavalo_marinho', quentes, 6, 2, 4)
     FR._nasce('tubarao', 'tubarao', quentes + ['ocean', 'deep_ocean', 'cold_ocean', 'deep_cold_ocean'], 1, 1, 1)
     FR._nasce('foca', 'foca', ['snowy_beach', 'frozen_ocean', 'deep_frozen_ocean'], 12, 2, 4)
+    # Nether e End
+    FR._cai('besouro_brasa', (m + 'coal', 1, 1, .5), (m + 'magma_cream', 1, 1, .1))
+    FR._cai('verme_ossos', (m + 'bone', 1, 2, 1), (m + 'soul_soil', 1, 1, .15))
+    FR._cai('mariposa', (m + 'string', 1, 1, .5))
+    FR._nasce('besouro_brasa', 'besouro_brasa', ['nether_wastes', 'basalt_deltas'], 40, 2, 3)
+    FR._nasce('verme_ossos', 'verme_ossos', ['soul_sand_valley'], 15, 1, 2)
+    FR._nasce('mariposa', 'mariposa', ['end_highlands', 'end_midlands'], 10, 1, 3)
     # terra firme
     FR._cai('mico', (m + 'cocoa_beans', 1, 2, .4))
     FR._cai('jararaca', (m + 'spider_eye', 1, 1, .4), (m + 'leather', 1, 1, .25))

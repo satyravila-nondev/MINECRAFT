@@ -2,7 +2,9 @@
   "type": "forge:add_spawns",
   "biomes": [
     "minecraft:dark_forest",
-    "minecraft:mushroom_fields"
+    "minecraft:mushroom_fields",
+    "minecraft:crimson_forest",
+    "minecraft:warped_forest"
   ],
   "spawners": {
     "type": "povosdomundo:cogumelo",

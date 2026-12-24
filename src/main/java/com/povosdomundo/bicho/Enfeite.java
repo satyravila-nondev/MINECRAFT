@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 import javax.annotation.Nullable;
 
 /**
- * Bicho de enfeite: passarinho, coruja, gaivota e cogumelo vivo. So da vida ao cenario, entao tudo aqui e barato de proposito:
+ * Bicho de enfeite: aves, mariposa do End e cogumelo vivo. So da vida ao cenario, entao tudo aqui e barato de proposito:
  * nenhum objetivo, nenhum calculo de caminho e nenhum empurrao entre eles. Some quando os jogadores se afastam.
  */
 public class Enfeite extends PathfinderMob {
@@ -225,6 +225,7 @@ public class Enfeite extends PathfinderMob {
         double x = centro.x + Math.cos(volta) * r, z = centro.z + Math.sin(volta) * r;
         BlockPos pos = BlockPos.containing(x, this.getY(), z);
         double chao = this.level().hasChunkAt(pos) ? this.level().getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) : centro.y;
+        if (chao <= this.level().getMinBuildHeight()) chao = centro.y;      // embaixo e o vazio do End: fica na altura de onde saiu
         double alto = chao + (e(Bichos.Especie.URUBU) ? 15.0D : plana() ? 7.0D : 2.5D) + this.random.nextDouble() * 4.0D;
         alvo = new Vec3(x, Math.min(alto, this.getY() + 10.0D), z);
     }
@@ -298,6 +299,7 @@ public class Enfeite extends PathfinderMob {
             case PASSARINHO -> bioma.is(Biomes.CHERRY_GROVE) ? (d < 60 ? 3 : 2) : bioma.is(Biomes.PLAINS) || bioma.is(Biomes.SUNFLOWER_PLAINS) ? (d < 65 ? 1 : 0) : d < 45 ? 0 : d < 75 ? 2 : d < 90 ? 3 : 1;
             case CORUJA -> bioma.is(Biomes.SNOWY_TAIGA) ? 1 : d < 85 ? 0 : 1;
             case GAIVOTA -> d < 75 ? 0 : 1;
+            case COGUMELO -> bioma.is(Biomes.CRIMSON_FOREST) ? 2 : bioma.is(Biomes.WARPED_FOREST) ? 3 : d < 60 ? 0 : 1;
             default -> d < 60 ? 0 : 1;
         };
     }

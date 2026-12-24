@@ -124,6 +124,60 @@ final class CenaEnfeites {
         return t > 355;
     }
 
+    /** Uma clareira no Nether e uma ilha solta no End, para ver os de la no proprio lugar, inclusive a mariposa voando em cima do vazio. */
+    static boolean fora(Minecraft mc, Consumer<Consumer<ServerPlayer>> servidor) {
+        t++;
+        if (t == 1) servidor.accept(p -> {
+            ServerLevel m = clareira(p, net.minecraft.world.level.Level.NETHER, 60, 13, 24);
+            for (BlockPos q : BlockPos.betweenClosed(X - 13, 59, Z - 3, X + 13, 59, Z + 24)) {
+                int faixa = Math.floorDiv(q.getX() - X + 13, 7);
+                m.setBlock(q, (faixa == 0 ? Blocks.NETHERRACK : faixa == 1 ? Blocks.SOUL_SAND : faixa == 2 ? Blocks.CRIMSON_NYLIUM : Blocks.WARPED_NYLIUM).defaultBlockState(), 18);
+                if (faixa >= 2 && Math.floorMod(q.getX() * 13 + q.getZ() * 7, 6) == 0) m.setBlock(q.above(), (faixa == 2 ? Blocks.CRIMSON_ROOTS : Blocks.WARPED_ROOTS).defaultBlockState(), 18);
+            }
+        });
+        if (t == 100) servidor.accept(p -> {
+            ServerLevel m = p.serverLevel();
+            for (int i = 0; i < 3; i++) {
+                solto(m, Bichos.Especie.BESOURO_BRASA, X - 9.0D + i, 60, Z + 4.0D + i * 3.0D, i);
+                if (i < 2) solto(m, Bichos.Especie.VERME_OSSOS, X - 3.0D + i * 2.0D, 60, Z + 6.0D + i * 4.0D, i);
+                for (int k = 0; k < 2; k++) ((Enfeite) solto(m, Bichos.Especie.COGUMELO, X + 3.0D + k * 6.0D, 60, Z + 4.0D + i * 3.0D, i)).cor(2 + k);
+            }
+        });
+        if (t >= 130 && t < 250 && t % 2 == 0) CapturasCliente.foto(String.format("inferno_%02d", (t - 130) / 2));
+        if (t == 252) servidor.accept(p -> {
+            ServerLevel m = clareira(p, net.minecraft.world.level.Level.END, 70, 16, 24);
+            for (BlockPos q : BlockPos.betweenClosed(X - 8, 67, Z - 3, X + 8, 69, Z + 14)) if (Math.hypot(q.getX() - X, q.getZ() - Z - 6) < 6.0D + (q.getY() - 67)) m.setBlock(q, Blocks.END_STONE.defaultBlockState(), 18);
+        });
+        if (t == 340) servidor.accept(p -> {
+            for (int i = 0; i < 6; i++) solto(p.serverLevel(), Bichos.Especie.MARIPOSA, X - 4.0D + i * 1.6D, 70, Z + 4.0D + i % 3 * 2.0D, i);
+        });
+        if (t == 400) servidor.accept(p -> p.serverLevel().getEntitiesOfClass(Enfeite.class, area()).forEach(Enfeite::decolar));
+        if (t >= 360 && t < 540 && t % 2 == 0) CapturasCliente.foto(String.format("fim_%02d", (t - 360) / 2));
+        if (t == 545) servidor.accept(p -> {
+            var vivas = p.serverLevel().getEntitiesOfClass(Enfeite.class, area());
+            LogUtils.getLogger().info("PESO|mariposas no End|{} de 6|altura {}", vivas.size(), vivas.stream().map(b -> String.format("%.0f", b.getY())).toList());
+        });
+        if (t == 550) servidor.accept(p -> p.teleportTo(p.server.overworld(), X + 0.5D, 100.0D, Z + 0.5D, 0.0F, 0.0F));
+        return t > 640;
+    }
+
+    private static ServerLevel clareira(ServerPlayer p, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> onde, int piso, int largo, int fundo) {
+        ServerLevel m = p.server.getLevel(onde);
+        p.setGameMode(GameType.SPECTATOR);
+        for (BlockPos q : BlockPos.betweenClosed(X - largo, piso - 1, Z - 4, X + largo, piso + 9, Z + fundo)) m.setBlock(q, Blocks.AIR.defaultBlockState(), 18);
+        m.getEntitiesOfClass(Mob.class, new AABB(new BlockPos(X, piso, Z)).inflate(60.0D)).forEach(Mob::discard);
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 6000, 0, false, false));
+        p.teleportTo(m, X + 0.5D, piso + 1.0D, Z - 1.0D, 0.0F, 12.0F);
+        return m;
+    }
+
+    private static Mob solto(ServerLevel m, Bichos.Especie e, double x, double y, double z, int i) {
+        Mob b = e.tipo.get().create(m);
+        b.moveTo(x, y, z, i * 70.0F, 0.0F);
+        m.addFreshEntity(b);
+        return b;
+    }
+
     static void quadro() {
         long agora = System.nanoTime();
         if (anterior != 0L) {
