@@ -176,14 +176,15 @@ final class PassosBicho {
 
     // ------------------------------------------------------------------ esquilo
     private void esquilo(Estado e, float anda, float olhar, float cabeca) {
-        float passada = 7.0F, apoio = 0.40F, c = ciclo(e, passada, apoio), t = e.idade + e.semente * 17, parado = 1.0F - anda;
-        float senta = parado * trecho(t, 260.0F, 150.0F), roi = senta * (0.6F + 0.4F * Mth.sin(t * 0.9F)), salto = Mth.sin(c * VOLTA), estica = Mth.cos(c * VOLTA);
+        float passada = 6.0F, apoio = 0.30F, c = ciclo(e, passada, apoio), t = e.idade + e.semente * 17, parado = 1.0F - anda;
+        float senta = parado * trecho(t, 260.0F, 150.0F), roi = senta * (0.6F + 0.4F * Mth.sin(t * 0.9F)), salto = Mth.sin(c * VOLTA), estica = Mth.cos(c * VOLTA), junta = 0.5F - 0.5F * estica;
+        float ar = fase(c + 0.20F), pulo = ar < 0.30F ? Mth.sin(ar / 0.30F * PI) * 1.9F * anda : 0.0F;      // entre o empurrao de tras e o pouso da frente
         ModelPart corpo = p("body"), frente = p("frente"), head = p("head");
         // corre aos pulos: junta as patas embaixo do corpo, arqueia a espinha e se estica no ar
-        corpo.y -= anda * 1.9F * Math.max(0.0F, salto) + parado * 0.1F * Mth.sin(t * 0.15F);
-        corpo.xRot += anda * 0.24F * estica - senta * 0.85F;
-        frente.xRot += anda * -0.30F * salto - senta * 0.25F;
-        head.xRot += cabeca * 0.6F * (1.0F - senta) + anda * (0.30F * salto - 0.20F * estica) + senta * (0.95F + 0.05F * Mth.sin(t * 0.9F)) + parado * (1.0F - senta) * trecho(t + 20.0F, 90.0F, 30.0F) * 0.45F;
+        corpo.y -= pulo + anda * junta * 0.8F + parado * 0.1F * Mth.sin(t * 0.15F);
+        corpo.xRot += anda * (0.16F * salto - 0.22F * junta) - senta * 0.85F;
+        frente.xRot += anda * 0.40F * junta - senta * 0.25F;
+        head.xRot += cabeca * 0.6F * (1.0F - senta) + anda * (-0.10F * salto - 0.14F * junta) + senta * (0.95F + 0.05F * Mth.sin(t * 0.9F)) + parado * (1.0F - senta) * trecho(t + 20.0F, 90.0F, 30.0F) * 0.45F;
         head.yRot += arisco(t) * 0.45F * parado * (1.0F - senta * 0.6F) + olhar * 0.6F;
         orelhas(t, anda, c, 0.35F * anda);
         ModelPart c1 = p("cauda"), c2 = p("cauda_2"), c3 = p("cauda_3");
@@ -193,7 +194,10 @@ final class PassosBicho {
         c3.xRot += -senta * 0.25F + anda * (0.25F + 0.35F * Mth.sin(c * VOLTA - 2.2F)) - chicote * 0.45F + onda * 2.0F;
         c1.yRot += Mth.sin(t * 0.07F) * 0.10F + olhar * -0.1F;
         c2.zRot += Mth.sin(t * 0.07F - 0.8F) * 0.07F;
-        quatro(e, c, anda, passada, apoio, 3.0F, 1.6F, 0.0F, 0.08F, 0.50F, 0.58F, -corpo.xRot - frente.xRot);
+        quatro(e, c, anda, passada, apoio, 3.0F, 1.6F, 0.90F, 0.96F, 0.50F, 0.55F, -corpo.xRot - frente.xRot);
+        float cai = 2.4F * Mth.sin(corpo.xRot) + 2.2F * Mth.sin(corpo.xRot + frente.xRot) - anda * junta * 0.8F;      // o ombro sobe e desce com a espinha; a pata, nao
+        for (String n : new String[]{"perna_fe", "perna_fd"}) p(n).y -= anda * cai;
+        for (String n : new String[]{"perna_te", "perna_td"}) p(n).y -= pulo;
         for (int lado = -1; lado <= 1; lado += 2) {      // sentado, segura a noz com as maos
             ModelPart mao = p(lado < 0 ? "perna_fe" : "perna_fd");
             mao.xRot -= senta * (0.55F + 0.12F * roi + 0.85F);

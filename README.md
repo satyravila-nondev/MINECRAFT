@@ -1,6 +1,13 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.57.0:
+- Os bichos pequenos andam de verdade: caranguejo, tatu-bola, marreco, esquilo, pinguim, escorpião e ratazana ganharam juntas nas pernas, e o pé fica firme no chão enquanto o corpo avança. Antes o balanço encolhia com a velocidade, e bicho lento parecia deslizar.
+- Parados, também se mexem: o caranguejo come com as pinças, o tatu fareja, o marreco cisca e arruma as penas, o esquilo senta para roer, o pinguim sacode as asas.
+- O tatu se enrola aos poucos em vez de virar bola de repente, o marreco bate as asas ao cair, e na água o marreco rema e o pinguim nada deitado. O escorpião desenrola o rabo por cima da cabeça, e o caranguejo vira de frente para beliscar.
+- Javali, lebre, capivara, auroque, crocodilo, aranha e outros bichos grandes balançam o corpo e a cabeça no ritmo das patas. Vida, dano e velocidade não mudam.
+- No código: `client/PassosBicho.java`; as juntas saem de `tools/arte/bichos.py`.
+
 Novidades da v0.56.0:
 - O mod inteiro fala português, mesmo com o Minecraft em inglês ou em qualquer outro idioma: charadas dos contratos, Mapa-Charada, habilidades dos itens, cartas, falas e telas.
 - "Boss" virou Chefão, "set" virou conjunto e o Orc Berserker agora é o Orc Furioso.
