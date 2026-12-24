@@ -57,7 +57,7 @@ def verme_ossos():
 
 
 def mariposa():
-    """Corpo felpudo e quatro asas largas com um olho aceso em cada; as de tras terminam em fita."""
+    """Corpo felpudo e quatro asas largas com um olho aceso em cada, que aparece dos dois lados; as de tras terminam em fita."""
     parts = [_junta('body', (0, 20.7, 0)), _junta('head', (0, -.3, -2.8), 'body'), _junta('cauda', (0, 0, 1.2), 'body')]
     cubes = [C('body', 'torax', (-1.5, -1.5, -2.5), (3, 3, 4), 'claro'), C('body', 'gola', (-2, -1.9, -3), (4, 3, 2), 'claro'), C('cauda', 'barriga', (-1.5, -1, 0), (3, 2, 4), 'pelo'), C('cauda', 'faixa', (-1.5, -1.3, 1.4), (3, 1, 1), 'claro'), C('cauda', 'fim', (-1, -.8, 4), (2, 1, 2), 'pelo'),
              C('head', 'cabeca', (-1.5, -1.2, -1.8), (3, 2, 2), 'claro'), C('head', 'olho_e', (-2, -1, -1.6), (1, 1, 1), 'olho'), C('head', 'olho_d', (1, -1, -1.6), (1, 1, 1), 'olho')]
@@ -66,9 +66,9 @@ def mariposa():
         lado = lambda x, w: -x - w if s < 0 else x                        # espelha: x e a distancia do corpo
         parts += [_junta('ant_' + n, (s * .6, -1.2, -1.6), 'head'), _junta('asa_' + n, (s * 1.2, -1.4, -1.6), 'body'), _junta('ponta_' + n, (s * 7, 0, 0), 'asa_' + n), _junta('tras_' + n, (s * 1.2, -1, .8), 'body'), _junta('fita_' + n, (s * 4.5, 0, 4.6), 'tras_' + n), _junta('perna_' + n, (s * 1, 1.2, 0), 'body')]
         cubes += [C('ant_' + n, 'ant', (-.5, -.5, -4), (1, 1, 4), 'pelo'), C('ant_' + n, 'pente', (lado(-.5, 2), -.4, -3.4), (2, 1, 2), 'claro'),
-                  C('asa_' + n, 'asa', (lado(0, 7), -.5, -3), (7, 1, 6), 'juba'), C('asa_' + n, 'nervo', (lado(0, 7), -.8, -3.4), (7, 1, 1), 'pelo'), C('asa_' + n, 'olho_aceso', (lado(3, 3), -.9, -1.2), (3, 1, 3), 'fogo'), C('asa_' + n, 'pupila', (lado(4, 1), -1.2, -.2), (1, 1, 1), 'olho'),
+                  C('asa_' + n, 'asa', (lado(0, 7), -.5, -3), (7, 1, 6), 'juba'), C('asa_' + n, 'nervo', (lado(0, 7), -.8, -3.4), (7, 1, 1), 'pelo'), C('asa_' + n, 'olho_aceso', (lado(3, 3), -.95, -1.2), (3, 2, 3), 'fogo'), C('asa_' + n, 'pupila', (lado(4, 1), -1.2, -.2), (1, 1, 1), 'olho'),
                   C('ponta_' + n, 'ponta', (lado(0, 4), -.5, -3.4), (4, 1, 5), 'juba'), C('ponta_' + n, 'beira', (lado(3, 2), -.7, -3), (2, 1, 3), 'pelo'),
-                  C('tras_' + n, 'asa_2', (lado(0, 6), -.5, -1), (6, 1, 6), 'pelo'), C('tras_' + n, 'olho_aceso', (lado(2.4, 2), -.9, 1.4), (2, 1, 2), 'fogo'), C('fita_' + n, 'fita', (-1, -.5, 0), (2, 1, 4), 'juba'), C('fita_' + n, 'fita_2', (-.5, -.4, 4), (1, 1, 2), 'claro')]
+                  C('tras_' + n, 'asa_2', (lado(0, 6), -.5, -1), (6, 1, 6), 'pelo'), C('tras_' + n, 'olho_aceso', (lado(2.4, 2), -.95, 1.4), (2, 2, 2), 'fogo'), C('fita_' + n, 'fita', (-1, -.5, 0), (2, 1, 4), 'juba'), C('fita_' + n, 'fita_2', (-.5, -.4, 4), (1, 1, 2), 'claro')]
         for i, z in enumerate((-1.8, -.4, 1)):
             cubes.append(C('perna_' + n, f'perna_{i}', (-.5, 0, z), (1, 2, 1), 'olho'))
     pal = [dict(pelo='lichroxo', claro='luarlista', juba='invroxo', olho='breu', fogo='prisma'), dict(pelo='jakgelo', claro='exilclaro', juba='lichmanto', olho='breu', fogo='orbequas')]

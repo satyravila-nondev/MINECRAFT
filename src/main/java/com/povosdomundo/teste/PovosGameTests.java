@@ -4971,7 +4971,7 @@ public class PovosGameTests {
             var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level).withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, cogu)
                     .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, cogu.position()).withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.DAMAGE_SOURCE, level.damageSources().generic())
                     .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.ENTITY);
-            for (int i = 0; i < 60; i++) tabela.getRandomItems(params, i + 1L, x -> visto.add(x.getItem()));
+            for (int i = 0; i < 60; i++) tabela.getRandomItems(params, (i + 1L) * 7_919_000_333L, x -> visto.add(x.getItem()));
             igual(h, visto.contains(net.minecraft.world.item.Items.CRIMSON_FUNGUS), cor == 2, "fungo carmesim, cor " + cor);
             igual(h, visto.contains(net.minecraft.world.item.Items.WARPED_FUNGUS), cor == 3, "fungo distorcido, cor " + cor);
             igual(h, visto.contains(net.minecraft.world.item.Items.RED_MUSHROOM), cor < 2, "cogumelo comum, cor " + cor);

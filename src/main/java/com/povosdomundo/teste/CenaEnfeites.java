@@ -165,6 +165,8 @@ final class CenaEnfeites {
         ServerLevel m = p.server.getLevel(onde);
         p.setGameMode(GameType.SPECTATOR);
         for (BlockPos q : BlockPos.betweenClosed(X - largo, piso - 1, Z - 4, X + largo, piso + 9, Z + fundo)) m.setBlock(q, Blocks.AIR.defaultBlockState(), 18);
+        for (int x = -largo; x <= largo; x += 4) for (int z = 0; z <= fundo; z += 4) m.setBlock(new BlockPos(X + x, piso + 5, Z + z), Blocks.LIGHT.defaultBlockState(), 18);
+        m.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_ANNOUNCE_ADVANCEMENTS).set(false, p.server);
         m.getEntitiesOfClass(Mob.class, new AABB(new BlockPos(X, piso, Z)).inflate(60.0D)).forEach(Mob::discard);
         p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 6000, 0, false, false));
         p.teleportTo(m, X + 0.5D, piso + 1.0D, Z - 1.0D, 0.0F, 12.0F);
