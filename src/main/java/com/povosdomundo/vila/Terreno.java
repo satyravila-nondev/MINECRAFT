@@ -1,6 +1,8 @@
 package com.povosdomundo.vila;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -10,21 +12,43 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.List;
 
-/** Onde da para construir. A regra e nunca tocar no que alguem fez: so terreno natural, planta e arvore saem do caminho. */
+/** Onde da para construir. O chao tem de estar plano, e quem nivela e o jogador, com os blocos que quiser. O construtor so tira planta e arvore. */
 public final class Terreno {
 
     static final int FUNDACAO = 5;
-    private static final int MORRO = 4;
 
-    /** Nulo se serve; senao, a chave do motivo. Vale nos dois lados: a tela usa para pintar a sombra, o servidor para decidir. */
-    @Nullable
-    public static String problema(Level mundo, Planta planta, BlockPos canto, BlockPos marco, int raio, List<BoundingBox> obras) {
+    /**
+     * O que falta para o lugar servir. motivo: nulo se ja serve, "desnivel" se o jogador resolve nivelando, ou a chave do que nao tem jeito ali.
+     * tapar: buracos no nivel do chao. tirar: blocos acima dele.
+     */
+    public record Exame(@Nullable String motivo, List<BlockPos> tapar, List<BlockPos> tirar) {
+        private static Exame nao(String motivo) {
+            return new Exame(motivo, List.of(), List.of());
+        }
+
+        public boolean serve() {
+            return motivo == null;
+        }
+
+        public boolean desnivel() {
+            return "desnivel".equals(motivo);
+        }
+
+        public MutableComponent texto() {
+            return desnivel() ? Vilas.texto("desnivel", tapar.size(), tirar.size()) : Vilas.texto(motivo);
+        }
+    }
+
+    /** Vale nos dois lados: a tela usa para pintar a sombra e as marcas, o servidor para decidir. */
+    public static Exame examinar(Level mundo, Planta planta, BlockPos canto, BlockPos marco, int raio, List<BoundingBox> obras) {
         BoundingBox caixa = planta.caixa(canto);
-        if (caixa.minX() < marco.getX() - raio || caixa.maxX() > marco.getX() + raio || caixa.minZ() < marco.getZ() - raio || caixa.maxZ() > marco.getZ() + raio) return "fora";
-        if (caixa.minY() - 1 < mundo.getMinBuildHeight() || caixa.maxY() + 1 >= mundo.getMaxBuildHeight()) return "altura";
-        for (BoundingBox o : obras) if (o.intersects(caixa.minX(), caixa.minZ(), caixa.maxX(), caixa.maxZ())) return "ocupado";
+        if (caixa.minX() < marco.getX() - raio || caixa.maxX() > marco.getX() + raio || caixa.minZ() < marco.getZ() - raio || caixa.maxZ() > marco.getZ() + raio) return Exame.nao("fora");
+        if (caixa.minY() - 1 < mundo.getMinBuildHeight() || caixa.maxY() + 1 >= mundo.getMaxBuildHeight()) return Exame.nao("altura");
+        for (BoundingBox o : obras) if (o.intersects(caixa.minX(), caixa.minZ(), caixa.maxX(), caixa.maxZ())) return Exame.nao("ocupado");
+        List<BlockPos> tapar = new ArrayList<>(), tirar = new ArrayList<>();
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int[] c : planta.colunas) {
             int x = canto.getX() + c[0], z = canto.getZ() + c[1];
@@ -32,20 +56,20 @@ public final class Terreno {
                 p.set(x, canto.getY() + y, z);
                 BlockState b = mundo.getBlockState(p);
                 if (b.isAir()) continue;
-                if (!b.getFluidState().isEmpty()) return "agua";
-                if (mato(b)) continue;
-                if (!natural(b) && !arvore(mundo, p, b)) return "construido";
-                if (y > MORRO && natural(b)) return "morro";
+                if (!b.getFluidState().isEmpty()) return Exame.nao("agua");
+                if (!mato(b) && !arvore(mundo, p, b)) tirar.add(p.immutable());
             }
-            boolean apoio = false;
-            for (int d = 0; d <= FUNDACAO && !apoio; d++) {
-                BlockState b = mundo.getBlockState(p.set(x, canto.getY() - d, z));
-                if (!livre(b) && !natural(b) && !arvore(mundo, p, b)) return "construido";
-                apoio = !livre(b) && natural(b);
-            }
-            if (!apoio) return "buraco";
+            p.set(x, canto.getY(), z);
+            if (!piso(mundo, p, mundo.getBlockState(p))) tapar.add(p.immutable());
         }
-        return null;
+        return new Exame(tapar.isEmpty() && tirar.isEmpty() ? null : "desnivel", tapar, tirar);
+    }
+
+    /** Qualquer bloco firme serve de chao, natural ou posto pelo jogador. Tronco de arvore em pe nao. */
+    private static boolean piso(BlockGetter mundo, BlockPos p, BlockState b) {
+        if (livre(b)) return false;
+        if (b.is(BlockTags.LOGS) && mundo.getBlockState(p.above()).is(BlockTags.LOGS) && arvore(mundo, p, b)) return false;
+        return b.is(Blocks.DIRT_PATH) || b.is(Blocks.FARMLAND) || b.isFaceSturdy(mundo, p, Direction.UP);
     }
 
     /** Mato ou arvore: nao e o chao. */

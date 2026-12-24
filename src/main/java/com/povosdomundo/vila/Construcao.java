@@ -1,6 +1,7 @@
 package com.povosdomundo.vila;
 
 import com.povosdomundo.entity.Race;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 
 import java.util.Arrays;
@@ -51,6 +52,11 @@ public enum Construcao {
         this.povo = povo;
         this.tamanho = tamanho;
         this.casa = casa;
+    }
+
+    /** Para onde a entrada olha no modelo. Os predios das cidades foram desenhados com a frente para o norte, menos estes. */
+    Direction frente() {
+        return this == MERCADO ? Direction.SOUTH : this == ARQUEARIA || this == ALTAR_TOTEM ? Direction.WEST : Direction.NORTH;
     }
 
     public String id() {

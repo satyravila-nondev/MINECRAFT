@@ -702,6 +702,38 @@ public final class CapturasCliente {
             new Tela("vila_livro", () -> GuiaScreen.abrir(19, 0)),
             new Tela("vila_livro_2", () -> GuiaScreen.abrir(19, 1)),
             new Tela("vila_livro_3", () -> GuiaScreen.abrir(19, 2)),
+            new Tela("vila_livro_4", () -> GuiaScreen.abrir(19, 3)),
+            new Tela("terreno_0", () -> { Minecraft.getInstance().setScreen(null); servidor(CenaVisual::marcoDaVila); }),
+            new Tela("terreno_marco", () -> servidor(CenaVisual::abrirMarco)),
+            new Tela("terreno_trancada", () -> verNoMarco(com.povosdomundo.vila.Construcao.TORRE_GUARDA)),
+            new Tela("terreno_morro", () -> servidor(CenaVisual::terrenoTorto)),
+            new Tela("terreno_vermelho", () -> {
+                verNoMarco(com.povosdomundo.vila.Construcao.CASA_PEDRA);
+                if (Minecraft.getInstance().screen instanceof com.povosdomundo.vila.cliente.VilaScreen v) v.noChao();
+            }),
+            new Tela("terreno_vermelho_1", () -> { }),
+            new Tela("terreno_nivelar_0", com.povosdomundo.vila.cliente.SombraCliente::usar),
+            new Tela("terreno_nivelar", () -> { }),
+            new Tela("terreno_plano_0", () -> servidor(CenaVisual::terrenoPlano)),
+            new Tela("terreno_plano", () -> { }),
+            new Tela("terreno_giro_0", () -> {
+                servidor(CenaVisual::abrirMarco);
+            }),
+            new Tela("terreno_giro_1", () -> {
+                verNoMarco(com.povosdomundo.vila.Construcao.CASA_PEDRA);
+                if (Minecraft.getInstance().screen instanceof com.povosdomundo.vila.cliente.VilaScreen v) v.noChao();
+                com.povosdomundo.vila.cliente.SombraCliente.girar();
+            }),
+            new Tela("terreno_giro", () -> { }),
+            new Tela("terreno_ouro_0", () -> servidor(CenaVisual::melhorarAnao)),
+            new Tela("terreno_ouro", () -> verNoMarco(com.povosdomundo.vila.Construcao.TORRE_GUARDA)),
+            new Tela("terreno_obra_0", () -> servidor(CenaVisual::obraComEsquadro)),
+            new Tela("terreno_obra", () -> { }),
+            new Tela("terreno_construtor_0", () -> servidor(CenaVisual::verConstrutor)),
+            new Tela("terreno_construtor", () -> { }),
+            new Tela("terreno_obra_tela", () -> servidor(CenaVisual::abrirMarco)),
+            new Tela("terreno_livro", () -> GuiaScreen.abrir(19, 1)),
+            new Tela("terreno_livro_2", () -> GuiaScreen.abrir(19, 2)),
             new Tela("morador_0", () -> { Minecraft.getInstance().setScreen(null); servidor(CenaVisual::vilaComMoradores); }),
             new Tela("morador_1", () -> { }),
             new Tela("morador_vila", () -> { }),
@@ -709,7 +741,7 @@ public final class CapturasCliente {
             new Tela("morador_tela", () -> { if (Minecraft.getInstance().screen instanceof com.povosdomundo.vila.cliente.VilaScreen v) v.verMoradores(2, com.povosdomundo.entity.Race.ORC); }),
             new Tela("morador_vazia", () -> { if (Minecraft.getInstance().screen instanceof com.povosdomundo.vila.cliente.VilaScreen v) v.verMoradores(4, com.povosdomundo.entity.Race.ELFO); }),
             new Tela("morador_sem_nome", () -> { if (Minecraft.getInstance().screen instanceof com.povosdomundo.vila.cliente.VilaScreen v) v.verMoradores(4, com.povosdomundo.entity.Race.KOBOLD); }),
-            new Tela("morador_livro", () -> GuiaScreen.abrir(19, 3)),
+            new Tela("morador_livro", () -> GuiaScreen.abrir(19, 4)),
             new Tela("taverna_caneca_rachada_0", () -> { Minecraft.getInstance().setScreen(null); servidor(p -> CenaVisual.taverna(p, com.povosdomundo.taverna.Taverna.CANECA_RACHADA, false)); }),
             new Tela("taverna_caneca_rachada_1", () -> { }),
             new Tela("taverna_caneca_rachada_fora", () -> { }),

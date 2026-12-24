@@ -75,8 +75,9 @@ public final class Construtor {
                 continue;
             }
             RaceVillager quem = chamar(mundo, v, o);
+            if (quem != null && !quem.getOffhandItem().is(v.esquadro(o.oque.povo).pilha().getItem())) quem.setItemSlot(EquipmentSlot.OFFHAND, v.esquadro(o.oque.povo).pilha());
             // tirar mato vai mais rapido que construir
-            int porSegundo = VilaConfig.BLOCOS_POR_SEGUNDO.get() * (o.passo < limpeza(o.planta()) + base(o.planta()) ? 4 : 1);
+            int porSegundo = v.esquadro(o.oque.povo).blocosPorSegundo() * (o.passo < limpeza(o.planta()) + base(o.planta()) ? 4 : 1);
             int agoraMesmo = (int) ((agora + 1) * porSegundo / 20 - agora * porSegundo / 20);
             if (agoraMesmo > 0) trabalhar(mundo, v, o, agoraMesmo, quem);
             if (!o.pronta) acompanhar(mundo, o, quem, agora);
@@ -153,6 +154,8 @@ public final class Construtor {
             return Fez.BLOCO;
         }
         if (passo < limpar + base) {
+            // so onde o chao sumiu depois do combinado: embaixo de chao firme pode haver um porao
+            if (!Terreno.livre(mundo.getBlockState(onde.atY(o.canto.getY())))) return Fez.NADA;
             boolean continua = passo - limpar < p.colunas.size() || mundo.getBlockState(onde.above()).is(Blocks.COBBLESTONE);
             if (!continua || !Terreno.livre(ha)) return Fez.NADA;
             mundo.setBlock(onde, Blocks.COBBLESTONE.defaultBlockState(), SEM_VIZINHOS);

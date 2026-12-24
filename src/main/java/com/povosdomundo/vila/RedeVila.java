@@ -28,7 +28,7 @@ import java.util.function.Supplier;
 /** A tela do Marco e os pedidos que ela faz. O servidor confere tudo de novo. */
 public final class RedeVila {
 
-    private static final String VERSAO = "2";
+    private static final String VERSAO = "3";
     private static final SimpleChannel CANAL = NetworkRegistry.newSimpleChannel(new ResourceLocation(PovosDoMundo.MOD_ID, "vila"), () -> VERSAO, VERSAO::equals, VERSAO::equals);
     private static final double ALCANCE = 8.0D;
 
@@ -45,6 +45,9 @@ public final class RedeVila {
     /** Chamar um morador para a casa, ou mandar embora o que esta nela. */
     public record Casa(BlockPos marco, int obra, Race povo, boolean chamar) {}
 
+    /** Trocar o esquadro do construtor deste povo pelo proximo. */
+    public record Subir(BlockPos marco, Race povo) {}
+
     static void iniciar() {
         CANAL.registerMessage(0, Tela.class, (m, b) -> b.writeNbt(m.dados), b -> new Tela(b.readNbt()),
                 (m, c) -> tratar(c, () -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.povosdomundo.vila.cliente.VilaScreen.receber(m.dados))), Optional.of(NetworkDirection.PLAY_TO_CLIENT));
@@ -56,6 +59,8 @@ public final class RedeVila {
         CANAL.registerMessage(3, Casa.class, (m, b) -> b.writeBlockPos(m.marco).writeVarInt(m.obra).writeEnum(m.povo).writeBoolean(m.chamar),
                 b -> new Casa(b.readBlockPos(), b.readVarInt(), b.readEnum(Race.class), b.readBoolean()),
                 (m, c) -> tratar(c, () -> morar(c.get().getSender(), m)), Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CANAL.registerMessage(4, Subir.class, (m, b) -> b.writeBlockPos(m.marco).writeEnum(m.povo), b -> new Subir(b.readBlockPos(), b.readEnum(Race.class)),
+                (m, c) -> tratar(c, () -> subir(c.get().getSender(), m)), Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
 
     private static void tratar(Supplier<NetworkEvent.Context> c, Runnable oque) {
@@ -93,6 +98,13 @@ public final class RedeVila {
         if (v != null) Vilas.de(p.server).contratar(p, v, l.oque, l.canto, l.giro);
     }
 
+    private static void subir(ServerPlayer p, Subir m) {
+        Vilas.Vila v = vila(p, m.marco);
+        if (v == null || p.distanceToSqr(m.marco.getCenter()) > ALCANCE * ALCANCE) return;
+        Vilas.de(p.server).subir(p, v, m.povo);
+        abrir(p, v);
+    }
+
     private static void morar(ServerPlayer p, Casa m) {
         Vilas.Vila v = vila(p, m.marco);
         if (v == null || p.distanceToSqr(m.marco.getCenter()) > ALCANCE * ALCANCE || m.obra < 0 || m.obra >= v.obras().size()) return;
@@ -124,6 +136,15 @@ public final class RedeVila {
         for (Construcao.Tamanho q : Construcao.Tamanho.values()) precos[q.ordinal()] = q.preco();
         t.putIntArray("Pontos", pontos);
         t.putIntArray("Precos", precos);
+        int[] esquadros = new int[Race.values().length], porEsquadro = new int[Esquadro.values().length], blocos = new int[Esquadro.values().length];
+        for (Race r : Race.values()) esquadros[r.ordinal()] = v.esquadro(r).ordinal();
+        for (Esquadro e : Esquadro.values()) {
+            porEsquadro[e.ordinal()] = e.preco();
+            blocos[e.ordinal()] = e.blocosPorSegundo();
+        }
+        t.putIntArray("Esquadros", esquadros);
+        t.putIntArray("PrecosDoEsquadro", porEsquadro);
+        t.putIntArray("Blocos", blocos);
         CompoundTag materiais = new CompoundTag();
         for (Construcao c : Construcao.values()) materiais.putIntArray(c.id(), Planta.de(c, 0).materiais());
         t.put("Materiais", materiais);
