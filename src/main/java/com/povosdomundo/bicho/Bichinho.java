@@ -39,7 +39,7 @@ import net.minecraft.world.phys.Vec3;
 import javax.annotation.Nullable;
 
 /**
- * Os mansos. Cada um tem um jeito: o caranguejo belisca quem bate nele, o tatu vira bola, o marreco e o pinguim nadam bem,
+ * Os mansos. Cada um tem um jeito: o caranguejo belisca quem bate nele, o tatu vira bola, o marreco, o pinguim e a foca nadam bem,
  * e o esquilo foge de longe e sobe pelas paredes. O mico tambem sobe, o suricato da o alarme quando ve monstro, o calango foge
  * de quem anda em pe, o caracol se esconde no casco e o ourico vira uma bola que espeta quem bate com a mao.
  */
@@ -74,7 +74,7 @@ public class Bichinho extends Animal {
     }
 
     private boolean aquatico() {
-        return e(Bichos.Especie.MARRECO) || e(Bichos.Especie.PINGUIM) || e(Bichos.Especie.CARANGUEJO);
+        return e(Bichos.Especie.MARRECO) || e(Bichos.Especie.PINGUIM) || e(Bichos.Especie.CARANGUEJO) || e(Bichos.Especie.FOCA);
     }
 
     private boolean seFecha() {
@@ -135,9 +135,10 @@ public class Bichinho extends Animal {
         return Mth.lerp(parcial, voo[0], voo[1]);
     }
 
-    /** Para o filme de teste: a pose de medo sem precisar do mundo andando. */
-    public void posar(float fechado) {
+    /** Para o filme de teste: a pose de medo ou de nado sem precisar do mundo andando. */
+    public void posar(float fechado, float nadando) {
         medo[0] = medo[1] = fechado;
+        nado[0] = nado[1] = nadando;
     }
 
     private void enrolar(int tempo) {
@@ -184,7 +185,7 @@ public class Bichinho extends Animal {
         this.updateSwingTime();      // bicho manso nao conta o tempo do golpe sozinho, e o caranguejo belisca
         if (this.level().isClientSide) {
             boolean agua = this.isInWater();
-            chegar(nado, agua && (e(Bichos.Especie.MARRECO) || e(Bichos.Especie.PINGUIM)) && !this.onGround(), 0.15F);
+            chegar(nado, agua && (e(Bichos.Especie.MARRECO) || e(Bichos.Especie.PINGUIM) || e(Bichos.Especie.FOCA)) && !this.onGround(), 0.15F);
             chegar(medo, bola(), 0.17F);
             chegar(voo, e(Bichos.Especie.MARRECO) && !agua && !this.onGround() && !this.isPassenger(), 0.25F);
         }
@@ -205,12 +206,12 @@ public class Bichinho extends Animal {
 
     @Override
     public boolean canBreatheUnderwater() {
-        return e(Bichos.Especie.CARANGUEJO) || super.canBreatheUnderwater();
+        return e(Bichos.Especie.CARANGUEJO) || e(Bichos.Especie.FOCA) || super.canBreatheUnderwater();
     }
 
     @Override
     protected float getWaterSlowDown() {
-        return e(Bichos.Especie.PINGUIM) ? 0.96F : aquatico() ? 0.92F : super.getWaterSlowDown();
+        return e(Bichos.Especie.PINGUIM) || e(Bichos.Especie.FOCA) ? 0.96F : aquatico() ? 0.92F : super.getWaterSlowDown();
     }
 
     // ------------------------------------------------------------------ criar

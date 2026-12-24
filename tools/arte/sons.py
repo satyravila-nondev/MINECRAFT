@@ -1198,6 +1198,33 @@ def _ourico():
     return _voz_bicho(4000, falas, (.16, 'i', [1300, 1600, 1000]), (.45, 'iu', [1400, 900, 400]), .26)(dict(aspero=.4, sopro=.8, corpo=1.6, ataque=.006), lambda s, v: [s.chiado(k * .13, .07, 900, 4200, .5, .01) for k in range(5 + v)])
 
 
+def _submerso(semente, quantas, lo, hi, sopro=None, alto=.24):
+    """Bicho do mar nao tem voz: so agua mexendo e bolhas. sopro: (de, ate) do chiado abafado."""
+    def ambiente(v):
+        s = Som(1.2, semente + v)
+        s.bolhas(0, .9, quantas + 2 * v, lo, hi, .6)
+        if sopro:
+            s.chiado(.05, .8, sopro[0], sopro[1], .5, .25)
+        return s.sala(.4, .2, 1800).pronto(alto)
+
+    def dor(v):
+        s = Som(.6, semente + 10 + v)
+        s.chiado(0, .22, 200, 1700 + 200 * v, .8, .01); s.bolhas(0, .35, 6, lo, hi * 1.4, .8)
+        return s.pronto(.4)
+
+    def morte(v):
+        s = Som(1.1, semente + 20)
+        s.chiado(0, .5, 120, 1200, .8, .02); s.bolhas(.05, .9, 14, lo * .7, hi, .8)
+        return s.pronto(.42)
+    return ambiente, dor, morte
+
+
+def _foca():
+    """Latido rouco, em serie."""
+    falas = [[(k * .34, .2, 'oa', [330 + 15 * v, 420, 280], .95) for k in range(n)] for v, n in enumerate((3, 2, 4))]
+    return _voz_bicho(4600, falas, (.28, 'oa', [480, 620, 360]), (.7, 'oau', [520, 400, 170]))(dict(aspero=.85, sopro=.35, corpo=1.0, ataque=.012))
+
+
 VOZES = {   # nome: (tres funcoes, legenda pt, legenda en)
     'goblin': (_povo('goblin'), 'Goblin', 'Goblin'), 'kobold': (_povo('kobold'), 'Kobold', 'Kobold'), 'lizardfolk': (_lagarto(), 'Lizardfolk', 'Lizardfolk'),
     'anao': (_povo('anao'), 'Anão', 'Dwarf'), 'elfo': (_povo('elfo'), 'Elfo', 'Elf'), 'orc': (_povo('orc'), 'Orc', 'Orc'), 'morto': (_morto(), 'Morto-vivo', 'Undead'),
@@ -1214,6 +1241,8 @@ VOZES = {   # nome: (tres funcoes, legenda pt, legenda en)
     'pinguim': (_pinguim(), 'Pinguim', 'Penguin'), 'escorpiao': (_escorpiao(), 'Escorpião', 'Scorpion'), 'ratazana': (_ratazana(), 'Ratazana', 'Rat'),
     'passarinho': (_passarinho(), 'Passarinho', 'Little Bird'), 'coruja': (_coruja(), 'Coruja', 'Owl'), 'gaivota': (_gaivota(), 'Gaivota', 'Seagull'), 'cogumelo': (_cogumelo(), 'Cogumelo Vivo', 'Living Mushroom'),
     'tucano': (_tucano(), 'Tucano', 'Toucan'), 'mico': (_mico(), 'Mico', 'Marmoset'), 'jararaca': (_jararaca(), 'Jararaca', 'Pit Viper'), 'suricato': (_suricato(), 'Suricato', 'Meerkat'), 'urubu': (_urubu(), 'Urubu', 'Vulture'),
+    'agua_viva': (_submerso(4100, 3, 300, 900, None, .18), 'Água-viva', 'Jellyfish'), 'arraia': (_submerso(4200, 3, 140, 420, (150, 700)), 'Arraia', 'Stingray'), 'cavalo_marinho': (_submerso(4300, 5, 600, 1500, None, .16), 'Cavalo-marinho', 'Seahorse'),
+    'tubarao': (_submerso(4400, 5, 90, 300, (80, 500), .32), 'Tubarão', 'Shark'), 'foca': (_foca(), 'Foca', 'Seal'),
     'calango': (_calango(), 'Calango', 'Desert Lizard'), 'tsuru': (_tsuru(), 'Tsuru', 'Crane'), 'caracol': (_caracol(), 'Caracol-cogumelo', 'Mushroom Snail'), 'ourico': (_ourico(), 'Ouriço', 'Hedgehog'),
     'curupira': (_curupira(), 'Curupira', 'Curupira'), 'boitata': (_boitata(), 'Boitatá', 'Boitatá'),
 }

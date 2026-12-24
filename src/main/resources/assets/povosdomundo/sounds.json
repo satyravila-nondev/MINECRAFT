@@ -1484,6 +1484,171 @@
       }
     ]
   },
+  "agua_viva.ambiente": {
+    "subtitle": "legenda.povosdomundo.agua_viva.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/agua_viva_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/agua_viva_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/agua_viva_ambiente_3"
+      }
+    ]
+  },
+  "agua_viva.dor": {
+    "subtitle": "legenda.povosdomundo.agua_viva.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/agua_viva_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/agua_viva_dor_2"
+      }
+    ]
+  },
+  "agua_viva.morte": {
+    "subtitle": "legenda.povosdomundo.agua_viva.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/agua_viva_morte"
+      }
+    ]
+  },
+  "arraia.ambiente": {
+    "subtitle": "legenda.povosdomundo.arraia.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/arraia_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/arraia_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/arraia_ambiente_3"
+      }
+    ]
+  },
+  "arraia.dor": {
+    "subtitle": "legenda.povosdomundo.arraia.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/arraia_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/arraia_dor_2"
+      }
+    ]
+  },
+  "arraia.morte": {
+    "subtitle": "legenda.povosdomundo.arraia.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/arraia_morte"
+      }
+    ]
+  },
+  "cavalo_marinho.ambiente": {
+    "subtitle": "legenda.povosdomundo.cavalo_marinho.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/cavalo_marinho_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/cavalo_marinho_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/cavalo_marinho_ambiente_3"
+      }
+    ]
+  },
+  "cavalo_marinho.dor": {
+    "subtitle": "legenda.povosdomundo.cavalo_marinho.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/cavalo_marinho_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/cavalo_marinho_dor_2"
+      }
+    ]
+  },
+  "cavalo_marinho.morte": {
+    "subtitle": "legenda.povosdomundo.cavalo_marinho.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/cavalo_marinho_morte"
+      }
+    ]
+  },
+  "tubarao.ambiente": {
+    "subtitle": "legenda.povosdomundo.tubarao.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/tubarao_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/tubarao_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/tubarao_ambiente_3"
+      }
+    ]
+  },
+  "tubarao.dor": {
+    "subtitle": "legenda.povosdomundo.tubarao.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/tubarao_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/tubarao_dor_2"
+      }
+    ]
+  },
+  "tubarao.morte": {
+    "subtitle": "legenda.povosdomundo.tubarao.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/tubarao_morte"
+      }
+    ]
+  },
+  "foca.ambiente": {
+    "subtitle": "legenda.povosdomundo.foca.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/foca_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/foca_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/foca_ambiente_3"
+      }
+    ]
+  },
+  "foca.dor": {
+    "subtitle": "legenda.povosdomundo.foca.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/foca_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/foca_dor_2"
+      }
+    ]
+  },
+  "foca.morte": {
+    "subtitle": "legenda.povosdomundo.foca.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/foca_morte"
+      }
+    ]
+  },
   "calango.ambiente": {
     "subtitle": "legenda.povosdomundo.calango.ambiente",
     "sounds": [

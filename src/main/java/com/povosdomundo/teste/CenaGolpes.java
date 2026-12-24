@@ -85,6 +85,11 @@ final class CenaGolpes extends Screen {
                     new Ator("jararaca", Modo.GOLPE), new Ator("caracol", Modo.QUIETO), new Ator("ourico", Modo.QUIETO))),
             new Cena("terra_para", 2, java.util.Arrays.stream(new String[]{"mico", "suricato", "calango", "jararaca", "caracol", "ourico", "tucano", "urubu", "tsuru"}).map(id -> new Ator(id, Modo.PARADO)).toList()));
 
+    private static final String[] MARINHOS = {"agua_viva", "arraia", "cavalo_marinho", "tubarao", "foca"};
+    private static final List<Cena> MAR = List.of(
+            new Cena("mar_nada", 1, java.util.stream.Stream.concat(java.util.Arrays.stream(MARINHOS).map(id -> new Ator(id, Modo.PASSEAR)), java.util.stream.Stream.of(new Ator("tubarao", Modo.GOLPE), new Ator("foca", Modo.VOAR))).toList()),
+            new Cena("mar_para", 2, java.util.Arrays.stream(MARINHOS).map(id -> new Ator(id, Modo.PARADO)).toList()));
+
     private final List<Mob> mobs = new ArrayList<>();
     private final List<Cena> cenas;
     private int cena = 0, tick = -4;
@@ -96,6 +101,7 @@ final class CenaGolpes extends Screen {
             case "bichos" -> BICHOS;
             case "enfeites" -> ENFEITES;
             case "terra" -> TERRA;
+            case "mar" -> MAR;
             default -> CENAS;
         };
     }
@@ -116,7 +122,7 @@ final class CenaGolpes extends Screen {
                 f.cor(i++ % f.especie().variantes);
                 f.posar(a.modo == Modo.VOAR || a.modo == Modo.PLANAR ? 1.0F : 0.0F, a.modo == Modo.VOAR ? 0.5F : 0.0F, a.modo == Modo.QUIETO ? 1.0F : 0.0F);
             }
-            if (m instanceof com.povosdomundo.bicho.Bichinho b) b.posar(a.modo == Modo.QUIETO ? 1.0F : 0.0F);
+            if (m instanceof com.povosdomundo.bicho.Bichinho b) b.posar(a.modo == Modo.QUIETO ? 1.0F : 0.0F, a.modo == Modo.VOAR ? 1.0F : 0.0F);      // o bicho manso so voa na agua
             if (m instanceof Golpeador g) {
                 m.tickCount = BASE - 20;
                 for (int k = 0; k < 3; k++) g.movimento().guarda(a.modo != Modo.ANDAR, BASE - 20 + k * 5);
@@ -146,8 +152,9 @@ final class CenaGolpes extends Screen {
             if (a.modo == Modo.ANDAR) for (int k = 0; k < c.passo; k++) m.walkAnimation.update(0.75F, 1.0F);
             if (a.modo == Modo.PASSEAR) {      // a velocidade que a perna de fato ve: 4 vezes os blocos andados por tick
                 double v = m.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) * 0.9D;
-                m.walkAnimation.update((float) Math.min(1.0D, v * v * 8.6D), 1.0F);
+                m.walkAnimation.update(m instanceof com.povosdomundo.bicho.Marinho ? 0.4F : (float) Math.min(1.0D, v * v * 8.6D), 1.0F);
             }
+            if (a.modo == Modo.VOAR && m instanceof com.povosdomundo.bicho.Bichinho) m.walkAnimation.update(0.4F, 1.0F);
             if (a.modo == Modo.GOLPE && !(m instanceof Golpeador)) {
                 float bate = (t % 24 - 2) / 6.0F;
                 m.attackAnim = m.oAttackAnim = bate > 0.0F && bate < 1.0F ? bate : 0.0F;

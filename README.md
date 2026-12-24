@@ -1,6 +1,10 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.61.0:
+- Cinco bichos do oceano. Águas mornas e quentes: água-viva (encostar queima; os anéis brilham no escuro), arraia e cavalo-marinho. Quase todos os oceanos: tubarão, raro e sozinho, que só ataca quem está ferido. Praias nevadas e mares congelados: foca.
+- Os quatro que só vivem na água são `bicho/Marinho.java` e não calculam caminho, como os enfeites. A foca é um `Bichinho`. Os modelos ficam em `tools/arte/bichos_mar.py`; o filme no aquário sai com `[fotos: mar]`.
+
 Novidades da v0.60.0:
 - Nove bichos de terra firme nos biomas que estavam vazios. Selvas: tucano, mico e jararaca (envenena; agachado, dá para passar). Deserto: suricato, que fica de vigia. Terracota: urubu. Deserto e terracota: calango. Cerejeiras: tsuru. Campo de cogumelos: caracol-cogumelo. Florestas e colinas de cascalho: ouriço, que espeta quem bate de perto.
 - Tucano, urubu e tsuru usam a mesma base leve dos enfeites (`bicho/Enfeite.java`); os outros são `Bichinho` ou `Praga`. Os modelos ficam em `tools/arte/bichos_terra.py`.

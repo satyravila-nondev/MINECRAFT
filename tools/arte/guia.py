@@ -345,6 +345,12 @@ PAGINAS = {
     'caracol': (None, 'Anda devagar pelo campo de cogumelos, com três cogumelos crescendo no casco.\n\n'
                 'Se você bater nele ou chegar correndo, ele some no casco, e só um quarto do golpe passa.\n\nDeixa cogumelo e, às vezes, uma bola de slime. Cogumelo faz com que ele siga você.'),
     'ourico': (None, 'Fareja o chão das florestas e das colinas de cascalho.\n\nAssustado, vira uma bola de espinhos. Quem bate de perto se espeta: 1 coração. Flecha não volta.\n\nFrutas doces ou maçã fazem com que ele siga você.'),
+    'agua_viva': (None, 'Flutua nas águas mornas e quentes, abrindo e fechando. Os anéis brilham no escuro.\n\nNão persegue ninguém, mas encostar queima: meio coração e um pouco de veneno. Desvie. Às vezes deixa uma bola de slime.'),
+    'arraia': (None, 'Plana rente à areia do fundo, nas águas mornas e quentes.\n\nSe você chegar perto, ela se afasta. Agachado, ela não liga. Deixa couro e, raramente, um fragmento de prismarinho.'),
+    'cavalo_marinho': (None, 'Nada em pé, em grupos pequenos, nas águas mornas e quentes. Vem em laranja, rosa e verde.\n\nÉ frágil: tem 3 de vida. Melhor só olhar.'),
+    'tubarao': (None, 'Ronda quase todos os oceanos, sempre sozinho.\n\n§lSó ataca quem está ferido.§r Com a vida cheia, dá para nadar do lado dele. Se ele vier, saia da água, suba no barco ou se cure: ele desiste.\n\n'
+                'Se você bater nele, ele vai embora.'),
+    'foca': (None, 'Descansa nas praias nevadas e no gelo dos mares congelados. Na terra vai aos solavancos, na água é rápida.\n\nSe curva feito banana e bate palma. Peixe faz com que ela siga você e crie família.'),
     'materiais': ('Materiais',
                   'Os guerreiros de cada povo deixam o material dele, os moradores vendem e os baús das cidades guardam um pouco.\n\n'
                   'Goblins: Sucata Torta\nKobolds: Escama de Mina\nLizardfolk: Couro Escamado\nAnões: Lingote Rúnico\n'

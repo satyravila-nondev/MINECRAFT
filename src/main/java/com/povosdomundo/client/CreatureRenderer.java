@@ -29,7 +29,7 @@ public class CreatureRenderer<T extends Mob> extends MobRenderer<T, CreatureMode
         }
         this.scale = scale;
         this.sombra = shadow;
-        this.vidro = "viuva".equals(id);
+        this.vidro = "viuva".equals(id) || "agua_viva".equals(id);
         boolean brilha = false;
         this.brilhos = new RenderType[variants];
         for (int v = 0; v < variants; v++) {
@@ -64,7 +64,7 @@ public class CreatureRenderer<T extends Mob> extends MobRenderer<T, CreatureMode
         }
     }
 
-    /** A Viuva e de vidro: da para ver o que ela tem dentro. */
+    /** A Viuva e de vidro e a agua-viva, de gelatina: da para ver o que ela tem dentro. */
     @Override
     protected RenderType getRenderType(T entity, boolean visivel, boolean fantasma, boolean contorno) {
         return vidro && visivel ? RenderType.entityTranslucent(getTextureLocation(entity)) : super.getRenderType(entity, visivel, fantasma, contorno);

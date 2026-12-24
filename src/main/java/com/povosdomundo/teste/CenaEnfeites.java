@@ -92,6 +92,38 @@ final class CenaEnfeites {
         return t > 355;
     }
 
+    /** Um aquario: os do oceano nadando, filmados de dentro da agua, e as focas na beira. */
+    static boolean mar(Minecraft mc, Consumer<Consumer<ServerPlayer>> servidor) {
+        t++;
+        if (t == 1) servidor.accept(p -> {
+            montar(p);
+            ServerLevel m = p.serverLevel();
+            for (BlockPos q : BlockPos.betweenClosed(X - 13, y - 1, Z - 5, X + 13, y + 8, Z + 24)) {
+                boolean parede = Math.abs(q.getX() - X) == 13 || q.getZ() == Z - 5 || q.getZ() == Z + 24, fundo = q.getY() == y - 1;
+                m.setBlock(q, (parede ? Blocks.BARRIER : fundo ? Blocks.SAND : Blocks.WATER).defaultBlockState(), 18);
+                if (q.getY() == y && !parede && Math.floorMod(q.getX() * 13 + q.getZ() * 7, 5) == 0) m.setBlock(q, Blocks.SEAGRASS.defaultBlockState(), 18);
+            }
+            for (BlockPos q : BlockPos.betweenClosed(X - 5, y + 8, Z + 8, X + 5, y + 8, Z + 16)) m.setBlock(q, Blocks.PACKED_ICE.defaultBlockState(), 18);
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 6000, 0, false, false));
+            p.teleportTo(m, X + 0.5D, y + 2.0D, Z - 3.0D, 0.0F, 0.0F);
+        });
+        if (t == 60) servidor.accept(p -> {
+            ServerLevel m = p.serverLevel();
+            for (var e : Bichos.Especie.values()) {
+                boolean foca = e == Bichos.Especie.FOCA;
+                for (int i = 0; i < (e.mar() || foca ? e == Bichos.Especie.TUBARAO ? 1 : 3 : 0); i++) {
+                    var b = e.tipo.get().create(m);
+                    b.moveTo(X - 4.0D + i * 4.0D, foca ? y + 9.0D : y + 1.0D + i * 1.4D, Z + (foca ? 12.0D : 3.0D + e.ordinal() % 4 * 2.0D), i * 70.0F, 0.0F);
+                    m.addFreshEntity(b);
+                }
+            }
+        });
+        if (t >= 110 && t < 250 && t % 2 == 0) CapturasCliente.foto(String.format("aquario_%02d", (t - 110) / 2));
+        if (t == 250) servidor.accept(p -> p.teleportTo(p.serverLevel(), X + 0.5D, y + 9.4D, Z + 5.0D, 0.0F, 14.0F));
+        if (t >= 270 && t < 350 && t % 2 == 0) CapturasCliente.foto(String.format("gelo_%02d", (t - 270) / 2));
+        return t > 355;
+    }
+
     static void quadro() {
         long agora = System.nanoTime();
         if (anterior != 0L) {

@@ -65,6 +65,10 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
                         enfeite.sobe(parcial), enfeite.curva(parcial));
                 return;
             }
+            if (entity instanceof com.povosdomundo.bicho.Marinho f) {
+                passos.nadar(new PassosBicho.Estado(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, entity.getId() % 97, false, Math.max(bate, 0.0F), f.nado(parcial), 0.0F, 0.0F), f.curva(parcial));
+                return;
+            }
             passos.animar(new PassosBicho.Estado(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, entity.getId() % 97, entity.isBaby(), Math.max(bate, 0.0F),
                     manso == null ? 0.0F : manso.nado(parcial), manso == null ? 0.0F : manso.medo(parcial), manso == null ? 0.0F : manso.voo(parcial)));
             return;

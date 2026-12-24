@@ -74,6 +74,12 @@ public final class Bichos {
         CARACOL(0.7F, 0.8F, 8.0D, 0.09D, 0.0D, 0.9F, 0.35F, Sons.Voz.CARACOL, 0x7E5632, 0xA53227, () -> List.of(Items.RED_MUSHROOM, Items.BROWN_MUSHROOM)),
         OURICO(0.5F, 0.45F, 6.0D, 0.20D, 0.0D, 0.75F, 0.25F, Sons.Voz.OURICO, 0x45301E, 0xEBE5C8, () -> List.of(Items.SWEET_BERRIES, Items.APPLE)),
         JARARACA(0.8F, 0.35F, 8.0D, 0.23D, 2.0D, 0.85F, 0.3F, Sons.Voz.JARARACA, 0x45301E, 0x0C0A0C, null),
+        FOCA(0.8F, 0.65F, 10.0D, 0.16D, 0.0D, 0.95F, 0.45F, Sons.Voz.FOCA, 0x7A7A80, 0xF6F5F0, () -> List.of(Items.COD, Items.SALMON, Items.TROPICAL_FISH)),
+        // so na agua (Marinho), com o numero de cores no fim
+        AGUA_VIVA(0.7F, 0.8F, 5.0D, 0.1D, 1.0D, 0.85F, 0.0F, Sons.Voz.AGUA_VIVA, 0xBC74F4, 0xDE6A9E, List::of, 2, false),
+        ARRAIA(1.1F, 0.35F, 10.0D, 0.1D, 0.0D, 0.95F, 0.0F, Sons.Voz.ARRAIA, 0x2A3A46, 0xF6F5F0, List::of, 2, false),
+        CAVALO_MARINHO(0.35F, 0.7F, 3.0D, 0.1D, 0.0D, 0.75F, 0.0F, Sons.Voz.CAVALO_MARINHO, 0xDE8C3C, 0xA53227, List::of, 3, false),
+        TUBARAO(1.3F, 0.8F, 18.0D, 0.1D, 3.0D, 1.15F, 0.0F, Sons.Voz.TUBARAO, 0x58666B, 0xF6F5F0, List::of, 2, false),
         // enfeites, com o numero de cores no fim
         TUCANO(0.4F, 0.55F, 5.0D, 0.2D, 0.75F, 0.2F, Sons.Voz.TUCANO, 0x181518, 0xDE8C3C, 2),
         URUBU(0.6F, 0.75F, 8.0D, 0.17D, 0.95F, 0.35F, Sons.Voz.URUBU, 0x181518, 0xA53227, 2),
@@ -119,6 +125,11 @@ public final class Bichos {
             this.comida = comida;
         }
 
+        /** Vive so na agua. */
+        public boolean mar() {
+            return this == AGUA_VIVA || this == ARRAIA || this == CAVALO_MARINHO || this == TUBARAO;
+        }
+
         public boolean praga() {
             return comida == null;
         }
@@ -130,6 +141,7 @@ public final class Bichos {
 
         private EntityType<? extends Mob> criar() {
             if (enfeite) return EntityType.Builder.<Enfeite>of((t, m) -> new Enfeite(t, m, this), ENFEITE).sized(largura, altura).clientTrackingRange(5).build(id);
+            if (mar()) return EntityType.Builder.<Marinho>of((t, m) -> new Marinho(t, m, this), this == TUBARAO ? MobCategory.WATER_CREATURE : MobCategory.WATER_AMBIENT).sized(largura, altura).clientTrackingRange(6).build(id);
             return praga() ? EntityType.Builder.<Praga>of((t, m) -> new Praga(t, m, this), MobCategory.MONSTER).sized(largura, altura).clientTrackingRange(8).build(id)
                     : EntityType.Builder.<Bichinho>of((t, m) -> new Bichinho(t, m, this), MobCategory.CREATURE).sized(largura, altura).clientTrackingRange(8).build(id);
         }
@@ -159,6 +171,9 @@ public final class Bichos {
             if (e.enfeite) {
                 event.register(e.tipo.get(), SpawnPlacements.Type.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING,
                         (tipo, mundo, como, pos, sorte) -> enfeita(e, mundo, pos), SpawnPlacementRegisterEvent.Operation.REPLACE);
+            } else if (e.mar()) {
+                event.register(e.tipo.get(), SpawnPlacements.Type.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                        (tipo, mundo, como, pos, sorte) -> mergulha(e, mundo, pos, sorte), SpawnPlacementRegisterEvent.Operation.REPLACE);
             } else event.register(e.tipo.get(), SpawnPlacements.Type.ON_GROUND, e == Especie.RATAZANA ? Heightmap.Types.MOTION_BLOCKING : Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     (tipo, mundo, como, pos, sorte) -> podeNascer(e, mundo, pos, sorte), SpawnPlacementRegisterEvent.Operation.REPLACE);
         }
@@ -169,6 +184,13 @@ public final class Bichos {
         if (!mundo.getBlockState(pos.below()).isSolid() || !BichosConfig.liga(e.praga() ? BichosConfig.PRAGAS : BichosConfig.NASCEM)) return false;
         if (!e.praga()) return mundo.getRawBrightness(pos, 0) > 8;
         return mundo.getDifficulty() != Difficulty.PEACEFUL && Monster.isDarkEnoughToSpawn(mundo, pos, sorte) && (e != Especie.RATAZANA || pos.getY() < mundo.getLevel().getSeaLevel() && !mundo.canSeeSky(pos));
+    }
+
+    /** No mar, com agua em cima e embaixo. O tubarao e raro e anda sozinho. */
+    public static boolean mergulha(Especie e, ServerLevelAccessor mundo, BlockPos pos, RandomSource sorte) {
+        int mar = mundo.getLevel().getSeaLevel();
+        if (!BichosConfig.liga(BichosConfig.NASCEM) || pos.getY() > mar || pos.getY() < mar - 45 || !mundo.getFluidState(pos.below()).is(FluidTags.WATER) || !mundo.getFluidState(pos.above()).is(FluidTags.WATER)) return false;
+        return e != Especie.TUBARAO || sorte.nextInt(3) == 0 && mundo.getEntitiesOfClass(Marinho.class, new AABB(pos).inflate(48.0D), m -> m.especie() == Especie.TUBARAO).isEmpty();
     }
 
     /** Aves no alto (a copa das arvores vale), cada uma na sua hora; o cogumelo, na terra. Por ultimo, a conta de quantos ja ha por perto. */

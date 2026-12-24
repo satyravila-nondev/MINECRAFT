@@ -272,8 +272,9 @@ def particulas():
 TODOS = [caranguejo, tatu, marreco, esquilo, pinguim, escorpiao, ratazana, passarinho, coruja, gaivota, cogumelo]
 
 import bichos_terra as BT      # usa as pecas daqui de cima, por isso so entra agora
+import bichos_mar as BM
 
-TODOS += BT.TODOS
+TODOS += BT.TODOS + BM.TODOS
 
 # ------------------------------------------------------------------ mundo e textos
 E, I, D = 'entity.povosdomundo.', 'item.povosdomundo.', 'tooltip.povosdomundo.'
@@ -298,6 +299,11 @@ NOMES = {   # id: (pt, en, frase do ovo pt, frase do ovo en)
     'tsuru': ('Tsuru', 'Crane', 'Dança quando acha que ninguém vê.', 'Dances when it thinks no one is watching.'),
     'caracol': ('Caracol-cogumelo', 'Mushroom Snail', 'Leva a horta nas costas.', 'Carries its garden on its back.'),
     'ourico': ('Ouriço', 'Hedgehog', 'Não bata com a mão.', 'Do not punch it.'),
+    'agua_viva': ('Água-viva', 'Jellyfish', 'Bonita de longe.', 'Pretty from afar.'),
+    'arraia': ('Arraia', 'Stingray', 'Voa baixo, só que na água.', 'Flies low, just underwater.'),
+    'cavalo_marinho': ('Cavalo-marinho', 'Seahorse', 'Não dá para montar.', 'You cannot ride it.'),
+    'tubarao': ('Tubarão', 'Shark', 'Entre na água com a vida cheia.', 'Enter the water at full health.'),
+    'foca': ('Foca', 'Seal', 'Aplaude por peixe.', 'Claps for fish.'),
 }
 VISUAIS = {   # onde aparecem os que sao so efeito visual
     'borboletas': ['plains', 'sunflower_plains', 'meadow', 'forest', 'flower_forest', 'birch_forest', 'old_growth_birch_forest', 'cherry_grove', 'jungle', 'sparse_jungle', 'bamboo_jungle'],
@@ -334,6 +340,18 @@ def gerar():
     FR._nasce('coruja', 'coruja', ['taiga', 'snowy_taiga', 'old_growth_pine_taiga', 'old_growth_spruce_taiga', 'dark_forest'], 6, 1, 1)
     FR._nasce('gaivota', 'gaivota', ['beach', 'stony_shore', 'ocean', 'deep_ocean', 'cold_ocean', 'deep_cold_ocean', 'lukewarm_ocean', 'deep_lukewarm_ocean', 'warm_ocean'], 8, 2, 4)
     FR._nasce('cogumelo', 'cogumelo', ['dark_forest', 'mushroom_fields'], 10, 1, 3)
+    # mar
+    FR._cai('agua_viva', (m + 'slime_ball', 1, 1, .5))
+    FR._cai('arraia', (m + 'leather', 1, 1, .5), (m + 'prismarine_shard', 1, 1, .15))
+    FR._cai('cavalo_marinho', (m + 'bone_meal', 1, 1, .6))
+    FR._cai('tubarao', (m + 'cod', 1, 2, 1), (m + 'bone', 1, 2, .5))
+    FR._cai('foca', (m + 'leather', 0, 1, 1), (m + 'cod', 1, 1, .4))
+    quentes = ['warm_ocean', 'lukewarm_ocean', 'deep_lukewarm_ocean']
+    FR._nasce('agua_viva', 'agua_viva', quentes, 8, 1, 3)
+    FR._nasce('arraia', 'arraia', quentes, 5, 1, 2)
+    FR._nasce('cavalo_marinho', 'cavalo_marinho', quentes, 6, 2, 4)
+    FR._nasce('tubarao', 'tubarao', quentes + ['ocean', 'deep_ocean', 'cold_ocean', 'deep_cold_ocean'], 1, 1, 1)
+    FR._nasce('foca', 'foca', ['snowy_beach', 'frozen_ocean', 'deep_frozen_ocean'], 12, 2, 4)
     # terra firme
     FR._cai('mico', (m + 'cocoa_beans', 1, 2, .4))
     FR._cai('jararaca', (m + 'spider_eye', 1, 1, .4), (m + 'leather', 1, 1, .25))

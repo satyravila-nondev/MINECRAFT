@@ -57,6 +57,7 @@ final class PassosBicho {
             case "jararaca" -> jararaca(e, anda, olhar, cabeca);
             case "caracol" -> caracol(e, anda, olhar);
             case "ourico" -> ourico(e, anda, olhar, cabeca);
+            case "foca" -> foca(e, anda, olhar, cabeca);
             default -> throw new IllegalArgumentException("Bicho sem passos: " + id);
         }
     }
@@ -470,6 +471,133 @@ final class PassosBicho {
         orelhas(t, anda, c, 0.4F * fecha);
         quatro(e, c, anda, passada, apoio, 2.4F, 1.1F, 0.0F, 0.5F, 0.5F, 0.0F, 0.0F);
         for (String n : new String[]{"fe", "fd", "te", "td"}) p("perna_" + n).y -= fecha * 1.2F;
+    }
+
+    // ------------------------------------------------------------------ foca
+    /** Na terra, a barriga vai em solavancos: junta, ergue a frente e se joga. Na agua, estica e so a parte de tras balanca. */
+    private void foca(Estado e, float anda, float olhar, float cabeca) {
+        float passada = 5.0F, c = ciclo(e, passada, 1.0F), t = e.idade + e.semente * 17, nado = suave(e.nado), chao = anda * (1.0F - nado), parado = (1.0F - anda) * (1.0F - nado);
+        float s = Mth.sin(c * VOLTA), k = Mth.cos(c * VOLTA), banana = parado * trecho(t, 260.0F, 80.0F), palma = parado * trecho(t + 130.0F, 390.0F, 46.0F), pose = parado * (1.0F - banana);
+        ModelPart corpo = p("body"), frente = p("frente"), head = p("head"), tras = p("tras"), cauda = p("cauda");
+        corpo.y += -chao * (0.6F + 0.9F * s) + nado * 0.6F * Mth.sin(t * 0.12F) + parado * 0.12F * Mth.sin(t * 0.09F) - palma * 0.3F;
+        corpo.xRot += chao * 0.10F * k + e.inclina * GRAU * 0.7F * nado;
+        frente.xRot += -chao * (0.20F + 0.22F * s) - pose * 0.32F - banana * 0.50F - palma * 0.18F;
+        tras.xRot += chao * 0.20F * Mth.sin(c * VOLTA - 1.2F) + banana * 0.45F;
+        cauda.xRot += chao * 0.25F * Mth.sin(c * VOLTA - 2.2F) + banana * 0.55F;
+        head.xRot += cabeca * 0.5F * (1.0F - nado) + chao * (0.18F + 0.18F * s) + pose * 0.30F + banana * 0.10F;
+        head.yRot += olhar * 0.6F + pose * arisco(t * 0.6F) * 0.45F;
+        head.zRot += parado * trecho(t + 60.0F, 210.0F, 40.0F) * 0.25F;
+        p("focinho").xRot += Mth.sin(t * 1.1F) * 0.05F * parado;
+        float onda = e.passo * 0.55F + t * 0.06F, bate = nado * (0.16F + 0.30F * Math.min(1.0F, e.forca * 1.6F));
+        tras.yRot += bate * Mth.sin(onda);
+        cauda.yRot += bate * 1.2F * Mth.sin(onda - 0.9F);
+        corpo.yRot -= bate * 0.3F * Mth.sin(onda);
+        for (int lado = -1; lado <= 1; lado += 2) {
+            String n = lado < 0 ? "e" : "d";
+            ModelPart nad = p("nad_" + n), pe = p("pe_" + n);
+            nad.zRot += lado * (0.12F * (1.0F - nado) + chao * 0.35F * Math.max(0.0F, -s) + nado * (0.35F + 0.15F * Mth.sin(t * 0.13F)) + palma * 0.35F);
+            nad.yRot += lado * (-chao * 0.45F * k - nado * 0.55F + palma * (0.85F + 0.45F * Mth.sin(t * 0.9F)));      // bate palma
+            pe.yRot += lado * (0.22F + 0.10F * Mth.sin(t * 0.10F) + nado * 0.12F * Mth.sin(onda - 1.6F));
+            pe.zRot += lado * nado * 0.9F;      // na agua os pes de tras viram leme em pe
+        }
+    }
+
+    // ------------------------------------------------------------------ mar
+    /** curva: para onde esta virando, de -1 a 1. Fora da agua todos se debatem de lado. */
+    void nadar(Estado e, float curva) {
+        float t = e.idade + e.semente * 17, fora = 1.0F - suave(e.nado);
+        ModelPart corpo = p("body");
+        switch (id) {
+            case "agua_viva" -> aguaViva(e, t, corpo);
+            case "arraia" -> arraia(e, t, corpo, curva);
+            case "cavalo_marinho" -> cavaloMarinho(e, t, corpo, curva);
+            case "tubarao" -> tubarao(e, t, corpo, curva);
+            default -> throw new IllegalArgumentException("Bicho sem nado: " + id);
+        }
+        if (!id.equals("agua_viva") && !id.equals("arraia")) corpo.zRot += fora * (1.45F + 0.15F * Mth.sin(t * 0.9F));
+        if (!id.equals("cavalo_marinho")) corpo.xRot += e.inclina * GRAU * (1.0F - fora);
+    }
+
+    /** Fecha depressa e abre devagar; a franja, as fitas e os fios chegam atrasados. */
+    private void aguaViva(Estado e, float t, ModelPart corpo) {
+        float f = fase(t / 46.0F), pulsa = f < 0.28F ? suave(f / 0.28F) : 1.0F - suave((f - 0.28F) / 0.72F), atras = fase(t / 46.0F - 0.10F), franja = atras < 0.28F ? suave(atras / 0.28F) : 1.0F - suave((atras - 0.28F) / 0.72F);
+        corpo.xScale = corpo.zScale = 1.0F - pulsa * 0.16F;
+        corpo.yScale = 1.0F + pulsa * 0.14F;
+        corpo.y -= pulsa * 1.6F - 0.8F * Mth.sin(t * 0.03F);
+        corpo.xRot += 0.10F * Mth.sin(t * 0.021F);
+        corpo.zRot += 0.10F * Mth.cos(t * 0.027F);
+        corpo.yRot += t * 0.006F;
+        ModelPart saia = p("saia");
+        saia.xScale = saia.zScale = 1.0F + (0.5F - franja) * 0.16F;
+        for (int i = 0; i < 4; i++) {
+            float a = (i < 2 ? -1.0F : 1.0F), b = i == 0 || i == 3 ? -1.0F : 1.0F, onda = Mth.sin(t * 0.09F - i * 0.8F);
+            p("fita_" + i).xRot += a * 0.10F * (1.0F - franja) + onda * 0.12F;
+            p("fita_" + i).zRot -= b * 0.10F * (1.0F - franja) - 0.08F * Mth.cos(t * 0.07F + i);
+            p("fita_" + i + "b").xRot += Mth.sin(t * 0.09F - i * 0.8F - 1.0F) * 0.24F;
+        }
+        for (int i = 0; i < 8; i++) {      // os fios abrem para fora quando o domo relaxa e se juntam no impulso
+            float giro = (float) Math.atan2(p("fio_" + i).x, -p("fio_" + i).z), abre = 0.30F * (1.0F - franja) - 0.10F;
+            ModelPart fio = p("fio_" + i), ponta = p("fio_" + i + "b");
+            fio.xRot -= Mth.cos(giro) * abre + 0.07F * Mth.sin(t * 0.08F + i);
+            fio.zRot -= Mth.sin(giro) * abre + 0.07F * Mth.cos(t * 0.07F + i * 1.3F);
+            ponta.xRot += Mth.cos(giro) * abre * 0.8F + 0.16F * Mth.sin(t * 0.08F + i - 1.1F);
+            ponta.zRot += Mth.sin(giro) * abre * 0.8F + 0.16F * Mth.cos(t * 0.07F + i * 1.3F - 1.1F);
+        }
+    }
+
+    /** A onda sai do ombro e chega atrasada na ponta; de vez em quando so plana. */
+    private void arraia(Estado e, float t, ModelPart corpo, float curva) {
+        float onda = e.passo * 0.42F + t * 0.075F, forca = (0.45F + 0.55F * Math.min(1.0F, e.forca * 2.0F)) * (1.0F - 0.75F * trecho(t, 230.0F, 60.0F));
+        corpo.y -= forca * 0.9F * Mth.sin(onda - 0.4F);
+        corpo.zRot += curva * 0.45F;
+        for (int lado = -1; lado <= 1; lado += 2) {
+            String n = lado < 0 ? "e" : "d";
+            p("asa_" + n).zRot -= lado * (0.10F + 0.36F * forca * Mth.sin(onda));
+            p("ponta_" + n).zRot -= lado * (0.40F * forca * Mth.sin(onda - 0.8F));
+            p("fim_" + n).zRot -= lado * (0.12F + 0.50F * forca * Mth.sin(onda - 1.6F));
+            p("asa_" + n).xRot += 0.10F * forca * Mth.cos(onda);
+        }
+        String[] gomos = {"cauda", "cauda_2", "cauda_3"};
+        for (int i = 0; i < 3; i++) {
+            p(gomos[i]).yRot += 0.10F * Mth.sin(t * 0.06F - i * 0.8F) - curva * 0.25F;
+            p(gomos[i]).xRot += 0.07F * forca * Mth.sin(onda - 1.0F - i * 0.7F);
+        }
+    }
+
+    /** Em pe: sobe e desce, a barbatana das costas treme sem parar e o rabo enrola e desenrola. */
+    private void cavaloMarinho(Estado e, float t, ModelPart corpo, float curva) {
+        float vai = Math.min(1.0F, e.forca * 3.0F), agarra = 0.5F + 0.5F * Mth.sin(t * 0.035F);
+        corpo.y += 0.9F * Mth.sin(t * 0.07F);
+        corpo.xRot += 0.10F + vai * 0.24F + 0.05F * Mth.sin(t * 0.07F + 1.0F);
+        corpo.zRot += curva * 0.25F;
+        p("head").xRot += -0.05F - vai * 0.12F + 0.10F * Mth.sin(t * 0.05F) + pulso(t, 150.0F, 12.0F) * 0.35F;
+        p("head").yRot += arisco(t * 0.6F) * 0.35F * (1.0F - vai);
+        p("leque").yRot += Mth.sin(t * 2.3F) * 0.55F;
+        p("nad_e").yRot -= 0.45F + 0.40F * Mth.sin(t * 2.0F);
+        p("nad_d").yRot += 0.45F + 0.40F * Mth.sin(t * 2.0F + 1.0F);
+        p("cauda").xRot -= 0.18F + 0.12F * agarra;
+        p("cauda_2").xRot -= 0.40F + 0.35F * agarra;
+        p("cauda_3").xRot -= 0.70F + 0.55F * agarra;
+        p("cauda_4").xRot -= 0.85F + 0.65F * agarra;
+    }
+
+    /** O S nasce atras da cabeca e cresce ate o leme. No bote, ergue o focinho e abre a boca. */
+    private void tubarao(Estado e, float t, ModelPart corpo, float curva) {
+        float onda = e.passo * 0.46F + t * 0.07F, forca = 0.10F + 0.17F * Math.min(1.0F, e.forca * 1.3F), arma = bico(e.golpe, 0.0F, 0.28F, 0.50F), morde = bico(e.golpe, 0.30F, 0.48F, 1.0F);
+        corpo.yRot += forca * 0.35F * Mth.sin(onda + 0.9F) + morde * 0.25F * Mth.sin(t * 1.4F);
+        corpo.zRot += curva * 0.35F;
+        corpo.z -= morde * 5.0F;
+        p("head").yRot += -forca * 0.45F * Mth.sin(onda + 0.9F) + curva * 0.22F;
+        p("head").xRot -= arma * 0.40F + morde * 0.12F;
+        p("queixo").xRot += 0.06F + 0.04F * Mth.sin(t * 0.09F) + arma * 0.75F + morde * 0.20F;
+        p("tras").yRot += forca * Mth.sin(onda) - curva * 0.25F;
+        p("cauda").yRot += forca * 1.35F * Mth.sin(onda - 0.8F) - curva * 0.25F;
+        p("leme").yRot += forca * 1.6F * Mth.sin(onda - 1.6F);
+        for (int lado = -1; lado <= 1; lado += 2) {
+            ModelPart n = p(lado < 0 ? "nad_e" : "nad_d");
+            n.zRot += lado * (0.32F + 0.05F * Mth.sin(t * 0.06F)) + curva * 0.20F;
+            n.yRot -= lado * 0.32F;
+        }
     }
 
     // ------------------------------------------------------------------ enfeites

@@ -4873,6 +4873,60 @@ public class PovosGameTests {
         });
     }
 
+    /** Mar: a agua-viva queima, o tubarao so quer quem esta ferido e larga quem bate nele, todos nadam e pesam menos que um bacalhau. */
+    @GameTest(template = VAZIO, batch = "mar", timeoutTicks = 600)
+    public static void bichosDoMar(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        limpar(h);
+        BlockPos b = pista(h);
+        piso(level, b, 9);
+        for (BlockPos q : BlockPos.betweenClosed(b.offset(-7, 0, -7), b.offset(7, 5, 7))) {
+            boolean parede = Math.abs(q.getX() - b.getX()) == 7 || Math.abs(q.getZ() - b.getZ()) == 7;
+            level.setBlock(q, (parede ? net.minecraft.world.level.block.Blocks.GLASS : net.minecraft.world.level.block.Blocks.WATER).defaultBlockState(), 18);
+        }
+        var tipos = java.util.Arrays.stream(com.povosdomundo.bicho.Bichos.Especie.values()).filter(e -> e.mar()).toList();
+        igual(h, tipos.size(), 4, "quatro so de agua");
+        var nossos = new java.util.ArrayList<Mob>();
+        var peixes = new java.util.ArrayList<Mob>();
+        for (int i = 0; i < 20; i++) {
+            peixes.add((Mob) solta(level, EntityType.COD, b.above(2), i % 5 - 2, i / 5 - 4));
+            nossos.add((Mob) solta(level, tipos.get(i % 4).tipo.get(), b.above(2), i % 5 - 2, i / 5 + 1));
+        }
+        double[] gasto = new double[2];
+        for (int rodada = 0; rodada < 14; rodada++) for (int k = 0; k < 2; k++) {
+            var grupo = k == 0 ? peixes : nossos;
+            long antes = System.nanoTime();
+            for (int v = 0; v < 60; v++) for (Mob m : grupo) if (m.isAlive()) m.tick();
+            if (rodada >= 4) gasto[k] += (System.nanoTime() - antes) / 1000.0D / (10 * 60 * 20);
+        }
+        com.mojang.logging.LogUtils.getLogger().info("PESO|mar|bacalhau {} us por tick|nosso {} us por tick", String.format("%.2f", gasto[0]), String.format("%.2f", gasto[1]));
+        igual(h, nossos.stream().allMatch(m -> m.isAlive() && m.isInWater()), true, "ninguem saiu da agua");
+        igual(h, gasto[1] < gasto[0] * 1.5D, true, "bicho do mar nao pesa: " + gasto[1] + " contra " + gasto[0]);
+        for (Mob m : peixes) m.discard();
+        for (Mob m : nossos) m.discard();
+
+        var p = aventureiro(level);
+        var tubarao = (com.povosdomundo.bicho.Marinho) solta(level, com.povosdomundo.bicho.Bichos.Especie.TUBARAO.tipo.get(), b.above(2), 0, 0);
+        p.setHealth(p.getMaxHealth());
+        igual(h, tubarao.quer(p), false, "vida cheia, o tubarao nao liga");
+        p.setHealth(p.getMaxHealth() - 1.0F);
+        igual(h, tubarao.quer(p), true, "ferido, interessa");
+        p.setHealth(p.getMaxHealth());
+        var queimado = solta(level, EntityType.PIG, b.above(2), 3, 3);
+        float vida = queimado.getHealth();
+        ((com.povosdomundo.bicho.Marinho) com.povosdomundo.bicho.Bichos.Especie.AGUA_VIVA.tipo.get().create(level)).queimar(queimado);
+        igual(h, queimado.getHealth() == vida - 1.0F && queimado.hasEffect(net.minecraft.world.effect.MobEffects.POISON), true, "a agua-viva queima");
+        queimado.discard();
+        Vec3 aqui = tubarao.position();
+        double[] longe = {0.0D};
+        h.onEachTick(() -> longe[0] = Math.max(longe[0], tubarao.position().distanceTo(aqui)));
+        h.succeedWhen(() -> {
+            igual(h, tubarao.isAlive() && longe[0] > 2.5D, true, "o tubarao nada; andou " + longe[0]);
+            tubarao.discard();
+            for (BlockPos q : BlockPos.betweenClosed(b.offset(-7, 0, -7), b.offset(7, 5, 7))) level.setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 18);
+        });
+    }
+
     /** O Dobrao: quem deixa e quanto, o limite por dia, as lojas sem esmeralda e os moradores de mundos antigos. */
     @GameTest(template = VAZIO, batch = "vintem", timeoutTicks = 200)
     public static void moedaDosPovos(GameTestHelper h) {
