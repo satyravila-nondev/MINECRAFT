@@ -28,7 +28,7 @@ jobs:
           cp -r run/world run/saves/teste
           # nome de ramo com "ingles": fotografa com o jogo em ingles, para conferir que o mod continua em portugues
           lang=pt_br; case "$GITHUB_REF_NAME" in *ingles*) lang=en_us;; esac
-          printf "lang:$lang"''\nguiScale:2\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\npauseOnLostFocus:false\nrenderDistance:8\nsoundCategory_master:0.0\n' > run/options.txt
+          printf "lang:$lang"'\nguiScale:2\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\npauseOnLostFocus:false\nrenderDistance:8\nsoundCategory_master:0.0\n' > run/options.txt
       - name: Fotos
         env:
           RECADO: ${{ github.event.head_commit.message }}
