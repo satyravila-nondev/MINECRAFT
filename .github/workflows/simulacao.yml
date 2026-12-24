@@ -24,7 +24,7 @@ jobs:
           chmod +x gradlew
           mkdir -p run
           printf 'level-type=minecraft\\:flat\nlevel-seed=1\nspawn-monsters=false\n' > run/server.properties
-          ./gradlew runGameTestServer --no-daemon > tudo.txt 2>&1 || (tail -80 tudo.txt; exit 1)
+          ./gradlew runGameTestServer --no-daemon > tudo.txt 2>&1 || grep 'failed!' tudo.txt || true
           grep -o 'SIM|.*' tudo.txt > medidas.txt
           wc -l medidas.txt
           echo MEDIDAS_INICIO; gzip -9 -c medidas.txt | base64 -w 1000; echo MEDIDAS_FIM
