@@ -123,7 +123,7 @@ COLORS = {
     'calcite': (223, 224, 220), 'mossy_stone_bricks': (115, 121, 105), 'stone_bricks': (122, 121, 122),
     'lantern': (240, 190, 90), 'green_bed': (84, 109, 27), 'bookshelf': (117, 94, 59), 'chest': (160, 115, 50),
     'ladder': (150, 120, 70), 'flower_pot': (120, 70, 50), 'potted_azure_bluet': (180, 200, 220),
-    'honeycomb_block': (229, 148, 29), 'lime_glazed_terracotta': (162, 197, 55), 'purple_glazed_terracotta': (109, 48, 152),
+    'liga_exilada': (208, 152, 48), 'povosdomundo:liga_exilada': (208, 152, 48), 'lime_glazed_terracotta': (162, 197, 55), 'purple_glazed_terracotta': (109, 48, 152),
     'chiseled_red_sandstone': (183, 96, 27), 'chiseled_polished_blackstone': (53, 48, 56),
     'end_rod': (240, 235, 220), 'emerald_block': (42, 203, 87), 'lectern': (180, 140, 90),
     'cartography_table': (100, 80, 60), 'green_carpet': (84, 109, 27), 'white_carpet': (230, 230, 230),

@@ -6,6 +6,10 @@ Novidades da v0.56.0:
 - "Boss" virou Chefão, "set" virou conjunto e o Orc Berserker agora é o Orc Furioso.
 - No código, só o `pt_br.json` vale. O jar leva uma cópia dele como `en_us.json`; um teste confere.
 
+Novidades da v0.55.0:
+- Liga Dourada dos Exilados: bloco novo, o metal dourado das naves, com um losango de cristal. Só enfeite: não vira ouro nem entra em receita.
+- As naves que já existem trocam o ouro (ou o favo de mel) pelo bloco novo quando alguém chega perto. Muda só o que faz parte da nave, uma vez por pedaço do mapa; ouro de jogador fica como está.
+
 Novidades da v0.54.0:
 - Casa do Colecionador: cartas, armas e armaduras expostas agora ficam dentro da Vitrine, um vidro com cantos de ouro que ninguém quebra. Picareta, explosão e pistão não a tiram do lugar.
 - Vale também para as casas que já nasceram: a troca é feita sozinha quando alguém chega perto. Peça que já saiu de lá não volta.

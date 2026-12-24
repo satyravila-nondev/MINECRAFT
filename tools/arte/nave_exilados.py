@@ -133,7 +133,7 @@ def nave(b, rnd):
         if dy == 0 and dentro(x, y, z, 1.0):
             m = 'purpur_block' if abs(x - CX) == 2 else 'sea_lantern' if x == CX and z % 6 == 2 else 'smooth_quartz' if abs(x - CX) < 2 else wpick(rnd, [('quartz_bricks', 3), ('smooth_quartz', 2)])
         elif z % 9 == 5:
-            m = 'honeycomb_block' if abs(x - CX) <= 1 and dy > 3 else 'purpur_pillar'                 # cavernas do casco
+            m = 'povosdomundo:liga_exilada' if abs(x - CX) <= 1 and dy > 3 else 'purpur_pillar'                 # cavernas do casco
         elif dy in (3, 4) and z % 9 not in (4, 6):
             m = 'purple_stained_glass'                                                          # vigias em faixa
         elif dy > 6 and abs(x - CX) <= 1:
@@ -150,7 +150,7 @@ def nave(b, rnd):
                 dy = y - piso(z)
                 if abs(x - CX) <= 1 and dy <= 3 or x == CX and dy == 4:
                     continue
-                bloco(b, x, y, z, 'honeycomb_block' if (abs(x - CX) == 2 and dy <= 4) or (dy in (4, 5) and abs(x - CX) <= 1) else wpick(rnd, [('purpur_block', 3), ('quartz_bricks', 2)]))
+                bloco(b, x, y, z, 'povosdomundo:liga_exilada' if (abs(x - CX) == 2 and dy <= 4) or (dy in (4, 5) and abs(x - CX) <= 1) else wpick(rnd, [('purpur_block', 3), ('quartz_bricks', 2)]))
     return cheio, ar
 
 
@@ -215,7 +215,7 @@ def mobilia(b, rnd, ar):
                     b.set(x, y, z, 'purpur_slab', type='bottom', waterlogged='false')
             elif d <= 2.4:
                 for y in range(min(piso(z), yb), yb + 1):
-                    bloco(b, x, y, z, 'purple_glazed_terracotta' if d < 1.2 else 'honeycomb_block' if d > 1.9 else 'sea_lantern')
+                    bloco(b, x, y, z, 'purple_glazed_terracotta' if d < 1.2 else 'povosdomundo:liga_exilada' if d > 1.9 else 'sea_lantern')
     for k in range(1, 9):
         r = (0.5, 1.2, 1.9, 1.9, 1.9, 1.5, 1.0, 0.4)[k - 1]
         for i in range(-2, 3):

@@ -38,6 +38,7 @@ public class PovosDoMundo {
                 com.povosdomundo.covil.Covil.ITENS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.colecionador.Colecoes.ITENS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.alfa.Alfas.especies().keySet().forEach(e -> output.accept(com.povosdomundo.alfa.TrofeuBlock.de(e, 2.0F, "")));
+                com.povosdomundo.lugares.Naves.ITENS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.portal.Portal.ITENS.getEntries().forEach(item -> output.accept(item.get()));
             })
             .build());
@@ -52,6 +53,7 @@ public class PovosDoMundo {
         com.povosdomundo.portal.Portal.iniciar(modBus);
         com.povosdomundo.invocador.Altar.iniciar(modBus);
         com.povosdomundo.lugares.Chegada.iniciar();
+        com.povosdomundo.lugares.Naves.iniciar(modBus);
         com.povosdomundo.reputacao.Rede.iniciar();
         com.povosdomundo.reputacao.QuadroBlock.BLOCOS.register(modBus);
         com.povosdomundo.vila.MarcoBlock.iniciar(modBus);
