@@ -1,0 +1,13 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "minecraft:dark_forest",
+    "minecraft:mushroom_fields"
+  ],
+  "spawners": {
+    "type": "povosdomundo:cogumelo",
+    "weight": 10,
+    "minCount": 1,
+    "maxCount": 3
+  }
+}

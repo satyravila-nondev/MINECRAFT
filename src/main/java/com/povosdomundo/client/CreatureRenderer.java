@@ -45,6 +45,7 @@ public class CreatureRenderer<T extends Mob> extends MobRenderer<T, CreatureMode
 
     private int cor(T entity) {
         if (entity instanceof com.povosdomundo.devorador.Devorador d) return d.pele();
+        if (entity instanceof com.povosdomundo.bicho.Enfeite f) return f.cor();
         return entity instanceof Montaria m ? Math.min(m.cor(), textures.length - 1) : Math.floorMod(entity.getUUID().hashCode(), textures.length);
     }
 

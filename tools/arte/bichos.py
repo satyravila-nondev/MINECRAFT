@@ -6,6 +6,8 @@ import json
 import math
 import os
 
+from PIL import Image
+
 import criaturas as CK
 import feras as FR
 from forja import ASSETS, DATA, gravar
@@ -157,7 +159,117 @@ def ratazana():
     return CK.Bicho('ratazana', 'ratazana', parts, cubes, pal, scale=(.85, .85, .85), hitbox=(.6, .55))
 
 
-TODOS = [caranguejo, tatu, marreco, esquilo, pinguim, escorpiao, ratazana]
+# ------------------------------------------------------------------ enfeites: so dao vida ao cenario
+def _ave(nome, corpo, cabeca, asa, ponta, perna, olho, pal, scale, hitbox, extra=()):
+    """Ave deitada, na pose de voo; no chao o PassosBicho ergue o corpo. A ponta da asa dobra para tras por fora da asa.
+    corpo e cabeca: (largura, altura, comprimento); asa e ponta: (abertura, comprimento); perna: altura do quadril."""
+    (l, a, f), (cl, ca, cf) = corpo, cabeca
+    frente, chao = -f * .62, 24 - perna
+    parts = [_junta('body', (0, chao, 0)), _junta('head', (0, -a * .72, frente + .4), 'body'), _junta('bico', (0, 0, -cf * .7), 'head'), _junta('cauda', (0, -a * .7, frente + f - .6), 'body')]
+    cubes = [C('body', 'corpo', (-l / 2, -a, frente), corpo, 'pelo'), C('body', 'peito', (-l / 2 + .5, -a * .62, frente - .5), (l - 1, max(1, int(a * .6)), max(2, f - 2)), 'claro'),
+             C('head', 'cabeca', (-cl / 2, -ca + 1, -cf * .7), cabeca, 'mane', face=olho)]
+    for s in (-1, 1):
+        n = 'ed'[s > 0]
+        parts += [_junta('asa_' + n, (s * l / 2, -a + .4, frente + 1), 'body'), _junta('perna_' + n, (s * l * .25, chao, .4)), _junta('pe_' + n, (0, perna - 1, 0), 'perna_' + n)]
+        cubes += [C('asa_' + n, 'asa', (-1 if s < 0 else 0, 0, 0), (1, *asa), 'juba'), C('perna_' + n, 'canela', (-.5, -1, -.5), (1, perna, 1), 'bico'), C('pe_' + n, 'pata', (-.5, 0, -1.5), (1, 1, 2), 'bico')]
+        if ponta:
+            parts.append(_junta('ponta_' + n, (s * 1, asa[0], 0), 'asa_' + n))
+            cubes += [C('ponta_' + n, 'ponta', (0 if s < 0 else -1, 0, .5), (1, *ponta), 'juba'), C('ponta_' + n, 'pena', (.1 if s < 0 else -1.1, ponta[0] - .5, 1), (1, 2, ponta[1] - 1), 'fur')]
+    return CK.Bicho(nome, nome, parts, cubes + list(extra), pal, scale=(scale,) * 3, hitbox=hitbox)
+
+
+def passarinho():
+    """Bolinha de pena. Cores: sabia, canario, cardeal e azulao."""
+    olho = (["....", ".B..", "...."], {'B': ('breu', 0)})
+    extra = [C('head', 'bico_cima', (-.5, -1.2, -4.4), (1, 1, 2), 'bico'), C('bico', 'bico_baixo', (-.5, -.4, -1.4), (1, 1, 1), 'bico'), C('cauda', 'leque', (-1, 0, 0), (2, 1, 5), 'juba'), C('head', 'topete', (-.5, -4, -1.4), (1, 1, 3), 'mane')]
+    pal = [dict(pelo='ursopelo', claro='jakbrasa', mane='ursopelo', juba='courobreu', bico='straw'), dict(pelo='gold', claro='luz', mane='gold', juba='lizardsand', bico='jakbrasa'),
+           dict(pelo='beardgrey', claro='bone', mane='rubra', juba='lobocinza', bico='candle'), dict(pelo='bluecloth', claro='exilclaro', mane='bluecloth', juba='couroazul', bico='breu')]
+    return _ave('passarinho', (4, 4, 6), (4, 4, 4), (4, 6), None, 2, {'west': olho, 'east': olho}, pal, .55, (.35, .4), extra)
+
+
+def coruja():
+    """Cabecuda, com disco claro no rosto e olho que brilha a noite. Dormindo, a palpebra desce."""
+    olhos = (["......", ".FF.FF.", ".FB.BF.", "......."], {'F': ('flame', 2), 'B': ('breu', 0)})
+    extra = [C('head', 'disco', (-3.5, -4, -5), (7, 6, 1), 'claro', face={'south': olhos}), C('head', 'orelha_e', (-3.6, -7, -3.4), (2, 2, 2), 'juba'), C('head', 'orelha_d', (1.6, -7, -3.4), (2, 2, 2), 'juba'),
+             C('bico', 'bico_baixo', (-.5, -1.6, -1.6), (1, 2, 1), 'bico'), C('palpebra', 'pano', (-3.5, -3.2, -5.4), (7, 4, 1), 'pelo'), C('cauda', 'leque', (-2, 0, 0), (4, 1, 4), 'juba')]
+    pal = [dict(pelo='ursopelo', claro='ursoclaro', mane='ursopelo', juba='courobreu', fur='ursoclaro', bico='breu'), dict(pelo='beardgrey', claro='bone', mane='beardgrey', juba='lobocinza', fur='bone', bico='breu')]
+    b = _ave('coruja', (6, 6, 9), (8, 7, 7), (6, 8), (5, 7), 3, {}, pal, .7, (.5, .8))
+    partes = list(b.parts.values()) + [_junta('palpebra', (0, 0, 0), 'head')]
+    return CK.Bicho('coruja', 'coruja', partes, b.cubes + extra, pal, scale=(.7,) * 3, hitbox=(.5, .8))
+
+
+def gaivota():
+    """Branca de asa cinza e ponta preta; a nova ainda e malhada de marrom."""
+    olho = (["....", ".B..", "...."], {'B': ('breu', 0)})
+    extra = [C('head', 'bico_cima', (-.5, -1.4, -6), (1, 1, 4), 'bico'), C('head', 'gancho', (-.5, -.8, -6.4), (1, 1, 1), 'bico'), C('bico', 'bico_baixo', (-.5, -.5, -2.6), (1, 1, 3), 'bico'), C('cauda', 'leque', (-1.5, 0, 0), (3, 1, 4), 'claro')]
+    pal = [dict(pelo='whitecloth', claro='whitecloth', mane='whitecloth', juba='beardgrey', fur='breu', bico='jakbrasa'), dict(pelo='ursoclaro', claro='bone', mane='ursoclaro', juba='ursopelo', fur='breu', bico='dwarfskin')]
+    return _ave('gaivota', (4, 4, 9), (4, 4, 4), (5, 6), (7, 5), 4, {'west': olho, 'east': olho}, pal, .7, (.5, .55), extra)
+
+
+def cogumelo():
+    """Pe gordinho com dois olhos e um chapeu grande demais. Assustado, afunda ate parecer um cogumelo comum."""
+    rosto = (["......", ".B..B.", ".B..B.", "......"], {'B': ('breu', 0)})
+    parts = [_junta('body', (0, 22, 0)), _junta('chapeu', (0, -6, 0), 'body'), _junta('aba', (0, -3, 0), 'chapeu'), _junta('perna_e', (-1.7, 22, 0)), _junta('perna_d', (1.7, 22, 0))]
+    cubes = [C('body', 'pe', (-3, -6, -3), (6, 6, 6), 'claro', face={'south': rosto}), C('chapeu', 'chapeu', (-6, -3, -6), (12, 4, 12), 'casca'), C('chapeu', 'lamela', (-5, .6, -5), (10, 1, 10), 'claro'), C('aba', 'topo', (-4, -2, -4), (8, 3, 8), 'casca'),
+             C('aba', 'pinta_1', (-3, -2.6, -2), (3, 1, 3), 'pinta'), C('aba', 'pinta_2', (1.4, -2.5, .6), (2, 1, 2), 'pinta'), C('chapeu', 'pinta_3', (-5, -2, -6.4), (3, 2, 1), 'pinta'), C('chapeu', 'pinta_4', (5.4, -2.4, -1), (1, 2, 3), 'pinta'), C('chapeu', 'pinta_5', (1, -2.2, 5.4), (3, 2, 1), 'pinta')]
+    for n in 'ed':
+        cubes.append(C('perna_' + n, 'pata', (-1, 0, -2), (2, 2, 3), 'claro'))
+    pal = [dict(casca='rubra', claro='candle', pinta='bone'), dict(casca='ursopelo', claro='ursoclaro', pinta='ursoclaro')]
+    return CK.Bicho('cogumelo', 'cogumelo', parts, cubes, pal, scale=(.75,) * 3, hitbox=(.55, .65))
+
+
+# desenhos de cima: a metade esquerda e uma asa, a direita e a outra
+CORES = {'laranja': ('2A1408', 'E8782A', 'FFD890'), 'amarela': ('6A5010', 'F6D84A', 'FFF6C0'), 'branca': ('6A6A70', 'F0EEE6', 'B8C4D0'), 'azul': ('081428', '2E8CEC', '9EE4FF'), 'rosa': ('4A1838', 'F08CC0', 'FFE0F0')}
+
+
+def _hex(h, a=255):
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (a,)
+
+
+def _espelhar(im):
+    """A metade direita vira o espelho da esquerda."""
+    w = im.width // 2
+    im.paste(im.crop((0, 0, w, im.height)).transpose(Image.FLIP_LEFT_RIGHT), (w, 0))
+    return im
+
+
+def _pontos(linhas, cores, lado=16):
+    """linhas: so a metade esquerda, encostada no meio."""
+    im = Image.new('RGBA', (lado, lado))
+    y0 = (lado - len(linhas)) // 2
+    for y, l in enumerate(linhas):
+        for i, ch in enumerate(reversed(l)):
+            if ch in cores:
+                im.putpixel((lado // 2 - 1 - i, y0 + y), cores[ch])
+    return _espelhar(im)
+
+
+def particulas():
+    """Borboleta, vaga-lume, libelula e o bando ao longe: desenho solto, que nao e criatura."""
+    asa = [".AAA....", "ACCCAA..", "ACMMCCA.", "ACMMCCCB", "ACCCCCCB", ".AACCCCB", "..ACCCAB", ".ACMCCAB", ".ACCCA.B", "..AAA..."]
+    out = {}
+    out['borboleta'] = {f'borboleta_{n}': _pontos(asa, {'A': _hex(a), 'C': _hex(b), 'M': _hex(c), 'B': _hex('140E0C')}) for n, (a, b, c) in CORES.items()}
+    lib = [".......O", "......OO", "AAAAAAAV", "AWWWWWWV", ".AAAAAAV", "AWWWWWWV", ".AAAAA.V", ".......V", ".......V", ".......V", ".......V", ".......V", ".......P"]
+    out['libelula'] = {f'libelula_{n}': _pontos(lib, {'O': _hex('30180C'), 'V': _hex(c), 'P': _hex(d), 'A': _hex('9CC4CC'), 'W': _hex('DCF2F4')}) for n, c, d in (('verde', '2E9A5A', '124A30'), ('azul', '2C80C8', '123A6A'), ('rubra', 'B8342A', '5A120E'))}
+    ave = ["........", "AA......", "AAAA...A", ".AAAAAAA", "..AAAAAA", ".....AAA", "......AA", "......A."]
+    out['bando'] = {'bando': _pontos(ave, {'A': _hex('2C3038')})}
+    luz = Image.new('RGBA', (16, 16))
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 7.5)
+            a = 255 if d < 1.6 else int(150 * max(0.0, 1 - d / 7.5) ** 2)
+            luz.putpixel((x, y), (255, 252, 190, 255) if d < 1.6 else (206, 255, 96, a))
+    out['vaga_lume'] = {'vaga_lume': luz}
+    for tipo, folhas in out.items():
+        for nome, im in folhas.items():
+            p = os.path.join(ASSETS, f'textures/particle/{nome}.png')
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            im.save(p)
+        gravar(os.path.join(ASSETS, f'particles/{tipo}.json'), {'textures': [MOD + n for n in folhas]})
+    return out
+
+
+TODOS = [caranguejo, tatu, marreco, esquilo, pinguim, escorpiao, ratazana, passarinho, coruja, gaivota, cogumelo]
 
 # ------------------------------------------------------------------ mundo e textos
 E, I, D = 'entity.povosdomundo.', 'item.povosdomundo.', 'tooltip.povosdomundo.'
@@ -169,6 +281,16 @@ NOMES = {   # id: (pt, en, frase do ovo pt, frase do ovo en)
     'pinguim': ('Pinguim', 'Penguin', 'No gelo, manda ele.', 'On the ice, it is in charge.'),
     'escorpiao': ('Escorpião', 'Scorpion', 'Sacuda a bota antes de calçar.', 'Shake your boots first.'),
     'ratazana': ('Ratazana', 'Giant Rat', 'Onde tem uma, tem quatro.', 'Where there is one, there are four.'),
+    'passarinho': ('Passarinho', 'Little Bird', 'Canta de dia. Voa quando você chega.', 'Sings by day. Flies off when you come.'),
+    'coruja': ('Coruja', 'Owl', 'De dia, não incomode.', 'Do not disturb by day.'),
+    'gaivota': ('Gaivota', 'Seagull', 'Cuidado com o lanche.', 'Watch your lunch.'),
+    'cogumelo': ('Cogumelo Vivo', 'Living Mushroom', 'Aquele ali acabou de piscar?', 'Did that one just blink?'),
+}
+VISUAIS = {   # onde aparecem os que sao so efeito visual
+    'borboletas': ['plains', 'sunflower_plains', 'meadow', 'forest', 'flower_forest', 'birch_forest', 'old_growth_birch_forest', 'cherry_grove', 'jungle', 'sparse_jungle', 'bamboo_jungle'],
+    'borboletas_azuis': ['jungle', 'sparse_jungle', 'bamboo_jungle'],
+    'vaga_lumes': ['swamp', 'mangrove_swamp', 'forest', 'flower_forest', 'birch_forest', 'old_growth_birch_forest', 'dark_forest'],
+    'libelulas': ['river', 'swamp', 'mangrove_swamp'],
 }
 CAVERNAS = ['plains', 'sunflower_plains', 'forest', 'flower_forest', 'birch_forest', 'dark_forest', 'taiga', 'snowy_taiga', 'swamp', 'savanna', 'jungle', 'desert', 'windswept_hills', 'dripstone_caves', 'lush_caves']
 
@@ -190,6 +312,18 @@ def gerar():
     FR._nasce('pinguim', 'pinguim', ['snowy_beach', 'frozen_river', 'ice_spikes'], 12, 3, 6)
     FR._nasce('escorpiao', 'escorpiao', ['desert', 'badlands', 'eroded_badlands', 'wooded_badlands'], 60, 1, 2)
     FR._nasce('ratazana', 'ratazana', CAVERNAS, 35, 2, 4)
+    # enfeites: tem limite proprio (Bichos.ENFEITE), entao o peso so disputa entre eles
+    FR._cai('passarinho', (m + 'feather', 1, 1, .5))
+    FR._cai('coruja', (m + 'feather', 1, 1, 1))
+    FR._cai('gaivota', (m + 'feather', 1, 1, 1), (m + 'cod', 1, 1, .1))
+    FR._cai('cogumelo', (m + 'red_mushroom', 1, 1, .5), (m + 'brown_mushroom', 1, 1, .5))
+    FR._nasce('passarinho', 'passarinho', ['forest', 'flower_forest', 'birch_forest', 'old_growth_birch_forest', 'plains', 'sunflower_plains', 'meadow', 'cherry_grove'], 10, 2, 4)
+    FR._nasce('coruja', 'coruja', ['taiga', 'snowy_taiga', 'old_growth_pine_taiga', 'old_growth_spruce_taiga', 'dark_forest'], 6, 1, 1)
+    FR._nasce('gaivota', 'gaivota', ['beach', 'stony_shore', 'ocean', 'deep_ocean', 'cold_ocean', 'deep_cold_ocean', 'lukewarm_ocean', 'deep_lukewarm_ocean', 'warm_ocean'], 8, 2, 4)
+    FR._nasce('cogumelo', 'cogumelo', ['dark_forest', 'mushroom_fields'], 10, 1, 3)
+    for nome, biomas in VISUAIS.items():
+        gravar(os.path.join(DATA, f'tags/worldgen/biome/{nome}.json'), {'replace': False, 'values': [m + b for b in biomas]})
+    particulas()
     for bicho in NOMES:
         gravar(os.path.join(ASSETS, f'models/item/ovo_{bicho}.json'), {'parent': 'minecraft:item/template_spawn_egg'})
     for lang, k in (('pt_br', 0), ('en_us', 1)):

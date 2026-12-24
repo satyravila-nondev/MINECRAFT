@@ -58,6 +58,12 @@ public final class CapturasCliente {
             }
             return;
         }
+        if (SO.equals("enfeites")) {      // filme e medicao dos bichos de enfeite
+            if (t < 60) return;
+            if (filme != null && filme.terminou()) mc.stop();
+            else if (filme == null && CenaEnfeites.tick(mc, CapturasCliente::servidor)) mc.setScreen(filme = new CenaGolpes(SO));
+            return;
+        }
         if (t == 20) servidor(p -> p.setGameMode(net.minecraft.world.level.GameType.CREATIVE));     // sobraram monstros dos testes neste mundo
         if (t == 60) servidor(CapturasCliente::abrirBancada);
         if (t == 90) foto("bancada");
@@ -73,7 +79,7 @@ public final class CapturasCliente {
         if (passo >= TELAS.size()) {
             boolean bichos = SO.startsWith("filme");
             if (!SO.isEmpty() && !bichos) mc.stop();
-            else if (filme == null) mc.setScreen(filme = new CenaGolpes(bichos));
+            else if (filme == null) mc.setScreen(filme = new CenaGolpes(bichos ? "bichos" : ""));
             else if (filme.terminou()) mc.stop();
         } else if (resto == 0) {
             TELAS.get(passo).abrir().run();
@@ -91,6 +97,11 @@ public final class CapturasCliente {
                 .map(b -> (net.minecraft.client.gui.components.Button) b).toList();
         com.mojang.logging.LogUtils.getLogger().info("Aviso ao abrir o mundo: {} / {}", mc.screen.getTitle().getString(), botoes.get(botao).getMessage().getString());
         botoes.get(botao).onPress();
+    }
+
+    @SubscribeEvent
+    public static void aoQuadro(TickEvent.RenderTickEvent event) {
+        if (LIGADO && event.phase == TickEvent.Phase.END) CenaEnfeites.quadro();
     }
 
     private record Tela(String nome, Runnable abrir) {}

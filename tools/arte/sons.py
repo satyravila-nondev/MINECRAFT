@@ -973,6 +973,100 @@ def _ratazana():
     return ambiente, dor, morte
 
 
+def _passarinho():
+    """Assobios curtos que sobem e descem, cada variacao com a sua frase."""
+    def pio(s, em, dur, alturas, forca=.8):
+        n = int(dur * SR)
+        u = np.linspace(0, 1, n)
+        f = np.interp(u, np.linspace(0, 1, len(alturas)), alturas) * (1 + .02 * np.sin(2 * np.pi * 38 * u * dur))
+        fase = 2 * np.pi * np.cumsum(f) / SR
+        s.soma((np.sin(fase) + .18 * np.sin(2 * fase)) * np.sin(np.pi * u) ** .7, em, forca)
+
+    def ambiente(v):
+        s = Som(1.5, 2800 + v)
+        frases = (((0, .12, (3100, 3900, 3300)), (.2, .12, (3100, 3900, 3300)), (.42, .26, (4200, 2900, 3600))),
+                  tuple((k * .11, .07, (4300 - 90 * k, 3700 - 90 * k)) for k in range(7)),
+                  ((0, .3, (2500, 2700, 2600)), (.36, .16, (3400, 3000)), (.56, .1, (3900, 4400)), (.7, .22, (3500, 2600))))
+        for em, dur, alt in frases[v]:
+            pio(s, em, dur, alt)
+        return s.sala(.5, .12, 6000).pronto(.24)
+
+    def dor(v):
+        s = Som(.35, 2810 + v)
+        pio(s, 0, .13, (4600 + 200 * v, 5200, 3400), 1)
+        return s.pronto(.34)
+
+    def morte(v):
+        s = Som(.7, 2820)
+        pio(s, 0, .4, (4700, 3900, 1900), 1)
+        return s.pronto(.34)
+    return ambiente, dor, morte
+
+
+def _coruja():
+    """Pio fundo e redondo, em pares."""
+    def ambiente(v):
+        s = Som(2.0, 2900 + v)
+        for em, dur, f in (((0, .22, 370), (.36, .7, 345)), ((0, .16, 380), (.24, .16, 380), (.5, .75, 340)), ((0, .9, 355),))[v]:
+            s.fala(em, dur, 'uu', [f * .94, f, f * .9], .9, aspero=.04, sopro=.12, corpo=.9, ataque=.05, solta=.45, tremor=.012)
+        return s.sala(.9, .22, 2500).pronto(.4)
+
+    def dor(v):
+        s = Som(.5, 2910 + v)
+        s.fala(0, .28, 'ie', [900 + 80 * v, 1150, 700], 1, aspero=.9, sopro=.7, corpo=1.4, ataque=.006)
+        return s.pronto(.42)
+
+    def morte(v):
+        s = Som(1.0, 2920)
+        s.fala(0, .6, 'eou', [820, 520, 230], 1, aspero=.6, sopro=.6, corpo=1.2, ataque=.01, solta=.6)
+        return s.pronto(.42)
+    return ambiente, dor, morte
+
+
+def _gaivota():
+    """Grito que cai, repetido e cada vez mais curto."""
+    def ambiente(v):
+        s = Som(1.9, 3000 + v)
+        em = 0
+        for k in range(2 + v):
+            dur = .42 - .08 * k
+            s.fala(em, dur, 'iea', [900 + 40 * v, 1280 - 40 * k, 760], .95 - .12 * k, aspero=.45, sopro=.25, corpo=1.5, ataque=.02, solta=.4)
+            em += dur + .05
+        return s.sala(.6, .14, 5000).pronto(.34)
+
+    def dor(v):
+        s = Som(.5, 3010 + v)
+        s.fala(0, .24, 'ea', [1300 + 90 * v, 1500, 900], 1, aspero=.7, sopro=.35, corpo=1.5, ataque=.006)
+        return s.pronto(.42)
+
+    def morte(v):
+        s = Som(1.0, 3020)
+        s.fala(0, .6, 'iau', [1400, 1000, 380], 1, aspero=.65, sopro=.45, corpo=1.4, ataque=.008, solta=.6)
+        return s.pronto(.42)
+    return ambiente, dor, morte
+
+
+def _cogumelo():
+    """Cantarola de boca fechada, com um estalinho de borracha."""
+    def ambiente(v):
+        s = Som(1.1, 3100 + v)
+        for k, f in enumerate(((420, 530, 470), (500, 420, 560, 500), (460, 610))[v]):
+            s.fala(k * .19, .15, 'um', [f, f * 1.08], .8, aspero=.05, sopro=.12, corpo=1.7, ataque=.02)
+        s.bolhas(.05, .6, 3, 300, 650, .25)
+        return s.pronto(.3)
+
+    def dor(v):
+        s = Som(.4, 3110 + v)
+        s.fala(0, .16, 'ui', [620 + 70 * v, 900], 1, aspero=.1, sopro=.2, corpo=1.8, ataque=.006); s.bolhas(0, .1, 2, 250, 500, .5)
+        return s.pronto(.4)
+
+    def morte(v):
+        s = Som(.9, 3120)
+        s.fala(0, .5, 'iou', [820, 560, 220], 1, aspero=.12, sopro=.3, corpo=1.7, ataque=.008, solta=.6); s.bolhas(.3, .3, 4, 180, 420, .5)
+        return s.pronto(.4)
+    return ambiente, dor, morte
+
+
 VOZES = {   # nome: (tres funcoes, legenda pt, legenda en)
     'goblin': (_povo('goblin'), 'Goblin', 'Goblin'), 'kobold': (_povo('kobold'), 'Kobold', 'Kobold'), 'lizardfolk': (_lagarto(), 'Lizardfolk', 'Lizardfolk'),
     'anao': (_povo('anao'), 'Anão', 'Dwarf'), 'elfo': (_povo('elfo'), 'Elfo', 'Elf'), 'orc': (_povo('orc'), 'Orc', 'Orc'), 'morto': (_morto(), 'Morto-vivo', 'Undead'),
@@ -987,6 +1081,7 @@ VOZES = {   # nome: (tres funcoes, legenda pt, legenda en)
     'devorador': (_devorador(), 'Devorador', 'Devourer'), 'auroque': (_auroque(), 'Auroque', 'Aurochs'), 'lebre': (_lebre(), 'Lebre Galhada', 'Antlered Hare'), 'capivara': (_capivara(), 'Capivara', 'Capybara'),
     'caranguejo': (_caranguejo(), 'Caranguejo', 'Crab'), 'tatu': (_tatu(), 'Tatu-bola', 'Armadillo'), 'marreco': (_marreco(), 'Marreco', 'Duck'), 'esquilo': (_esquilo(), 'Esquilo', 'Squirrel'),
     'pinguim': (_pinguim(), 'Pinguim', 'Penguin'), 'escorpiao': (_escorpiao(), 'Escorpião', 'Scorpion'), 'ratazana': (_ratazana(), 'Ratazana', 'Rat'),
+    'passarinho': (_passarinho(), 'Passarinho', 'Little Bird'), 'coruja': (_coruja(), 'Coruja', 'Owl'), 'gaivota': (_gaivota(), 'Gaivota', 'Seagull'), 'cogumelo': (_cogumelo(), 'Cogumelo Vivo', 'Living Mushroom'),
     'curupira': (_curupira(), 'Curupira', 'Curupira'), 'boitata': (_boitata(), 'Boitatá', 'Boitatá'),
 }
 

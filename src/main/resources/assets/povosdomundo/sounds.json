@@ -1187,6 +1187,138 @@
       }
     ]
   },
+  "passarinho.ambiente": {
+    "subtitle": "legenda.povosdomundo.passarinho.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/passarinho_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/passarinho_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/passarinho_ambiente_3"
+      }
+    ]
+  },
+  "passarinho.dor": {
+    "subtitle": "legenda.povosdomundo.passarinho.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/passarinho_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/passarinho_dor_2"
+      }
+    ]
+  },
+  "passarinho.morte": {
+    "subtitle": "legenda.povosdomundo.passarinho.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/passarinho_morte"
+      }
+    ]
+  },
+  "coruja.ambiente": {
+    "subtitle": "legenda.povosdomundo.coruja.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/coruja_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/coruja_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/coruja_ambiente_3"
+      }
+    ]
+  },
+  "coruja.dor": {
+    "subtitle": "legenda.povosdomundo.coruja.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/coruja_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/coruja_dor_2"
+      }
+    ]
+  },
+  "coruja.morte": {
+    "subtitle": "legenda.povosdomundo.coruja.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/coruja_morte"
+      }
+    ]
+  },
+  "gaivota.ambiente": {
+    "subtitle": "legenda.povosdomundo.gaivota.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/gaivota_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/gaivota_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/gaivota_ambiente_3"
+      }
+    ]
+  },
+  "gaivota.dor": {
+    "subtitle": "legenda.povosdomundo.gaivota.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/gaivota_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/gaivota_dor_2"
+      }
+    ]
+  },
+  "gaivota.morte": {
+    "subtitle": "legenda.povosdomundo.gaivota.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/gaivota_morte"
+      }
+    ]
+  },
+  "cogumelo.ambiente": {
+    "subtitle": "legenda.povosdomundo.cogumelo.ambiente",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/cogumelo_ambiente_1"
+      },
+      {
+        "name": "povosdomundo:voz/cogumelo_ambiente_2"
+      },
+      {
+        "name": "povosdomundo:voz/cogumelo_ambiente_3"
+      }
+    ]
+  },
+  "cogumelo.dor": {
+    "subtitle": "legenda.povosdomundo.cogumelo.dor",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/cogumelo_dor_1"
+      },
+      {
+        "name": "povosdomundo:voz/cogumelo_dor_2"
+      }
+    ]
+  },
+  "cogumelo.morte": {
+    "subtitle": "legenda.povosdomundo.cogumelo.morte",
+    "sounds": [
+      {
+        "name": "povosdomundo:voz/cogumelo_morte"
+      }
+    ]
+  },
   "curupira.ambiente": {
     "subtitle": "legenda.povosdomundo.curupira.ambiente",
     "sounds": [

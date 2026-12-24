@@ -300,6 +300,99 @@ final class PassosBicho {
         quatro(e, c, anda, passada, apoio, 3.0F, 1.5F, 0.0F, 0.5F, 0.55F, 0.05F, 0.0F);
     }
 
+    // ------------------------------------------------------------------ enfeites
+    void enfeitar(Estado e, float sobe, float curva) {
+        float anda = suave(e.forca * 7.0F) * (1.0F - e.medo), olhar = Mth.clamp(e.giro, -75.0F, 75.0F) * GRAU, cabeca = Mth.clamp(e.inclina, -50.0F, 50.0F) * GRAU;
+        if (id.equals("cogumelo")) cogumelo(e, anda, olhar);
+        else ave(e, anda, olhar, cabeca, sobe, curva);
+    }
+
+    /** O modelo esta deitado, na pose de voo; no chao o corpo se ergue sobre as pernas e as asas se fecham. */
+    private void ave(Estado e, float anda, float olhar, float cabeca, float sobe, float curva) {
+        boolean coruja = id.equals("coruja"), gaivota = id.equals("gaivota"), miudo = !coruja && !gaivota;
+        float t = e.idade + e.semente * 17, voo = suave(e.voo), nado = e.nado * (1.0F - voo), chao = anda * (1.0F - voo) * (1.0F - nado), parado = (1.0F - anda) * (1.0F - voo) * (1.0F - nado), sono = suave(e.medo);
+        float passada = miudo ? 4.0F : 3.6F, apoio = miudo ? 0.40F : 0.60F, c = ciclo(e, passada, apoio), acordado = parado * (1.0F - sono);
+        float cisca = coruja ? 0.0F : acordado * trecho(t, 190.0F, 60.0F), bica = cisca * (0.5F + 0.5F * Mth.sin(t * 0.75F)), arruma = acordado * trecho(t + 95.0F, 230.0F, 44.0F);
+        float pulo = miudo ? Math.abs(Mth.sin(c * VOLTA)) * 1.6F * chao : 0.0F, bamboleio = miudo ? 0.0F : Mth.sin(c * VOLTA) * chao;
+        float ergue = (coruja ? 1.05F : miudo ? 0.45F : 0.14F) * (1.0F - voo) * (1.0F - 0.7F * nado) - cisca * (miudo ? 0.75F : 0.55F) - bica * 0.15F;
+
+        // asas: o passarinho bate em rajadas e se fecha entre elas, a gaivota plana, a coruja bate devagar e sem barulho
+        float ritmo = miudo ? 1.75F : gaivota ? 0.42F : 0.50F, rajada = miudo ? (Mth.sin(t * 0.32F) > -0.45F || sobe > 0.15F ? 1.0F : 0.0F) : gaivota ? Math.max(trecho(t, 120.0F, 46.0F), suave(sobe * 2.5F)) : Math.max(0.55F, suave(sobe * 3.0F));
+        float batida = Mth.sin(e.idade * ritmo + e.semente), atraso = Mth.sin(e.idade * ritmo + e.semente - 1.0F), forca = (miudo ? 1.0F : gaivota ? 0.60F : 0.75F) * rajada;
+        float aberta = voo * (miudo && rajada == 0.0F ? 0.35F : 1.0F), sacode = acordado * trecho(t + 150.0F, 310.0F, 16.0F) * (0.4F + 0.4F * Mth.sin(t * 1.9F));
+        for (int lado = -1; lado <= 1; lado += 2) {
+            String n = lado < 0 ? "e" : "d";
+            ModelPart asa = p("asa_" + n), ponta = p("ponta_" + n);
+            asa.zRot -= lado * (aberta * (1.52F + (gaivota ? 0.16F : 0.05F) + batida * forca) + sacode + (1.0F - voo) * 0.05F);
+            asa.yRot += lado * aberta * 0.10F;
+            if (ponta != null) {
+                ponta.zRot -= lado * (-3.05F * (1.0F - aberta) + aberta * ((gaivota ? -0.30F : -0.10F) + atraso * forca * 0.65F));
+                ponta.yRot += lado * aberta * 0.12F;
+            }
+        }
+
+        ModelPart corpo = p("body"), cara = p("head");
+        corpo.xRot -= ergue + voo * (0.10F + sobe * 0.45F);
+        corpo.zRot += curva * voo * 0.55F + bamboleio * 0.12F;
+        corpo.y += -pulo - voo * (batida * forca * (miudo ? 0.5F : 0.9F)) + nado * (1.4F + 0.4F * Mth.sin(t * 0.10F)) + parado * 0.12F * Mth.sin(t * 0.12F);
+        corpo.x += bamboleio * 0.5F;
+        cara.xRot += ergue * (cisca > 0.1F ? 0.4F : 1.0F) + voo * sobe * 0.35F + cabeca * 0.6F * (1.0F - cisca) + sono * 0.35F + arruma * 0.55F - bica * 0.2F;
+        cara.yRot += olhar * 0.6F * (1.0F - arruma) * (1.0F - sono) + arruma * 2.1F;
+        if (coruja) {      // vira a cabeca quase para tras e a deita de lado para ouvir
+            cara.yRot += acordado * (1.0F - arruma) * arisco(t * 0.4F) * 1.5F;
+            cara.zRot += acordado * trecho(t + 60.0F, 170.0F, 50.0F) * 0.55F;
+            p("palpebra").visible = e.medo > 0.5F || pulso(t, 83.0F, 5.0F) > 0.2F;
+            corpo.y += sono * 0.5F + sono * 0.15F * Mth.sin(t * 0.06F);
+        } else {
+            cara.yRot += acordado * (1.0F - cisca) * (1.0F - arruma) * arisco(t) * 0.6F;
+            cara.z += chao * (miudo ? 0.0F : 0.7F * Mth.sin(c * 2.0F * VOLTA));
+        }
+        p("bico").xRot += 0.35F * Math.max(bica, pulso(t + 40.0F, miudo ? 70.0F : 150.0F, 8.0F) * (1.0F - sono));
+        ModelPart cauda = p("cauda");
+        cauda.xRot += ergue * 0.35F - acordado * 0.45F * pulso(t + 20.0F, 47.0F, 7.0F) - voo * sobe * 0.35F + Mth.sin(t * 0.1F) * 0.04F;
+        cauda.zRot -= curva * voo * 0.4F;
+
+        for (int lado = -1; lado <= 1; lado += 2) {
+            String n = lado < 0 ? "e" : "d";
+            ModelPart perna = p("perna_" + n), pata = p("pe_" + n);
+            if (miudo) {      // pula com os dois pes juntos
+                perna.y -= pulo;
+                perna.xRot += chao * 0.5F * Mth.sin(c * 2.0F * VOLTA);
+            } else {
+                float f = fase(c + (lado < 0 ? 0.0F : 0.5F));
+                pe(n, desliza(f, apoio) * passada * 0.5F * chao, levanta(f, apoio) * 1.3F * chao, levanta(f, apoio) * 0.6F * chao, 3.0F);
+            }
+            perna.xRot += voo * 1.35F + nado * (0.5F + 0.4F * Mth.sin(t * 0.25F + (lado < 0 ? 0.0F : PI)));
+            perna.y += nado * 1.4F - voo * 0.6F;
+            pata.xRot += voo * 0.7F;
+        }
+    }
+
+    /** Anda gingando com o chapeu atrasado; as vezes danca sozinho. Com medo, afunda e so o chapeu fica de fora. */
+    private void cogumelo(Estado e, float anda, float olhar) {
+        float passada = 3.4F, apoio = 0.55F, c = ciclo(e, passada, apoio), t = e.idade + e.semente * 17, medo = suave(e.medo), parado = (1.0F - anda) * (1.0F - medo);
+        float danca = parado * trecho(t, 420.0F, 110.0F), g = Mth.sin(c * VOLTA), d = Mth.sin(t * 0.42F), treme = medo * pulso(t, 41.0F, 10.0F) * Mth.sin(t * 2.2F) * 0.05F;
+        ModelPart corpo = p("body"), chapeu = p("chapeu");
+        corpo.zRot += anda * 0.17F * g + danca * 0.22F * d + treme;
+        corpo.yRot += olhar * 0.5F * (1.0F - danca) + danca * 0.35F * Mth.sin(t * 0.21F);
+        corpo.y += medo * 6.6F - anda * 0.7F * Math.abs(Mth.cos(c * VOLTA)) - danca * 0.9F * Math.abs(d);
+        float respira = Mth.sin(t * 0.09F) * 0.02F, amassa = respira * parado - danca * 0.05F * Math.abs(d) + anda * 0.04F * Mth.cos(c * 2.0F * VOLTA);
+        corpo.yScale = 1.0F + amassa;
+        corpo.xScale = corpo.zScale = 1.0F - amassa * 0.6F;
+        chapeu.zRot += -anda * 0.13F * Mth.sin(c * VOLTA - 0.7F) - danca * 0.20F * Mth.sin(t * 0.42F - 0.8F) + parado * 0.03F * Mth.sin(t * 0.05F);
+        chapeu.xRot += parado * 0.05F * Mth.sin(t * 0.063F) - parado * (1.0F - danca) * trecho(t + 210.0F, 260.0F, 40.0F) * 0.28F;      // levanta a aba para espiar
+        chapeu.yRot += danca * 0.4F * Mth.sin(t * 0.21F - 0.6F);
+        p("aba").y += 0.25F * Mth.sin(t * 0.09F - 0.5F);
+        for (int lado = -1; lado <= 1; lado += 2) {
+            ModelPart perna = p(lado < 0 ? "perna_e" : "perna_d");
+            float f = fase(c + (lado < 0 ? 0.0F : 0.5F));
+            perna.visible = e.medo < 0.6F;
+            perna.z += desliza(f, apoio) * passada * 0.5F * anda;
+            perna.y += -levanta(f, apoio) * 1.3F * anda - danca * 1.1F * Math.max(0.0F, lado * d) + medo * 1.5F;
+            perna.xRot -= levanta(f, apoio) * 0.35F * anda;
+        }
+    }
+
     // ------------------------------------------------------------------ pecas do passo
     /** Quantos passos completos ja deu. O jogo soma 4 por bloco andado; daqui sai quanto do modelo passou pelo chao. */
     private float ciclo(Estado e, float passada, float apoio) {

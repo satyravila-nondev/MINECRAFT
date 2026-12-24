@@ -7,6 +7,12 @@ Novidades da v0.59.0:
 - Não vem no meio da luta, na arena, sem espaço ou com alguém montado. 10 segundos entre um assobio e outro. Tudo na seção `assobio` da config. Página nova no livro: "O assobio".
 - No código: `assobio/Estabulo.java` guarda uma ficha por montaria, com um número que barra cópias antigas; nada duplica.
 
+Novidades da v0.58.0:
+- Bichos de enfeite, só para dar vida ao cenário: passarinhos (4 cores, por bioma), corujas (à noite, nas taigas e na floresta negra), gaivotas (praias e mares) e cogumelos vivos (floresta negra e campo de cogumelos). Sem carta, sem contrato e sem dobrão.
+- Borboletas, vaga-lumes, libélulas e bandos no céu são só efeito visual: existem apenas na tela, não contam como criatura e seguem a opção Partículas do jogo.
+- Peso: os enfeites têm limite próprio (`Bichos.ENFEITE`), não calculam caminho nem empurram uns aos outros, e somem de longe. Na config, `bichos.enfeites` (0 a 12) e `bichos.visuais` (0 a 200%); zero desliga.
+- No código: `bicho/Enfeite.java` e `bicho/cliente/`. O filme e a medição com e sem saem de `teste/CenaEnfeites.java` (`[fotos: enfeites]`).
+
 Novidades da v0.57.0:
 - Os bichos pequenos andam de verdade: caranguejo, tatu-bola, marreco, esquilo, pinguim, escorpião e ratazana ganharam juntas nas pernas, e o pé fica firme no chão enquanto o corpo avança. Antes o balanço encolhia com a velocidade, e bicho lento parecia deslizar.
 - Parados, também se mexem: o caranguejo come com as pinças, o tatu fareja, o marreco cisca e arruma as penas, o esquilo senta para roer, o pinguim sacode as asas.

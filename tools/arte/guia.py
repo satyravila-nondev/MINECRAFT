@@ -322,6 +322,15 @@ PAGINAS = {
                   'Costuma deixar olho de aranha e, de vez em quando, a carta que faz o eco da picareta ir mais longe.'),
     'ratazana': (None, 'Vive embaixo da terra, em bandos de até quatro. Morde pouco, mas pula em você e chama as outras. Foge de gato e de jaguatirica: leve um para a mina.\n\n'
                  'De vez em quando deixa a carta que faz o minério render em dobro.'),
+    'enfeites': ('Vida miúda',
+                 'Borboletas, vaga-lumes e libélulas aparecem sozinhos em volta de você. São só para ver: não dá para bater nem pegar.\n\n'
+                 '§lBorboletas§r\nde dia, onde tem flor. Na selva, a maioria é azul.\n\n§lVaga-lumes§r\nde noite, no pântano e nas florestas.\n\n§lLibélulas§r\nde dia, em cima da água dos rios e do pântano.\n\n'
+                 'Na chuva, todos se escondem. A opção Partículas do jogo diminui ou desliga.'),
+    'passarinho': (None, 'Canta de dia nas florestas, nas planícies e nas cerejeiras. Tem quatro cores: sabiá, canário, cardeal e azulão.\n\n'
+                   'Cisca no chão e pousa na copa das árvores. Se um se assusta, o bando inteiro levanta. Agachado, dá para chegar perto.'),
+    'coruja': (None, 'Vive nas taigas e na floresta negra. Aparece de noite, voa em silêncio e vira a cabeça quase para trás.\n\nDe dia, dorme no galho. Se você passar em pé por perto, ela acorda e muda de árvore.'),
+    'gaivota': (None, 'Plana em círculos sobre as praias e o mar, e descansa boiando. As malhadas de marrom são as mais novas.\n\nAvistou gaivota no mar aberto? Não quer dizer que tem terra: ela vai longe.'),
+    'cogumelo': (None, 'Mora na floresta negra e no campo de cogumelos. Anda gingando e às vezes dança sozinho.\n\nQuando alguém chega perto, ele se enterra e finge que é só um cogumelo. Espere quieto que ele volta.'),
     'materiais': ('Materiais',
                   'Os guerreiros de cada povo deixam o material dele, os moradores vendem e os baús das cidades guardam um pouco.\n\n'
                   'Goblins: Sucata Torta\nKobolds: Escama de Mina\nLizardfolk: Couro Escamado\nAnões: Lingote Rúnico\n'
