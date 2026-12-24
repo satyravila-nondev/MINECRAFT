@@ -141,7 +141,7 @@ public class PovosGameTests {
                 Player p = h.makeMockPlayer();
                 p.getInventory().setItem(9, new ItemStack(carta(t, NivelCarta.values()[n]), 5));
                 BancadaCartasMenu m = new BancadaCartasMenu(1, p.getInventory());
-                m.quickMoveStack(p, 8);                       // shift-clique: uma carta em cada espaco
+                m.quickMoveStack(p, BancadaCartasMenu.FUSAO + 3);                       // shift-clique: uma carta em cada espaco
                 if (n == 3) {
                     igual(h, m.getSlot(0).hasItem(), false, "lendaria nao entra na fusao: " + t);
                     continue;

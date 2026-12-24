@@ -222,7 +222,7 @@ Novidades da v0.15.0:
 
 Novidades da v0.14.0:
 - Pedras Rúnicas: cada um dos 8 Campeões passa a deixar a do seu povo, junto com o Emblema.
-- Portal dos Povos: moldura em pé de 10 blocos, sem os cantos (as 8 Pedras Rúnicas, a Pedra do Juramento e a Pedra do Pranto).
+- Portal dos Povos: moldura em pé de 10 blocos, sem os cantos (as 8 pedras, um bloco de netherita e uma obsidiana chorona).
   Acende com qualquer Emblema, que não é gasto. De baixo para cima: goblin, lizardfolk e anão de um lado; kobold, orc e
   morto-vivo do outro; elfo e exilado no topo. O desenho está no Livro dos Povos.
 - Arena, dimensão nova: ilha no vazio com 5 portões lacrados, um tema para cada boss que vem. Ninguém quebra nem constrói nela
@@ -276,12 +276,12 @@ Novidades da v0.9.0:
 - Testar com o FTB Quests: `gradlew runClient -Pftb`.
 
 Novidades da v0.8.0:
-- Bancada de Cartas (papel, ametista, ouro e tábuas): funde 3 cartas iguais e retira cartas das armas. A bancada comum não faz mais isso.
+- Bancada de Cartas (papel, ametista, ouro e tábuas): funde 5 cartas iguais e retira cartas das armas. A bancada comum não faz mais isso.
 - Botão direito com a carta na mão abre a carta em tela cheia, com a criatura em 3D.
 - Fotos automáticas das telas no GitHub: workflow "Fotos das telas".
 
 Novidades da v0.7.0 (cartas):
-- Cada monstro e guerreiro tem sua carta (dano, armadura ou velocidade), em 4 níveis. 3 iguais viram 1 do nível seguinte.
+- Cada monstro e guerreiro tem sua carta (dano, armadura ou velocidade), em 4 níveis. 5 iguais viram 1 do nível seguinte.
 - Campeões têm carta própria, com efeito único.
 - Armas têm raridade: comum (0 encaixes), rara (1), épica (2) e lendária (3). Fabricada sai comum; guerreiros e Campeões carregam as melhores.
 - Encaixar: segure a carta no inventário e clique com o botão direito na arma.
