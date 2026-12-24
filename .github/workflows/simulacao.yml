@@ -4,7 +4,7 @@ name: Simulacao da progressao
 on:
   workflow_dispatch:
   push:
-    branches: ['simula/**']
+    branches: ['simula/v**']
 
 jobs:
   medir:

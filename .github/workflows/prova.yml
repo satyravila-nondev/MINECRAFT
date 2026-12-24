@@ -18,5 +18,5 @@ jobs:
         run: |
           chmod +x gradlew; mkdir -p run; echo eula=true > run/eula.txt
           printf 'level-seed=${{ matrix.seed }}\nspawn-monsters=false\nonline-mode=false\nmax-tick-time=-1\n' > run/server.properties
-          timeout 1200 ./gradlew runServer --no-daemon --args='nogui' 2>&1 | tee saida.txt | tail -60
+          timeout 1200 ./gradlew runServer --no-daemon 2>&1 | tee saida.txt | tail -60
           grep PROVA saida.txt
