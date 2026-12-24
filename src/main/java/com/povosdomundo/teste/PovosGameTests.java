@@ -721,6 +721,104 @@ public class PovosGameTests {
         h.succeedWhen(() -> igual(h, w.isRemoved() && Companheiros.de(p) == null, true, "foi embora sem o dono"));      // o jogador falso nao esta no mundo
     }
 
+    /** Os desenhos carregam nos quatro giros, cabem nas medidas, custam alguma coisa e nao trazem nada de valor. */
+    @GameTest(template = VAZIO, batch = "vila_plantas", timeoutTicks = 200)
+    public static void plantasDoConstrutor(GameTestHelper h) {
+        var valiosos = java.util.Set.of(net.minecraft.world.level.block.Blocks.IRON_ORE, net.minecraft.world.level.block.Blocks.GOLD_BLOCK, net.minecraft.world.level.block.Blocks.IRON_BLOCK, net.minecraft.world.level.block.Blocks.DIAMOND_BLOCK,
+                net.minecraft.world.level.block.Blocks.EMERALD_BLOCK, net.minecraft.world.level.block.Blocks.COPPER_BLOCK, net.minecraft.world.level.block.Blocks.COAL_BLOCK, net.minecraft.world.level.block.Blocks.RAW_IRON_BLOCK, net.minecraft.world.level.block.Blocks.ENCHANTING_TABLE);
+        for (var c : com.povosdomundo.vila.Construcao.values()) {
+            int blocos = com.povosdomundo.vila.Planta.de(c, 0).blocos.size();
+            for (int giro = 0; giro < 4; giro++) {
+                var p = com.povosdomundo.vila.Planta.de(c, giro);
+                igual(h, p.blocos.size(), blocos, "mesmos blocos girada: " + c);
+                igual(h, p.blocos.stream().allMatch(b -> b.x() >= 0 && b.z() >= 0 && b.x() < p.largura && b.z() < p.fundo && b.y() >= 0), true, "dentro das medidas: " + c);
+                igual(h, p.blocos.stream().noneMatch(b -> valiosos.contains(b.estado().getBlock())), true, "sem blocos de valor: " + c);
+                igual(h, p.largura <= 32 && p.fundo <= 32 && !p.colunas.isEmpty(), true, "tamanho: " + c);
+            }
+            int[] m = com.povosdomundo.vila.Planta.de(c, 0).materiais();
+            igual(h, java.util.Arrays.stream(m).sum() > 0, true, "custa alguma coisa: " + c);
+            com.mojang.logging.LogUtils.getLogger().info("Construcao {} {} {}x{}x{} blocos {} materiais {}", c, c.tamanho, com.povosdomundo.vila.Planta.de(c, 0).largura, com.povosdomundo.vila.Planta.de(c, 0).fundo, com.povosdomundo.vila.Planta.de(c, 0).altura, blocos, java.util.Arrays.toString(m));
+        }
+        h.succeed();
+    }
+
+    /** Do Marco a casa pronta: reputacao, dinheiro, terreno, materiais do bau, devolucao e o que o jogador construiu intacto. */
+    @GameTest(template = VAZIO, batch = "vila_obra", timeoutTicks = 200)
+    public static void vilaDoJogador(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        var p = aventureiro(level);
+        p.getInventory().clearContent();
+        var vilas = com.povosdomundo.vila.Vilas.de(level.getServer());
+        vilas.esquecer(p.getUUID());
+        BlockPos longe = h.absolutePos(BlockPos.ZERO).offset(1500, 0, 1500);
+        for (int cx = -5; cx <= 5; cx++) for (int cz = -5; cz <= 5; cz++) level.getChunk((longe.getX() >> 4) + cx, (longe.getZ() >> 4) + cz);
+        BlockPos marco = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, longe), canto = marco.offset(5, -1, 5);
+        p.setPos(marco.getX() + 0.5D, marco.getY(), marco.getZ() - 2.0D);
+        igual(h, vilas.recusa(p, marco) == null, true, "pode fundar");
+        level.setBlockAndUpdate(marco, com.povosdomundo.vila.MarcoBlock.MARCO.get().defaultBlockState());
+        vilas.fundar(p, marco);
+        igual(h, vilas.recusa(p, marco.offset(200, 0, 0)) != null, true, "uma vila por jogador");
+        var v = vilas.doJogador(p);
+        var casa = com.povosdomundo.vila.Construcao.CASA_PEDRA;
+        Reputacao.gravar(p, Race.ANAO, 60, false);
+        p.getInventory().add(com.povosdomundo.moeda.Moedas.dobroes(30));
+        igual(h, vilas.contratar(p, v, casa, canto, 1), false, "amigo ainda nao contrata");
+        Reputacao.gravar(p, Race.ANAO, 70, false);
+        igual(h, vilas.contratar(p, v, com.povosdomundo.vila.Construcao.TORRE_GUARDA, canto, 0), false, "faltam Dobroes");
+        igual(h, vilas.contratar(p, v, casa, marco.offset(40, -1, 0), 0), false, "fora da area");
+        BlockPos meu = canto.offset(4, 2, 4);
+        level.setBlockAndUpdate(meu, net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState());
+        igual(h, vilas.contratar(p, v, casa, canto, 1), false, "tem coisa do jogador no caminho");
+        level.setBlockAndUpdate(meu, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        igual(h, p.getInventory().countItem(com.povosdomundo.moeda.Moedas.DOBRAO.get()), 30, "nada cobrado");
+        igual(h, vilas.contratar(p, v, casa, canto, 1), true, "contratou");
+        igual(h, p.getInventory().countItem(com.povosdomundo.moeda.Moedas.DOBRAO.get()), 6, "pagou a mao de obra");
+        p.getInventory().add(new ItemStack(Items.BIRCH_LOG, 1));
+        igual(h, vilas.entregar(p, v), 1, "um tronco");
+        igual(h, v.atual().tem[0], 4, "tronco vale quatro");
+        igual(h, vilas.cancelar(p, v), true, "cancelou");
+        igual(h, p.getInventory().countItem(com.povosdomundo.moeda.Moedas.DOBRAO.get()) + p.getInventory().countItem(Items.BIRCH_LOG), 31, "devolveu tudo");
+        vilas.contratar(p, v, casa, canto, 1);
+        level.setBlockAndUpdate(marco.west(), net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+        var bau = (net.minecraft.world.level.block.entity.ChestBlockEntity) level.getBlockEntity(marco.west());
+        net.minecraft.world.item.Item[] deCada = {Items.OAK_LOG, Items.COBBLESTONE, Items.CLAY, Items.WHITE_WOOL, Items.GLASS, Items.COPPER_INGOT};
+        for (int i = 0; i < 27; i++) bau.setItem(i, new ItemStack(deCada[i % 6], 64));
+        for (int i = 0; i < 9 && !v.atual().completa(); i++) {
+            vilas.entregar(p, v);
+            for (int k = 0; k < 27; k++) bau.setItem(k, new ItemStack(deCada[k % 6], 64));
+        }
+        var o = v.atual();
+        igual(h, o.completa(), true, "materiais do bau encostado");
+        igual(h, vilas.cancelar(p, v), false, "depois de completa nao cancela");
+        com.povosdomundo.vila.Construtor.trabalhar(level, v, o, 60, null);
+        igual(h, o.pronta(), false, "ainda erguendo");
+        var planta = o.planta();
+        var alto = planta.blocos.get(planta.blocos.size() - 1);
+        BlockPos tabua = canto.offset(alto.x(), alto.y(), alto.z());
+        level.setBlockAndUpdate(tabua, net.minecraft.world.level.block.Blocks.BOOKSHELF.defaultBlockState());
+        for (int i = 0; i < 40 && !o.pronta(); i++) com.povosdomundo.vila.Construtor.trabalhar(level, v, o, 100, null);
+        igual(h, o.pronta(), true, "pronta");
+        int certos = 0, contam = 0;
+        for (var b : planta.blocos) {
+            if (b.terra()) continue;
+            contam++;
+            BlockPos q = canto.offset(b.x(), b.y(), b.z());
+            if (level.getBlockState(q).is(b.estado().getBlock())) certos++;
+            if (level.getBlockEntity(q) instanceof net.minecraft.world.Container c) igual(h, c.isEmpty(), true, "bau vazio");
+        }
+        igual(h, certos, contam - 1, "todos os blocos no lugar, menos onde o jogador pos o dele");
+        igual(h, level.getBlockState(tabua).is(net.minecraft.world.level.block.Blocks.BOOKSHELF), true, "o do jogador ficou");
+        p.getInventory().add(com.povosdomundo.moeda.Moedas.dobroes(60));
+        igual(h, vilas.contratar(p, v, casa, canto.offset(3, 0, 3), 0), false, "em cima da outra");
+        var lida = com.povosdomundo.vila.Vilas.ler(vilas.save(new net.minecraft.nbt.CompoundTag())).doJogador(p);
+        igual(h, lida != null && lida.obras().size() == 1 && lida.obras().get(0).pronta() && lida.marco().equals(marco), true, "grava e le");
+        level.setBlockAndUpdate(marco, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        igual(h, vilas.no(marco) == null && vilas.recusa(p, marco.offset(3, 0, 0)) == null && vilas.recusa(p, marco.offset(120, 0, 0)) != null, true, "tirou, e so volta para perto");
+        vilas.esquecer(p.getUUID());
+        p.getInventory().clearContent();
+        h.succeed();
+    }
+
     /** Reputacao, preco e limite; ele luta contra o Campeao de outro povo, come, espera a vez, e o contrato acaba com o tempo ou com a morte. */
     @GameTest(template = VAZIO, batch = "reputacao_contratado", timeoutTicks = 300)
     public static void guerreiroContratado(GameTestHelper h) {

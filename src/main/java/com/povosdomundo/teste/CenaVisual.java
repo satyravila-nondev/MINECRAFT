@@ -19,6 +19,7 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -167,6 +168,73 @@ final class CenaVisual {
         com.povosdomundo.reputacao.Reputacao.gravar(p, Race.ORC, pontos, false);
         p.getInventory().add(com.povosdomundo.moeda.Moedas.dobroes(40));
         com.povosdomundo.reputacao.QuadroBlock.abrir(p, new BlockPos(X, p.getBlockY(), Z), Race.ORC);
+    }
+
+    // ------------------------------------------------------------------ a vila do jogador
+    private static final int VX = X + 400, VZ = Z;
+
+    private static BlockPos chaoDaVila(ServerPlayer p, int dx, int dz) {
+        for (int cx = -6; cx <= 6; cx++) for (int cz = -6; cz <= 6; cz++) p.serverLevel().getChunk((VX + dx >> 4) + cx, (VZ + dz >> 4) + cz);
+        return p.serverLevel().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(VX + dx, 0, VZ + dz)).below();
+    }
+
+    static void marcoDaVila(ServerPlayer p) {
+        p.closeContainer();
+        p.getInventory().clearContent();
+        p.setGameMode(GameType.SURVIVAL);
+        p.serverLevel().setDayTime(4000L);
+        for (Race r : Race.values()) if (!r.hostil()) com.povosdomundo.reputacao.Reputacao.gravar(p, r, r == Race.ORC ? 35 : 90, false);
+        p.getInventory().add(com.povosdomundo.moeda.Moedas.dobroes(64));
+        p.getInventory().add(com.povosdomundo.moeda.Moedas.dobroes(64));
+        BlockPos m = chaoDaVila(p, 0, 0).above();
+        p.serverLevel().setBlockAndUpdate(m, com.povosdomundo.vila.MarcoBlock.MARCO.get().defaultBlockState());
+        com.povosdomundo.vila.Vilas.de(p.server).fundar(p, m);
+        p.teleportTo(p.serverLevel(), VX + 0.5D, m.getY(), VZ - 3.0D, 0.0F, 8.0F);
+    }
+
+    static void abrirMarco(ServerPlayer p) {
+        com.povosdomundo.vila.RedeVila.abrir(p, com.povosdomundo.vila.Vilas.de(p.server).doJogador(p));
+    }
+
+    static void olharOTerreno(ServerPlayer p) {
+        p.teleportTo(p.serverLevel(), VX + 0.5D, p.getY() + 6.0D, VZ + 3.0D, 0.0F, 24.0F);
+        p.setNoGravity(true);
+    }
+
+    static void contratarObra(ServerPlayer p) {
+        var vilas = com.povosdomundo.vila.Vilas.de(p.server);
+        var v = vilas.doJogador(p);
+        vilas.contratar(p, v, com.povosdomundo.vila.Construcao.CASA_PEDRA, chaoDaVila(p, -7, 14), 0);
+        p.getInventory().add(new ItemStack(Items.SPRUCE_LOG, 12));
+        p.getInventory().add(new ItemStack(Items.COBBLESTONE, 64));
+        vilas.entregar(p, v);
+        abrirMarco(p);
+    }
+
+    static void adiantarObra(ServerPlayer p) {
+        p.closeContainer();
+        var vilas = com.povosdomundo.vila.Vilas.de(p.server);
+        var v = vilas.doJogador(p);
+        p.setGameMode(GameType.CREATIVE);
+        vilas.entregar(p, v);
+        var o = v.atual();
+        while (o.porcento() < 55) com.povosdomundo.vila.Construtor.trabalhar(p.serverLevel(), v, o, 5, null);
+        p.getAbilities().flying = true;
+        p.onUpdateAbilities();
+        p.teleportTo(p.serverLevel(), VX - 7.0D, chaoDaVila(p, 0, 6).getY() + 5.0D, VZ + 5.0D, -20.0F, 22.0F);
+    }
+
+    /** Tudo o que o construtor de um povo faz, em duas fileiras. */
+    static void galeria(ServerPlayer p, Race povo) {
+        p.closeContainer();
+        p.setGameMode(GameType.SPECTATOR);
+        int fila = 200 + povo.ordinal() * 100, x = 0, i = 0;
+        for (var c : com.povosdomundo.vila.Construcao.de(povo)) {
+            var planta = com.povosdomundo.vila.Planta.de(c, 0);
+            com.povosdomundo.vila.Construtor.erguerJa(p.serverLevel(), c, chaoDaVila(p, x - 32, fila + i % 2 * 26), 0);
+            if (i++ % 2 == 1) x += 22;
+        }
+        p.teleportTo(p.serverLevel(), VX - 2.0D, chaoDaVila(p, 0, fila - 20).getY() + 24.0D, VZ + fila - 24.0D, 0.0F, 34.0F);
     }
 
     static void contratados(ServerPlayer p) {

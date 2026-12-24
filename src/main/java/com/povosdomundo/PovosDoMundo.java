@@ -26,6 +26,7 @@ public class PovosDoMundo {
             .displayItems((params, output) -> {
                 ModItems.ITEMS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.moeda.Moedas.ITENS.getEntries().forEach(item -> output.accept(item.get()));
+                com.povosdomundo.vila.MarcoBlock.ITENS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.forja.Forja.ITENS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.invocador.Altar.ITENS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.ferramentas.Ferramentas.ITENS.getEntries().forEach(item -> output.accept(item.get()));
@@ -52,6 +53,7 @@ public class PovosDoMundo {
         com.povosdomundo.lugares.Chegada.iniciar();
         com.povosdomundo.reputacao.Rede.iniciar();
         com.povosdomundo.reputacao.QuadroBlock.BLOCOS.register(modBus);
+        com.povosdomundo.vila.MarcoBlock.iniciar(modBus);
         com.povosdomundo.alfa.Alfas.iniciar(modBus);
         com.povosdomundo.covil.Covil.iniciar(modBus);
         com.povosdomundo.ferramentas.Ferramentas.iniciar(modBus);

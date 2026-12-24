@@ -1,6 +1,14 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.47.0:
+- Marco da Vila: bloco novo que marca a sua vila, 48 blocos para cada lado. Cada jogador tem uma, e o dono divide com quem estiver por perto pelo botão "Dividir".
+- Construtor: Aliados de um povo contratam, no Marco, 40 construções dos sete povos. A sombra no chão mostra onde vai ficar, verde se cabe e vermelha se não.
+- Mão de obra: 24 Dobrões a pequena, 48 a média e 96 a grande. Materiais em seis famílias (qualquer madeira é madeira), entregues da mochila ou de baús encostados no Marco. Cancelar antes de completar devolve tudo.
+- O construtor limpa o mato, firma a base e ergue bloco por bloco com alguém da vila por perto. Não mexe em nada que alguém construiu. Os baús chegam vazios, e minério e blocos de valor viram pedra.
+- Quatro construções novas dos exilados: abrigo, farol, estufa e observatório.
+- Tudo se ajusta na seção `vila` da config. Capítulo novo no livro: "A sua vila".
+
 Novidades da v0.46.0:
 - Guerreiros pagos: o quadro de recompensas ganhou a aba Guerreiros. Amigos do povo contratam os comuns por 10 Dobrões; Aliados, os de elite por 20.
 - O contrato dura 1 hora de jogo com você conectado. Sozinho, até 2 guerreiros; com mais gente no mundo, 1 por pessoa. Se ele cair, o contrato acaba.

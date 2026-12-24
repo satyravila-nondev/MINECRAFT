@@ -5,20 +5,22 @@ import com.povosdomundo.PovosDoMundo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
 
 /** A tabua de madeira em que ficam a lista de reputacao e o quadro de recompensas. */
-abstract class PainelScreen extends Screen {
+public abstract class PainelScreen extends Screen {
 
-    static final ResourceLocation TEXTURA = new ResourceLocation(PovosDoMundo.MOD_ID, "textures/gui/quadro_recompensas.png");
-    static final int L = 276, A = 206, FOLHA_L = 244, FOLHA_A = 46, FOLHA_V = 208;
-    static final int CLARO = 0xFFF0DFB8, FRACO = 0xFFB49C74, TINTA = 0xFF3A2A1C;
+    protected static final ResourceLocation TEXTURA = new ResourceLocation(PovosDoMundo.MOD_ID, "textures/gui/quadro_recompensas.png");
+    protected static final int L = 276, A = 206, FOLHA_L = 244, FOLHA_A = 46, FOLHA_V = 208;
+    protected static final int CLARO = 0xFFF0DFB8, FRACO = 0xFFB49C74, TINTA = 0xFF3A2A1C;
 
     protected float escala = 1.0F;
     protected int x, y;
 
-    PainelScreen(Component titulo) {
+    protected PainelScreen(Component titulo) {
         super(titulo);
     }
 
@@ -50,6 +52,23 @@ abstract class PainelScreen extends Screen {
         g.pose().scale(k, k, 1.0F);
         g.drawString(font, texto, 0, 0, cor, sombra);
         g.pose().popPose();
+    }
+
+    protected void botao(GuiGraphics g, Component t, int bx, int by, int larg, int alt, boolean ativo, int mx, int my) {
+        boolean sobre = ativo && dentro(mx, my, bx, by, larg, alt);
+        g.fill(bx - 1, by - 1, bx + larg + 1, by + alt + 1, 0xFF20140C);
+        g.fill(bx, by, bx + larg, by + alt, ativo ? sobre ? 0xFF9A6A2C : 0xFF6E4A22 : 0xFF6A5E4C);
+        g.fill(bx, by, bx + larg, by + 1, ativo ? 0xFFC89A54 : 0xFF82765F);
+        float k = Math.min(0.9F, (larg - 6) / (float) Math.max(1, font.width(t)));
+        letra(g, t, bx + (int) ((larg - font.width(t) * k) / 2.0F), by + 3, larg - 4, ativo ? CLARO : 0xFFA89C84, 0.9F, ativo);
+    }
+
+    protected static boolean dentro(int mx, int my, int bx, int by, int larg, int alt) {
+        return mx >= bx && mx < bx + larg && my >= by && my < by + alt;
+    }
+
+    protected static void clique() {
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
     }
 
     @Override

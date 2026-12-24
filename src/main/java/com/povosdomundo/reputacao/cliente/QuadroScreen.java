@@ -11,13 +11,11 @@ import com.povosdomundo.reputacao.Rede;
 import com.povosdomundo.reputacao.Reputacao;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
@@ -203,13 +201,7 @@ public class QuadroScreen extends PainelScreen {
     }
 
     private void botao(GuiGraphics g, String chave, int bx, int by, int larg, int alt, boolean ativo, int mx, int my) {
-        boolean sobre = ativo && mx >= bx && mx < bx + larg && my >= by && my < by + alt;
-        g.fill(bx - 1, by - 1, bx + larg + 1, by + alt + 1, 0xFF20140C);
-        g.fill(bx, by, bx + larg, by + alt, ativo ? sobre ? 0xFF9A6A2C : 0xFF6E4A22 : 0xFF6A5E4C);
-        g.fill(bx, by, bx + larg, by + 1, ativo ? 0xFFC89A54 : 0xFF82765F);
-        Component t = Reputacao.texto("quadro." + chave);
-        float k = Math.min(0.9F, (larg - 6) / (float) font.width(t));
-        letra(g, t, bx + (int) ((larg - font.width(t) * k) / 2.0F), by + 3, larg - 4, ativo ? CLARO : 0xFFA89C84, 0.9F, ativo);
+        botao(g, Reputacao.texto("quadro." + chave), bx, by, larg, alt, ativo, mx, my);
     }
 
     // ------------------------------------------------------------------ mouse
@@ -252,10 +244,6 @@ public class QuadroScreen extends PainelScreen {
             }
         }
         return super.mouseClicked(mouseX, mouseY, botao);
-    }
-
-    private static void clique() {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
     }
 
     private void apertar(Missao m, Rede.Acao acao) {

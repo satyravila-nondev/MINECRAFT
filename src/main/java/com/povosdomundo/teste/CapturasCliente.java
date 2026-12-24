@@ -662,6 +662,46 @@ public final class CapturasCliente {
             new Tela("contratar_2", () -> { Minecraft.getInstance().setScreen(null); servidor(CenaVisual::contratados); }),
             new Tela("contratar_dupla", () -> { }),
             new Tela("contratar_livro", () -> GuiaScreen.abrir(13, 7)),
+            new Tela("vila_0", () -> { Minecraft.getInstance().setScreen(null); servidor(CenaVisual::marcoDaVila); }),
+            new Tela("vila_marco", () -> { }),
+            new Tela("vila_catalogo", () -> servidor(CenaVisual::abrirMarco)),
+            new Tela("vila_salao", () -> verNoMarco(com.povosdomundo.vila.Construcao.SALAO_REI)),
+            new Tela("vila_copa", () -> verNoMarco(com.povosdomundo.vila.Construcao.CASA_2)),
+            new Tela("vila_orc", () -> verNoMarco(com.povosdomundo.vila.Construcao.TENDA_FAMILIA)),
+            new Tela("vila_observatorio", () -> verNoMarco(com.povosdomundo.vila.Construcao.OBSERVATORIO)),
+            new Tela("vila_sombra", () -> {
+                verNoMarco(com.povosdomundo.vila.Construcao.TORRE_GUARDA);
+                if (Minecraft.getInstance().screen instanceof com.povosdomundo.vila.cliente.VilaScreen v) v.noChao();
+                servidor(CenaVisual::olharOTerreno);
+            }),
+            new Tela("vila_materiais", () -> servidor(CenaVisual::contratarObra)),
+            new Tela("vila_obra_0", () -> servidor(CenaVisual::adiantarObra)),
+            new Tela("vila_obra", () -> { }),
+            new Tela("vila_erguendo", () -> servidor(CenaVisual::abrirMarco)),
+            new Tela("vila_goblin_0", () -> { Minecraft.getInstance().setScreen(null); servidor(p -> CenaVisual.galeria(p, com.povosdomundo.entity.Race.GOBLIN)); }),
+            new Tela("vila_goblin_1", () -> { }),
+            new Tela("vila_goblin_2", () -> { }),
+            new Tela("vila_kobold_0", () -> { Minecraft.getInstance().setScreen(null); servidor(p -> CenaVisual.galeria(p, com.povosdomundo.entity.Race.KOBOLD)); }),
+            new Tela("vila_kobold_1", () -> { }),
+            new Tela("vila_kobold_2", () -> { }),
+            new Tela("vila_lizardfolk_0", () -> { Minecraft.getInstance().setScreen(null); servidor(p -> CenaVisual.galeria(p, com.povosdomundo.entity.Race.LIZARDFOLK)); }),
+            new Tela("vila_lizardfolk_1", () -> { }),
+            new Tela("vila_lizardfolk_2", () -> { }),
+            new Tela("vila_anao_0", () -> { Minecraft.getInstance().setScreen(null); servidor(p -> CenaVisual.galeria(p, com.povosdomundo.entity.Race.ANAO)); }),
+            new Tela("vila_anao_1", () -> { }),
+            new Tela("vila_anao_2", () -> { }),
+            new Tela("vila_elfo_0", () -> { Minecraft.getInstance().setScreen(null); servidor(p -> CenaVisual.galeria(p, com.povosdomundo.entity.Race.ELFO)); }),
+            new Tela("vila_elfo_1", () -> { }),
+            new Tela("vila_elfo_2", () -> { }),
+            new Tela("vila_orc_0", () -> { Minecraft.getInstance().setScreen(null); servidor(p -> CenaVisual.galeria(p, com.povosdomundo.entity.Race.ORC)); }),
+            new Tela("vila_orc_1", () -> { }),
+            new Tela("vila_orc_2", () -> { }),
+            new Tela("vila_exilado_0", () -> { Minecraft.getInstance().setScreen(null); servidor(p -> CenaVisual.galeria(p, com.povosdomundo.entity.Race.EXILADO)); }),
+            new Tela("vila_exilado_1", () -> { }),
+            new Tela("vila_exilado_2", () -> { }),
+            new Tela("vila_livro", () -> GuiaScreen.abrir(19, 0)),
+            new Tela("vila_livro_2", () -> GuiaScreen.abrir(19, 1)),
+            new Tela("vila_livro_3", () -> GuiaScreen.abrir(19, 2)),
             new Tela("mina_0", () -> { Minecraft.getInstance().setScreen(null); servidor(CenaVisual::mina); }),
             new Tela("mina_1", () -> { }),
             new Tela("mina_eco_0", () -> com.povosdomundo.ferramentas.cliente.EcoCliente.ecoar(Minecraft.getInstance().player)),
@@ -1352,6 +1392,10 @@ public final class CapturasCliente {
         } catch (ReflectiveOperationException e) {
             com.mojang.logging.LogUtils.getLogger().error("FTB Quests nao abriu", e);
         }
+    }
+
+    private static void verNoMarco(com.povosdomundo.vila.Construcao c) {
+        if (Minecraft.getInstance().screen instanceof com.povosdomundo.vila.cliente.VilaScreen v) v.ver(c);
     }
 
     private static void servidor(java.util.function.Consumer<ServerPlayer> acao) {

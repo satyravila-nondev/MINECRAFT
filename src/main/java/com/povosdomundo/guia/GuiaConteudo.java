@@ -112,6 +112,7 @@ public final class GuiaConteudo {
         livro.add(new Capitulo("feras", MOD + "trompa_auroque", List.of(criatura("auroque"), texto("trompa_auroque", MOD + "trompa_auroque"), criatura("lebre_galhada"), texto("caca", MOD + "faca_esfolar"), criatura("capivara"), criatura("devorador"), texto("engasgo", MOD + "bucho_devorador"), texto("contratos", MOD + "cartaz_contrato"))));
         livro.add(new Capitulo("campo", MOD + "ensopado_acampamento", List.of(texto("carnes", MOD + "carne_auroque_assada"), texto("pratos", MOD + "ensopado_acampamento"), texto("banquete", MOD + "banquete"),
                 criatura("caranguejo"), criatura("tatu"), criatura("marreco"), criatura("pinguim"), criatura("escorpiao"))));
+        livro.add(new Capitulo("vila", MOD + "marco_vila", List.of(texto("marco", MOD + "marco_vila"), texto("construtor", "minecraft:iron_axe"), texto("materiais_obra", "minecraft:oak_log"))));
         return livro;
     }
 

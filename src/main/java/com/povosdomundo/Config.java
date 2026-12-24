@@ -129,6 +129,7 @@ public final class Config {
 
         com.povosdomundo.reputacao.ReputacaoConfig.definir(b);
         com.povosdomundo.reputacao.ContratadosConfig.definir(b);
+        com.povosdomundo.vila.VilaConfig.definir(b);
         com.povosdomundo.alfa.AlfaConfig.definir(b);
         com.povosdomundo.covil.CovilConfig.definir(b);
         com.povosdomundo.ferramentas.FerramentasConfig.definir(b);

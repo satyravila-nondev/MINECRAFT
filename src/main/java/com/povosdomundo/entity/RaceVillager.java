@@ -82,8 +82,29 @@ public class RaceVillager extends AbstractVillager {
         this.goalSelector.addGoal(10, new RandomLookAroundGoal(this));
     }
 
+    /** Quem trabalha numa vila de jogador: nao se grava, nao se fere e responde quanto falta. Nulo nos moradores comuns. */
+    @Nullable
+    private java.util.function.Supplier<net.minecraft.network.chat.Component> andamento;
+
+    public void virarConstrutor(java.util.function.Supplier<net.minecraft.network.chat.Component> andamento) {
+        this.andamento = andamento;
+        this.goalSelector.removeAllGoals(g -> true);
+        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.setInvulnerable(true);
+        this.setPersistenceRequired();
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        return andamento == null && super.shouldBeSaved();
+    }
+
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (andamento != null) {
+            if (hand == InteractionHand.MAIN_HAND) player.displayClientMessage(andamento.get(), true);
+            return InteractionResult.CONSUME;
+        }
         if (this.isAlive() && !race.hostil() && player.isSecondaryUseActive()) {
             if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer p) Conversa.falar(this, p, p.getItemInHand(hand));
             return InteractionResult.sidedSuccess(this.level().isClientSide);

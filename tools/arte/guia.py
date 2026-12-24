@@ -52,7 +52,7 @@ INTERFACE = {
               T + 'capitulo.comeco': 'O começo', T + 'capitulo.goblin': 'Goblins', T + 'capitulo.kobold': 'Kobolds',
               T + 'capitulo.lizardfolk': 'Lizardfolk', T + 'capitulo.anao': 'Anões', T + 'capitulo.elfo': 'Elfos',
               T + 'capitulo.orc': 'Orcs', T + 'capitulo.morto': 'Mortos-vivos', T + 'capitulo.exilado': 'Exilados', T + 'capitulo.fim': 'O último inimigo', T + 'capitulo.arena': 'A arena',
-              T + 'capitulo.cartas': 'Cartas', T + 'capitulo.montarias': 'Montarias', T + 'capitulo.itens': 'Armaduras e bússolas', T + 'capitulo.guerra': 'Paz e guerra', T + 'capitulo.cacada': 'A caçada', T + 'capitulo.mata': 'Guardiões da mata', T + 'capitulo.feras': 'Bichos e caça', T + 'capitulo.campo': 'Vida no campo',
+              T + 'capitulo.cartas': 'Cartas', T + 'capitulo.montarias': 'Montarias', T + 'capitulo.itens': 'Armaduras e bússolas', T + 'capitulo.guerra': 'Paz e guerra', T + 'capitulo.cacada': 'A caçada', T + 'capitulo.mata': 'Guardiões da mata', T + 'capitulo.feras': 'Bichos e caça', T + 'capitulo.campo': 'Vida no campo', T + 'capitulo.vila': 'A sua vila',
               'montaria.povosdomundo.sem_sela': 'Coloque uma sela primeiro. Agachado, você abre a bagagem.',
               'montaria.povosdomundo.selvagem.lobo_gigante': 'Ele fareja a sua mão. Ofereça carne crua.',
               'montaria.povosdomundo.selvagem.javali_guerra': 'Ele bufa. Ofereça cenoura, batata ou beterraba.',
@@ -95,7 +95,7 @@ INTERFACE = {
               T + 'capitulo.comeco': 'The beginning', T + 'capitulo.goblin': 'Goblins', T + 'capitulo.kobold': 'Kobolds',
               T + 'capitulo.lizardfolk': 'Lizardfolk', T + 'capitulo.anao': 'Dwarves', T + 'capitulo.elfo': 'Elves',
               T + 'capitulo.orc': 'Orcs', T + 'capitulo.morto': 'Undead', T + 'capitulo.exilado': 'Exiles', T + 'capitulo.arena': 'The arena', T + 'capitulo.fim': 'The last enemy',
-              T + 'capitulo.cartas': 'Cards', T + 'capitulo.montarias': 'Mounts', T + 'capitulo.itens': 'Armour and compasses', T + 'capitulo.guerra': 'Peace and war', T + 'capitulo.cacada': 'The hunt', T + 'capitulo.mata': 'Guardians of the wild', T + 'capitulo.feras': 'Beasts and hunting', T + 'capitulo.campo': 'Country life',
+              T + 'capitulo.cartas': 'Cards', T + 'capitulo.montarias': 'Mounts', T + 'capitulo.itens': 'Armour and compasses', T + 'capitulo.guerra': 'Peace and war', T + 'capitulo.cacada': 'The hunt', T + 'capitulo.mata': 'Guardians of the wild', T + 'capitulo.feras': 'Beasts and hunting', T + 'capitulo.campo': 'Country life', T + 'capitulo.vila': 'Your village',
               'montaria.povosdomundo.sem_sela': 'It needs a saddle first. Sneak to open its inventory.',
               'montaria.povosdomundo.selvagem.lobo_gigante': 'It sniffs your hand. Offer raw meat.',
               'montaria.povosdomundo.selvagem.javali_guerra': 'It snorts. Offer a carrot, potato or beetroot.',
@@ -351,6 +351,25 @@ PAGINAS = {
                   '§lO contrato§r\ndura 1 hora de jogo. Sozinho, você tem até 2. Com mais gente no mundo, 1 por pessoa. Se ele cair, acabou, sem devolução.\n\n'
                   '§lNa luta§r\nele entra na arena com você e ataca quem você atacar. Os golpes dele fazem o Campeão ou o boss virar para ele: aproveite para se curar. Só não enfrenta o Campeão do próprio povo.\n\n'
                   'Dê comida na mão dele para curar. De mão vazia, ele diz quanto falta.'),
+    'marco': ('Marco da Vila',
+              'Um marco de pedra com duas flâmulas. Onde ele fica de pé, a vila é sua, até 48 blocos para cada lado.\n\n'
+              '§lReceita§r\n1 estandarte de qualquer cor, 2 Dobrões, 1 tijolo de pedra talhado e 3 andesitos polidos.\n\n'
+              '§lEm dupla§r\nchegue perto do Marco com quem joga com você e aperte Dividir. Os dois contratam, entregam materiais e fazem o construtor trabalhar.\n\n'
+              '§lMudar de lugar§r\nsó o dono tira o Marco. Se já há construções, ele volta para perto delas. Agachado, você começa outra vila do zero.'),
+    'construtor': ('O construtor',
+                   'Quem é Aliado de um povo contrata o construtor dele. Toque no Marco, escolha o povo e a construção.\n\n'
+                   '§lNo chão§r\na sombra mostra onde vai ficar: verde serve, vermelha não. Usar confirma, atacar gira, agachar e atacar desiste.\n\n'
+                   '§lMão de obra§r\npequena 24 Dobrões, média 48, grande 96. Uma obra por vez.\n\n'
+                   '§lA obra§r\nele limpa o mato, firma a base e ergue bloco por bloco, com alguém da vila a até 64 blocos. Nunca mexe no que alguém construiu: com isso no caminho, a obra não começa. Os baús chegam vazios.'),
+    'materiais_obra': ('Materiais da obra',
+                       'Depois de escolher o lugar, abra o Marco e aperte Entregar. Vale o que está com você e o que estiver em baús encostados no Marco.\n\n'
+                       '§lMadeira§r\nqualquer tábua vale 1, qualquer tronco vale 4.\n'
+                       '§lPedra§r\npedregulho, pedra, ardósia, tijolo de pedra, arenito.\n'
+                       '§lBarro§r\nargila, lama, tijolos ou terracota, em bloco.\n'
+                       '§lLã ou feno§r\nqualquer lã ou fardo de feno.\n'
+                       '§lVidro§r\nqualquer bloco de vidro.\n'
+                       '§lMetal§r\nlingote de ferro ou de cobre.\n\n'
+                       'Terra, planta e enfeite ficam por conta dele. Antes de completar, Cancelar devolve tudo, até a mão de obra.'),
     'charadas': ('Pá e charadas',
                  'Use a Pá do Coveiro olhando para o ar: uma linha de fogo azul aponta para onde você morreu, com a distância e a altura.\n\n'
                  '§lMapa-Charada§r\nos guerreiros mortos-vivos às vezes carregam um, e o coveiro vende por 10 dobrões. Em vez de um X, ele tem três versos: como é o lugar, para que lado fica e quantos passos dar a partir de onde você abriu o mapa.\n\n'

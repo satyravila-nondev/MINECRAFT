@@ -48,6 +48,7 @@ import contrato_feras as CF
 import cozinha as CZ
 import bichos as BI
 import moeda as MD
+import vila as VL
 import cidades as CI                                      # noqa: E402
 import acampamento_orc as AO                              # noqa: E402
 import catacumbas_mortos as CM                            # noqa: E402
@@ -269,6 +270,7 @@ def gerar():
     DV.gerar()
     BI.gerar()
     MD.gerar()
+    VL.gerar()
     CZ.gerar()
     CO.gerar()
     RV.gerar()

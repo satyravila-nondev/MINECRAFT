@@ -1,0 +1,257 @@
+package com.povosdomundo.vila.cliente;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.povosdomundo.PovosDoMundo;
+import com.povosdomundo.entity.Race;
+import com.povosdomundo.guerra.Ataque;
+import com.povosdomundo.moeda.Moedas;
+import com.povosdomundo.reputacao.Nivel;
+import com.povosdomundo.reputacao.cliente.PainelScreen;
+import com.povosdomundo.vila.Construcao;
+import com.povosdomundo.vila.Material;
+import com.povosdomundo.vila.Planta;
+import com.povosdomundo.vila.RedeVila;
+import com.povosdomundo.vila.Vilas;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+
+/** A tela do Marco: sem obra, o que o construtor de cada povo faz; com obra, os materiais que faltam ou o andamento. */
+public class VilaScreen extends PainelScreen {
+
+    private static final List<Race> POVOS = Arrays.stream(Race.values()).filter(r -> !r.hostil()).toList();
+    private static final int LINHA = 15, LISTA_L = 108, FOLHA_X = 132, FOLHA_LARG = 128, TINTA_FRACA = 0xFF6B5638;
+
+    private static Construcao escolhida = Construcao.TOCA;
+
+    private CompoundTag dados;
+    private BlockPos marco;
+    @Nullable
+    private Construcao obra;
+    private int[] precisa = {}, tem = {};
+    private boolean completa, certeza;
+    private int porcento, tique;
+
+    private VilaScreen(CompoundTag dados) {
+        super(Vilas.texto("titulo", dados.getString("Nome")));
+        ler(dados);
+        if (obra == null && !aliado(escolhida.povo)) POVOS.stream().filter(this::aliado).findFirst().ifPresent(r -> escolhida = Construcao.de(r).get(0));
+    }
+
+    public static void receber(CompoundTag dados) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen instanceof VilaScreen aberta) aberta.ler(dados);
+        else if (mc.screen == null) {
+            SombraCliente.parar();
+            mc.setScreen(new VilaScreen(dados));
+        }
+    }
+
+    private void ler(CompoundTag dados) {
+        this.dados = dados;
+        marco = NbtUtils.readBlockPos(dados.getCompound("Marco"));
+        CompoundTag o = dados.getCompound("Obra");
+        obra = o.isEmpty() ? null : Construcao.valueOf(o.getString("Oque").toUpperCase(Locale.ROOT));
+        precisa = o.getIntArray("Precisa");
+        tem = o.getIntArray("Tem");
+        porcento = o.getInt("Porcento");
+        completa = o.getBoolean("Completa");
+        certeza = false;
+    }
+
+    /** Para as fotos dos testes. */
+    public void ver(Construcao c) {
+        escolhida = c;
+    }
+
+    public void noChao() {
+        List<BoundingBox> caixas = new ArrayList<>();
+        int[] c = dados.getIntArray("Caixas");
+        for (int i = 0; i + 5 < c.length; i += 6) caixas.add(new BoundingBox(c[i], c[i + 1], c[i + 2], c[i + 3], c[i + 4], c[i + 5]));
+        onClose();
+        SombraCliente.comecar(escolhida, marco, dados.getInt("Raio"), caixas);
+    }
+
+    private int pontos(Race r) {
+        return dados.getIntArray("Pontos")[r.ordinal()];
+    }
+
+    private boolean aliado(Race r) {
+        return pontos(r) >= dados.getInt("Aliado");
+    }
+
+    private int preco(Construcao c) {
+        return dados.getIntArray("Precos")[c.tamanho.ordinal()];
+    }
+
+    private static int dobroes() {
+        var p = Minecraft.getInstance().player;
+        return p == null ? 0 : p.getAbilities().instabuild ? Integer.MAX_VALUE : p.getInventory().countItem(Moedas.DOBRAO.get());
+    }
+
+    @Override
+    public void tick() {
+        if (obra != null && completa && ++tique % 20 == 0) RedeVila.mandar(new RedeVila.Botao(marco, RedeVila.Acao.OLHAR));
+    }
+
+    // ------------------------------------------------------------------ desenho
+    @Override
+    protected void desenhar(GuiGraphics g, int mx, int my) {
+        String dividir = dados.getString("Dividir");
+        letra(g, title, x + 18, y + 12, dividir.isEmpty() ? 236 : 146, CLARO, 1.0F, true);
+        if (!dividir.isEmpty()) botao(g, Vilas.texto(dividir, dados.getString("Quem")), x + 170, y + 9, 88, 13, true, mx, my);
+        letra(g, Vilas.texto("prontas", dados.getInt("Prontas")), x + 18, y + 26, 120, FRACO, 0.85F, true);
+        g.fill(x + FOLHA_X - 1, y + 27, x + FOLHA_X + FOLHA_LARG + 1, y + 193, 0xFF20140C);
+        g.fill(x + FOLHA_X, y + 28, x + FOLHA_X + FOLHA_LARG, y + 192, 0xFFD8C294);
+        g.fill(x + FOLHA_X + 2, y + 30, x + FOLHA_X + FOLHA_LARG - 2, y + 190, 0xFFE4D1A6);
+        g.fill(x + FOLHA_X + 4, y + 32, x + FOLHA_X + FOLHA_LARG - 4, y + 110, 0x302A1A0C);
+        Construcao c = obra == null ? escolhida : obra;
+        PlantaNaTela.desenhar(g, c, x + FOLHA_X + 4, y + 32, x + FOLHA_X + FOLHA_LARG - 4, y + 110, escala, (System.currentTimeMillis() % 24000L) * 0.015F);
+        if (obra == null) catalogo(g, mx, my);
+        else andamento(g, mx, my);
+    }
+
+    private void catalogo(GuiGraphics g, int mx, int my) {
+        for (int i = 0; i < POVOS.size(); i++) {
+            Race r = POVOS.get(i);
+            int px = x + 17 + i * 16;
+            boolean este = r == escolhida.povo;
+            g.fill(px - 1, y + 40, px + 14, y + 55, este ? 0xFFC89A54 : 0xFF20140C);
+            g.fill(px, y + 41, px + 13, y + 54, este ? 0xFF6E4A22 : 0xFF3A2818);
+            var emblema = ForgeRegistries.ITEMS.getValue(new ResourceLocation(PovosDoMundo.MOD_ID, "emblema_" + r.name().toLowerCase(Locale.ROOT)));
+            if (emblema != null) icone(g, new ItemStack(emblema), px + 1, y + 42, 0.7F);
+            if (!aliado(r)) {
+                g.pose().pushPose();
+                g.pose().translate(0, 0, 200);
+                g.fill(px, y + 41, px + 13, y + 54, 0xA0201208);
+                g.pose().popPose();
+            }
+        }
+        List<Construcao> lista = Construcao.de(escolhida.povo);
+        for (int i = 0; i < lista.size(); i++) {
+            Construcao c = lista.get(i);
+            int ly = y + 60 + i * LINHA;
+            boolean este = c == escolhida, sobre = dentro(mx, my, x + 16, ly, LISTA_L, LINHA - 1);
+            g.fill(x + 16, ly, x + 16 + LISTA_L, ly + LINHA - 1, este ? 0xFF6E4A22 : sobre ? 0xFF4A3420 : 0x80201208);
+            letra(g, c.nome(), x + 20, ly + 3, c.casa ? 78 : 100, este ? 0xFFFFF0C8 : CLARO, 0.9F, true);
+            if (c.casa) letra(g, Vilas.texto("casa"), x + 102, ly + 3, 20, FRACO, 0.7F, true);
+        }
+        int px = x + FOLHA_X + 7;
+        Planta p = Planta.de(escolhida, 0);
+        letra(g, Component.empty().append(escolhida.tamanho.nome()).append(", ").append(Vilas.texto("mede", p.largura, p.fundo, p.altura)), px, y + 113, 114, TINTA, 0.8F, false);
+        letra(g, Vilas.texto("mao_de_obra"), px, y + 124, 60, TINTA, 0.85F, false);
+        icone(g, Moedas.dobroes(1), x + FOLHA_X + 84, y + 122, 0.7F);
+        letra(g, Component.literal("x" + preco(escolhida)), x + FOLHA_X + 98, y + 124, 24, dobroes() >= preco(escolhida) ? TINTA : Nivel.INIMIGO.tinta, 0.9F, false);
+        int[] m = dados.getCompound("Materiais").getIntArray(escolhida.id());
+        int n = 0;
+        for (Material q : Material.values()) {
+            if (q.ordinal() >= m.length || m[q.ordinal()] == 0) continue;
+            int ix = px + n % 2 * 60, iy = y + 135 + n / 2 * 12;
+            icone(g, new ItemStack(q.icone), ix, iy, 0.65F);
+            letra(g, Component.literal(m[q.ordinal()] + " ").append(q.nome()), ix + 13, iy + 2, 45, TINTA_FRACA, 0.8F, false);
+            n++;
+        }
+        if (aliado(escolhida.povo)) botao(g, Vilas.texto("escolher"), x + FOLHA_X + 24, y + 174, 80, 13, dobroes() >= preco(escolhida), mx, my);
+        else letra(g, Component.empty().append(Ataque.povo(escolhida.povo)).append(": ").append(Vilas.texto("so_aliado", pontos(escolhida.povo), dados.getInt("Aliado"))), px, y + 177, 114, Nivel.INIMIGO.tinta, 0.85F, false);
+    }
+
+    private void andamento(GuiGraphics g, int mx, int my) {
+        letra(g, obra.nome(), x + 18, y + 42, 104, CLARO, 1.0F, true);
+        letra(g, completa ? Vilas.texto("erguendo", porcento) : Vilas.texto("falta"), x + 18, y + 54, 104, 0xFFC89A54, 0.85F, true);
+        int px = x + FOLHA_X + 7, n = 0;
+        if (completa) {
+            g.fill(x + 17, y + 66, x + 123, y + 76, 0xFF20140C);
+            g.fill(x + 18, y + 67, x + 18 + 104 * porcento / 100, y + 75, 0xFFC89A54);
+        }
+        for (Material q : Material.values()) {
+            int i = q.ordinal();
+            if (completa || i >= precisa.length || precisa[i] == 0) continue;
+            int iy = y + 67 + n++ * 18;
+            icone(g, new ItemStack(q.icone), x + 18, iy, 0.9F);
+            letra(g, q.nome(), x + 36, iy, 46, CLARO, 0.85F, true);
+            letra(g, Component.literal(tem[i] + "/" + precisa[i]), x + 84, iy, 40, tem[i] >= precisa[i] ? 0xFF8CD070 : FRACO, 0.85F, true);
+            g.fill(x + 36, iy + 10, x + 124, iy + 13, 0xFF20140C);
+            g.fill(x + 36, iy + 10, x + 36 + 88 * tem[i] / precisa[i], iy + 13, tem[i] >= precisa[i] ? 0xFF6AA84C : 0xFFC89A54);
+        }
+        int ly = y + 116;
+        for (var linha : font.split(completa ? Vilas.texto("fique_perto", dados.getInt("Perto")) : Vilas.texto("bau"), 142)) {
+            g.pose().pushPose();
+            g.pose().translate(px, ly, 0);
+            g.pose().scale(0.8F, 0.8F, 1.0F);
+            g.drawString(font, linha, 0, 0, TINTA, false);
+            g.pose().popPose();
+            ly += 9;
+        }
+        if (completa) return;
+        botao(g, Vilas.texto("entregar"), x + FOLHA_X + 6, y + 174, 60, 13, true, mx, my);
+        botao(g, Vilas.texto(certeza ? "certeza" : "cancelar"), x + FOLHA_X + 72, y + 174, 50, 13, true, mx, my);
+    }
+
+    private static void icone(GuiGraphics g, ItemStack s, int px, int py, float k) {
+        g.pose().pushPose();
+        g.pose().translate(px, py, 0);
+        g.pose().scale(k, k, 1.0F);
+        g.renderItem(s, 0, 0);
+        g.pose().popPose();
+    }
+
+    // ------------------------------------------------------------------ mouse
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int botao) {
+        int mx = (int) Math.round(mouseX / escala), my = (int) Math.round(mouseY / escala);
+        if (botao != InputConstants.MOUSE_BUTTON_LEFT) return super.mouseClicked(mouseX, mouseY, botao);
+        if (!dados.getString("Dividir").isEmpty() && dentro(mx, my, x + 170, y + 9, 88, 13)) {
+            clique();
+            RedeVila.mandar(new RedeVila.Botao(marco, RedeVila.Acao.DIVIDIR));
+            if (dados.getString("Dividir").equals("sair")) onClose();
+            return true;
+        }
+        if (obra != null) {
+            if (completa) return super.mouseClicked(mouseX, mouseY, botao);
+            if (dentro(mx, my, x + FOLHA_X + 6, y + 174, 60, 13)) {
+                clique();
+                RedeVila.mandar(new RedeVila.Botao(marco, RedeVila.Acao.ENTREGAR));
+                return true;
+            }
+            if (dentro(mx, my, x + FOLHA_X + 72, y + 174, 50, 13)) {
+                clique();
+                if (certeza) RedeVila.mandar(new RedeVila.Botao(marco, RedeVila.Acao.CANCELAR));
+                certeza = !certeza;
+                return true;
+            }
+            return super.mouseClicked(mouseX, mouseY, botao);
+        }
+        for (int i = 0; i < POVOS.size(); i++) {
+            if (!dentro(mx, my, x + 16 + i * 16, y + 40, 15, 15)) continue;
+            clique();
+            escolhida = Construcao.de(POVOS.get(i)).get(0);
+            return true;
+        }
+        List<Construcao> lista = Construcao.de(escolhida.povo);
+        for (int i = 0; i < lista.size(); i++) {
+            if (!dentro(mx, my, x + 16, y + 60 + i * LINHA, LISTA_L, LINHA - 1)) continue;
+            clique();
+            escolhida = lista.get(i);
+            return true;
+        }
+        if (aliado(escolhida.povo) && dobroes() >= preco(escolhida) && dentro(mx, my, x + FOLHA_X + 24, y + 174, 80, 13)) {
+            clique();
+            noChao();
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, botao);
+    }
+}

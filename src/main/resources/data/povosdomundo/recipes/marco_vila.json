@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " E ",
+    "VSV",
+    "PPP"
+  ],
+  "key": {
+    "E": {
+      "tag": "minecraft:banners"
+    },
+    "V": {
+      "item": "povosdomundo:vintem"
+    },
+    "S": {
+      "item": "minecraft:chiseled_stone_bricks"
+    },
+    "P": {
+      "item": "minecraft:polished_andesite"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:marco_vila"
+  }
+}
