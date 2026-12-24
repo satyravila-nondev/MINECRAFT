@@ -234,6 +234,7 @@ def itens():
 
 # ------------------------------------------------------------------ textos
 R, M = 'reputacao.povosdomundo.', 'missao.povosdomundo.'
+C = R + 'contratado.'
 TEXTOS = {
     'pt_br': {
         'block.povosdomundo.quadro_recompensas': 'Quadro de Recompensas', 'block.povosdomundo.caixa_entrega': 'Caixa de Entrega',
@@ -261,6 +262,12 @@ TEXTOS = {
         R + 'trompa.espera': 'Eles precisam de mais %s min para mandar outro.',
         R + 'companheiro': '%s de %s', R + 'companheiro.foi_embora': 'Seu companheiro foi embora: você não é mais aliado do povo dele.',
         R + 'companheiro.morreu': '%s caiu lutando por você. Outro pode vir em %s min.',
+        R + 'quadro.aba_guerreiros': 'Guerreiros', R + 'quadro.aba_missoes': 'Missões', R + 'quadro.contratar': 'Contratar',
+        C + 'elite': 'De elite', C + 'ficha': 'Vida %s, ataque %s', C + 'dura': 'por %s min', C + 'quantos': 'Contratados: %s de %s',
+        C + 'so_amigo': 'Só para Amigos. Povo: %s.', C + 'so_aliado': 'Só para Aliados. Povo: %s.', C + 'cheio': 'Você só pode ter %s por vez.', C + 'caro': 'São %s dobrões.',
+        C + 'contratou': '%s luta com você por %s min de jogo.', C + 'acabou': '%s cumpriu o contrato e foi embora.', C + 'aviso': '%s: faltam %s min de contrato.',
+        C + 'morreu': '%s caiu lutando por você. O contrato acabou.', C + 'parado': '%s espera sua vez: com mais gente no mundo, o limite é menor. O tempo dele não corre.',
+        C + 'inteiro': '%s não está ferido.', C + 'resta': '%s: vida %s de %s, %s min de contrato',
         M + 'entrega': 'Entregar %s x %s', M + 'caca': 'Caçar %s x %s', M + 'guerreiros': 'Guerreiros: %s',
         'item.povosdomundo.bandeira_paz': 'Bandeira de Paz', 'tooltip.povosdomundo.bandeira_paz': 'Gasta ao usar: 15 segundos sem que os guerreiros dos povos ataquem. Não vale para mortos, invasores e bosses.',
     },
@@ -290,6 +297,12 @@ TEXTOS = {
         R + 'trompa.espera': 'They need %s more min to send another.',
         R + 'companheiro': '%s of %s', R + 'companheiro.foi_embora': "Your companion left: you are no longer an ally of their people.",
         R + 'companheiro.morreu': '%s fell fighting for you. Another can come in %s min.',
+        R + 'quadro.aba_guerreiros': 'Warriors', R + 'quadro.aba_missoes': 'Bounties', R + 'quadro.contratar': 'Hire',
+        C + 'elite': 'Elite', C + 'ficha': 'Health %s, attack %s', C + 'dura': 'for %s min', C + 'quantos': 'Hired: %s of %s',
+        C + 'so_amigo': 'Friends only. People: %s.', C + 'so_aliado': 'Allies only. People: %s.', C + 'cheio': 'You can only have %s at a time.', C + 'caro': 'That is %s doubloons.',
+        C + 'contratou': '%s fights with you for %s min of play.', C + 'acabou': '%s finished the contract and left.', C + 'aviso': '%s: %s min of contract left.',
+        C + 'morreu': '%s fell fighting for you. The contract is over.', C + 'parado': '%s waits: with more people in the world, the limit is lower. The time does not run.',
+        C + 'inteiro': '%s is not hurt.', C + 'resta': '%s: health %s of %s, %s min of contract',
         M + 'entrega': 'Deliver %s x %s', M + 'caca': 'Hunt %s x %s', M + 'guerreiros': 'Warriors: %s',
         'item.povosdomundo.bandeira_paz': 'Flag of Peace', 'tooltip.povosdomundo.bandeira_paz': 'Used up: for 15 seconds the warriors of the peoples do not attack. No effect on the dead, invaders and bosses.',
     },

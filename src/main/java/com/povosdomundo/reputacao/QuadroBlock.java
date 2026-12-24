@@ -3,6 +3,7 @@ package com.povosdomundo.reputacao;
 import com.povosdomundo.PovosDoMundo;
 import com.povosdomundo.contrato.Contratos;
 import com.povosdomundo.entity.Race;
+import com.povosdomundo.entity.WarriorType;
 import com.povosdomundo.guerra.Ataque;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -104,6 +105,7 @@ public class QuadroBlock extends HorizontalDirectionalBlock {
         CompoundTag t = new CompoundTag();
         t.put("Linhas", linhas);
         t.putString("Povo", povo.name());
+        t.put("Guerreiros", Contratados.escrever(p, povo));
         t.put("Quadro", NbtUtils.writeBlockPos(pos));
         t.putLong("Dia", Reputacao.dia(p));
         Rede.estado(p);
@@ -116,11 +118,17 @@ public class QuadroBlock extends HorizontalDirectionalBlock {
         BlockState estado = p.level().getBlockState(b.quadro());
         if (!estado.is(QUADRO.get())) return;
         Race povo = estado.getValue(POVO);
+        if (b.acao() == Rede.Acao.CONTRATAR) {
+            if (b.vaga() >= 0 && b.vaga() < WarriorType.values().length) Contratados.contratar(p, povo, WarriorType.values()[b.vaga()]);
+            abrir(p, b.quadro(), povo);
+            return;
+        }
         lista(p, povo).stream().filter(m -> m.dia() == b.dia() && m.vaga() == b.vaga()).findFirst().ifPresent(m -> {
             switch (b.acao()) {
                 case PEGAR -> pegar(p, m);
                 case ENTREGAR -> entregar(p, m);
                 case LARGAR -> largar(p, m);
+                default -> { }
             }
         });
         abrir(p, b.quadro(), povo);

@@ -345,6 +345,12 @@ PAGINAS = {
                '§lQuem deixa§r\nmonstros do mundo, de vez em quando, um. Guerreiros e feras dos povos, mais. Alfas, Campeões, bosses e o Guardião sempre deixam uma boa quantia.\n\n'
                '§lO que não rende§r\nbicho manso, gerador de monstros e luta que não foi sua. Depois de uns 24 achados no mesmo dia, inimigo comum para de deixar.\n\n'
                '§lNas lojas§r\ncada morador compra a mesma coisa só 3 vezes por dia, e vende até 8.'),
+    'contratar': ('Guerreiros pagos',
+                  'No quadro de cada cidade, a aba Guerreiros mostra quem luta por Dobrões.\n\n'
+                  '§lQuem contrata§r\nAmigo do povo: os comuns, por 10. Aliado: os de elite, por 20, com mais vida.\n\n'
+                  '§lO contrato§r\ndura 1 hora de jogo. Sozinho, você tem até 2. Com mais gente no mundo, 1 por pessoa. Se ele cair, acabou, sem devolução.\n\n'
+                  '§lNa luta§r\nele entra na arena com você e ataca quem você atacar. Os golpes dele fazem o Campeão ou o boss virar para ele: aproveite para se curar. Só não enfrenta o Campeão do próprio povo.\n\n'
+                  'Dê comida na mão dele para curar. De mão vazia, ele diz quanto falta.'),
     'charadas': ('Pá e charadas',
                  'Use a Pá do Coveiro olhando para o ar: uma linha de fogo azul aponta para onde você morreu, com a distância e a altura.\n\n'
                  '§lMapa-Charada§r\nos guerreiros mortos-vivos às vezes carregam um, e o coveiro vende por 10 dobrões. Em vez de um X, ele tem três versos: como é o lugar, para que lado fica e quantos passos dar a partir de onde você abriu o mapa.\n\n'

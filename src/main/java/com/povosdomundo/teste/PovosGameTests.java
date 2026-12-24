@@ -10,6 +10,7 @@ import com.povosdomundo.cartas.NivelCarta;
 import com.povosdomundo.cartas.RaridadeArma;
 import com.povosdomundo.cartas.TipoCarta;
 import com.povosdomundo.reputacao.Companheiros;
+import com.povosdomundo.reputacao.Contratados;
 import com.povosdomundo.reputacao.Conversa;
 import com.povosdomundo.reputacao.Missao;
 import com.povosdomundo.reputacao.Nivel;
@@ -52,6 +53,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -717,6 +719,71 @@ public class PovosGameTests {
         igual(h, w != null && w.povo() == Race.ORC && p.getUUID().equals(w.dono()) && !w.canAttack(p), true, "companheiro");
         igual(h, w.hurt(level.damageSources().playerAttack(p), 5.0F), false, "o dono nao fere");
         h.succeedWhen(() -> igual(h, w.isRemoved() && Companheiros.de(p) == null, true, "foi embora sem o dono"));      // o jogador falso nao esta no mundo
+    }
+
+    /** Reputacao, preco e limite; ele luta contra o Campeao de outro povo, come, espera a vez, e o contrato acaba com o tempo ou com a morte. */
+    @GameTest(template = VAZIO, batch = "reputacao_contratado", timeoutTicks = 300)
+    public static void guerreiroContratado(GameTestHelper h) {
+        limpar(h);
+        ServerLevel level = h.getLevel();
+        var p = aventureiro(level);
+        p.getInventory().clearContent();
+        BlockPos aqui = h.absolutePos(new BlockPos(2, 2, 2));
+        p.setPos(aqui.getX() + 0.5D, aqui.getY(), aqui.getZ() + 0.5D);
+        for (Race r : Race.values()) {
+            var classes = Contratados.classes(r);
+            igual(h, classes.stream().filter(Contratados::elite).count(), r.hostil() ? 0L : 1L, "um de elite: " + r);
+            igual(h, classes.stream().noneMatch(w -> w.style == WarriorType.Style.MAGIC), true, "sem magos: " + r);
+        }
+        p.getInventory().add(com.povosdomundo.moeda.Moedas.dobroes(45));
+        igual(h, Contratados.contratar(p, Race.ORC, WarriorType.ORC_GUERREIRO), false, "neutro nao contrata");
+        Reputacao.gravar(p, Race.ORC, 40, false);
+        igual(h, Contratados.contratar(p, Race.ORC, WarriorType.ORC_BERSERKER), false, "amigo nao leva o de elite");
+        igual(h, Contratados.contratar(p, Race.ORC, WarriorType.ANAO_GUARDA), false, "classe de outro povo");
+        igual(h, Contratados.contratar(p, Race.ORC, WarriorType.ORC_GUERREIRO), true, "comum");
+        Reputacao.gravar(p, Race.ORC, 90, false);
+        igual(h, Contratados.contratar(p, Race.ORC, WarriorType.ORC_BERSERKER), true, "elite");
+        igual(h, p.getInventory().countItem(com.povosdomundo.moeda.Moedas.DOBRAO.get()), 15, "troco");
+        igual(h, Contratados.contratar(p, Race.ORC, WarriorType.ORC_GUERREIRO), false, "limite de dois");
+        for (int i = 0; i < 20 && Contratados.de(p).size() < 2; i++) Contratados.segundo(p, 2);
+        igual(h, Contratados.de(p).size(), 2, "os dois chegaram");
+        RaceWarrior comum = Contratados.de(p).get(0), elite = Contratados.de(p).get(1);
+        igual(h, comum.getMaxHealth(), 66.0F, "vida do comum");
+        igual(h, elite.getMaxHealth(), 80.0F, "vida do de elite");
+        igual(h, comum.shouldBeSaved() || comum.canAttack(p) || comum.canAttack(elite), false, "nao se grava nem ataca os seus");
+        igual(h, comum.hurt(level.damageSources().playerAttack(p), 5.0F) || elite.hurt(level.damageSources().mobAttack(comum), 5.0F), false, "nao se ferem");
+        Mob anao = ModEntities.CHAMPIONS.get(ChampionType.CAMPEAO_ANAO).get().create(level), orc = ModEntities.CHAMPIONS.get(ChampionType.CAMPEAO_ORC).get().create(level);
+        Mob elfo = ModEntities.CHAMPIONS.get(ChampionType.CAMPEAO_ELFO).get().create(level);
+        for (Mob m : new Mob[]{anao, orc, elfo}) m.moveTo(aqui.getX() + 3.5D, aqui.getY(), aqui.getZ() + 0.5D);
+        igual(h, comum.canAttack(anao) && anao.canAttack(comum) && comum.canAttack(elfo) && elfo.canAttack(comum), true, "enfrenta o Campeao, mesmo de povo amigo");
+        igual(h, comum.canAttack(orc) || orc.canAttack(comum), false, "menos o do proprio povo");
+        level.addFreshEntity(anao);
+        anao.setTarget(p);
+        for (int i = 0; i < 60 && anao.getTarget() == p; i++) {
+            anao.invulnerableTime = 0;
+            anao.setHealth(anao.getMaxHealth());
+            anao.hurt(level.damageSources().mobAttack(elite), 6.0F);
+        }
+        igual(h, anao.getTarget(), elite, "o Campeao vira para ele");
+        anao.discard();
+        comum.setHealth(20.0F);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COOKED_BEEF, 3));
+        comum.interact(p, InteractionHand.MAIN_HAND);
+        igual(h, comum.getHealth(), 36.0F, "comeu");
+        igual(h, p.getMainHandItem().getCount(), 2, "gastou um bife");
+        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        Contratados.segundo(p, 2);
+        Contratados.segundo(p, 1);
+        igual(h, elite.isRemoved() && !comum.isRemoved() && Contratados.quantos(p) == 2, true, "com mais gente, o segundo espera");
+        comum.discard();
+        for (int i = 0; i < 20 && Contratados.de(p).size() < 2; i++) Contratados.segundo(p, 2);
+        igual(h, Math.round(Contratados.de(p).get(0).getHealth()), 36, "volta com a vida que tinha");
+        RaceWarrior outro = Contratados.de(p).get(1);
+        Contratados.encerrar(p, outro);
+        igual(h, Contratados.quantos(p), 1, "morto, o contrato acaba");
+        for (int i = 0; i < 3700; i++) Contratados.segundo(p, 2);
+        igual(h, Contratados.quantos(p), 0, "uma hora de jogo");
+        h.succeedWhen(() -> igual(h, outro.isRemoved(), true, "sem contrato, vai embora"));
     }
 
     // ------------------------------------------------------------------ itens dos povos

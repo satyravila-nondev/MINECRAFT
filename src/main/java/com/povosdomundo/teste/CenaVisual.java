@@ -161,6 +161,29 @@ final class CenaVisual {
         com.povosdomundo.reputacao.QuadroBlock.abrir(p, new BlockPos(X, p.getBlockY(), Z), Race.ORC);
     }
 
+    /** O quadro de um Amigo dos orcs e, depois, os dois contratados ao lado dele. */
+    static void quadroDeGuerreiros(ServerPlayer p, int pontos) {
+        p.closeContainer();
+        com.povosdomundo.reputacao.Reputacao.gravar(p, Race.ORC, pontos, false);
+        p.getInventory().add(com.povosdomundo.moeda.Moedas.dobroes(40));
+        com.povosdomundo.reputacao.QuadroBlock.abrir(p, new BlockPos(X, p.getBlockY(), Z), Race.ORC);
+    }
+
+    static void contratados(ServerPlayer p) {
+        p.closeContainer();
+        p.teleportTo(p.serverLevel(), X + 0.5D, p.getY(), Z - 14.0D, 180.0F, 12.0F);
+        com.povosdomundo.reputacao.Contratados.contratar(p, Race.ORC, com.povosdomundo.entity.WarriorType.ORC_GUERREIRO);
+        com.povosdomundo.reputacao.Contratados.contratar(p, Race.ORC, com.povosdomundo.entity.WarriorType.ORC_BERSERKER);
+        double lado = -1.3D;
+        for (RaceWarrior w : com.povosdomundo.reputacao.Contratados.de(p)) {
+            w.setNoAi(true);
+            w.moveTo(X + 0.5D + lado, p.getY(), Z - 18.0D, 0.0F, 0.0F);
+            w.setYBodyRot(0.0F);
+            w.setYHeadRot(0.0F);
+            lado = 1.3D;
+        }
+    }
+
     static void novidadesDaReputacao(ServerPlayer p) {
         SimpleContainer caixa = new SimpleContainer(27);
         caixa.setItem(4, new ItemStack(ModItems.BANDEIRA_PAZ.get()));

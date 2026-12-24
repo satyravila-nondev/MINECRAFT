@@ -22,7 +22,7 @@ import java.util.function.Supplier;
 /** O que a tela do jogador precisa saber, e os botoes do quadro. */
 public final class Rede {
 
-    private static final String VERSAO = "2";
+    private static final String VERSAO = "3";
     private static final SimpleChannel CANAL = NetworkRegistry.newSimpleChannel(new ResourceLocation(PovosDoMundo.MOD_ID, "reputacao"), () -> VERSAO, VERSAO::equals, VERSAO::equals);
 
     /** Pontos com todos os povos, os limites dos niveis e as missoes aceitas. */
@@ -34,8 +34,9 @@ public final class Rede {
     /** Abre, ou atualiza, a tela do quadro. */
     public record Quadro(CompoundTag dados) {}
 
-    public enum Acao { PEGAR, ENTREGAR, LARGAR }
+    public enum Acao { PEGAR, ENTREGAR, LARGAR, CONTRATAR }
 
+    /** Ao contratar, a vaga e a classe do guerreiro. */
     public record Botao(BlockPos quadro, long dia, int vaga, Acao acao) {}
 
     /** Um Aegis salvou alguem: a animacao do totem, com o desenho dele. */

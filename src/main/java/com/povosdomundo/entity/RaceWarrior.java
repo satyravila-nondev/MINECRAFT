@@ -8,6 +8,7 @@ import com.povosdomundo.entity.ai.PatrulharGoal;
 import com.povosdomundo.entity.ai.SeguirDonoGoal;
 import com.povosdomundo.event.Inimigos;
 import com.povosdomundo.reputacao.Companheiros;
+import com.povosdomundo.reputacao.Contratados;
 import com.povosdomundo.reputacao.Nivel;
 import com.povosdomundo.reputacao.Reputacao;
 import com.povosdomundo.entity.anim.Golpeador;
@@ -19,12 +20,14 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -178,10 +181,17 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
         return Aliancas.inimigos(outra, warrior.race) || e instanceof RaceWarrior w && (w.invasor || invasor) && !aliado(outra);
     }
 
+    /** Quem foi pago enfrenta o Campeao de qualquer povo, menos o do proprio, e o Campeao responde. */
+    private boolean parceiro(LivingEntity e) {
+        Race outra = povoDe(e);
+        boolean duelo = e instanceof RaceWarrior w && (isChampion() && w.contrato != null || w.isChampion() && contrato != null);
+        return duelo ? outra == povo() : aliado(outra);
+    }
+
     /** Ninguem briga com o proprio povo nem com os amigos dele, nem quando uma flecha erra o alvo. */
     @Override
     public boolean canAttack(LivingEntity alvo) {
-        return !aliado(povoDe(alvo)) && !com.povosdomundo.rival.Rivais.fugindo(this) && super.canAttack(alvo) && !(alvo instanceof Player p && poupa(p));
+        return !parceiro(alvo) && !com.povosdomundo.rival.Rivais.fugindo(this) && super.canAttack(alvo) && !(alvo instanceof Player p && poupa(p));
     }
 
     // ------------------------------------------------------------------ reputacao
@@ -218,6 +228,34 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
         return semDono = mais == 0 ? 0 : semDono + mais;
     }
 
+    // ------------------------------------------------------------------ contratado no quadro
+    @Nullable
+    private UUID contrato;
+
+    @Nullable
+    public UUID contrato() {
+        return contrato;
+    }
+
+    public void contratar(UUID contrato) {
+        this.contrato = contrato;
+        this.entityData.set(CONTRATADO, true);
+    }
+
+    /** Quem guarda o contrato e o jogador: o guerreiro volta a aparecer ao lado dele. */
+    @Override
+    public boolean shouldBeSaved() {
+        return contrato == null && super.shouldBeSaved();
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player p, InteractionHand mao) {
+        if (!this.entityData.get(CONTRATADO) || !this.isAlive()) return super.mobInteract(p, mao);
+        if (p instanceof ServerPlayer s) return Contratados.cuidar(this, s, mao) ? InteractionResult.CONSUME : super.mobInteract(p, mao);
+        ItemStack i = p.getItemInHand(mao);
+        return i.isEdible() || i.isEmpty() && mao == InteractionHand.MAIN_HAND ? InteractionResult.SUCCESS : super.mobInteract(p, mao);
+    }
+
     private boolean pertoDoDono(LivingEntity e) {
         Player p = this.level().getPlayerByUUID(dono);
         return p != null && p.distanceToSqr(e) < 144.0D;
@@ -246,10 +284,13 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
     // ------------------------------------------------------------------ rival
     private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> MARCAS = net.minecraft.network.syncher.SynchedEntityData.defineId(RaceWarrior.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
 
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> CONTRATADO = net.minecraft.network.syncher.SynchedEntityData.defineId(RaceWarrior.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(MARCAS, 0);
+        this.entityData.define(CONTRATADO, false);
     }
 
     /** As cicatrizes de um rival, um bit para cada. */
@@ -303,7 +344,9 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
         }
         if (!this.level().isClientSide) com.povosdomundo.rival.Rivais.tick(this);
         if (this.isRemoved()) return;
-        if (!this.level().isClientSide && dono != null) Companheiros.acompanhar(this);
+        if (!this.level().isClientSide && contrato != null) Contratados.conferir(this);
+        else if (!this.level().isClientSide && dono != null) Companheiros.acompanhar(this);
+        if (this.isRemoved()) return;
         if (!this.level().isClientSide && this.tickCount % 10 == 0 && this.getTarget() instanceof Player p && !canAttack(p)) this.setTarget(null);
         if (!this.level().isClientSide && this.tickCount == 5) {
             equipWeapon();            // guerreiros colocados por estrutura ou comando tambem recebem a arma

@@ -1,6 +1,14 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.46.0:
+- Guerreiros pagos: o quadro de recompensas ganhou a aba Guerreiros. Amigos do povo contratam os comuns por 10 Dobrões; Aliados, os de elite por 20.
+- O contrato dura 1 hora de jogo com você conectado. Sozinho, até 2 guerreiros; com mais gente no mundo, 1 por pessoa. Se ele cair, o contrato acaba.
+- Eles entram na arena com você e mudam de dimensão junto. Os golpes deles chamam a atenção do Campeão ou do boss, e só não enfrentam o Campeão do próprio povo.
+- Comida na mão cura o guerreiro; mão vazia mostra a vida e o tempo que falta. O que ele vence conta como seu.
+- Jogadores e quem luta ao lado deles não se ferem mais, o que inclui o companheiro da trompa.
+- Tudo se ajusta na seção `contratados` da config. Página nova no livro: "Guerreiros pagos".
+
 Novidades da v0.45.0:
 - Carta da Ratazana (armaduras e escudo): 10% a 40% de chance de o minério render em dobro. As peças somam até 100%. O detrito ancestral rende uma sucata de netherita a mais.
 - Carta do Escorpião (armaduras e escudo): a Picareta do Eco alcança de 2 a 6 blocos a mais por peça, até 24.

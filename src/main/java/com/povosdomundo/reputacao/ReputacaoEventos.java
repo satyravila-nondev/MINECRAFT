@@ -29,13 +29,16 @@ public final class ReputacaoEventos {
     private static final String PROVOCADO = "povos_provocado";
     private static final double SOCORRO = 20.0D;
 
-    /** O dono e o companheiro nao se ferem. */
+    /** Jogadores e quem luta ao lado deles nao se ferem. */
     @SubscribeEvent
     public static void aoAtacar(LivingAttackEvent event) {
         LivingEntity ferido = event.getEntity();
         if (ferido.level().isClientSide || !(event.getSource().getEntity() instanceof LivingEntity quem)) return;
-        if (ferido instanceof RaceWarrior w && w.dono() != null && w.dono().equals(quem.getUUID())
-                || quem instanceof RaceWarrior c && c.dono() != null && c.dono().equals(ferido.getUUID())) event.setCanceled(true);
+        if (acompanha(quem) && (ferido instanceof Player || acompanha(ferido)) || quem instanceof Player && acompanha(ferido)) event.setCanceled(true);
+    }
+
+    private static boolean acompanha(LivingEntity e) {
+        return e instanceof RaceWarrior w && w.dono() != null;
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -44,6 +47,8 @@ public final class ReputacaoEventos {
         if (ferido.level().isClientSide || !(event.getSource().getEntity() instanceof LivingEntity quem) || quem == ferido) return;
         if (quem instanceof ServerPlayer p && !p.isCreative()) bateu(p, ferido);
         if (ferido instanceof ServerPlayer p && !(quem instanceof Player)) socorrer(p, quem);
+        if (quem instanceof RaceWarrior w && w.dono() != null && w.level().getPlayerByUUID(w.dono()) instanceof ServerPlayer dono) ferido.setLastHurtByPlayer(dono);      // a vitoria dele e do dono
+        Contratados.chamarAtencao(ferido, quem);
     }
 
     private static void bateu(ServerPlayer p, LivingEntity ferido) {
@@ -83,7 +88,8 @@ public final class ReputacaoEventos {
         LivingEntity morto = event.getEntity();
         if (!(morto.level() instanceof ServerLevel mundo)) return;
         if (morto instanceof RaceWarrior w && w.dono() != null) {
-            Companheiros.morreu(w, mundo);
+            if (w.contrato() != null) Contratados.morreu(w, mundo);
+            else Companheiros.morreu(w, mundo);
             return;
         }
         ServerPlayer p = event.getSource().getEntity() instanceof ServerPlayer eu ? eu

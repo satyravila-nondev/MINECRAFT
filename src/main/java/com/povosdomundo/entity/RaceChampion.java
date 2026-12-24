@@ -102,7 +102,7 @@ public class RaceChampion extends RaceWarrior {
     /** Entre os povos do pacto e os orcs ninguem se fere; os mortos-vivos ferem e sao feridos por todos. */
     private boolean atingidoPeloSismico(LivingEntity e) {
         boolean dosPovos = e instanceof RaceVillager || e instanceof RaceWarrior || e instanceof JavaliGuerra;
-        return !dosPovos || inimigoDoPovo(e) || champion.base.race.hostil() && e instanceof JavaliGuerra;
+        return !dosPovos || inimigoDoPovo(e) || e instanceof RaceWarrior w && w.contrato() != null && w.povo() != povo() || champion.base.race.hostil() && e instanceof JavaliGuerra;
     }
 
     @Override

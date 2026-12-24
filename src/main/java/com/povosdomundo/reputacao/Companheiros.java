@@ -92,7 +92,7 @@ public final class Companheiros {
     }
 
     /** Coloca o companheiro no chao firme mais perto do dono. */
-    private static boolean trazer(RaceWarrior w, ServerPlayer p) {
+    static boolean trazer(RaceWarrior w, ServerPlayer p) {
         ServerLevel mundo = p.serverLevel();
         for (int i = 0; i < 40; i++) {
             BlockPos pos = BlockPos.containing(p.getX(), p.getY(), p.getZ()).offset(mundo.random.nextInt(7) - 3, mundo.random.nextInt(4) - 2, mundo.random.nextInt(7) - 3);
@@ -139,6 +139,7 @@ public final class Companheiros {
     }
 
     static void atacar(ServerPlayer dono, LivingEntity alvo) {
+        Contratados.atacar(dono, alvo);
         RaceWarrior w = de(dono);
         if (w != null && alvo != w && alvo.isAlive() && w.level() == alvo.level() && w.getTarget() == null && w.canAttack(alvo)) w.setTarget(alvo);
     }

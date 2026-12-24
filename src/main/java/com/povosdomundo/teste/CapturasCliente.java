@@ -650,6 +650,18 @@ public final class CapturasCliente {
             new Tela("moeda_quadro", () -> servidor(CenaVisual::abrirQuadro)),
             new Tela("moeda_mochila", () -> Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(Minecraft.getInstance().player))),
             new Tela("moeda_livro", () -> GuiaScreen.abrir(13, 1)),
+            new Tela("contratar_quadros_0", () -> {
+                Minecraft.getInstance().setScreen(null);
+                servidor(CenaVisual::quadros);
+            }),
+            new Tela("contratar_0", () -> servidor(p -> CenaVisual.quadroDeGuerreiros(p, 45))),
+            new Tela("contratar_missoes", () -> { }),
+            new Tela("contratar_amigo", () -> { if (Minecraft.getInstance().screen instanceof com.povosdomundo.reputacao.cliente.QuadroScreen q) q.aba(true); }),
+            new Tela("contratar_1", () -> { Minecraft.getInstance().setScreen(null); servidor(p -> CenaVisual.quadroDeGuerreiros(p, 90)); }),
+            new Tela("contratar_aliado", () -> { if (Minecraft.getInstance().screen instanceof com.povosdomundo.reputacao.cliente.QuadroScreen q) q.aba(true); }),
+            new Tela("contratar_2", () -> { Minecraft.getInstance().setScreen(null); servidor(CenaVisual::contratados); }),
+            new Tela("contratar_dupla", () -> { }),
+            new Tela("contratar_livro", () -> GuiaScreen.abrir(13, 7)),
             new Tela("mina_0", () -> { Minecraft.getInstance().setScreen(null); servidor(CenaVisual::mina); }),
             new Tela("mina_1", () -> { }),
             new Tela("mina_eco_0", () -> com.povosdomundo.ferramentas.cliente.EcoCliente.ecoar(Minecraft.getInstance().player)),

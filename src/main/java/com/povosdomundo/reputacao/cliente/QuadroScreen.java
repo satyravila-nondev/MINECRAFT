@@ -1,7 +1,9 @@
 package com.povosdomundo.reputacao.cliente;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.povosdomundo.cartas.cliente.CriaturaNaTela;
 import com.povosdomundo.entity.Race;
+import com.povosdomundo.entity.WarriorType;
 import com.povosdomundo.guerra.Ataque;
 import com.povosdomundo.reputacao.Missao;
 import com.povosdomundo.reputacao.Nivel;
@@ -16,11 +18,14 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-/** O quadro de um povo: as tres missoes do dia e as antigas que ainda estao abertas. */
+/** O quadro de um povo: numa aba as missoes do dia e as antigas ainda abertas, na outra os guerreiros para contratar. */
 public class QuadroScreen extends PainelScreen {
 
     private static final int TOPO = 44, LINHA = 50, VISIVEIS = 3, BOTAO_L = 54, BOTAO_A = 14;
@@ -32,6 +37,12 @@ public class QuadroScreen extends PainelScreen {
     private long dia;
     private final List<Linha> linhas = new ArrayList<>();
     private int primeira = 0;
+    private record Vaga(WarriorType quem, int preco, int vida, boolean elite, boolean pode, @Nullable LivingEntity figura) {}
+
+    private static final int ABA_L = 74, ABA_A = 13;
+    private final List<Vaga> vagas = new ArrayList<>();
+    private boolean guerreiros = false;
+    private int tem, limite, minutos;
 
     private QuadroScreen(CompoundTag dados) {
         super(Component.translatable("block.povosdomundo.quadro_recompensas"));
@@ -48,30 +59,104 @@ public class QuadroScreen extends PainelScreen {
         povo = Race.valueOf(dados.getString("Povo"));
         quadro = NbtUtils.readBlockPos(dados.getCompound("Quadro"));
         dia = dados.getLong("Dia");
+        CompoundTag g = dados.getCompound("Guerreiros");
+        tem = g.getInt("Tem");
+        limite = g.getInt("Limite");
+        minutos = g.getInt("Minutos");
+        List<Vaga> antes = List.copyOf(vagas);
+        vagas.clear();
+        for (Tag t : g.getList("Classes", Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) t;
+            WarriorType quem = WarriorType.values()[c.getInt("Classe")];
+            LivingEntity figura = antes.stream().filter(v -> v.quem == quem).map(Vaga::figura).findFirst().orElseGet(() -> CriaturaNaTela.criar(quem.id));
+            vagas.add(new Vaga(quem, c.getInt("Preco"), c.getInt("Vida"), c.getBoolean("Elite"), c.getBoolean("Pode"), figura));
+        }
         linhas.clear();
         for (Tag t : dados.getList("Linhas", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) t;
             linhas.add(new Linha(Missao.ler(c), c.getBoolean("Aceita"), c.getBoolean("Entregue")));
         }
-        primeira = Math.min(primeira, Math.max(0, linhas.size() - VISIVEIS));
+        primeira = Math.min(primeira, Math.max(0, total() - VISIVEIS));
+    }
+
+    private int total() {
+        return guerreiros ? vagas.size() : linhas.size();
+    }
+
+    /** Para as fotos dos testes. */
+    public void aba(boolean guerreiros) {
+        this.guerreiros = guerreiros;
+        primeira = 0;
     }
 
     // ------------------------------------------------------------------ desenho
     @Override
     protected void desenhar(GuiGraphics g, int mx, int my) {
         Component nome = Component.empty().append(title).append(": ").append(Ataque.povo(povo));
-        letra(g, nome, x + 18, y + 12, L - 36, CLARO, 1.0F, true);
+        letra(g, nome, x + 18, y + 12, L - 44 - ABA_L, CLARO, 1.0F, true);
+        aba(g, mx, my);
         int pontos = ReputacaoCliente.pontos(povo);
         Nivel n = ReputacaoCliente.nivel(povo);
         letra(g, n.nome(), x + 18, y + 26, 60, 0xFF000000 | n.cor, 1.0F, true);
         ReputacaoCliente.barra(g, pontos, x + 82, y + 27, 138, 7, 1.0F);
         letra(g, Component.literal(ReputacaoCliente.conta(pontos)), x + 226, y + 26, 34, FRACO, 0.9F, true);
+        if (total() > VISIVEIS) letra(g, Component.literal((primeira + 1) + "-" + Math.min(total(), primeira + VISIVEIS) + "/" + total()), x + L - 44, y + A - 13, 30, FRACO, 0.75F, true);
+        if (guerreiros) {
+            for (int i = 0; i < VISIVEIS && primeira + i < vagas.size(); i++) vaga(g, vagas.get(primeira + i), y + TOPO + i * LINHA, mx, my);
+            letra(g, Reputacao.texto("contratado.quantos", tem, limite), x + 18, y + A - 13, 180, tem >= limite ? CLARO : FRACO, 0.75F, true);
+            return;
+        }
         for (int i = 0; i < VISIVEIS && primeira + i < linhas.size(); i++) linha(g, linhas.get(primeira + i), y + TOPO + i * LINHA, mx, my);
         for (int i = 0; i < VISIVEIS && primeira + i < linhas.size(); i++) {      // a charada do cartaz especial
             var c = linhas.get(primeira + i).missao.contrato();
             if (c != null && mx >= x + 16 && mx < x + 190 && my >= y + TOPO + i * LINHA && my < y + TOPO + i * LINHA + FOLHA_A) g.renderTooltip(font, font.split(c.charada(), 170), mx, my);
         }
-        if (linhas.size() > VISIVEIS) letra(g, Component.literal((primeira + 1) + "-" + Math.min(linhas.size(), primeira + VISIVEIS) + "/" + linhas.size()), x + L - 44, y + A - 13, 30, FRACO, 0.75F, true);
+    }
+
+    private int abaX() {
+        return x + L - 18 - ABA_L;
+    }
+
+    private boolean naAba(int mx, int my) {
+        return !vagas.isEmpty() && mx >= abaX() && mx < abaX() + ABA_L && my >= y + 9 && my < y + 9 + ABA_A;
+    }
+
+    /** Um botao so, com o nome da outra aba. */
+    private void aba(GuiGraphics g, int mx, int my) {
+        if (!vagas.isEmpty()) botao(g, guerreiros ? "aba_missoes" : "aba_guerreiros", abaX(), y + 9, ABA_L, ABA_A, true, mx, my);
+    }
+
+    private static int dobroes() {
+        var p = Minecraft.getInstance().player;
+        return p == null ? 0 : p.getAbilities().instabuild ? Integer.MAX_VALUE : p.getInventory().countItem(com.povosdomundo.moeda.Moedas.DOBRAO.get());
+    }
+
+    private boolean serve(Vaga v) {
+        return v.pode && tem < limite && dobroes() >= v.preco;
+    }
+
+    private void vaga(GuiGraphics g, Vaga v, int ly, int mx, int my) {
+        int px = x + 16;
+        g.blit(TEXTURA, px, ly, 0, FOLHA_V, FOLHA_L, FOLHA_A, 512, 256);
+        g.fill(px + 6, ly + 5, px + 40, ly + 41, 0x382A1A0C);
+        if (v.figura != null) {      // ela ja converte as medidas para a tela
+            g.pose().pushPose();
+            g.pose().scale(1.0F / escala, 1.0F / escala, 1.0F);
+            CriaturaNaTela.desenhar(g, v.figura, px + 6, ly + 5, px + 40, ly + 43, escala, Math.round(mx * escala), Math.round(my * escala));
+            g.pose().popPose();
+        }
+        letra(g, com.povosdomundo.entity.ModEntities.WARRIORS.get(v.quem).get().getDescription(), px + 46, ly + 7, 132, TINTA, 1.0F, false);
+        if (v.elite) letra(g, Reputacao.texto("contratado.elite"), px + 180, ly + 8, 54, Nivel.ALIADO.tinta, 0.85F, false);
+        if (v.pode) letra(g, Reputacao.texto("contratado.ficha", v.vida, CriaturaNaTela.atributo(v.figura, Attributes.ATTACK_DAMAGE)), px + 46, ly + 18, 130, 0xFF6B5638, 0.8F, false);
+        else letra(g, Reputacao.texto("contratado." + (v.elite ? "so_aliado" : "so_amigo"), Ataque.povo(povo)), px + 46, ly + 18, 130, Nivel.INIMIGO.tinta, 0.8F, false);
+        g.pose().pushPose();
+        g.pose().translate(px + 46, ly + 28, 0);
+        g.pose().scale(0.7F, 0.7F, 1.0F);
+        g.renderItem(com.povosdomundo.moeda.Moedas.dobroes(1), 0, 0);
+        g.pose().popPose();
+        letra(g, Component.literal("x" + v.preco), px + 59, ly + 30, 24, dobroes() >= v.preco ? TINTA : Nivel.INIMIGO.tinta, 0.85F, false);
+        letra(g, Reputacao.texto("contratado.dura", minutos), px + 90, ly + 30, 84, TINTA, 0.85F, false);
+        botao(g, "contratar", px + 180, ly + 25, serve(v), mx, my);
     }
 
     private void linha(GuiGraphics g, Linha l, int ly, int mx, int my) {
@@ -114,13 +199,17 @@ public class QuadroScreen extends PainelScreen {
     }
 
     private void botao(GuiGraphics g, String chave, int bx, int by, boolean ativo, int mx, int my) {
-        boolean sobre = ativo && mx >= bx && mx < bx + BOTAO_L && my >= by && my < by + BOTAO_A;
-        g.fill(bx - 1, by - 1, bx + BOTAO_L + 1, by + BOTAO_A + 1, 0xFF20140C);
-        g.fill(bx, by, bx + BOTAO_L, by + BOTAO_A, ativo ? sobre ? 0xFF9A6A2C : 0xFF6E4A22 : 0xFF6A5E4C);
-        g.fill(bx, by, bx + BOTAO_L, by + 1, ativo ? 0xFFC89A54 : 0xFF82765F);
+        botao(g, chave, bx, by, BOTAO_L, BOTAO_A, ativo, mx, my);
+    }
+
+    private void botao(GuiGraphics g, String chave, int bx, int by, int larg, int alt, boolean ativo, int mx, int my) {
+        boolean sobre = ativo && mx >= bx && mx < bx + larg && my >= by && my < by + alt;
+        g.fill(bx - 1, by - 1, bx + larg + 1, by + alt + 1, 0xFF20140C);
+        g.fill(bx, by, bx + larg, by + alt, ativo ? sobre ? 0xFF9A6A2C : 0xFF6E4A22 : 0xFF6A5E4C);
+        g.fill(bx, by, bx + larg, by + 1, ativo ? 0xFFC89A54 : 0xFF82765F);
         Component t = Reputacao.texto("quadro." + chave);
-        float k = Math.min(0.9F, (BOTAO_L - 6) / (float) font.width(t));
-        letra(g, t, bx + (int) ((BOTAO_L - font.width(t) * k) / 2.0F), by + 3, BOTAO_L - 4, ativo ? CLARO : 0xFFA89C84, 0.9F, ativo);
+        float k = Math.min(0.9F, (larg - 6) / (float) font.width(t));
+        letra(g, t, bx + (int) ((larg - font.width(t) * k) / 2.0F), by + 3, larg - 4, ativo ? CLARO : 0xFFA89C84, 0.9F, ativo);
     }
 
     // ------------------------------------------------------------------ mouse
@@ -131,7 +220,23 @@ public class QuadroScreen extends PainelScreen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int botao) {
         int mx = (int) Math.round(mouseX / escala), my = (int) Math.round(mouseY / escala);
-        if (botao == InputConstants.MOUSE_BUTTON_LEFT) {
+        if (botao == InputConstants.MOUSE_BUTTON_LEFT && naAba(mx, my)) {
+            clique();
+            aba(!guerreiros);
+            return true;
+        }
+        if (botao == InputConstants.MOUSE_BUTTON_LEFT && guerreiros) {
+            for (int i = 0; i < VISIVEIS && primeira + i < vagas.size(); i++) {
+                Vaga v = vagas.get(primeira + i);
+                int bx = x + 16 + 180, by = y + TOPO + i * LINHA + 25;
+                if (mx < bx || mx >= bx + BOTAO_L || my < by || my >= by + BOTAO_A) continue;
+                if (serve(v)) {
+                    clique();
+                    Rede.apertar(new Rede.Botao(quadro, dia, v.quem.ordinal(), Rede.Acao.CONTRATAR));
+                }
+                return true;
+            }
+        } else if (botao == InputConstants.MOUSE_BUTTON_LEFT) {
             for (int i = 0; i < VISIVEIS && primeira + i < linhas.size(); i++) {
                 Linha l = linhas.get(primeira + i);
                 int ly = y + TOPO + i * LINHA, bx = x + 16 + 180, by = ly + 25;
@@ -149,15 +254,19 @@ public class QuadroScreen extends PainelScreen {
         return super.mouseClicked(mouseX, mouseY, botao);
     }
 
-    private void apertar(Missao m, Rede.Acao acao) {
+    private static void clique() {
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+    }
+
+    private void apertar(Missao m, Rede.Acao acao) {
+        clique();
         Rede.apertar(new Rede.Botao(quadro, m.dia(), m.vaga(), acao));
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double giro) {
-        int nova = Math.max(0, Math.min(linhas.size() - VISIVEIS, primeira + (giro < 0 ? 1 : -1)));
-        if (linhas.size() <= VISIVEIS || nova == primeira) return false;
+        int nova = Math.max(0, Math.min(total() - VISIVEIS, primeira + (giro < 0 ? 1 : -1)));
+        if (total() <= VISIVEIS || nova == primeira) return false;
         primeira = nova;
         return true;
     }
