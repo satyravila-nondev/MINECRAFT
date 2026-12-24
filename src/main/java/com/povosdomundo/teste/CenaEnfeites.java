@@ -2,6 +2,7 @@ package com.povosdomundo.teste;
 
 import com.mojang.logging.LogUtils;
 import com.povosdomundo.bicho.Bichos;
+import com.povosdomundo.bicho.BichosConfig;
 import com.povosdomundo.bicho.Enfeite;
 import com.povosdomundo.bicho.cliente.EnfeitesVisuais;
 import net.minecraft.client.Minecraft;
@@ -58,7 +59,7 @@ final class CenaEnfeites {
                 if (com) soltar(p, 3);
             });
             mc.particleEngine.setLevel(mc.level);
-            com.povosdomundo.bicho.BichosConfig.VISUAIS.set(com ? 100 : 0);      // sem: nem os que nascem sozinhos
+            BichosConfig.VISUAIS.set(com ? 100 : 0);      // sem: nem os que nascem sozinhos
             if (com) EnfeitesVisuais.encher(mc, true, true);
         }
         if (resto == FOLGA) quadros = soma = 0L;
