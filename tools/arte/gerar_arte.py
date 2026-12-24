@@ -36,6 +36,7 @@ import altar as AT
 import reputacao as RP
 import alfas as AF
 import covil as CV
+import colecionador as KL
 import ferramentas as FE
 import mata as MA
 import lendas as LE
@@ -201,7 +202,7 @@ def gerar():
         warriors.append(mob)
     write_warriors(warriors)
     monstros = []
-    for fn in CK.CRIATURAS + MO.MONTARIAS + CK.HUMANOIDES + BO.BOSSES + [FE.boneco_sucata, MA.casco_ilha, LE.curupira, LE.boitata, FR.auroque, FR.lebre_galhada, FR.capivara, DV.devorador, RM.rasga_monte, JK.jakiro] + BI.TODOS + CF.TODAS:
+    for fn in CK.CRIATURAS + MO.MONTARIAS + CK.HUMANOIDES + BO.BOSSES + [FE.boneco_sucata, MA.casco_ilha, LE.curupira, LE.boitata, FR.auroque, FR.lebre_galhada, FR.capivara, DV.devorador, RM.rasga_monte, JK.jakiro, KL.colecionador] + BI.TODOS + CF.TODAS:
         mob = fn()
         mob.allocate()
         mob.texs = []
@@ -264,6 +265,7 @@ def gerar():
     RP.gerar()
     AF.gerar()
     out['covil'] = CV.gerar()
+    out['colecionador'] = KL.gerar()
     MA.gerar()
     LE.gerar()
     FR.gerar()

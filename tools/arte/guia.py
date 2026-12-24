@@ -586,10 +586,12 @@ PAGINAS = {
                  'Para encaixar, segure a carta no inventário e clique com o botão direito no item.\n\n'
                  'Duas cartas do mesmo atributo não ficam no mesmo item. Uma de nível maior toma o lugar da antiga, que volta para você. '
                  'Em peças diferentes, os efeitos somam.'),
-    'bancada': ('Bancada de Cartas',
-                'Receita: 3 papéis em cima; ametista, ouro e ametista no meio; 3 tábuas embaixo.\n\n'
-                'Do lado esquerdo, 3 cartas iguais viram 1 do nível seguinte.\n\n'
-                'Do lado direito, coloque uma arma ou peça e pegue de volta a última carta encaixada. Nada se perde.'),
+    'colecionador': ('O Colecionador',
+                     'Valdrik junta cartas e raridades numa casa perdida, longe das cidades. É só com ele que se mexe em cartas: clique nele com o botão direito.\n\n'
+                     'Do lado esquerdo, 3 cartas iguais viram 1 do nível seguinte.\n\n'
+                     'Do lado direito, coloque uma arma ou peça e pegue de volta a última carta encaixada. Nada se perde.\n\n'
+                     '§lComo achar§r\nA Bússola do Colecionador leva até a casa mais próxima: bússola no centro, ouro dos lados, ametista em cima e embaixo, papel nos cantos.\n\n'
+                     'As Bancadas de Cartas antigas são só enfeite. Uma delas, na mesa de trabalho, vira a bússola.'),
     'atributos_arma': ('Atributos de arma', None),
     'atributos_peca': ('Atributos de armadura', None),
     'cartas_campeao': ('Cartas de Campeão',
@@ -830,8 +832,8 @@ def missoes():
     cinco = quest('Os cinco Emblemas', 24, 0, ['Lado a lado, os Emblemas vibram. As bordas se encaixam como peças de uma moldura.', '',
           'O que foi fechado pode ser aberto. Mas a moldura tem mais três lugares, e eles estão vazios.'], [item_tarefa(f'{MOD}emblema_{p[0]}') for p in POVOS],
           [item(MOD + 'carta_campeao_elfo'), xp(1500)], [antes], MOD + 'pedra_pranto', 'gear', 2)
-    banca = quest('Bancada de Cartas', 0, -2, ['Criaturas dos povos podem deixar cartas. Na bancada, 3 cartas iguais viram 1 mais forte.'],
-                  [item_tarefa(MOD + 'bancada_cartas')], [item(MOD + 'carta_troll_comum', 3), xp(50)], [inicio])
+    banca = quest('O Colecionador', 0, -2, ['Criaturas dos povos podem deixar cartas. Na casa do Colecionador, 3 cartas iguais viram 1 mais forte. A bússola dele mostra o caminho.'],
+                  [item_tarefa(MOD + 'bussola_colecionador')], [item(MOD + 'carta_troll_comum', 3), xp(50)], [inicio])
     quest('Primeira fusão', 2, -2, ['Use as 3 cartas de Troll que você ganhou e faça uma de nível Médio.', '',
           'Ela encaixa em armaduras e escudos de raridade Rara ou melhor.'], [item_tarefa(MOD + 'carta_troll_media')],
           [item('minecraft:amethyst_shard', 8), xp(100)], [banca])

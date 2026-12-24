@@ -128,10 +128,10 @@ TEXTOS = {
         'carta.povosdomundo.efeito.jakiro': 'Cada golpe queima ou gela',
         'tooltip.povosdomundo.ovo_jakiro': 'Duas cabeças, dois sopros. Uma queima o que a outra congela.',
         'carta.povosdomundo.como_encaixar': 'Segure a carta e clique com o botão direito na arma ou armadura',
-        'carta.povosdomundo.como_fundir': 'Junte 3 iguais na Bancada de Cartas para subir de nível',
+        'carta.povosdomundo.como_fundir': 'Leve 3 iguais ao Colecionador para subir de nível',
         'carta.povosdomundo.como_ver': 'Botão direito com a carta na mão: ver a carta',
         'block.povosdomundo.bancada_cartas': 'Bancada de Cartas',
-        'tooltip.povosdomundo.bancada_cartas': 'Funde cartas iguais e retira cartas de armas e armaduras.',
+        'tooltip.povosdomundo.bancada_cartas': 'Só enfeite. Quem mexe com cartas agora é o Colecionador; na mesa de trabalho, ela vira a bússola dele.',
         'carta.povosdomundo.bancada.retirar': 'Retirar',
         'carta.povosdomundo.tela.vida': 'PV %s', 'carta.povosdomundo.tela.criatura': 'Ataque %s   Defesa %s',
         'carta.povosdomundo.tela.arma': 'Arma:', 'carta.povosdomundo.tela.corpo_a_corpo': 'Arma:',
@@ -200,10 +200,10 @@ TEXTOS = {
         'carta.povosdomundo.efeito.jakiro': 'Every hit burns or chills',
         'tooltip.povosdomundo.ovo_jakiro': 'Two heads, two breaths. One burns what the other freezes.',
         'carta.povosdomundo.como_encaixar': 'Hold the card and right-click the weapon or armor',
-        'carta.povosdomundo.como_fundir': 'Combine 3 of the same at the Card Bench to level up',
+        'carta.povosdomundo.como_fundir': 'Bring 3 of the same to the Collector to level up',
         'carta.povosdomundo.como_ver': 'Right-click with the card in hand to view it',
         'block.povosdomundo.bancada_cartas': 'Card Bench',
-        'tooltip.povosdomundo.bancada_cartas': 'Fuses equal cards and removes cards from weapons and armor.',
+        'tooltip.povosdomundo.bancada_cartas': 'Decoration only. The Collector handles cards now; craft it into his compass.',
         'carta.povosdomundo.bancada.retirar': 'Remove',
         'carta.povosdomundo.tela.vida': 'HP %s', 'carta.povosdomundo.tela.criatura': 'Attack %s   Defense %s',
         'carta.povosdomundo.tela.arma': 'Weapon:', 'carta.povosdomundo.tela.corpo_a_corpo': 'Weapon:',
@@ -370,9 +370,6 @@ def bancada():
         Image.fromarray(envelhecer(t, 40 + len(nome)).astype(np.uint8), 'RGBA').save(os.path.join(base, f'bancada_cartas_{nome}.png'))
     gravar(os.path.join(ASSETS, 'blockstates/bancada_cartas.json'), {"variants": {"": {"model": "povosdomundo:block/bancada_cartas"}}})
     gravar(os.path.join(ASSETS, 'models/item/bancada_cartas.json'), {"parent": "povosdomundo:block/bancada_cartas"})
-    gravar(os.path.join(DATA, 'recipes/bancada_cartas.json'), {"type": "minecraft:crafting_shaped", "category": "misc",
-           "pattern": ["PPP", "AGA", "TTT"], "key": {"P": {"item": "minecraft:paper"}, "A": {"item": "minecraft:amethyst_shard"},
-           "G": {"item": "minecraft:gold_ingot"}, "T": {"tag": "minecraft:planks"}}, "result": {"item": "povosdomundo:bancada_cartas"}})
     gravar(os.path.join(DATA, 'loot_tables/blocks/bancada_cartas.json'), {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [
         {"type": "minecraft:item", "name": "povosdomundo:bancada_cartas"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
     gravar(os.path.join(RES, 'data/minecraft/tags/blocks/mineable/axe.json'), {"replace": False, "values": ["povosdomundo:bancada_cartas", "povosdomundo:trofeu_alfa"]})

@@ -129,9 +129,10 @@ public class PovosGameTests {
     }
 
     @GameTest(template = VAZIO)
-    public static void bancadaTemReceita(GameTestHelper h) {
-        igual(h, h.getLevel().getRecipeManager().byKey(new net.minecraft.resources.ResourceLocation(PovosDoMundo.MOD_ID, "bancada_cartas")).isPresent(),
-                true, "receita da bancada");
+    public static void bussolaDoColecionadorTemReceita(GameTestHelper h) {
+        for (String r : new String[]{"bussola_colecionador", "bussola_colecionador_da_bancada"}) {
+            igual(h, h.getLevel().getRecipeManager().byKey(new net.minecraft.resources.ResourceLocation(PovosDoMundo.MOD_ID, r)).isPresent(), true, "receita " + r);
+        }
         h.succeed();
     }
 
@@ -1726,7 +1727,8 @@ public class PovosGameTests {
         ServerLevel level = h.getLevel();
         for (Lugar.Tipo t : Lugar.Tipo.values()) {
             igual(h, pt.containsKey("lugar.povosdomundo." + t.id + ".sub"), true, "subtitulo de " + t);
-            for (int i = 0; i < Lugar.NOMES && t != Lugar.Tipo.ARENA; i++) igual(h, pt.containsKey("lugar.povosdomundo." + t.id + "." + i), true, "nome " + i + " de " + t);
+            for (int i = 0; i < Lugar.NOMES && t.povo(); i++) igual(h, pt.containsKey("lugar.povosdomundo." + t.id + "." + i), true, "nome " + i + " de " + t);
+            igual(h, t.povo() || pt.containsKey("lugar.povosdomundo." + t.id), true, "nome de " + t);
             igual(h, t == Lugar.Tipo.ARENA || t.estrutura(level) != null, true, "estrutura de " + t);
         }
         int[] vezes = new int[Lugar.NOMES];
@@ -3203,6 +3205,129 @@ public class PovosGameTests {
         }
         chunks(level, 14000, 14000, 4, false);
         for (int i = 1; i < 4; i++) chunks(level, 14000 + i * 160, 14000, 4, false);
+        h.succeed();
+    }
+
+    // ------------------------------------------------------------------ colecionador
+    private static com.povosdomundo.colecionador.Colecionador colecionador(GameTestHelper h) {
+        var c = ModEntities.COLECIONADOR.get().create(h.getLevel());
+        BlockPos b = h.absolutePos(new BlockPos(1, 2, 1));
+        c.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D);
+        h.getLevel().addFreshEntity(c);
+        return c;
+    }
+
+    /** Falar com ele abre a tela que era da bancada, com as mesmas contas, e fechar devolve tudo. */
+    @GameTest(template = VAZIO, batch = "colecionador")
+    public static void colecionadorFazOqueABancadaFazia(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        var c = colecionador(h);
+        var p = aventureiro(level);
+        p.getInventory().clearContent();
+        p.moveTo(c.getX(), c.getY(), c.getZ() - 2.0D);
+        var acesso = net.minecraft.world.inventory.ContainerLevelAccess.create(level, c.blockPosition());
+        BancadaCartasMenu m = new BancadaCartasMenu(1, p.getInventory(), acesso, quem -> quem.distanceToSqr(c) < 64.0D);
+        igual(h, m.stillValid(p), true, "perto dele a tela fica aberta");
+        for (int i = 0; i < 3; i++) m.getSlot(i).set(new ItemStack(carta(TipoCarta.TROLL, NivelCarta.COMUM)));
+        m.quickMoveStack(p, BancadaCartasMenu.SLOT_FUNDIDA);
+        igual(h, p.getInventory().countItem(carta(TipoCarta.TROLL, NivelCarta.MEDIA)), 1, "carta fundida");
+        ItemStack arma = espada(RaridadeArma.EPICA);
+        Encaixes.encaixar(arma, carta(TipoCarta.JAVALI, NivelCarta.COMUM));
+        m.getSlot(BancadaCartasMenu.SLOT_ARMA).set(arma);
+        m.quickMoveStack(p, BancadaCartasMenu.SLOT_RETIRADA);
+        igual(h, p.getInventory().countItem(carta(TipoCarta.JAVALI, NivelCarta.COMUM)), 1, "carta retirada");
+        for (int i = 0; i < 2; i++) m.getSlot(i).set(new ItemStack(carta(TipoCarta.TROLL, NivelCarta.RARA)));
+        p.moveTo(c.getX(), c.getY(), c.getZ() - 20.0D);
+        igual(h, m.stillValid(p), false, "longe dele a tela fecha");
+        m.removed(p);
+        // o jogador de mentira conta como desconectado: a devolucao dele cai no chao
+        int cartas = p.getInventory().countItem(carta(TipoCarta.TROLL, NivelCarta.RARA)), armas = p.getInventory().countItem(arma.getItem());
+        for (ItemEntity e : level.getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(6.0D))) {
+            if (e.getItem().is(carta(TipoCarta.TROLL, NivelCarta.RARA))) cartas += e.getItem().getCount();
+            if (e.getItem().is(arma.getItem())) armas++;
+            e.discard();
+        }
+        igual(h, cartas, 2, "cartas devolvidas");
+        igual(h, armas, 1, "arma devolvida");
+        p.getInventory().clearContent();
+        c.discard();
+        h.succeed();
+    }
+
+    /** Ninguem o fere fora do criativo, e tirado do balcao ele volta. */
+    @GameTest(template = VAZIO, batch = "colecionador", timeoutTicks = 60)
+    public static void colecionadorNaoSaiDeCasa(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        var c = colecionador(h);
+        BlockPos casa = c.blockPosition();
+        igual(h, c.hurt(level.damageSources().playerAttack(aventureiro(level)), 1000.0F), false, "jogador nao fere");
+        igual(h, c.hurt(level.damageSources().explosion(null, null), 1000.0F), false, "explosao nao fere");
+        igual(h, c.canBeSeenAsEnemy(), false, "monstro nao mira nele");
+        h.runAfterDelay(5, () -> c.teleportTo(casa.getX() + 6.5D, casa.getY() + 2.0D, casa.getZ() + 0.5D));
+        h.runAfterDelay(12, () -> {
+            igual(h, c.blockPosition(), casa, "voltou para casa");
+            var salvo = c.saveWithoutId(new net.minecraft.nbt.CompoundTag());
+            igual(h, net.minecraft.nbt.NbtUtils.readBlockPos(salvo.getCompound("Casa")), casa, "a casa fica gravada");
+            igual(h, c.hurt(level.damageSources().fellOutOfWorld(), 1000.0F), true, "o /kill ainda o tira");
+            c.discard();
+            h.succeed();
+        });
+    }
+
+    /** A casa gerada pelo mundo tem o dono, as molduras com pecas dentro e os manequins, em qualquer giro. */
+    @GameTest(template = VAZIO, batch = "colecionador_casa", timeoutTicks = 200)
+    public static void casaDoColecionadorCompleta(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        var estrutura = Lugar.Tipo.COLECIONADOR.estrutura(level);
+        igual(h, estrutura != null, true, "estrutura registrada");
+        var gerador = level.getChunkSource().getGenerator();
+        for (int i = 0; i < 4; i++) {
+            int cx = 16000 + i * 160, cz = 16000;
+            chunks(level, cx, cz, 3, true);
+            var inicio = estrutura.generate(level.registryAccess(), gerador, gerador.getBiomeSource(), level.getChunkSource().randomState(), level.getStructureManager(), level.getSeed(), new ChunkPos(new BlockPos(cx, 0, cz)), 0, level, b -> true);
+            igual(h, inicio.isValid(), true, "casa gerada");
+            var area = inicio.getBoundingBox();
+            for (int x = area.minX() >> 4; x <= area.maxX() >> 4; x++) for (int z = area.minZ() >> 4; z <= area.maxZ() >> 4; z++) {
+                ChunkPos c = new ChunkPos(x, z);
+                inicio.placeInChunk(level, level.structureManager(), gerador, level.getRandom(), new net.minecraft.world.level.levelgen.structure.BoundingBox(c.getMinBlockX(), level.getMinBuildHeight(), c.getMinBlockZ(), c.getMaxBlockX(), level.getMaxBuildHeight(), c.getMaxBlockZ()), c);
+            }
+            AABB casa = AABB.of(area).inflate(1.0D);
+            var donos = level.getEntitiesOfClass(com.povosdomundo.colecionador.Colecionador.class, casa);
+            igual(h, donos.size(), 1, "um Colecionador");
+            igual(h, level.noCollision(donos.get(0)), true, "ele cabe atras do balcao");
+            var molduras = level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, casa);
+            igual(h, molduras.size(), 21, "molduras");
+            for (var m : molduras) {
+                igual(h, m.getItem().isEmpty(), false, "moldura com peca em " + m.getPos());
+                igual(h, level.getBlockState(m.getPos()).is(net.minecraft.world.level.block.Blocks.GLASS), true, "dentro do vidro em " + m.getPos());
+                igual(h, level.getBlockState(m.getPos().relative(m.getDirection())).isAir(), true, "virada para a sala em " + m.getPos());
+                m.hurt(level.damageSources().playerAttack(aventureiro(level)), 10.0F);
+                igual(h, m.isAlive() && !m.getItem().isEmpty(), true, "ninguem leva a peca");
+            }
+            var manequins = level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class, casa);
+            igual(h, manequins.size(), 2, "manequins");
+            for (var m : manequins) igual(h, m.getItemBySlot(EquipmentSlot.HEAD).isEmpty() || m.getItemBySlot(EquipmentSlot.FEET).isEmpty(), false, "manequim vestido");
+            donos.forEach(net.minecraft.world.entity.Entity::discard);
+            molduras.forEach(net.minecraft.world.entity.Entity::discard);
+            manequins.forEach(net.minecraft.world.entity.Entity::discard);
+            chunks(level, cx, cz, 3, false);
+        }
+        h.succeed();
+    }
+
+    /** A bancada que ja estava no mundo continua la, mas so ensina o caminho. */
+    @GameTest(template = VAZIO, batch = "colecionador")
+    public static void bancadaAntigaSoEnfeita(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos b = h.absolutePos(new BlockPos(1, 2, 1));
+        var bancada = com.povosdomundo.cartas.Cartas.BANCADA.get().defaultBlockState();
+        level.setBlockAndUpdate(b, bancada);
+        var p = aventureiro(level);
+        bancada.use(level, p, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(b), net.minecraft.core.Direction.UP, b, false));
+        igual(h, p.containerMenu == p.inventoryMenu, true, "nao abre tela");
+        igual(h, bancada.getMenuProvider(level, b) == null, true, "sem tela");
+        igual(h, level.getBlockState(b).is(bancada.getBlock()), true, "continua no lugar");
+        level.setBlockAndUpdate(b, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
         h.succeed();
     }
 

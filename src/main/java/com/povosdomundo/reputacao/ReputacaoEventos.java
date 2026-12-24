@@ -112,7 +112,7 @@ public final class ReputacaoEventos {
     private static void limpouCidade(ServerPlayer p, LivingEntity morto, ServerLevel mundo) {
         if (!(morto instanceof Enemy) && !(morto instanceof RaceWarrior)) return;
         Lugar lugar = Lugar.em(mundo, morto.blockPosition());
-        if (lugar == null || lugar.tipo() == Lugar.Tipo.ARENA || lugar.tipo() == Lugar.Tipo.MORTO) return;
+        if (lugar == null || !lugar.tipo().povo() || lugar.tipo() == Lugar.Tipo.MORTO) return;
         Race povo = Race.valueOf(lugar.tipo().name());
         if (morto instanceof RaceWarrior w && !Aliancas.inimigos(w.povo(), povo)) return;
         if (Reputacao.cota(p, "monstro_" + Reputacao.chave(povo), ReputacaoConfig.MONSTROS_DIA.get())) Reputacao.mudar(p, povo, ReputacaoConfig.MONSTRO.get(), false);

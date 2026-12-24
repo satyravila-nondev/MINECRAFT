@@ -261,6 +261,7 @@ public class RaceModel<T extends Mob> extends HumanoidModel<T> {
         CURUPIRA(1.10F, 0.10F, 0.20F, 0.12F, 0.08F, 1.0F, 0.10F),
         AXE(0.80F, 0.18F, 0.10F, 0.18F, 0.10F, 0.2F, 0.05F),
         PUDGE(0.55F, 0.20F, 0.06F, 0.12F, 0.16F, 0.3F, 0.045F),
+        COLECIONADOR(0.30F, 0.10F, 0.10F, 0.05F, 0.03F, 0.0F, 0.05F),
         ENT(0.45F, 0.14F, 0.04F, 0.05F, 0.09F, 0.0F, 0.035F);
 
         final float bracos, abertura, curva, quadril, gingado, pulo, folego;

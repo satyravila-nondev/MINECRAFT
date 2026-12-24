@@ -70,7 +70,7 @@ public final class TituloDoLugar {
     /** Nas cidades, tambem o que o povo pensa do jogador. */
     private static Component subtitulo(Lugar.Tipo tipo) {
         Component sub = Lugar.subtitulo(tipo);
-        if (tipo == Lugar.Tipo.ARENA || tipo == Lugar.Tipo.MORTO) return sub;
+        if (!tipo.povo() || tipo == Lugar.Tipo.MORTO) return sub;
         Nivel n = ReputacaoCliente.nivel(Race.valueOf(tipo.name()));
         return Component.empty().append(sub).append(" - ").append(n.nome().copy().withStyle(s -> s.withColor(n.cor)));
     }

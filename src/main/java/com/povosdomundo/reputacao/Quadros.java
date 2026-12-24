@@ -82,7 +82,7 @@ public final class Quadros extends SavedData {
     public static void aoCarregar(ChunkEvent.Load event) {
         if (!(event.getLevel() instanceof ServerLevel mundo) || mundo.dimension() != Level.OVERWORLD || event.getChunk().getAllStarts().isEmpty()) return;
         for (Lugar.Tipo t : Lugar.Tipo.values()) {
-            if (t == Lugar.Tipo.ARENA || t == Lugar.Tipo.MORTO) continue;
+            if (!t.povo() || t == Lugar.Tipo.MORTO) continue;
             StructureStart s = event.getChunk().getAllStarts().get(t.estrutura(mundo));
             if (s != null && s.isValid()) ESPERANDO.add(new Cidade(Race.valueOf(t.name()), event.getChunk().getPos(), s.getBoundingBox()));
         }

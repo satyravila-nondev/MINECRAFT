@@ -11,7 +11,10 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.function.Predicate;
+
 /**
+ * A tela que o Colecionador abre.
  * Esquerda: 3 cartas iguais viram 1 do nivel seguinte.
  * Direita: arma com cartas; a ultima carta aparece ao lado e sai da arma quando o jogador a pega.
  */
@@ -26,18 +29,21 @@ public class BancadaCartasMenu extends AbstractContainerMenu {
     public static final int[][] POS = {{18, 38}, {48, 24}, {78, 38}};
 
     private final ContainerLevelAccess acesso;
+    private final Predicate<Player> perto;
     private final Container cartas = vigiado(FUSAO);
     private final Container arma = vigiado(1);
     private final Container fundida = new SimpleContainer(1);
     private final Container retirada = new SimpleContainer(1);
 
     public BancadaCartasMenu(int id, Inventory inv) {
-        this(id, inv, ContainerLevelAccess.NULL);
+        this(id, inv, ContainerLevelAccess.NULL, p -> true);
     }
 
-    public BancadaCartasMenu(int id, Inventory inv, ContainerLevelAccess acesso) {
+    /** Sem um acesso de verdade, o que ficar na tela se perde ao fechar: o servidor sempre passa o dele. */
+    public BancadaCartasMenu(int id, Inventory inv, ContainerLevelAccess acesso, Predicate<Player> perto) {
         super(Cartas.BANCADA_MENU.get(), id);
         this.acesso = acesso;
+        this.perto = perto;
         for (int i = 0; i < FUSAO; i++) {
             addSlot(new Slot(cartas, i, POS[i][0], POS[i][1]) {
                 @Override public boolean mayPlace(ItemStack s) { return s.getItem() instanceof CartaItem c && Cartas.fundir(c) != null; }
@@ -144,6 +150,6 @@ public class BancadaCartasMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(acesso, player, Cartas.BANCADA.get());
+        return perto.test(player);
     }
 }

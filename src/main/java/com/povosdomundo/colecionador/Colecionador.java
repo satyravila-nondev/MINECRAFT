@@ -1,0 +1,116 @@
+package com.povosdomundo.colecionador;
+
+import com.povosdomundo.cartas.BancadaCartasMenu;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.fluids.FluidType;
+
+import javax.annotation.Nullable;
+
+/** Funde e retira cartas, como a bancada fazia. Fica sempre atras do balcao: nada o fere, e quem o tira de la o ve voltar. */
+public class Colecionador extends Mob {
+
+    private static final String NBT_CASA = "Casa";
+    private static final double FOLGA = 1.5D, ALCANCE = 8.0D;
+
+    @Nullable
+    private BlockPos casa;
+
+    public Colecionador(EntityType<? extends Colecionador> tipo, Level mundo) {
+        super(tipo, mundo);
+        this.setPersistenceRequired();
+        this.setNoGravity(true);
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 40.0D).add(Attributes.KNOCKBACK_RESISTANCE, 1.0D).add(Attributes.MOVEMENT_SPEED, 0.0D);
+    }
+
+    @Override
+    protected void registerGoals() {
+        this.goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, 10.0F, 1.0F));
+        this.goalSelector.addGoal(2, new RandomLookAroundGoal(this));
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.level().isClientSide || !this.isAlive()) return;
+        if (casa == null) casa = this.blockPosition();
+        double x = casa.getX() + 0.5D, z = casa.getZ() + 0.5D;
+        if (this.distanceToSqr(x, casa.getY(), z) > FOLGA * FOLGA) {
+            this.setDeltaMovement(0.0D, 0.0D, 0.0D);
+            this.teleportTo(x, casa.getY(), z);
+        }
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player p, InteractionHand mao) {
+        if (mao != InteractionHand.MAIN_HAND || !this.isAlive()) return InteractionResult.PASS;
+        if (!this.level().isClientSide) {
+            abrir(p);
+            this.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.9F, 0.8F);
+        }
+        return InteractionResult.sidedSuccess(this.level().isClientSide);
+    }
+
+    /** A tela de sempre. As cartas que sobrarem nela voltam ao jogador quando ela fecha. */
+    public void abrir(Player p) {
+        p.openMenu(new SimpleMenuProvider((id, inv, quem) -> new BancadaCartasMenu(id, inv, ContainerLevelAccess.create(this.level(), this.blockPosition()), this::atende),
+                Colecoes.texto("tela")));
+    }
+
+    private boolean atende(Player p) {
+        return this.isAlive() && p.level() == this.level() && p.distanceToSqr(this) <= ALCANCE * ALCANCE;
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag nbt) {
+        super.addAdditionalSaveData(nbt);
+        if (casa != null) nbt.put(NBT_CASA, NbtUtils.writeBlockPos(casa));
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag nbt) {
+        super.readAdditionalSaveData(nbt);
+        casa = nbt.contains(NBT_CASA, Tag.TAG_COMPOUND) ? NbtUtils.readBlockPos(nbt.getCompound(NBT_CASA)) : null;
+        this.setNoGravity(true);
+    }
+
+    // ------------------------------------------------------------------ nada o fere nem o leva embora
+    /** So o modo criativo, o /kill e o vazio. */
+    @Override
+    public boolean isInvulnerableTo(DamageSource fonte) {
+        return super.isInvulnerableTo(fonte) || !fonte.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && !fonte.isCreativePlayer();
+    }
+
+    @Override public boolean canBeSeenAsEnemy() { return false; }
+    @Override public boolean canBeAffected(MobEffectInstance efeito) { return false; }
+    @Override public boolean fireImmune() { return true; }
+    @Override public boolean isPushable() { return false; }
+    @Override public boolean isPushedByFluid(FluidType tipo) { return false; }
+    @Override protected void doPush(Entity e) {}
+    @Override public boolean canBeLeashed(Player p) { return false; }
+    @Override protected boolean canRide(Entity e) { return false; }
+    @Override public boolean canChangeDimensions() { return false; }
+    @Override public boolean removeWhenFarAway(double distancia) { return false; }
+}

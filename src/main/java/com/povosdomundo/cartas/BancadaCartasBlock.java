@@ -1,13 +1,12 @@
 package com.povosdomundo.cartas;
 
+import com.povosdomundo.colecionador.Colecoes;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.MenuProvider;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -17,10 +16,11 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Bancada de Cartas: funde 3 cartas iguais e retira cartas das armas. */
+/** Bancada de Cartas: hoje so enfeita e ensina o caminho. Quem funde e retira cartas e o Colecionador. */
 public class BancadaCartasBlock extends Block {
 
     private static final VoxelShape FORMA = Shapes.or(Block.box(0, 11, 0, 16, 14, 16), Block.box(1, 0, 1, 15, 11, 15));
+    private static final int ESPERA = 60;
 
     public BancadaCartasBlock(Properties properties) {
         super(properties);
@@ -33,15 +33,13 @@ public class BancadaCartasBlock extends Block {
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!level.isClientSide) {
-            player.openMenu(state.getMenuProvider(level, pos));
+        // procurar a casa pesa: um pedido de cada vez
+        if (level instanceof ServerLevel mundo && !player.getCooldowns().isOnCooldown(this.asItem())) {
+            player.getCooldowns().addCooldown(this.asItem(), ESPERA);
+            BlockPos casa = Colecoes.procurar(mundo, pos);
+            boolean longe = casa != null && !Colecoes.chegou(pos, casa);
+            player.displayClientMessage((longe ? Colecoes.caminho("bancada", pos, casa) : Colecoes.texto("bancada.nada")).withStyle(ChatFormatting.LIGHT_PURPLE), false);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
-    }
-
-    @Override
-    public MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
-        return new SimpleMenuProvider((id, inv, player) -> new BancadaCartasMenu(id, inv, ContainerLevelAccess.create(level, pos)),
-                Component.translatable("block.povosdomundo.bancada_cartas"));
     }
 }

@@ -77,7 +77,7 @@ public final class Guerras {
     /** Comeca uma invasao; povo nulo sorteia entre os inimigos da cidade. Devolve nulo se nao couber agora. */
     @Nullable
     public static Ataque invadir(ServerLevel mundo, Lugar cidade, BlockPos onde, @Nullable Race povo) {
-        if (cidade.tipo() == Lugar.Tipo.ARENA || cidade.tipo() == Lugar.Tipo.MORTO || ocupado(onde)) return null;      // a cripta fica debaixo da terra
+        if (!cidade.tipo().povo() || cidade.tipo() == Lugar.Tipo.MORTO || ocupado(onde)) return null;      // a cripta fica debaixo da terra
         if (povo == null) {
             List<Race> inimigos = Aliancas.inimigosDe(Race.valueOf(cidade.tipo().name()));
             if (!mundo.isNight()) inimigos.removeIf(Race::hostil);       // os mortos queimam ao sol

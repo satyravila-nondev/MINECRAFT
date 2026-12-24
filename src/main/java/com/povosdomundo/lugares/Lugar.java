@@ -26,19 +26,25 @@ public record Lugar(Tipo tipo, int nome, BoundingBox area) {
     private static final int ALTURA_ACIMA = 24, ALTURA_ABAIXO = 8;
 
     public enum Tipo {
-        GOBLIN("goblin", "goblin", 0x9BD65A), KOBOLD("kobold", "kobold", 0xD79AF5), LIZARDFOLK("lizardfolk", "lizardfolk", 0x5AD6B4),
-        ANAO("anao", "anao", 0xF5B04A), ELFO("elfo", "elfos", 0xB5EE96), ORC("orc", "orc", 0xF0674E),
-        MORTO("morto", "morto", 0xB4C6B2), EXILADO("exilado", "exilado", 0xA9C2FF), ARENA("arena", null, 0xC79BFF);
+        GOBLIN("goblin", "cidade_goblin", 0x9BD65A), KOBOLD("kobold", "cidade_kobold", 0xD79AF5), LIZARDFOLK("lizardfolk", "cidade_lizardfolk", 0x5AD6B4),
+        ANAO("anao", "cidade_anao", 0xF5B04A), ELFO("elfo", "cidade_elfos", 0xB5EE96), ORC("orc", "cidade_orc", 0xF0674E),
+        MORTO("morto", "cidade_morto", 0xB4C6B2), EXILADO("exilado", "cidade_exilado", 0xA9C2FF), ARENA("arena", null, 0xC79BFF),
+        COLECIONADOR("colecionador", "casa_colecionador", 0xD77BC0);
 
         public final String id;
         public final int cor;
         @Nullable
         private final ResourceLocation estrutura;
 
-        Tipo(String id, @Nullable String cidade, int cor) {
+        Tipo(String id, @Nullable String estrutura, int cor) {
             this.id = id;
             this.cor = cor;
-            this.estrutura = cidade == null ? null : new ResourceLocation(PovosDoMundo.MOD_ID, "cidade_" + cidade);
+            this.estrutura = estrutura == null ? null : new ResourceLocation(PovosDoMundo.MOD_ID, estrutura);
+        }
+
+        /** As cidades. Os outros lugares nao tem povo, reputacao nem invasao. */
+        public boolean povo() {
+            return ordinal() < ARENA.ordinal();
         }
 
         @Nullable
@@ -48,7 +54,7 @@ public record Lugar(Tipo tipo, int nome, BoundingBox area) {
     }
 
     public static Component titulo(Tipo tipo, int nome) {
-        return Component.translatable("lugar.povosdomundo." + tipo.id + (tipo == Tipo.ARENA ? "" : "." + nome));
+        return Component.translatable("lugar.povosdomundo." + tipo.id + (tipo.povo() ? "." + nome : ""));
     }
 
     public static Component subtitulo(Tipo tipo) {

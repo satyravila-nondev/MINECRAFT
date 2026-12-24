@@ -355,6 +355,22 @@ final class CenaVisual {
         com.povosdomundo.reputacao.Rede.estado(p);
     }
 
+    /** A casa do Colecionador, com a porta para o norte. */
+    static void casaDoColecionador(ServerPlayer p, double x, double y, double z, float giro, float olhar) {
+        int chao = limpar(p, 6000L) - 1;
+        canto = new BlockPos(X - 8, chao, Z - 8);
+        ServerLevel m = p.serverLevel();
+        m.getStructureManager().getOrCreate(new net.minecraft.resources.ResourceLocation("povosdomundo", "colecionador/casa"))
+                .placeInWorld(m, canto, canto, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), m.getRandom(), 2);
+        verCasa(p, x, y, z, giro, olhar);
+    }
+
+    /** Camera nas coordenadas da planta (tools/arte/colecionador.py). */
+    static void verCasa(ServerPlayer p, double x, double y, double z, float giro, float olhar) {
+        p.teleportTo(p.serverLevel(), canto.getX() + x, canto.getY() + y, canto.getZ() + z, giro, olhar);
+    }
+
+    private static BlockPos canto = BlockPos.ZERO;
     private static final int XC = X + 400;
     private static final BlockPos NINHO = new BlockPos(XC, 63, Z);
 

@@ -1,6 +1,12 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.50.0:
+- O Colecionador: Valdrik mora numa casa perdida pelo mundo, com cartas, armas e armaduras expostas em vidro. Fundir 3 cartas iguais e retirar cartas de armas e peças agora se faz falando com ele. A tela, as contas e as cartas são as mesmas.
+- A casa aparece em quase todo terreno, só em partes do mundo ainda não exploradas. A mais próxima costuma ficar entre 200 e 600 blocos.
+- Bússola do Colecionador: leva até a casa mais próxima. Bússola no centro, ouro dos lados, ametista em cima e embaixo, papel nos cantos.
+- Bancada de Cartas: não se fabrica mais. As que já existem ficam de enfeite e dizem onde é a casa; na mesa de trabalho, viram a bússola. Ela nunca guardou itens, então nada se perde.
+
 Novidades da v0.49.0:
 - Guerreiros pagos, companheiro da trompa, construtor e moradores da vila têm nome próprio, do jeito do povo deles. Aparece ao olhar de perto, como o de uma etiqueta, e não se repete entre os seus.
 - O nome não muda: o guerreiro guarda o dele até o fim do contrato, e cada povo manda sempre o mesmo construtor para a sua vila. Uma etiqueta do jogo troca o nome, e a troca fica.

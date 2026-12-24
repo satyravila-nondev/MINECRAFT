@@ -29,6 +29,7 @@ import java.util.regex.Pattern;
  * O FTB Quests so le missoes da pasta config, entao o capitulo e copiado para la. Depois disso o arquivo e do jogador:
  * nada nele e trocado ou recriado. Versoes novas do mod so acrescentam as missoes que ainda nao foram entregues,
  * e o progresso continua, porque os numeros das missoes antigas nao mudam.
+ * Unica excecao: a missao da Bancada de Cartas, que perdeu a receita, passa a pedir a bussola do Colecionador.
  */
 @Mod.EventBusSubscriber(modid = PovosDoMundo.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class MissoesFtb {
@@ -73,19 +74,29 @@ public final class MissoesFtb {
             Files.writeString(destino, original);
         } else {
             Set<String> entregues = entregues(marca, missoes.keySet());
-            String atual = Files.readString(destino);
+            String antes = Files.readString(destino), atual = semBancada(antes);
             StringBuilder novas = new StringBuilder();
             missoes.forEach((id, bloco) -> {
                 if (!entregues.contains(id) && !atual.contains(id)) novas.append(bloco);
             });
             Matcher lista = LISTA.matcher(atual);
-            if (novas.isEmpty() || !lista.find()) return false;
+            if (novas.isEmpty() || !lista.find()) {
+                if (!atual.equals(antes)) Files.writeString(destino, atual);
+                return !atual.equals(antes);
+            }
             Files.writeString(destino, atual.substring(0, lista.end()) + "\n" + novas + atual.substring(lista.end()));
         }
         Files.writeString(marca, "O capitulo de missoes ja foi copiado para ftbquests/quests/chapters/povosdomundo.snbt.\n"
                 + "Apague este arquivo e o capitulo para receber de novo a versao original.\n"
                 + ENTREGUES + String.join(" ", missoes.keySet()) + "\n");
         return true;
+    }
+
+    /** So troca o que ainda esta como o mod escreveu. */
+    private static String semBancada(String capitulo) {
+        return capitulo.replace("\"povosdomundo:bancada_cartas\"", "\"povosdomundo:bussola_colecionador\"")
+                .replace("\"Bancada de Cartas\"", "\"O Colecionador\"")
+                .replace("Na bancada, 3 cartas iguais viram 1 mais forte.", "Na casa do Colecionador, 3 cartas iguais viram 1 mais forte. A bússola dele mostra o caminho.");
     }
 
     private static Set<String> entregues(Path marca, Set<String> todas) throws IOException {

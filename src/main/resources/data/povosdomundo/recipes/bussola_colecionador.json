@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "PPP",
-    "AGA",
-    "TTT"
+    "PAP",
+    "OCO",
+    "PAP"
   ],
   "key": {
     "P": {
@@ -13,14 +13,14 @@
     "A": {
       "item": "minecraft:amethyst_shard"
     },
-    "G": {
+    "O": {
       "item": "minecraft:gold_ingot"
     },
-    "T": {
-      "tag": "minecraft:planks"
+    "C": {
+      "item": "minecraft:compass"
     }
   },
   "result": {
-    "item": "povosdomundo:bancada_cartas"
+    "item": "povosdomundo:bussola_colecionador"
   }
 }

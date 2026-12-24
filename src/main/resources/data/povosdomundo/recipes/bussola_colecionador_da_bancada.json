@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "povosdomundo:bancada_cartas"
+    }
+  ],
+  "result": {
+    "item": "povosdomundo:bussola_colecionador"
+  }
+}

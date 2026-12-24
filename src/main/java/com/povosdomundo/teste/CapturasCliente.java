@@ -317,7 +317,7 @@ public final class CapturasCliente {
             new Tela("visual_bancada", () -> {
                 Minecraft.getInstance().options.hideGui = false;
                 servidor(p -> p.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inv, quem) -> new com.povosdomundo.cartas.BancadaCartasMenu(id, inv),
-                        net.minecraft.network.chat.Component.translatable("block.povosdomundo.bancada_cartas"))));
+                        com.povosdomundo.colecionador.Colecoes.texto("tela"))));
             }),
             new Tela("visual_livro", () -> GuiaScreen.abrir(12, 5)),
             new Tela("visual_livro_guerreiro", () -> GuiaScreen.abrir(6, 2)),
@@ -415,6 +415,38 @@ public final class CapturasCliente {
             }),
             new Tela("alfa_livro_montar", () -> GuiaScreen.abrir(15, 1)),
             new Tela("alfa_livro_indice", () -> GuiaScreen.abrir(-1, 0)),
+            new Tela("colecionador_frente_0", () -> {
+                Minecraft.getInstance().setScreen(null);
+                Minecraft.getInstance().options.hideGui = true;
+                servidor(p -> CenaVisual.casaDoColecionador(p, 8.5D, 4.0D, -11.5D, 0.0F, 2.0F));
+            }),
+            new Tela("colecionador_frente_1", () -> { }),
+            new Tela("colecionador_frente_2", () -> { }),
+            new Tela("colecionador_frente", () -> { }),
+            new Tela("colecionador_lado_0", () -> servidor(p -> CenaVisual.verCasa(p, -8.0D, 9.0D, -9.0D, -42.0F, 14.0F))),
+            new Tela("colecionador_lado", () -> { }),
+            new Tela("colecionador_dentro_0", () -> servidor(p -> CenaVisual.verCasa(p, 8.5D, 1.4D, 3.6D, 0.0F, 4.0F))),
+            new Tela("colecionador_dentro", () -> { }),
+            new Tela("colecionador_ele_0", () -> servidor(p -> CenaVisual.verCasa(p, 8.5D, 1.0D, 7.6D, 0.0F, 0.0F))),
+            new Tela("colecionador_ele", () -> { }),
+            new Tela("colecionador_cartas_0", () -> servidor(p -> CenaVisual.verCasa(p, 6.8D, 1.2D, 7.0D, 90.0F, 2.0F))),
+            new Tela("colecionador_cartas", () -> { }),
+            new Tela("colecionador_armas_0", () -> servidor(p -> CenaVisual.verCasa(p, 10.2D, 1.2D, 7.0D, -90.0F, 2.0F))),
+            new Tela("colecionador_armas", () -> { }),
+            new Tela("colecionador_manequim_0", () -> servidor(p -> CenaVisual.verCasa(p, 6.0D, 1.2D, 8.0D, 45.0F, 6.0F))),
+            new Tela("colecionador_manequim", () -> { }),
+            new Tela("colecionador_tela", () -> {
+                Minecraft.getInstance().options.hideGui = false;
+                servidor(CapturasCliente::abrirBancada);
+            }),
+            new Tela("colecionador_livro", () -> GuiaScreen.abrir(10, 2)),
+            new Tela("colecionador_bussola", () -> servidor(p -> {
+                p.closeContainer();
+                p.getInventory().clearContent();
+                p.getInventory().setItem(4, new ItemStack(com.povosdomundo.colecionador.Colecoes.BUSSOLA.get()));
+                p.getInventory().setItem(5, new ItemStack(com.povosdomundo.colecionador.Colecoes.OVO.get()));
+                p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            })),
             new Tela("covil_dentro_0", () -> {
                 Minecraft.getInstance().setScreen(null);
                 Minecraft.getInstance().options.hideGui = true;
@@ -1389,8 +1421,7 @@ public final class CapturasCliente {
             ItemStack s = new ItemStack(item);
             if (Encaixes.aceitaCartas(s) && k < 36) p.getInventory().setItem(k++, s);
         }
-        BlockPos pos = p.blockPosition().offset(1, 0, 1);
-        p.openMenu(Cartas.BANCADA.get().defaultBlockState().getMenuProvider(p.level(), pos));
+        abrirCartas(p);
     }
 
     /** Tela do FTB Quests, sem depender dele para compilar. */
@@ -1429,10 +1460,12 @@ public final class CapturasCliente {
         if (materiais == 2) menu.getSlot(2).set(new ItemStack(n.apoio(), n.quantosApoio()));
     }
 
+    private static void abrirCartas(ServerPlayer p) {
+        p.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inv, quem) -> new BancadaCartasMenu(id, inv), com.povosdomundo.colecionador.Colecoes.texto("tela")));
+    }
+
     private static void abrirBancada(ServerPlayer p) {
-        BlockPos pos = p.blockPosition().offset(1, 0, 1);
-        p.level().setBlockAndUpdate(pos, Cartas.BANCADA.get().defaultBlockState());
-        p.openMenu(Cartas.BANCADA.get().defaultBlockState().getMenuProvider(p.level(), pos));
+        abrirCartas(p);
         if (!(p.containerMenu instanceof BancadaCartasMenu m)) return;
         for (int i = 0; i < BancadaCartasMenu.FUSAO; i++) m.getSlot(i).set(new ItemStack(Cartas.item(TipoCarta.TROLL, NivelCarta.COMUM)));
         ItemStack arma = Encaixes.comRaridade(new ItemStack(ModItems.PEITORAL_ANAO.get()), RaridadeArma.LENDARIA);

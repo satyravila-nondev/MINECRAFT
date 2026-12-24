@@ -168,6 +168,8 @@ public final class ModEntities {
     // ferramentas dos povos
     public static final RegistryObject<EntityType<com.povosdomundo.ferramentas.Boneco>> BONECO_SUCATA = ENTITIES.register("boneco_sucata",
             () -> EntityType.Builder.of(com.povosdomundo.ferramentas.Boneco::new, MobCategory.MISC).sized(0.7F, 1.9F).clientTrackingRange(8).build("boneco_sucata"));
+    public static final RegistryObject<EntityType<com.povosdomundo.colecionador.Colecionador>> COLECIONADOR = ENTITIES.register("colecionador",
+            () -> EntityType.Builder.of(com.povosdomundo.colecionador.Colecionador::new, MobCategory.MISC).sized(0.7F, 2.1F).clientTrackingRange(8).build("colecionador"));
     public static final RegistryObject<EntityType<com.povosdomundo.ferramentas.Boleadeira>> BOLEADEIRA = ENTITIES.register("boleadeira",
             () -> EntityType.Builder.<com.povosdomundo.ferramentas.Boleadeira>of(com.povosdomundo.ferramentas.Boleadeira::new, MobCategory.MISC).sized(0.5F, 0.25F).clientTrackingRange(6).updateInterval(5).build("boleadeira"));
     public static final RegistryObject<EntityType<com.povosdomundo.ferramentas.Corda>> CORDA = ENTITIES.register("corda",
@@ -239,6 +241,7 @@ public final class ModEntities {
         event.put(CURUPIRA.get(), com.povosdomundo.mata.Curupira.createAttributes().build());
         event.put(BOITATA.get(), com.povosdomundo.mata.Boitata.createAttributes().build());
         event.put(BONECO_SUCATA.get(), com.povosdomundo.ferramentas.Boneco.createAttributes().build());
+        event.put(COLECIONADOR.get(), com.povosdomundo.colecionador.Colecionador.createAttributes().build());
         event.put(PUDGE.get(), Pudge.createAttributes().build());
         event.put(JAVALI_GUERRA.get(), JavaliGuerra.createAttributes().build());
         event.put(LOBO_GIGANTE.get(), LoboGigante.createAttributes().build());

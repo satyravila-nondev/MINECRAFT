@@ -91,7 +91,7 @@ public final class GuiaConteudo {
                 new Pagina("jakiro", "minecraft:dragon_egg", "jakiro"))));
         String carta = MOD + Cartas.nome(TipoCarta.TROLL, NivelCarta.LENDARIA);
         livro.add(new Capitulo("cartas", carta, List.of(
-                texto("cartas", carta), texto("encaixes", MOD + "espada_elfica"), texto("bancada", MOD + "bancada_cartas"),
+                texto("cartas", carta), texto("encaixes", MOD + "espada_elfica"), texto("colecionador", MOD + "bussola_colecionador"),
                 texto("atributos_arma", MOD + "machado_anao"), texto("atributos_peca", MOD + "escudo_goblin"),
                 texto("cartas_campeao", MOD + Cartas.nome(TipoCarta.CAMPEAO_ANAO, NivelCarta.CAMPEAO)),
                 texto("cartas_boss", MOD + Cartas.nome(TipoCarta.PUDGE, NivelCarta.BOSS)))));
