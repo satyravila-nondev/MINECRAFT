@@ -318,10 +318,10 @@ PAGINAS = {
     'pinguim': (None,
                 'Fica em bando nas praias geladas, nos rios congelados e nos picos de gelo. Na terra é lento, na água é um dos mais rápidos.\n\n'
                 'Deixa penas e, às vezes, o peixe que estava guardando.\n\nBacalhau ou salmão fazem com que ele siga você.'),
-    'pragas': ('Escorpião e ratazana',
-               'Duas pragas fracas, para ninguém andar distraído.\n\n'
-               '§lEscorpião§r\nno deserto e nos ermos, à noite. A ferroada envenena por 3 segundos. De dia só ataca quem mexe com ele. Costuma deixar olho de aranha.\n\n'
-               '§lRatazana§r\nembaixo da terra, em bandos de até quatro. Morde pouco, mas pula em você e chama as outras. Foge de gato e de jaguatirica: leve um para a mina.'),
+    'escorpiao': (None, 'Praga fraca do deserto e dos ermos, que sai à noite. A ferroada envenena por 3 segundos. De dia só ataca quem mexe com ele.\n\n'
+                  'Costuma deixar olho de aranha e, de vez em quando, a carta que faz o eco da picareta ir mais longe.'),
+    'ratazana': (None, 'Vive embaixo da terra, em bandos de até quatro. Morde pouco, mas pula em você e chama as outras. Foge de gato e de jaguatirica: leve um para a mina.\n\n'
+                 'De vez em quando deixa a carta que faz o minério render em dobro.'),
     'materiais': ('Materiais',
                   'Os guerreiros de cada povo deixam o material dele, e os moradores vendem.\n\n'
                   'Goblins: Sucata Torta\nKobolds: Escama de Mina\nLizardfolk: Couro Escamado\nAnões: Lingote Rúnico\n'
@@ -366,7 +366,7 @@ PAGINAS = {
                '§lAcender§r\nUse qualquer Emblema na moldura pronta. Ele não é gasto. Se faltar algo, a mensagem diz quantos blocos estão no lugar.\n\n'
                'A ordem é a do desenho. Vale também espelhada.'),
     'minerar': ('Minerar melhor',
-                'Minério falta? Ninguém precisa cavar às cegas.\n\n'
+                'Falta minério? Ninguém precisa cavar às cegas.\n\n'
                 '§lAchar§r\nA Picareta do Eco, dos kobolds, mostra os minérios através da pedra. No Nether, por volta da altura 15, ela avisa quantos detritos ancestrais ouviu e a que distância. Cada um rende sucata de netherita.\n\n'
                 '§lRender mais§r\nA Carta da Ratazana, em armaduras e escudo, dá chance de o minério sair em dobro. A Carta do Escorpião faz o eco ir mais longe. Várias peças somam.\n\n'
                 'Kobolds vendem a primeira e anões, a segunda. Os dois bichos também deixam as suas.\n\n'

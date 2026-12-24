@@ -75,7 +75,7 @@ public final class GuiaConteudo {
         livro.add(new Capitulo("comeco", "minecraft:writable_book", List.of(
                 texto("pacto", "minecraft:writable_book"), texto("jornada", "minecraft:filled_map"),
                 texto("cidades", "minecraft:bell"), texto("set", MOD + "peitoral_anao"), texto("portal", MOD + "pedra_pranto"),
-                texto("forja", MOD + "forja_povos"), texto("minerar", MOD + "picareta_eco"))));
+                texto("forja", MOD + "forja_povos"), texto("minerar", MOD + "picareta_eco"), criatura("ratazana"))));
         for (Race r : Race.values()) {
             String raca = r.name().toLowerCase(Locale.ROOT);
             List<Pagina> paginas = new ArrayList<>();
@@ -111,7 +111,7 @@ public final class GuiaConteudo {
                 criatura("curupira"), texto("respeito", MOD + "assobio_curupira"), criatura("boitata"), texto("fogo", MOD + "lanterna_boitata"), criatura("esquilo"))));
         livro.add(new Capitulo("feras", MOD + "trompa_auroque", List.of(criatura("auroque"), texto("trompa_auroque", MOD + "trompa_auroque"), criatura("lebre_galhada"), texto("caca", MOD + "faca_esfolar"), criatura("capivara"), criatura("devorador"), texto("engasgo", MOD + "bucho_devorador"), texto("contratos", MOD + "cartaz_contrato"))));
         livro.add(new Capitulo("campo", MOD + "ensopado_acampamento", List.of(texto("carnes", MOD + "carne_auroque_assada"), texto("pratos", MOD + "ensopado_acampamento"), texto("banquete", MOD + "banquete"),
-                criatura("caranguejo"), criatura("tatu"), criatura("marreco"), criatura("pinguim"), new Pagina("pragas", MOD + "ovo_escorpiao", "escorpiao"))));
+                criatura("caranguejo"), criatura("tatu"), criatura("marreco"), criatura("pinguim"), criatura("escorpiao"))));
         return livro;
     }
 
@@ -123,11 +123,11 @@ public final class GuiaConteudo {
             case "crocodilo_gigante" -> "lizardfolk";
             case "dragonete" -> "kobold";
             case "corcel_ossudo" -> "morto";
-            case "guardiao_caverna" -> "kobold";
+            case "guardiao_caverna", "ratazana" -> "kobold";
             case "curupira" -> "elfo";
             case "boitata", "capivara", "caranguejo", "marreco" -> "lizardfolk";
             case "auroque", "pinguim" -> "anao";
-            case "devorador", "tatu", "pragas" -> "orc";
+            case "devorador", "tatu", "escorpiao" -> "orc";
             case "lebre_galhada", "esquilo" -> "elfo";
             default -> id;
         };
