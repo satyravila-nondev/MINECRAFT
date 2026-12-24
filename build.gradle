@@ -94,6 +94,13 @@ tasks.named('processResources', ProcessResources).configure {
     filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
         expand replaceProperties + [project: project]
     }
+    // O mod fala sempre portugues: o jogo cai no en_us em qualquer idioma que o mod nao tenha, entao o en_us do jar e uma copia do pt_br.
+    // O en_us.json do codigo fica so como traducao guardada e nao vai para o jar.
+    exclude 'assets/*/lang/en_us.json'
+    from('src/main/resources') {
+        include 'assets/*/lang/pt_br.json'
+        rename 'pt_br.json', 'en_us.json'
+    }
 }
 
 tasks.named('jar', Jar).configure {

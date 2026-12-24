@@ -1180,6 +1180,23 @@ public class PovosGameTests {
         h.succeed();
     }
 
+    // ------------------------------------------------------------------ idioma
+    /** Com o jogo em ingles (ou em qualquer idioma que o mod nao tenha) os textos do mod continuam em portugues. */
+    @GameTest(template = VAZIO)
+    public static void sempreEmPortugues(GameTestHelper h) throws java.io.IOException {
+        for (String dono : new String[]{PovosDoMundo.MOD_ID, "minecraft"}) {
+            var pt = lerJson("/assets/" + dono + "/lang/pt_br.json");
+            var en = lerJson("/assets/" + dono + "/lang/en_us.json");
+            igual(h, en.size(), pt.size(), "textos de " + dono);
+            for (String k : pt.keySet()) igual(h, en.has(k) ? en.get(k).getAsString() : null, pt.get(k).getAsString(), k);
+        }
+        // o servidor de testes roda em ingles: a charada tem de sair em portugues mesmo assim
+        var pt = lerJson("/assets/" + PovosDoMundo.MOD_ID + "/lang/pt_br.json");
+        for (String k : new String[]{"contrato.povosdomundo.viuva.charada", "tooltip.povosdomundo.picareta_eco"})
+            igual(h, net.minecraft.network.chat.Component.translatable(k).getString(), pt.get(k).getAsString(), "no jogo: " + k);
+        h.succeed();
+    }
+
     // ------------------------------------------------------------------ guia e missoes
     @GameTest(template = VAZIO)
     public static void livroCompleto(GameTestHelper h) throws Exception {

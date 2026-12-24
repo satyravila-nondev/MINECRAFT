@@ -1,6 +1,11 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.56.0:
+- O mod inteiro fala português, mesmo com o Minecraft em inglês ou em qualquer outro idioma: charadas dos contratos, Mapa-Charada, habilidades dos itens, cartas, falas e telas.
+- "Boss" virou Chefão, "set" virou conjunto e o Orc Berserker agora é o Orc Furioso.
+- No código, só o `pt_br.json` vale. O jar leva uma cópia dele como `en_us.json`; um teste confere.
+
 Novidades da v0.55.0:
 - Liga Dourada dos Exilados: bloco novo, o metal dourado das naves, com um losango de cristal. Só enfeite: não vira ouro nem entra em receita.
 - As naves que já existem trocam o ouro (ou o favo de mel) pelo bloco novo quando alguém chega perto. Muda só o que faz parte da nave, uma vez por pedaço do mapa; ouro de jogador fica como está.

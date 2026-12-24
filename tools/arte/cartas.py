@@ -75,7 +75,7 @@ TEXTOS = {
         'carta.povosdomundo.nome': 'Carta de %s (%s)',
         'carta.povosdomundo.nivel.comum': 'Comum', 'carta.povosdomundo.nivel.media': 'Média',
         'carta.povosdomundo.nivel.rara': 'Rara', 'carta.povosdomundo.nivel.lendaria': 'Lendária',
-        'carta.povosdomundo.nivel.campeao': 'Campeão', 'carta.povosdomundo.nivel.boss': 'Boss',
+        'carta.povosdomundo.nivel.campeao': 'Campeão', 'carta.povosdomundo.nivel.boss': 'Chefão',
         'carta.povosdomundo.atributo.dano': '+%s de dano', 'carta.povosdomundo.atributo.armadura': '+%s de armadura',
         'carta.povosdomundo.atributo.velocidade': '+%s%% de velocidade',
         'carta.povosdomundo.atributo.perfuracao': 'Ignora %s%% da armadura',

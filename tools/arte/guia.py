@@ -148,7 +148,7 @@ PAGINAS = {
               'Fale agachado com um morador, de mão vazia, e ele conta o que o povo acha de você.\n\n'
               '§lPresentes§r (até 3 por dia)\nGoblins: 2 barras de ouro\nKobolds: 6 lápis-lazúlis\nLizardfolk: 3 salmões assados\nAnões: 1 frasco de mel\nElfos: 4 bagas luminosas\nOrcs: 4 bifes assados\nExilados: 6 quartzos\n\n'
               '§lPedir ajuda§r\nAgachado, com 12 dobrões na mão, peça a um povo que fale por você com um amigo dele que esteja bravo.\n\n'
-              '§lBandeira de Paz§r\nEstandarte branco, diamante, 2 ouros e 3 Sedas Élficas. São 15 segundos sem que os povos ataquem: o tempo de chegar a um morador. Se você bater em alguém, a trégua acaba e eles demoram a aceitar outra. Mortos, invasores e bosses não respeitam.'),
+              '§lBandeira de Paz§r\nEstandarte branco, diamante, 2 ouros e 3 Sedas Élficas. São 15 segundos sem que os povos ataquem: o tempo de chegar a um morador. Se você bater em alguém, a trégua acaba e eles demoram a aceitar outra. Mortos, invasores e chefões não respeitam.'),
     'companheiro': ('Companheiro',
                     'Os moradores vendem aos aliados a trompa do povo. Toque, e um guerreiro vem andar com você.\n\n'
                     'Ele segue, defende você e ataca quem você atacar. Fora da luta, se cura aos poucos. Tocar de novo traz ele para perto; agachado, manda ele embora.\n\n'
@@ -206,7 +206,7 @@ PAGINAS = {
                    '§lSem bater§r\nela aguenta um pouco. Depois avisa. Depois se sacode e derruba todo mundo.'),
     'altar_ilha': ('O altar nas costas',
                    'Alguém construiu um templo em cima dela, ou ela passou por baixo de um. Sobraram as colunas e o altar.\n\n'
-                   'Enquanto a carta de luz estiver girando sobre a pedra, toque o altar com uma carta sua. Você fica com a sua e ganha uma igual, até de Campeão ou de boss.\n\n'
+                   'Enquanto a carta de luz estiver girando sobre a pedra, toque o altar com uma carta sua. Você fica com a sua e ganha uma igual, até de Campeão ou de chefão.\n\n'
                    'Só funciona uma vez em cada Casco-Ilha. Escolha bem, ou ache outra.'),
     'fruto': ('Fruto do Colosso',
               'Nasce na árvore da Casco-Ilha, um de cada vez. Depois de colhido, leva 7 dias para nascer outro.\n\n'
@@ -342,14 +342,14 @@ PAGINAS = {
     'vintem': ('Dobrão',
                'A moeda dos povos do pacto: bronze batido a martelo, com um furo no meio para levar no barbante e oito marcas, uma por povo. Todos aceitam. Esmeralda, para eles, é só pedra bonita.\n\n'
                '§lComo ganhar§r\nmissões e contratos dos quadros, peles e bichos vivos, defender cidades, a Insígnia do rival e o que você vence em luta.\n\n'
-               '§lQuem deixa§r\nmonstros do mundo, de vez em quando, um. Guerreiros e feras dos povos, mais. Alfas, Campeões, bosses e o Guardião sempre deixam uma boa quantia.\n\n'
+               '§lQuem deixa§r\nmonstros do mundo, de vez em quando, um. Guerreiros e feras dos povos, mais. Alfas, Campeões, chefões e o Guardião sempre deixam uma boa quantia.\n\n'
                '§lO que não rende§r\nbicho manso, gerador de monstros e luta que não foi sua. Depois de uns 24 achados no mesmo dia, inimigo comum para de deixar.\n\n'
                '§lNas lojas§r\ncada morador compra a mesma coisa só 3 vezes por dia, e vende até 8.'),
     'contratar': ('Guerreiros pagos',
                   'No quadro de cada cidade, a aba Guerreiros mostra quem luta por Dobrões.\n\n'
                   '§lQuem contrata§r\nAmigo do povo: os comuns, na cidade, por 10. Aliado: os de elite, nas tavernas, por 20, com mais vida.\n\n'
                   '§lO contrato§r\ndura 1 hora de jogo. Sozinho, você tem até 2. Com mais gente no mundo, 1 por pessoa. Se ele cair, acabou, sem devolução.\n\n'
-                  '§lNa luta§r\nele entra na arena com você e ataca quem você atacar. Os golpes dele fazem o Campeão ou o boss virar para ele: aproveite para se curar. Só não enfrenta o Campeão do próprio povo.\n\n'
+                  '§lNa luta§r\nele entra na arena com você e ataca quem você atacar. Os golpes dele fazem o Campeão ou o chefão virar para ele: aproveite para se curar. Só não enfrenta o Campeão do próprio povo.\n\n'
                   'Dê comida na mão dele para curar. De mão vazia, ele diz quanto falta. Cada um tem nome próprio, e uma etiqueta troca.'),
     'tavernas': ('Tavernas de mercenários',
                  'Os guerreiros de elite não esperam em cidade. Bebem em cinco tipos de taverna, espalhadas pelo mundo. Fale com qualquer um deles para contratar.\n\n'
@@ -426,7 +426,7 @@ PAGINAS = {
               'Nos arcos, o dano vai para as flechas. O escudo ganha durabilidade: 25% por nível.'),
     'arena': ('A arena',
               'O portal leva a uma ilha no vazio, com cinco portões lacrados em volta de uma praça. Cada selo guarda um deus esquecido, e só responde a quem venceu o anterior.\n\n'
-              '§lAcordar um boss§r\nEncoste um Emblema no selo. Ele não é gasto, e você pode lutar de novo quando quiser. Só um boss fica de pé por vez.\n\n'
+              '§lAcordar um chefão§r\nEncoste um Emblema no selo. Ele não é gasto, e você pode lutar de novo quando quiser. Só um chefão fica de pé por vez.\n\n'
               'A vitória vale para todos que estiverem na luta.\n\n'
               'Nada se quebra nem se constrói ali. Quem cai da ilha volta ao centro, machucado. O portal ao sul leva de volta ao lugar de onde você veio.'),
 
@@ -613,9 +613,9 @@ PAGINAS = {
                        'Só os Campeões deixam estas cartas, e elas não podem ser fundidas. Encaixam em armas.\n\n'
                        'Goblin: +25% de dano pelas costas\nKobold: 10% de chance de atordoar\nLizardfolk: 20% de chance de envenenar\n'
                        'Anão: fura parte da armadura\nElfo: 15% de chance de curar meio coração\nOrc: até +30% de dano ao perder vida\nMorto-vivo: cura 1 coração por inimigo derrotado\nExilado: -25% de dano recebido com pouca vida'),
-    'cartas_boss': ('Cartas de Boss',
-                    'Cada boss da arena deixa sempre a sua carta. Não podem ser fundidas e encaixam em armas.\n\n'
-                    'Pudge: 20% de chance de puxar o alvo e deixá-lo lento. Combina bem com arcos.\n\nAxe: derruba na hora quem está com menos de 15% da vida. Não vale para jogadores nem bosses.\n\nMirana: a mais de 15 blocos, 25% de chance de atordoar por 2 segundos. Não vale para bosses.\n\nLone Druid: 8% de chance por golpe de chamar um urso que luta com você por 15 segundos.\n\nLich: cada golpe deixa lentos o alvo e os monstros colados nele.\n\nJakiro: cada golpe queima por 4 segundos ou gela e deixa lento, metade das vezes cada um.\n\nInvoker: 15% de chance por golpe de soltar um elemento: o gelo prende, a tempestade joga para o alto e o fogo queima.'),
+    'cartas_boss': ('Cartas de Chefão',
+                    'Cada chefão da arena deixa sempre a sua carta. Não podem ser fundidas e encaixam em armas.\n\n'
+                    'Pudge: 20% de chance de puxar o alvo e deixá-lo lento. Combina bem com arcos.\n\nAxe: derruba na hora quem está com menos de 15% da vida. Não vale para jogadores nem chefões.\n\nMirana: a mais de 15 blocos, 25% de chance de atordoar por 2 segundos. Não vale para chefões.\n\nLone Druid: 8% de chance por golpe de chamar um urso que luta com você por 15 segundos.\n\nLich: cada golpe deixa lentos o alvo e os monstros colados nele.\n\nJakiro: cada golpe queima por 4 segundos ou gela e deixa lento, metade das vezes cada um.\n\nInvoker: 15% de chance por golpe de soltar um elemento: o gelo prende, a tempestade joga para o alto e o fogo queima.'),
 }
 DESCRICAO = {
     'DANO': 'mais dano por golpe ou flecha', 'PERFURACAO': 'ignora parte da armadura', 'VELOCIDADE_ATAQUE': 'golpes mais rápidos, só corpo a corpo',

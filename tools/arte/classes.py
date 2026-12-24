@@ -247,7 +247,7 @@ WARRIORS = [
       + pair(C('right_leg', 'joelheira', (-2, 4, -3.25), (4, 3, 1), 'metal'), 'left_leg'),
         [dict(metal='ferrugem', pintura='ferrugem'), dict(metal='dsteel', pintura='dsteel', skin='orcbrown', torso='orcbrown')],
         health=44, damage=8, speed=0.27, armor=8, egg=(0x566B49, 0x604A40)),
-    WarriorSpec('orc_berserker', 'orc', 'Orc Berserker', 'Orc Berserker', 'Sem armadura e sem medo, luta com o machado duplo.', orc, [
+    WarriorSpec('orc_berserker', 'orc', 'Orc Furioso', 'Orc Berserker', 'Sem armadura e sem medo, luta com o machado duplo.', orc, [
         C('head', 'moicano', (-1, -12, -4), (2, 4, 9), 'hair'),
         C('head', 'moicano_nuca', (-1, -8, 4), (2, 6, 1), 'hair'),
         C('head', 'pintura_rosto', (-4.25, -5, -4.25), (8, 2, 1), 'skin',

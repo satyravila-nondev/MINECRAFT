@@ -94,6 +94,29 @@ public final class CapturasCliente {
 
     private record Tela(String nome, Runnable abrir) {}
 
+    private static net.minecraft.world.item.ItemStack item(String id) {
+        return new net.minecraft.world.item.ItemStack(net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new net.minecraft.resources.ResourceLocation(com.povosdomundo.PovosDoMundo.MOD_ID, id)));
+    }
+
+    /** As dicas dos itens, uma embaixo da outra, como aparecem na mochila. */
+    private static final class Dicas extends net.minecraft.client.gui.screens.Screen {
+        private final net.minecraft.world.item.ItemStack[] itens;
+
+        private Dicas(net.minecraft.world.item.ItemStack... itens) {
+            super(net.minecraft.network.chat.Component.empty());
+            this.itens = itens;
+        }
+
+        @Override
+        public void render(net.minecraft.client.gui.GuiGraphics g, int mx, int my, float parte) {
+            renderBackground(g);
+            for (int i = 0; i < itens.length; i++) {
+                g.renderItem(itens[i], 16, 26 + i * 112);
+                g.renderTooltip(font, itens[i], 34, 36 + i * 112);
+            }
+        }
+    }
+
     private static final java.util.List<Tela> TODAS = java.util.List.of(
             new Tela("carta_troll", () -> CartaScreen.abrir(Cartas.item(TipoCarta.TROLL, NivelCarta.RARA))),
             new Tela("carta_campeao", () -> CartaScreen.abrir(Cartas.item(TipoCarta.CAMPEAO_ANAO, NivelCarta.CAMPEAO))),
@@ -634,6 +657,10 @@ public final class CapturasCliente {
             new Tela("contrato_quadro", () -> servidor(CenaVisual::abrirQuadro)),
             new Tela("contrato_quadro_2", () -> { }),
             new Tela("contrato_livro", () -> GuiaScreen.abrir(17, 7)),
+            new Tela("idioma_itens", () -> Minecraft.getInstance().setScreen(new Dicas(
+                    com.povosdomundo.contrato.CartazItem.de(com.povosdomundo.contrato.Contrato.VIUVA), item("picareta_eco"), item("botas_kobold")))),
+            new Tela("idioma_carta", () -> CartaScreen.abrir(Cartas.item(TipoCarta.PUDGE, NivelCarta.BOSS))),
+            new Tela("idioma_livro", () -> GuiaScreen.abrir(17, 7)),
             new Tela("contrato_mochila_0", () -> {
                 Minecraft.getInstance().setScreen(null);
                 servidor(CenaVisual::cartazes);

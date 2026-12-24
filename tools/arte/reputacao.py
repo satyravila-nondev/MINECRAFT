@@ -269,7 +269,7 @@ TEXTOS = {
         C + 'morreu': '%s caiu lutando por você. O contrato acabou.', C + 'parado': '%s espera sua vez: com mais gente no mundo, o limite é menor. O tempo dele não corre.',
         C + 'inteiro': '%s não está ferido.', C + 'resta': '%s: vida %s de %s, %s min de contrato',
         M + 'entrega': 'Entregar %s x %s', M + 'caca': 'Caçar %s x %s', M + 'guerreiros': 'Guerreiros: %s',
-        'item.povosdomundo.bandeira_paz': 'Bandeira de Paz', 'tooltip.povosdomundo.bandeira_paz': 'Gasta ao usar: 15 segundos sem que os guerreiros dos povos ataquem. Não vale para mortos, invasores e bosses.',
+        'item.povosdomundo.bandeira_paz': 'Bandeira de Paz', 'tooltip.povosdomundo.bandeira_paz': 'Gasta ao usar: 15 segundos sem que os guerreiros dos povos ataquem. Não vale para mortos, invasores e chefões.',
     },
     'en_us': {
         'block.povosdomundo.quadro_recompensas': 'Bounty Board', 'block.povosdomundo.caixa_entrega': 'Delivery Box',
