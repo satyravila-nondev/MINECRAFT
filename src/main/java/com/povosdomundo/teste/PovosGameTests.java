@@ -4982,8 +4982,9 @@ public class PovosGameTests {
         var nossos = new java.util.ArrayList<Mob>();
         var outros = new java.util.ArrayList<Mob>();
         for (int i = 0; i < 20; i++) {
-            outros.add((Mob) solta(level, i % 2 == 0 ? EntityType.PIG : EntityType.SPIDER, b, i % 5 * 2 - 4, i / 5 - 8));
-            nossos.add((Mob) solta(level, i % 2 == 0 ? B.tipo.get() : V.tipo.get(), b, i % 5 * 2 - 4, i / 5 + 5));
+            EntityType<? extends Mob> deles = i % 2 == 0 ? EntityType.PIG : EntityType.SPIDER, daqui = i % 2 == 0 ? B.tipo.get() : V.tipo.get();
+            outros.add(solta(level, deles, b, i % 5 * 2 - 4, i / 5 - 8));
+            nossos.add(solta(level, daqui, b, i % 5 * 2 - 4, i / 5 + 5));
         }
         double[] gasto = new double[2];
         for (int rodada = 0; rodada < 14; rodada++) for (int k = 0; k < 2; k++) {
