@@ -30,12 +30,18 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
     private final String id;
     private final List<Anim> anims = new ArrayList<>();
 
+    /** So os bichos pequenos: as pernas deles tem juntas e os passos ficam a parte. */
+    private final PassosBicho passos;
+
     private record Anim(ModelPart part, String kind, float phase, boolean dianteira) {}
 
     public CreatureModel(String id, ModelPart root, String[][] animated) {
         this.id = id;
         this.root = root;
-        for (String[] a : animated) {
+        com.povosdomundo.bicho.Bichos.Especie especie = null;
+        for (var e : com.povosdomundo.bicho.Bichos.Especie.values()) if (e.id.equals(id)) especie = e;
+        this.passos = especie == null ? null : new PassosBicho(id, especie.escala, root, animated);
+        if (passos == null) for (String[] a : animated) {
             anims.add(new Anim(root.getChild(a[0]), a[1], Float.parseFloat(a[2]), a[0].endsWith("0") || a[0].endsWith("1") || a[0].startsWith("perna_f")));
         }
     }
@@ -49,7 +55,16 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
     public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         root.getAllParts().forEach(ModelPart::resetPose);
         netHeadYaw = Mth.wrapDegrees(netHeadYaw);      // pode vir com uma volta a mais, e aqui o giro e multiplicado
+        if (passos != null) {
+            float parcial = ageInTicks - entity.tickCount;
+            var manso = entity instanceof com.povosdomundo.bicho.Bichinho b ? b : null;
+            float bate = entity instanceof Golpeador g ? g.movimento().fase(ageInTicks, DURACAO_GOLPE) : this.attackTime;
+            passos.animar(new PassosBicho.Estado(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, entity.getId() % 97, entity.isBaby(), Math.max(bate, 0.0F),
+                    manso == null ? 0.0F : manso.nado(parcial), manso == null ? 0.0F : manso.medo(parcial), manso == null ? 0.0F : manso.voo(parcial)));
+            return;
+        }
         float walk = Mth.clamp(limbSwingAmount, 0.0F, 1.0F);
+        if (!(entity instanceof Montaria) && !"felino".equals(id) && !"urso_espiritual".equals(id)) walk = 1.0F - (1.0F - walk) * (1.0F - walk);      // devagar, a passada encolhe menos do que a velocidade
         float step = limbSwing * 0.6662F;
         Movimento mov = entity instanceof Golpeador g ? g.movimento() : null;
         float f = mov == null ? -1.0F : mov.fase(ageInTicks, DURACAO_GOLPE);
@@ -79,7 +94,7 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
         }
         float bote = pico(f, 0.0F, 0.22F, 0.45F);       // prepara
         float golpe = pico(f, 0.22F, 0.42F, 1.0F);      // acerta e volta
-        float cabeca = 0.0F, boca = 0.0F, patas = 0.0F, rabo = 0.0F;
+        float cabeca = 0.0F, boca = 0.0F, patas = 0.0F;
         switch (id) {
             case "javali", "javali_guerra", "auroque", "quebra_cerca" -> {
                 cabeca = bote * 0.45F - golpe * 0.75F + corrida * 0.50F;
@@ -104,10 +119,6 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
                 cabeca = bote * 0.35F - golpe * 0.45F;
                 inclinar(-bote * 0.12F + golpe * 0.08F, 0.0F, 0.0F);
             }
-            case "escorpiao" -> {      // o rabo vem por cima, como um chicote
-                cabeca = -golpe * 0.10F;
-                rabo = golpe * 0.75F - bote * 0.35F;
-            }
             case "devorador" -> {
                 boolean suga = entity instanceof com.povosdomundo.devorador.Devorador d && d.sugando(), engasga = entity instanceof com.povosdomundo.devorador.Devorador e && e.engasgado();
                 float treme = suga ? Mth.sin(ageInTicks * 1.9F) * 0.05F : engasga ? Mth.sin(ageInTicks * 0.9F) * 0.30F : 0.0F;
@@ -131,14 +142,10 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
             walk *= 1.0F - asas;
             root.y -= asas * bate * 1.5F;
         }
-        boolean enrolado = entity instanceof com.povosdomundo.bicho.Bichinho b && b.bola();
+        if (!(entity instanceof Montaria) && !felino && !urso) cabeca += balancar(step, walk);
         ModelPart cranio = null, cauda = null;
         for (Anim a : anims) {
             ModelPart p = a.part;
-            if ("tatu".equals(id)) {      // com medo, some tudo e fica so a bola
-                p.visible = enrolado == "bola".equals(a.kind);
-                if (enrolado) continue;
-            }
             switch (a.kind) {
                 case "head" -> {
                     cranio = p;
@@ -176,7 +183,6 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
                     }
                     cauda = p;
                     p.yRot += balanco;
-                    p.xRot += rabo;
                 }
                 case "jaw" -> {
                     if (cranio != null) {      // a boca acompanha a cabeca
@@ -189,6 +195,34 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
                     p.xRot += boca + Mth.sin(ageInTicks * 0.05F) * 0.03F;
                 }
                 default -> { }
+            }
+        }
+    }
+
+    /** O corpo acompanha as pernas: sobe e desce a cada pisada, joga o peso de um lado para o outro e a cabeca compensa. Devolve quanto ela abaixa. */
+    private float balancar(float step, float walk) {
+        float pisa = Mth.cos(step * 2.0F), lado = Mth.sin(step);
+        switch (id) {
+            case "lebre_galhada" -> {      // corre aos pulos
+                root.xRot += Mth.cos(step + 0.6F) * 0.20F * walk;
+                root.y -= Math.max(0.0F, lado) * 2.6F * walk;
+                return -Mth.cos(step + 0.6F) * 0.16F * walk;
+            }
+            case "aranha_cristal", "viuva" -> {
+                root.y += pisa * 0.5F * walk;
+                root.yRot += lado * 0.04F * walk;
+                return pisa * 0.04F * walk;
+            }
+            case "crocodilo", "mordida" -> {      // rasteja torcendo o corpo
+                root.yRot += lado * 0.13F * walk;
+                root.zRot += Mth.cos(step) * 0.05F * walk;
+                return 0.0F;
+            }
+            default -> {
+                root.y -= (1.0F + pisa) * 0.35F * walk;
+                root.zRot += lado * 0.035F * walk;
+                root.xRot += Mth.sin(step * 2.0F) * 0.018F * walk;
+                return (0.05F + Mth.sin(step * 2.0F + 0.8F) * 0.07F) * walk;
             }
         }
     }

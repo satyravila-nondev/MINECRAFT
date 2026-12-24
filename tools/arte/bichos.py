@@ -15,85 +15,104 @@ PI = math.pi
 MOD = 'povosdomundo:'
 
 
-def _quatro(x, y, z0, z1):
-    return [Part('perna_fe', (-x, y, z0), kind='leg', phase=0.0), Part('perna_fd', (x, y, z0), kind='leg', phase=PI), Part('perna_te', (-x, y, z1), kind='leg', phase=PI), Part('perna_td', (x, y, z1), kind='leg', phase=0.0)]
+def _junta(nome, pivo, pai=None, rot=(0, 0, 0)):
+    """Parte animada pelo nome em client/PassosBicho.java."""
+    return Part(nome, pivo, rot=rot, kind='junta', pai=pai)
+
+
+def _patas(frente, tras, altura, pai_frente=None):
+    """Quatro pernas com o pe solto, para ele ficar deitado no chao enquanto a perna balanca. altura: do quadril ao tornozelo."""
+    out = []
+    for nome, (x, y, z), pai in (('perna_fe', (-frente[0], *frente[1:]), pai_frente), ('perna_fd', frente, pai_frente), ('perna_te', (-tras[0], *tras[1:]), None), ('perna_td', tras, None)):
+        out += [_junta(nome, (x, y, z), pai), _junta(nome.replace('perna', 'pe'), (0, altura, 0), nome)]
+    return out
+
+
+def _oito(pivos, coxa, canela, papel, ponta):
+    """Pernas de casca com joelho. Os ossos apontam para -z; quem as abre para os lados e o PassosBicho, que tambem firma a ponta no chao."""
+    parts, cubes = [], []
+    for nome, pivo in pivos:
+        parts += [_junta('coxa_' + nome, pivo), _junta('canela_' + nome, (0, 0, -coxa), 'coxa_' + nome)]
+        cubes += [C('coxa_' + nome, 'coxa', (-1, -1, -coxa), (2, 2, coxa), papel), C('canela_' + nome, 'canela', (-.5, -.5, -canela + 2), (1, 1, canela - 2), papel), C('canela_' + nome, 'ponta', (-.5, -.5, -canela), (1, 1, 2), ponta)]
+    return parts, cubes
 
 
 def caranguejo():
-    """Anda de lado de verdade: os olhos ficam para um lado e as pernas empurram para a frente do jogo. Uma pinca bem maior que a outra."""
-    parts = [Part('body', (0, 19, 0)), Part('olhos', (0, 19, 0))]
+    """Anda de lado de verdade: os olhos ficam para +x e as pernas, nos flancos, puxam e empurram para a frente do jogo. Uma pinca bem maior que a outra."""
+    parts = [_junta('body', (0, 19, 0))]
     cubes = [C('body', 'casco', (-5, -3, -6), (9, 4, 12), 'casca'), C('body', 'casco_alto', (-3.5, -4, -4.5), (7, 1, 9), 'casca'), C('body', 'ventre', (-4, 1, -5), (7, 1, 10), 'claro'), C('body', 'beira', (3.4, -2, -5), (2, 2, 10), 'casca'),
              C('body', 'craca_1', (-3, -5.4, 1), (2, 2, 2), 'craca'), C('body', 'craca_2', (0, -5, 3), (2, 1, 1), 'craca'), C('body', 'alga', (-4, -4.6, -3), (4, 1, 3), 'alga')]
     for s in (-1, 1):
         n = 'ed'[s > 0]
         g = s < 0                                                          # a pinca grande
-        cubes += [C('olhos', f'haste_{n}', (4, -5, s * 2 - .5), (1, 3, 1), 'casca'), C('olhos', f'olho_{n}', (3.6, -6.4, s * 2 - 1), (2, 2, 2), 'olho'),
-                  C('body', f'braco_{n}', (2, -1.5, s * 6.5 - 1), (6, 2, 2), 'casca'),
-                  C('body', f'pinca_{n}', (7, -4 if g else -2.6, s * 6.5 - 2), (5 if g else 3, 5 if g else 3, 3), 'casca'),
-                  C('body', f'dedo_{n}', (9, -7 if g else -4.6, s * 6.5 - 1.5), (4 if g else 2, 2, 2), 'claro', pose=(0, 0, 0, 0, 0, .12))]
-    for i, z in enumerate((-4.5, -1.5, 1.5, 4.5)):
-        for lado, sx in (('e', -1), ('d', 1)):
-            nome = f'perna_{lado}{i}'
-            parts.append(Part(nome, (sx * 3.4, 19.5, z), rot=(0, 0, .75 * sx), kind='spider', phase=(i % 2) * PI + (0 if sx < 0 else PI)))
-            cubes.append(C(nome, 'perna', (-7, -.5, -.5) if sx < 0 else (0, -.5, -.5), (7, 1, 1), 'casca', mirror=sx > 0))
+        parts += [_junta('olho_' + n, (4.5, -2, s * 2), 'body'), _junta('braco_' + n, (2, -.5, s * 5.5), 'body'), _junta('pinca_' + n, (5.5, 0, s), 'braco_' + n), _junta('dedo_' + n, (0, -3.5 if g else -2, 0), 'pinca_' + n)]
+        cubes += [C('olho_' + n, 'haste', (-.5, -3, -.5), (1, 3, 1), 'casca'), C('olho_' + n, 'olho', (-.9, -4.4, -1), (2, 2, 2), 'olho'),
+                  C('braco_' + n, 'braco', (0, -1, s - 1), (6, 2, 2), 'casca'),
+                  C('pinca_' + n, 'pinca', (-.5, -3.5 if g else -2, -1.5), (5 if g else 3, 5 if g else 3, 3), 'casca'),
+                  C('dedo_' + n, 'dedo', (0, -2, -1), (5 if g else 3, 2, 2), 'claro')]
+    p, c = _oito([(f'{lado}{i}', (x, 19.5, s * 4.6)) for i, x in enumerate((-4, -2, 0, 2)) for lado, s in (('e', -1), ('d', 1))], 5, 6, 'casca', 'claro')
     pal = [dict(casca='rubra', claro='ursoclaro', craca='bone', alga='musgo', olho='breu'), dict(casca='couroazul', claro='candle', craca='bone', alga='musgo', olho='breu')]
-    return CK.Bicho('caranguejo', 'caranguejo', parts, cubes, pal, scale=(.75, .75, .75), hitbox=(.8, .5))
+    return CK.Bicho('caranguejo', 'caranguejo', parts + p, cubes + c, pal, scale=(.75, .75, .75), hitbox=(.8, .5))
 
 
 def tatu():
-    """Placas em telha, focinho fino. Com medo vira a bola, que e uma parte a mais do modelo."""
+    """Placas em telha, focinho fino. O casco dobra em tres pedacos; com medo vira a bola, que e uma parte a mais do modelo."""
     olho = (["...", ".B.", "..."], {'B': ('breu', 0)})
-    parts = [Part('body', (0, 18, 0), kind='corpo'), Part('head', (0, 18, -6), kind='head'), Part('cauda', (0, 18, 7), rot=(-.35, 0, 0), kind='tail'), Part('bola', (0, 18, 0), kind='bola')] + _quatro(3, 20, -4, 4)
-    cubes = [C('body', 'miolo', (-4, -3, -6), (8, 6, 13), 'pele')]
+    parts = [_junta('body', (0, 18, 0)), _junta('frente', (0, 0, -2), 'body'), _junta('tras', (0, 0, 2.4), 'body'), _junta('head', (0, 0, -4), 'frente'), _junta('focinho', (0, .6, -4), 'head'), _junta('orelha_e', (-1.6, -2, -.5), 'head'), _junta('orelha_d', (1.6, -2, -.5), 'head'),
+             _junta('cauda', (0, 0, 4.6), 'tras', (-.35, 0, 0)), _junta('cauda_2', (0, 0, 4), 'cauda'), _junta('bola', (0, 18, 0))] + _patas((3, 20, -4), (3, 20, 4), 3)
+    cubes = [C('frente', 'miolo_f', (-4, -3, -4), (8, 6, 4), 'pele'), C('body', 'miolo', (-4, -3, -2.4), (8, 6, 5), 'pele'), C('tras', 'miolo_t', (-4, -3, 0), (8, 6, 4), 'pele')]
     for i, (z, l, a) in enumerate(((-6.6, 9, 6), (-4.2, 10, 7), (-2, 11, 8), (.2, 11, 8), (2.4, 11, 7), (4.6, 10, 6), (6.6, 8, 5))):
-        cubes.append(C('body', f'placa_{i}', (-l / 2, 2.4 - a, z), (l, a, 2), 'casca'))
-    cubes += [C('head', 'cranio', (-2, -2, -4), (4, 4, 4), 'pele', face={'west': olho, 'east': olho}), C('head', 'capacete', (-2.5, -3, -3.4), (5, 2, 4), 'casca'), C('head', 'focinho', (-1, -.4, -8), (2, 2, 4), 'pele', face={'south': (["NN", ".."], {'N': ('breu', 0)})}),
-              C('head', 'orelha_e', (-2.6, -6, -1), (2, 4, 1), 'pele'), C('head', 'orelha_d', (.6, -6, -1), (2, 4, 1), 'pele'),
-              C('cauda', 'rabo_1', (-1, -1, 0), (2, 2, 4), 'casca'), C('cauda', 'rabo_2', (-.5, -.5, 4), (1, 1, 5), 'casca'),
+        parte, z0 = ('frente', -2) if i < 2 else ('tras', 2.4) if i > 3 else ('body', 0)
+        cubes.append(C(parte, f'placa_{i}', (-l / 2, 2.4 - a, z - z0), (l, a, 2), 'casca'))
+    cubes += [C('head', 'cranio', (-2, -2, -4), (4, 4, 4), 'pele', face={'west': olho, 'east': olho}), C('head', 'capacete', (-2.5, -3, -3.4), (5, 2, 4), 'casca'), C('focinho', 'focinho', (-1, -1, -4), (2, 2, 4), 'pele', face={'south': (["NN", ".."], {'N': ('breu', 0)})}),
+              C('orelha_e', 'orelha', (-1, -4, -.5), (2, 4, 1), 'pele'), C('orelha_d', 'orelha', (-1, -4, -.5), (2, 4, 1), 'pele'),
+              C('cauda', 'rabo_1', (-1, -1, 0), (2, 2, 4), 'casca'), C('cauda_2', 'rabo_2', (-.5, -.5, 0), (1, 1, 5), 'casca'),
               C('bola', 'bola', (-5, -4, -5), (10, 10, 10), 'casca'), C('bola', 'bola_x', (-6, -3, -4), (12, 8, 8), 'casca'), C('bola', 'bola_y', (-4, -5, -4), (8, 11, 8), 'casca'), C('bola', 'bola_z', (-4, -3, -6), (8, 8, 12), 'casca')]
-    for p in ('perna_fe', 'perna_fd', 'perna_te', 'perna_td'):
-        cubes += [C(p, 'perna', (-1, 0, -1), (2, 3, 2), 'pele'), C(p, 'unha', (-1, 3, -2), (2, 1, 3), 'unha')]
+    for p in ('fe', 'fd', 'te', 'td'):
+        cubes += [C('perna_' + p, 'perna', (-1, 0, -1), (2, 3, 2), 'pele'), C('pe_' + p, 'unha', (-1, 0, -2), (2, 1, 3), 'unha')]
     pal = [dict(casca='cascobicho', pele='dwarfskin', unha='bone'), dict(casca='couropedra', pele='cascobicho', unha='bone')]
     return CK.Bicho('tatu', 'tatu', parts, cubes, pal, scale=(.8, .8, .8), hitbox=(.7, .6))
 
 
 def marreco():
-    """Pato do mato de carancula vermelha, penas desarrumadas e pescoco torto."""
+    """Pato do mato de carancula vermelha, penas desarrumadas e pescoco torto. O pescoco dobra na base e na nuca; as asas abrem."""
     olho = (["...", ".E.", "..."], {'E': ('breu', 0)})
-    parts = [Part('body', (0, 17, 0)), Part('head', (0, 14, -4), kind='head'), Part('cauda', (0, 15.5, 5), rot=(.35, 0, 0), kind='tail'), Part('perna_e', (-1.6, 20, 1), kind='leg', phase=0.0), Part('perna_d', (1.6, 20, 1), kind='leg', phase=PI)]
-    cubes = [C('body', 'corpo', (-3, -3, -5), (6, 6, 10), 'pena'), C('body', 'peito', (-2.5, -2, -6.4), (5, 5, 2), 'claro'), C('body', 'asa_e', (-4, -2.5, -3.4), (1, 4, 8), 'asa'), C('body', 'asa_d', (3, -2.5, -3.4), (1, 4, 8), 'asa'),
-             C('body', 'espelho_e', (-4.3, -.5, 1), (1, 1, 3), 'brilhopena'), C('body', 'espelho_d', (3.3, -.5, 1), (1, 1, 3), 'brilhopena'), C('body', 'pena_solta', (1, -3.8, 1), (2, 1, 4), 'asa', pose=(0, 0, 0, 0, .3, 0)),
-             C('head', 'pescoco', (-1.5, -5, -1.5), (3, 7, 3), 'verde'), C('head', 'colar', (-1.7, -1, -1.7), (3, 1, 3), 'claro'), C('head', 'cabeca', (-2, -8, -3), (4, 4, 5), 'verde', face={'west': olho, 'east': olho}),
-             C('head', 'topete', (-.5, -9, -1), (1, 2, 4), 'verde'), C('head', 'carancula', (-2.4, -7, -3.6), (4, 2, 2), 'carne'), C('head', 'bico', (-1.5, -5.6, -6.6), (3, 1, 4), 'bico'), C('head', 'bico_baixo', (-1, -4.8, -6), (2, 1, 3), 'bico'),
+    parts = [_junta('body', (0, 17, 0)), _junta('head', (0, -3, -4), 'body'), _junta('cabeca', (0, -5, 0), 'head'), _junta('bico', (0, .8, -3), 'cabeca'), _junta('asa_e', (-3, -2.5, -3.4), 'body'), _junta('asa_d', (3, -2.5, -3.4), 'body'), _junta('cauda', (0, -1.5, 5), 'body', (.35, 0, 0)),
+             _junta('perna_e', (-1.6, 20, 1)), _junta('pe_e', (0, 3, 0), 'perna_e'), _junta('perna_d', (1.6, 20, 1)), _junta('pe_d', (0, 3, 0), 'perna_d')]
+    cubes = [C('body', 'corpo', (-3, -3, -5), (6, 6, 10), 'pena'), C('body', 'peito', (-2.5, -2, -6.4), (5, 5, 2), 'claro'), C('asa_e', 'asa', (-1, 0, 0), (1, 4, 8), 'asa'), C('asa_d', 'asa', (0, 0, 0), (1, 4, 8), 'asa'),
+             C('asa_e', 'espelho', (-1.3, 2, 4.4), (1, 1, 3), 'brilhopena'), C('asa_d', 'espelho', (.3, 2, 4.4), (1, 1, 3), 'brilhopena'), C('body', 'pena_solta', (1, -3.8, 1), (2, 1, 4), 'asa', pose=(0, 0, 0, 0, .3, 0)),
+             C('head', 'pescoco', (-1.5, -5, -1.5), (3, 7, 3), 'verde'), C('head', 'colar', (-1.7, -1, -1.7), (3, 1, 3), 'claro'), C('cabeca', 'cabeca', (-2, -3, -3), (4, 4, 5), 'verde', face={'west': olho, 'east': olho}),
+             C('cabeca', 'topete', (-.5, -4, -1), (1, 2, 4), 'verde'), C('cabeca', 'carancula', (-2.4, -2, -3.6), (4, 2, 2), 'carne'), C('cabeca', 'bico_cima', (-1.5, -.6, -6.6), (3, 1, 4), 'bico'), C('bico', 'bico_baixo', (-1, -.6, -3), (2, 1, 3), 'bico'),
              C('cauda', 'leque', (-2, -1, 0), (4, 1, 4), 'asa'), C('cauda', 'leque_2', (-1, -2, 0), (2, 1, 3), 'pena')]
-    for p in ('perna_e', 'perna_d'):
-        cubes += [C(p, 'canela', (-.5, 0, -.5), (1, 3, 1), 'bico'), C(p, 'pata', (-1.5, 3, -3), (3, 1, 4), 'bico')]
+    for p in 'ed':
+        cubes += [C('perna_' + p, 'canela', (-.5, 0, -.5), (1, 3, 1), 'bico'), C('pe_' + p, 'pata', (-1.5, 0, -3), (3, 1, 4), 'bico')]
     pal = [dict(pena='breu', asa='courobreu', verde='verdete', claro='beardgrey', carne='rubra', bico='jakbrasa', brilhopena='couroazul'), dict(pena='lobobarro', asa='ursopelo', verde='cloth', claro='ursoclaro', carne='rubra', bico='jakbrasa', brilhopena='bluecloth')]
     return CK.Bicho('marreco', 'marreco', parts, cubes, pal, scale=(.9, .9, .9), hitbox=(.5, .8))
 
 
 def esquilo():
-    """Magro e arisco, orelha rasgada, rabo maior que o corpo e uma noz na boca."""
+    """Magro e arisco, orelha rasgada, rabo maior que o corpo e uma noz na boca. A espinha dobra no meio e o rabo, em tres."""
     olho = (["...", ".B.", "..."], {'B': ('breu', 0)})
-    parts = [Part('body', (0, 20, 0)), Part('head', (0, 18.6, -3), kind='head'), Part('cauda', (0, 19, 4), kind='tail')] + _quatro(1.6, 21, -2, 2.6)
-    cubes = [C('body', 'corpo', (-2, -2, -4), (4, 4, 5), 'pelo'), C('body', 'garupa', (-2.5, -2.6, 0), (5, 5, 5), 'pelo'), C('body', 'barriga', (-1.5, 1.4, -3.6), (3, 1, 7), 'claro'), C('body', 'listra', (-.5, -3, -3), (1, 1, 7), 'sombra'),
+    parts = [_junta('body', (0, 20, 2.6)), _junta('frente', (0, 0, -2.4), 'body'), _junta('head', (0, -1.4, -3.2), 'frente'), _junta('orelha_e', (-1.5, -2.4, -.5), 'head'), _junta('orelha_d', (1.5, -2.4, -.5), 'head'),
+             _junta('cauda', (0, -1, 1.4), 'body'), _junta('cauda_2', (0, -1, 1.5), 'cauda'), _junta('cauda_3', (0, -6.5, .5), 'cauda_2')] + _patas((1.6, 1, -2.2), (1.6, 21, 2.6), 2, 'frente')
+    cubes = [C('frente', 'corpo', (-2, -2, -4.2), (4, 4, 5), 'pelo'), C('body', 'garupa', (-2.5, -2.6, -2.6), (5, 5, 5), 'pelo'), C('frente', 'barriga', (-1.5, 1.4, -3.8), (3, 1, 4), 'claro'), C('frente', 'listra', (-.5, -2.6, -4), (1, 1, 4), 'sombra'), C('body', 'listra_2', (-.5, -3.2, -2.4), (1, 1, 4), 'sombra'),
              C('head', 'cabeca', (-2, -2.6, -3.6), (4, 4, 4), 'pelo', face={'west': olho, 'east': olho}), C('head', 'focinho', (-1, -.6, -5), (2, 2, 2), 'claro', face={'south': (["NN", ".."], {'N': ('breu', 0)})}),
-             C('head', 'orelha_e', (-2, -5, -1), (1, 3, 1), 'sombra'), C('head', 'orelha_d', (1, -4, -1), (1, 2, 1), 'sombra'), C('head', 'noz', (-1, .8, -5.8), (2, 2, 2), 'noz'),
-             C('cauda', 'rabo_1', (-1.5, -2, -.5), (3, 3, 3), 'pelo'), C('cauda', 'rabo_2', (-2, -8, .6), (4, 8, 3), 'pelo'), C('cauda', 'rabo_3', (-2, -10, 2.4), (4, 5, 4), 'pelo'), C('cauda', 'rabo_ponta', (-1.5, -8, 5.4), (3, 3, 2), 'claro'), C('cauda', 'rabo_risco', (-.5, -7.6, .2), (1, 7, 1), 'sombra')]
-    for p in ('perna_fe', 'perna_fd'):
-        cubes += [C(p, 'perna', (-.5, 0, -.5), (1, 2, 1), 'pelo'), C(p, 'pata', (-.5, 2, -1.5), (1, 1, 2), 'claro')]
-    for p in ('perna_te', 'perna_td'):
-        cubes += [C(p, 'coxa', (-1, -1.4, -1.4), (2, 3, 3), 'pelo'), C(p, 'pata', (-1, 2, -2.4), (2, 1, 3), 'claro')]
+             C('orelha_e', 'orelha', (-.5, -2.6, -.5), (1, 3, 1), 'sombra'), C('orelha_d', 'orelha', (-.5, -1.6, -.5), (1, 2, 1), 'sombra'), C('head', 'noz', (-1, .8, -5.8), (2, 2, 2), 'noz'),
+             C('cauda', 'rabo_1', (-1.5, -2, -.5), (3, 3, 3), 'pelo'), C('cauda_2', 'rabo_2', (-2, -7, -1), (4, 8, 3), 'pelo'), C('cauda_2', 'rabo_risco', (-.5, -6.6, -1.4), (1, 7, 1), 'sombra'), C('cauda_3', 'rabo_3', (-2, -3.5, -.3), (4, 5, 4), 'pelo'), C('cauda_3', 'rabo_ponta', (-1.5, -1.5, 2.7), (3, 3, 2), 'claro')]
+    for p in ('fe', 'fd'):
+        cubes += [C('perna_' + p, 'perna', (-.5, 0, -.5), (1, 2, 1), 'pelo'), C('pe_' + p, 'pata', (-.5, 0, -1.5), (1, 1, 2), 'claro')]
+    for p in ('te', 'td'):
+        cubes += [C('perna_' + p, 'coxa', (-1, -1.4, -1.4), (2, 3, 3), 'pelo'), C('perna_' + p, 'canela', (-.5, 1, -.5), (1, 1, 1), 'pelo'), C('pe_' + p, 'pata', (-1, 0, -2.4), (2, 1, 3), 'claro')]
     pal = [dict(pelo='jakfogo', claro='ursoclaro', sombra='ursopelo', noz='darkwood'), dict(pelo='lobocinza', claro='beardgrey', sombra='breu', noz='darkwood')]
     return CK.Bicho('esquilo', 'esquilo', parts, cubes, pal, scale=(.75, .75, .75), hitbox=(.45, .5))
 
 
 def pinguim():
-    """Atarracado e carrancudo, com sobrancelha amarela, cicatriz na barriga e as asas coladas."""
+    """Atarracado e carrancudo, com sobrancelha amarela e cicatriz na barriga. As asas saem do ombro e ajudam no equilibrio."""
     olho = (["......", ".RB...", "......"], {'B': ('breu', 0), 'R': ('redcloth', 4)})
-    parts = [Part('body', (0, 23, 0)), Part('head', (0, 12, 0), kind='head'), Part('perna_e', (-2, 22, 0), kind='leg', phase=0.0), Part('perna_d', (2, 22, 0), kind='leg', phase=PI), Part('cauda', (0, 21, 3), rot=(-.5, 0, 0), kind='tail')]
+    parts = [_junta('body', (0, 23, 0)), _junta('head', (0, -11, 0), 'body'), _junta('asa_e', (-4, -11, 0), 'body', (0, 0, .18)), _junta('asa_d', (4, -11, 0), 'body', (0, 0, -.18)), _junta('cauda', (0, -2, 3), 'body', (-.5, 0, 0)), _junta('perna_e', (-2, 22, 0)), _junta('perna_d', (2, 22, 0))]
     cubes = [C('body', 'corpo', (-4, -11, -3.5), (8, 10, 7), 'pena'), C('body', 'barriga', (-3.5, -10, -4), (7, 9, 2), 'claro', face={'south': (["..S....", "...S...", "...SS..", "....S.."], {'S': ('tripa', 2)})}), C('body', 'gola', (-3.5, -12, -3), (7, 2, 6), 'gola'),
-             C('body', 'asa_e', (-1, 0, -2), (1, 9, 4), 'pena', pose=(-4, -11, 0, 0, 0, .18)), C('body', 'asa_d', (0, 0, -2), (1, 9, 4), 'pena', pose=(4, -11, 0, 0, 0, -.18)),
+             C('asa_e', 'asa', (-1, 0, -2), (1, 9, 4), 'pena'), C('asa_d', 'asa', (0, 0, -2), (1, 9, 4), 'pena'),
              C('head', 'cabeca', (-3, -5, -3), (6, 6, 6), 'pena', face={'west': olho, 'east': olho}), C('head', 'cara', (-2, -3, -3.4), (4, 4, 1), 'claro'), C('head', 'bico', (-1, -2, -6), (2, 2, 4), 'bico'), C('head', 'bico_ponta', (-.5, -.6, -7), (1, 1, 2), 'bico'),
              C('head', 'pluma_e', (-3.6, -5.6, -3), (1, 1, 6), 'pluma', pose=(0, 0, 0, .15, 0, 0)), C('head', 'pluma_d', (2.6, -5.6, -3), (1, 1, 6), 'pluma', pose=(0, 0, 0, .15, 0, 0)), C('head', 'crista', (-1, -7, -1), (2, 2, 3), 'pena'),
              C('cauda', 'rabo', (-1.5, 0, 0), (3, 1, 3), 'pena')]
@@ -104,35 +123,36 @@ def pinguim():
 
 
 def escorpiao():
-    """Achatado, casca rachada, pincas tortas e o rabo armado por cima das costas."""
+    """Achatado, casca rachada, pincas tortas e o rabo armado por cima das costas, com uma junta em cada gomo."""
     olhos = (["E.E.E", ".E.E."], {'E': ('redcloth', 5)})
-    parts = [Part('body', (0, 20, 0)), Part('head', (0, 20, -5), kind='head'), Part('cauda', (0, 19, 6), kind='tail')]
+    parts = [_junta('body', (0, 20, 0)), _junta('head', (0, 0, -5), 'body'), _junta('cauda', (0, -1, 5.6), 'body', (.5, 0, 0)), _junta('cauda_2', (0, 0, 2.8), 'cauda', (.8, 0, 0)), _junta('cauda_3', (0, 0, 3.6), 'cauda_2', (.8, 0, 0)), _junta('cauda_4', (0, 0, 3.6), 'cauda_3', (.6, 0, 0)), _junta('bolsa', (0, 0, 3.6), 'cauda_4', (.4, 0, 0)), _junta('ferrao', (0, 0, 2.6), 'bolsa', (.7, 0, 0))]
     cubes = [C('body', 'dorso', (-4, -2, -5), (8, 3, 11), 'casca'), C('body', 'placa_1', (-4.5, -2.8, -4), (9, 2, 3), 'casca'), C('body', 'placa_2', (-4.5, -2.8, 0), (9, 2, 3), 'casca'), C('body', 'placa_3', (-4, -2.8, 3.6), (8, 2, 3), 'casca'), C('body', 'ventre', (-3, .6, -4), (6, 1, 9), 'claro'),
              C('head', 'cabeca', (-3, -1.6, -3), (6, 3, 3), 'casca', face={'south': olhos}), C('head', 'quelicera_e', (-2, .4, -4.4), (1, 1, 2), 'claro'), C('head', 'quelicera_d', (1, .4, -4.4), (1, 1, 2), 'claro'),
-             C('cauda', 'rabo_1', (-2, -2, 0), (4, 3, 3), 'casca'), C('cauda', 'rabo_2', (-1.5, -5, 2), (3, 4, 3), 'casca'), C('cauda', 'rabo_3', (-1.5, -9, 1.4), (3, 4, 3), 'casca'), C('cauda', 'rabo_4', (-1, -11, -1.6), (2, 3, 4), 'casca'),
-             C('cauda', 'bolsa', (-1.5, -11, -4.6), (3, 3, 3), 'veneno'), C('cauda', 'ferrao', (-.5, -9.4, -5.6), (1, 4, 1), 'ferrao')]
+             C('cauda', 'rabo_1', (-2, -1.5, 0), (4, 3, 3), 'casca'), C('cauda_2', 'rabo_2', (-1.5, -1.5, 0), (3, 3, 4), 'casca'), C('cauda_3', 'rabo_3', (-1.5, -1.5, 0), (3, 3, 4), 'casca'), C('cauda_4', 'rabo_4', (-1, -1, 0), (2, 2, 4), 'casca'),
+             C('bolsa', 'bolsa', (-1.5, -1.5, 0), (3, 3, 3), 'veneno'), C('ferrao', 'ferrao', (-.5, -.5, 0), (1, 1, 4), 'ferrao')]
     for s in (-1, 1):
         n = 'ed'[s > 0]
-        cubes += [C('head', f'braco_{n}', (-1 + s * 4, -1, -4), (2, 2, 5), 'casca'), C('head', f'pinca_{n}', (-1.5 + s * 4.6, -1.6, -8), (3, 3, 4), 'casca'), C('head', f'dedo_a_{n}', (-1.4 + s * 4.6, -1, -11), (1, 2, 3), 'casca'), C('head', f'dedo_b_{n}', (.5 + s * 4.6, -1, -10.4), (1, 1, 3), 'claro')]
-    for i, z in enumerate((-3.5, -1, 1.5, 4)):
-        for lado, sx in (('e', -1), ('d', 1)):
-            nome = f'perna_{lado}{i}'
-            parts.append(Part(nome, (sx * 3.4, 20.4, z), rot=(0, 0, .5 * sx), kind='spider', phase=(i % 2) * PI + (0 if sx < 0 else PI)))
-            cubes.append(C(nome, 'perna', (-7, -.5, -.5) if sx < 0 else (0, -.5, -.5), (7, 1, 1), 'claro', mirror=sx > 0))
+        parts += [_junta('braco_' + n, (s * 3, 0, -2), 'head'), _junta('pinca_' + n, (s * 1.6, 0, -3.6), 'braco_' + n), _junta('dedo_' + n, (s * 1, 0, -3.4), 'pinca_' + n)]
+        cubes += [C('braco_' + n, 'braco', (s - 1, -1, -4), (2, 2, 5), 'casca'), C('pinca_' + n, 'pinca', (-1.5, -1.6, -4), (3, 3, 4), 'casca'), C('pinca_' + n, 'dedo_fixo', (-1.4 if s > 0 else .4, -1, -7), (1, 2, 3), 'casca'), C('dedo_' + n, 'dedo', (-.5, -1, -3), (1, 1, 3), 'claro')]
+    p, c = _oito([(f'{lado}{i}', (s * 3.4, 20.4, z)) for i, z in enumerate((-3.5, -1, 1.5, 4)) for lado, s in (('e', -1), ('d', 1))], 4, 6, 'claro', 'claro')
+    for cubo in c:
+        if cubo.name == 'coxa':
+            cubo.origin, cubo.size = (-.5, -.5, -4), (1, 1, 4)
     pal = [dict(casca='breu', claro='ferrugem', veneno='amberglass', ferrao='breu'), dict(casca='lizardsand', claro='ursoclaro', veneno='rubra', ferrao='breu')]
-    return CK.Bicho('escorpiao', 'escorpiao', parts, cubes, pal, scale=(.85, .85, .85), hitbox=(.8, .5))
+    return CK.Bicho('escorpiao', 'escorpiao', parts + p, cubes + c, pal, scale=(.85, .85, .85), hitbox=(.8, .5))
 
 
 def ratazana():
-    """Corcunda, pelo falhado, dentes amarelos e um rabo pelado comprido."""
+    """Corcunda, pelo falhado, dentes amarelos e um rabo pelado comprido, que ondula em tres pedacos."""
     olho = (["....", ".E..", "...."], {'E': ('redcloth', 5)})
-    parts = [Part('body', (0, 19, 0)), Part('head', (0, 19, -6), kind='head'), Part('cauda', (0, 20, 6), kind='tail')] + _quatro(2.4, 21, -4, 4)
-    cubes = [C('body', 'corpo', (-3, -3, -6), (6, 5, 6), 'pelo'), C('body', 'corcova', (-3.5, -4.6, -2), (7, 7, 8), 'pelo'), C('body', 'espinha', (-.5, -5.4, -4), (1, 1, 10), 'sombra'), C('body', 'ferida', (2.8, -3, 0), (1, 3, 3), 'carne'), C('body', 'barriga', (-2.5, 1.6, -5), (5, 1, 10), 'claro'),
-             C('head', 'cranio', (-2.5, -2.6, -4), (5, 4, 5), 'pelo', face={'west': olho, 'east': olho}), C('head', 'focinho', (-1.5, -1.2, -7.4), (3, 3, 4), 'claro', face={'south': (["NNN", "...", "..."], {'N': ('tripa', 3)})}), C('head', 'dentes', (-1, 1.4, -7.4), (2, 2, 1), 'dente'),
-             C('head', 'orelha_e', (-4, -5, -1), (3, 3, 1), 'carne'), C('head', 'orelha_d', (1.4, -4.4, -1), (2, 2, 1), 'carne'), C('head', 'bigode', (-3, .2, -6.4), (6, 1, 1), 'sombra'),
-             C('cauda', 'rabo_1', (-1, -1, 0), (2, 2, 4), 'carne'), C('cauda', 'rabo_2', (-.5, -.4, 4), (1, 1, 8), 'carne')]
-    for p in ('perna_fe', 'perna_fd', 'perna_te', 'perna_td'):
-        cubes += [C(p, 'perna', (-1, -1, -1), (2, 3, 2), 'pelo'), C(p, 'pata', (-1, 2, -2), (2, 1, 3), 'carne')]
+    parts = [_junta('body', (0, 19, 0)), _junta('frente', (0, 0, -2), 'body'), _junta('head', (0, 0, -4), 'frente'), _junta('focinho', (0, 0, -3.6), 'head'), _junta('orelha_e', (-2.5, -2.4, -.5), 'head'), _junta('orelha_d', (2.4, -2.4, -.5), 'head'),
+             _junta('cauda', (0, 1, 6), 'body'), _junta('cauda_2', (0, 0, 4), 'cauda'), _junta('cauda_3', (0, 0, 4), 'cauda_2')] + _patas((2.4, 21, -4), (2.4, 21, 4), 2)
+    cubes = [C('frente', 'corpo', (-3, -3, -4), (6, 5, 6), 'pelo'), C('body', 'corcova', (-3.5, -4.6, -2), (7, 7, 8), 'pelo'), C('body', 'espinha', (-.5, -5.4, -2), (1, 1, 8), 'sombra'), C('body', 'ferida', (2.8, -3, 0), (1, 3, 3), 'carne'), C('body', 'barriga', (-2.5, 1.6, -3), (5, 1, 8), 'claro'),
+             C('head', 'cranio', (-2.5, -2.6, -4), (5, 4, 5), 'pelo', face={'west': olho, 'east': olho}), C('focinho', 'focinho', (-1.5, -1.2, -3.8), (3, 3, 4), 'claro', face={'south': (["NNN", "...", "..."], {'N': ('tripa', 3)})}), C('focinho', 'dentes', (-1, 1.4, -3.8), (2, 2, 1), 'dente'),
+             C('orelha_e', 'orelha', (-1.5, -2.6, -.5), (3, 3, 1), 'carne'), C('orelha_d', 'orelha', (-1, -2, -.5), (2, 2, 1), 'carne'), C('focinho', 'bigode', (-3, .2, -2.8), (6, 1, 1), 'sombra'),
+             C('cauda', 'rabo_1', (-1, -1, 0), (2, 2, 4), 'carne'), C('cauda_2', 'rabo_2', (-.5, -.5, 0), (1, 1, 4), 'carne'), C('cauda_3', 'rabo_3', (-.5, -.5, 0), (1, 1, 5), 'carne')]
+    for p in ('fe', 'fd', 'te', 'td'):
+        cubes += [C('perna_' + p, 'perna', (-1, -1, -1), (2, 3, 2), 'pelo'), C('pe_' + p, 'pata', (-1, 0, -2), (2, 1, 3), 'carne')]
     pal = [dict(pelo='lobobarro', claro='mortopalido', sombra='breu', carne='dwarfskin', dente='straw'), dict(pelo='breu', claro='lobocinza', sombra='courobreu', carne='dwarfskin', dente='straw')]
     return CK.Bicho('ratazana', 'ratazana', parts, cubes, pal, scale=(.85, .85, .85), hitbox=(.6, .55))
 

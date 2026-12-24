@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
@@ -45,6 +46,8 @@ public class Bichinho extends Animal {
 
     private final Bichos.Especie especie;
     private int enrolado;
+    /** So na tela, de 0 a 1: na agua, encolhido de medo e no ar. O primeiro e o do tick anterior. */
+    private final float[] nado = new float[2], medo = new float[2], voo = new float[2];
 
     public Bichinho(EntityType<? extends Bichinho> tipo, Level mundo, Bichos.Especie especie) {
         super(tipo, mundo);
@@ -103,6 +106,23 @@ public class Bichinho extends Animal {
         return this.entityData.get(BOLA);
     }
 
+    private static void chegar(float[] v, boolean liga, float passo) {
+        v[0] = v[1];
+        v[1] = Mth.clamp(v[1] + (liga ? passo : -passo), 0.0F, 1.0F);
+    }
+
+    public float nado(float parcial) {
+        return Mth.lerp(parcial, nado[0], nado[1]);
+    }
+
+    public float medo(float parcial) {
+        return Mth.lerp(parcial, medo[0], medo[1]);
+    }
+
+    public float voo(float parcial) {
+        return Mth.lerp(parcial, voo[0], voo[1]);
+    }
+
     private void enrolar(int tempo) {
         enrolado = tempo;
         if (bola()) return;
@@ -136,6 +156,13 @@ public class Bichinho extends Animal {
     @Override
     public void aiStep() {
         super.aiStep();
+        this.updateSwingTime();      // bicho manso nao conta o tempo do golpe sozinho, e o caranguejo belisca
+        if (this.level().isClientSide) {
+            boolean agua = this.isInWater();
+            chegar(nado, agua && (e(Bichos.Especie.MARRECO) || e(Bichos.Especie.PINGUIM)) && !this.onGround(), 0.15F);
+            chegar(medo, bola(), 0.17F);
+            chegar(voo, e(Bichos.Especie.MARRECO) && !agua && !this.onGround() && !this.isPassenger(), 0.25F);
+        }
         if (!this.level().isClientSide && enrolado > 0 && --enrolado == 0) this.entityData.set(BOLA, false);
         Vec3 v = this.getDeltaMovement();
         if (e(Bichos.Especie.MARRECO) && !this.onGround() && !this.isInWater() && v.y < 0.0D) this.setDeltaMovement(v.multiply(1.0D, 0.6D, 1.0D));      // bate as asas e cai devagar

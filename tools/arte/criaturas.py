@@ -17,24 +17,35 @@ TEX = 128
 
 
 class Part:
-    def __init__(self, name, pivot, rot=(0, 0, 0), kind=None, phase=0.0):
-        self.name, self.pivot, self.rot, self.kind, self.phase = name, pivot, rot, kind, phase
+    """Com pai, a parte e filha dele: o pivo passa a contar do pivo do pai, e ela acompanha o que ele fizer."""
+
+    def __init__(self, name, pivot, rot=(0, 0, 0), kind=None, phase=0.0, pai=None):
+        self.name, self.pivot, self.rot, self.kind, self.phase, self.pai = name, pivot, rot, kind, phase, pai
 
 
 class Creature(MB.Mob):
     def __init__(self, name, java, parts, cubes, palettes, scale, hitbox, folha=MB.TEX):
         self.parts = {p.name: p for p in parts}
-        pivots = {p.name: p.pivot for p in parts}
+        pivots = {p.name: self.pivo(p) for p in parts}
         super().__init__(name, java, pivots, cubes, palettes, scale, hitbox, folha)
+        filhos = [(p.pai, p.name) for p in parts if p.pai] + [(c.part, c.java_name) for c in cubes]
+        assert len(filhos) == len(set(filhos)), f'{name}: dois filhos com o mesmo nome, um apagaria o outro'
+
+    def pivo(self, p):
+        """O pivo contado da raiz, sem girar com os pais (basta para a previa)."""
+        return p.pivot if p.pai is None else tuple(a + b for a, b in zip(self.pivo(self.parts[p.pai]), p.pivot))
+
+    def caminho(self, p):
+        return p.name if p.pai is None else self.caminho(self.parts[p.pai]) + '/' + p.name
 
     def java_method(self):
-        f = lambda v: f'{float(v)}F'
+        f = lambda v: f'{round(float(v), 4)}F'
         L = [f'    public static LayerDefinition {self.java}() {{',
              '        MeshDefinition mesh = new MeshDefinition();',
              '        PartDefinition root = mesh.getRoot();']
         for p in self.parts.values():
             (x, y, z), (rx, ry, rz) = p.pivot, p.rot
-            L.append(f'        PartDefinition {MB.camel(p.name)} = root.addOrReplaceChild("{p.name}", CubeListBuilder.create(), '
+            L.append(f'        PartDefinition {MB.camel(p.name)} = {MB.camel(p.pai) if p.pai else "root"}.addOrReplaceChild("{p.name}", CubeListBuilder.create(), '
                      f'PartPose.offsetAndRotation({f(x)}, {f(y)}, {f(z)}, {f(rx)}, {f(ry)}, {f(rz)}));')
         for c in self.cubes:
             ox, oy, oz, rx, ry, rz = c.pose
@@ -46,7 +57,7 @@ class Creature(MB.Mob):
         return '\n'.join(L)
 
     def java_anim(self):
-        items = ', '.join(f'{{"{p.name}", "{p.kind}", "{p.phase}"}}' for p in self.parts.values() if p.kind)
+        items = ', '.join(f'{{"{self.caminho(p)}", "{p.kind}", "{p.phase}"}}' for p in self.parts.values() if p.kind)
         return f'    public static final String[][] {self.name.upper()}_ANIM = {{{items}}};'
 
     def java_variants(self):
@@ -60,7 +71,8 @@ class Creature(MB.Mob):
             p = self.parts[c.part]
             ox, oy, oz, crx, cry, crz = c.pose
             prx, pry, prz = p.rot
-            pivot = (p.pivot[0] + ox, p.pivot[1] + oy, p.pivot[2] + oz)
+            base = self.pivots[p.name]
+            pivot = (base[0] + ox, base[1] + oy, base[2] + oz)
             (x, y, z), (w, h, d) = c.origin, c.size
             x0, y0, z0 = pivot[0] + x, pivot[1] + y, pivot[2] + z
             x1, y1, z1 = x0 + w, y0 + h, z0 + d
@@ -75,7 +87,7 @@ class Creature(MB.Mob):
             rot = None
             if rx or ry or rz:
                 axis, ang = ('x', math.degrees(rx)) if rx else (('y', -math.degrees(ry)) if ry else ('z', -math.degrees(rz)))
-                o = (p.pivot if (prx or pry or prz) else pivot)
+                o = (base if (prx or pry or prz) else pivot)
                 rot = dict(axis=axis, angle=ang, origin=[o[0] * sx, (24 - o[1]) * sy, -o[2] * sz])
             out.append(dict(f=fl, t=tl, uv=uvs, tex=tex_key, rotation=rot))
         return out
