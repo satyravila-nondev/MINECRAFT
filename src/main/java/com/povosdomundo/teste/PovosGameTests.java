@@ -4848,7 +4848,7 @@ public class PovosGameTests {
             String nome = t.getPath().substring(7);
             var taverna = nome.startsWith("taverna_") ? com.povosdomundo.taverna.Taverna.de(nome.substring(8)) : null;
             var povos = taverna != null ? taverna.povos : java.util.List.of(Race.valueOf(nome.substring(0, nome.indexOf('_')).toUpperCase(java.util.Locale.ROOT)));
-            var soma = new java.util.HashMap<Item, Integer>();
+            var soma = new java.util.HashMap<net.minecraft.world.item.Item, Integer>();
             for (int i = 0; i < 100; i++) for (ItemStack s : level.getServer().getLootData().getLootTable(t).getRandomItems(dados)) {
                 igual(h, s.isEmpty(), false, "item que existe em " + nome);
                 soma.merge(s.getItem(), s.getCount(), Integer::sum);
