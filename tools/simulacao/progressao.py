@@ -44,6 +44,7 @@ BOSSES = ['pudge', 'axe', 'mirana', 'lone_druid', 'lich']
 LUTA = {(l[1].split(':')[1], l[2]): (float(l[3]), float(l[4])) for l in LINHAS if l[0] == 'LUTA'}
 KIT = {l[1]: [float(x) for x in l[2:]] for l in LINHAS if l[0] == 'KIT'}
 VIDA = {l[1].split(':')[1]: float(l[2]) for l in LINHAS if l[0] == 'BICHO'}
+ATACA = {l[1].split(':')[1]: (float(l[3]), float(l[4])) for l in LINHAS if l[0] == 'BICHO'}       # armadura e ataque, com a arma
 DEIXA = {l[1].split(':')[1]: float(l[2]) for l in LINHAS if l[0] == 'MOEDA'}
 LUGAR = collections.defaultdict(list)
 for l in LINHAS:
@@ -55,6 +56,7 @@ NASCE = {l[1]: (int(l[2]), int(l[3])) for l in LINHAS if l[0] == 'NASCE'}
 # o que muda de uma conta para outra: preco do portal em detritos, picareta do eco, chance de minerio em dobro e numero de jogadores
 ANTES, V44 = dict(portal=36, eco=False, veio=0, dupla=False), dict(portal=4, eco=False, veio=0, dupla=False)
 CENARIOS = {'portal antigo': ANTES, 'portal novo': V44, 'com eco': dict(V44, eco=True), 'eco e cartas': dict(V44, eco=True, veio=.4),
+            'sozinho com reforço': dict(V44, eco=True, veio=.4, reforco=True),
             'dupla sem eco': dict(V44, dupla=True), 'dupla com eco e cartas': dict(V44, eco=True, veio=.4, dupla=True)}
 
 
@@ -116,6 +118,55 @@ def duelo_dupla(r, chefe, kit, frascos):
     return True, t
 
 
+# quem se contrata para cada Campeao: povo de uma cidade ja visitada, que nao seja o do proprio Campeao
+ELITE = dict(goblin='goblin_bruto', lizardfolk='lizardfolk_escudeiro', anao='anao_guerreiro', orc='orc_berserker')
+REFORCO = dict(kobold='goblin', lizardfolk='goblin', anao='lizardfolk', elfo='anao', orc='anao', morto='orc', exilado='orc')
+CONTRATO = dict(vida=2.0, preco=20, puxa=.35, volta=.16, acerta=(.6, 1.0), chefe_acerta=.85)      # vida, preco e puxa sao os da config do mod; o resto e estimado
+
+
+def protegido(dano, armadura):
+    """A conta de armadura do jogo, sem couraca."""
+    return dano * (1 - min(20, max(armadura / 5, armadura - dano / 2)) / 25)
+
+
+def duelo_reforco(quem):
+    """Dois guerreiros de elite do povo dado lutam junto e dividem com o jogador a atencao do chefe."""
+    def lutar(r, chefe, kit, frascos):
+        dou, levo = LUTA[chefe, kit]
+        minha, cheia, t, alvo = 20.0, VIDA[chefe], 0.0, -1
+        dele, nome = cheia, ELITE[quem]
+        bate, leva = protegido(ATACA[nome][1], ATACA[chefe][0]), protegido(ATACA[chefe][1], ATACA[nome][0])
+        vida = [VIDA[nome] * CONTRATO['vida']] * 2
+        passo, chance = SUPOSTO['golpe_inimigo']
+        por_segundo = dou * KIT[kit][1] * SUPOSTO['acerto']
+        while dele > 0:
+            t += passo
+            dele -= por_segundo * passo * r.uniform(.7, 1.3)
+            if r.random() < CONTRATO['volta']:
+                alvo = -1
+            for i in (0, 1):
+                if vida[i] > 0:
+                    dele -= bate * r.uniform(*CONTRATO['acerta'])
+                    if alvo < 0 and r.random() < CONTRATO['puxa']:
+                        alvo = i
+            if alvo >= 0 and vida[alvo] <= 0:
+                alvo = -1
+            furia = 1.2 if dele < cheia / 2 else 1
+            if alvo >= 0:
+                if r.random() < CONTRATO['chefe_acerta']:
+                    vida[alvo] -= leva * furia
+            elif r.random() < chance:
+                minha -= levo * furia
+            if minha <= 0:
+                return False, t
+            minha = min(20, minha + SUPOSTO['cura_segundo'] * passo)
+            if minha < 8 and frascos:
+                frascos -= 1
+                minha = min(20, minha + 12)
+        return True, t
+    return lutar
+
+
 def jornada(r, perfil, c=V44):
     semente = r.choice(list(NASCE))
     x, z = NASCE[semente]
@@ -129,9 +180,17 @@ def jornada(r, perfil, c=V44):
         onde[nome] += horas
 
     def lutar(chefe, frascos):
-        nonlocal mortes
+        nonlocal mortes, moedas, gasto
+        quem = REFORCO.get(chefe.replace('campeao_', ''), 'orc') if c.get('reforco') and chefe != 'campeao_goblin' else None
+        luta = duelo_dupla if c['dupla'] else duelo_reforco(quem) if quem else duelo
         for _ in range(40):
-            ok, seg = (duelo_dupla if c['dupla'] else duelo)(r, chefe, kit, frascos)
+            if quem:                                        # paga os dois a cada tentativa; sem dinheiro, faz missoes
+                while moedas < 2 * CONTRATO['preco']:
+                    soma('missoes', 3 * entre(r, 'missao_minutos') / 60)
+                    moedas += 19
+                moedas -= 2 * CONTRATO['preco']
+                gasto += 2 * CONTRATO['preco']
+            ok, seg = luta(r, chefe, kit, frascos)
             soma('lutas', seg / 3600)
             if ok:
                 return
@@ -177,6 +236,7 @@ def jornada(r, perfil, c=V44):
         soma('cidades', entre(r, 'preparo_boss_minutos') / 60)
         lutar(b, 3)
         ganho += DEIXA[b]
+        moedas += DEIXA[b]
         marcos['Boss ' + b] = h
     soma('netherita', 4 / ritmo(r, 'detritos_hora', c, True))
     soma('cidades', entre(r, 'preparo_boss_minutos') / 60)
@@ -227,6 +287,13 @@ def main():
         saida['lutas'].append(t); print(t)
     for b in BOSSES + ['invocador', 'guardiao_caverna']:
         t = [b] + [(k, *(round(v) for v in chance(b, k, 3))) for k in ('exilado_1', 'exilado_3', 'exilado_5', 'netherita')]
+        saida['lutas'].append(t); print(t)
+    print('== sozinho, com dois guerreiros de elite contratados')
+    for i, p in enumerate(POVOS[1:], 1):
+        t = ['reforco campeao_' + p] + [(k, *(round(v) for v in chance('campeao_' + p, k, 1, luta=duelo_reforco(REFORCO[p])))) for k in (ordem[i], ordem[i + 1])]
+        saida['lutas'].append(t); print(t)
+    for b in BOSSES + ['invocador']:
+        t = ['reforco ' + b] + [(k, *(round(v) for v in chance(b, k, 3, luta=duelo_reforco('orc')))) for k in ('exilado_1', 'exilado_3', 'exilado_5')]
         saida['lutas'].append(t); print(t)
     print('== em dupla')
     for i, p in enumerate(POVOS):

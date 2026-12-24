@@ -294,7 +294,7 @@ public class Curupira extends PathfinderMob implements Golpeador {
         ItemStack item = p.getItemInHand(mao);
         if (!item.is(Caca.OFERENDAS)) return InteractionResult.PASS;
         if (p instanceof ServerPlayer s) {
-            Caca.aceitar(s, s.serverLevel(), this.position(), item);
+            Caca.aceitar(s, s.serverLevel(), s.position(), item);      // na divisa entre duas matas, vale a conta de onde o jogador esta
             this.heal(20.0F);
         }
         return InteractionResult.sidedSuccess(this.level().isClientSide);

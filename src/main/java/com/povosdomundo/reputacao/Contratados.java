@@ -258,6 +258,7 @@ public final class Contratados {
     }
 
     public static void encerrar(ServerPlayer dono, RaceWarrior w) {
+        ATIVOS.values().remove(w);
         lista(dono).removeIf(t -> ((CompoundTag) t).getUUID(ID).equals(w.contrato()));
         dono.displayClientMessage(texto("morreu", w.getDisplayName()).withStyle(ChatFormatting.RED), false);
     }
