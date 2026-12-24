@@ -40,7 +40,7 @@ minecraft {
             if (project.hasProperty('capturas')) {
                 property 'povos.capturas', 'true'
                 property 'povos.capturas.tela', project.property('capturas').toString()
-                args '--quickPlaySingleplayer', 'teste', '--width', '1280', '--height', '720'
+                args '--quickPlaySingleplayer', 'teste', '--width', '1920', '--height', '1080'
             }
         }
         server {

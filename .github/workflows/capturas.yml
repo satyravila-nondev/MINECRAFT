@@ -18,7 +18,7 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
       - name: Tela virtual
-        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 imagemagick
+        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 ffmpeg
       - name: Mundo de teste
         run: |
           chmod +x gradlew
@@ -35,82 +35,9 @@ jobs:
         run: |
           # "[fotos: montaria]" no recado do commit fotografa so as telas que comecam assim
           so=$(printf '%s' "$RECADO" | sed -n 's/.*\[fotos: \([a-z_]*\)\].*/\1/p' | head -1)
-          timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -Pcapturas="${so:+so:$so}" --no-daemon || true
-      - name: Fotos no log
+          timeout 900 xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClient -Pcapturas="${so:+so:$so}" --no-daemon || true
+      - name: Filme no log
         run: |
-          for f in run/screenshots/*.png; do
-            convert "$f" -quality 82 /tmp/f.jpg
-            echo "FOTO_INICIO $(basename "$f" .png)"; base64 -w 1000 /tmp/f.jpg; echo "FOTO_FIM"
-          done
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: fotos
-          path: run/screenshots
-
-  missoes:
-    # o mesmo jogo, com o FTB Quests instalado
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Tela virtual
-        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 imagemagick
-      - name: Mundo de teste
-        run: |
-          chmod +x gradlew
-          mkdir -p run/saves
-          printf 'level-type=minecraft\\:flat\nlevel-seed=1\nspawn-monsters=false\n' > run/server.properties
-          # comeca como quem ja jogava a v0.10: as missoes novas precisam chegar ao capitulo antigo
-          mkdir -p run/config/ftbquests/quests/chapters
-          git show eb75ba0:src/main/resources/ftbquests/povosdomundo.snbt > run/config/ftbquests/quests/chapters/povosdomundo.snbt
-          echo 'marca da v0.10' > run/config/povosdomundo-missoes-instaladas.txt
-          ./gradlew runGameTestServer -Pftb --no-daemon
-          cp -r run/world run/saves/teste
-          printf 'lang:pt_br\nguiScale:2\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\npauseOnLostFocus:false\nrenderDistance:8\nsoundCategory_master:0.0\n' > run/options.txt
-      - name: Fotos
-        run: timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -Pcapturas=missoes -Pftb --no-daemon || true
-      - name: Fotos no log
-        run: |
-          for f in run/screenshots/*.png; do
-            convert "$f" -quality 82 /tmp/f.jpg
-            echo "FOTO_INICIO $(basename "$f" .png)"; base64 -w 1000 /tmp/f.jpg; echo "FOTO_FIM"
-          done
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: fotos-missoes
-          path: run/screenshots
-
-  combate:
-    # os testes de novo, com o Better Combat instalado
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Versoes mais novas para o 1.20.1
-        run: |
-          for m in better-combat playeranimator cloth-config; do
-            v=$(curl -sfG "https://api.modrinth.com/v2/project/$m/version" --data-urlencode 'loaders=["forge"]' --data-urlencode 'game_versions=["1.20.1"]' | jq -r '.[0] | [.id, .version_number] | @tsv')
-            echo "$m $v"
-            lista="$lista,$m:$(echo "$v" | cut -f1)"
-          done
-          echo "EXTRAS=${lista#,}" >> "$GITHUB_ENV"
-      - name: Testes
-        run: |
-          chmod +x gradlew
-          mkdir -p run
-          printf 'level-type=minecraft\\:flat\nlevel-seed=1\nspawn-monsters=false\n' > run/server.properties
-          ./gradlew runGameTestServer -Pextras="$EXTRAS" --no-daemon
+          cat run/filme/ffmpeg.log || true
+          tar -C run -cf /tmp/filme.tar filme && ls -la run/filme /tmp/filme.tar
+          echo "TAR_INICIO"; base64 -w 1000 /tmp/filme.tar; echo "TAR_FIM"

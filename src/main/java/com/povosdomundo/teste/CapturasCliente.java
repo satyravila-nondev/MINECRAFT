@@ -58,6 +58,10 @@ public final class CapturasCliente {
             }
             return;
         }
+        if (SO.equals("chefes")) {      // filme dos 5 chefes da arena
+            if (t >= 60) CenaChefes.tick(mc);
+            return;
+        }
         if (SO.equals("enfeites") || SO.equals("terra") || SO.equals("mar") || SO.equals("nether")) {      // filme e medicao dos bichos de enfeite; filme dos de terra firme
             if (t < 60) return;
             if (filme != null && filme.terminou()) mc.stop();
