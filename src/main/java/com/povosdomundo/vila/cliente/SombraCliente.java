@@ -9,12 +9,13 @@ import com.povosdomundo.vila.Terreno;
 import com.povosdomundo.vila.Vilas;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.BlockHitResult;
@@ -22,12 +23,14 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -80,8 +83,6 @@ public final class SombraCliente {
         exame = null;
         preso = false;
         mundo = null;
-        var gui = Minecraft.getInstance().gui;
-        gui.setOverlayMessage(Component.empty(), false);
     }
 
     @SubscribeEvent
@@ -105,15 +106,34 @@ public final class SombraCliente {
             tirar = aVista(mc.level, exame.tirar());
             if (preso && exame.serve() && !servia) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.8F));
         }
-        mc.gui.setOverlayMessage(recado(), false);
+    }
+
+    /** Uma faixa no alto da tela: embaixo, o chat cobriria. Em cima o que ha com o lugar, embaixo os botoes. */
+    @SubscribeEvent
+    public static void aoDesenharTela(RenderGuiEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (oque == null || mc.options.hideGui || mc.screen != null) return;
+        GuiGraphics g = event.getGuiGraphics();
+        List<FormattedCharSequence> linhas = new ArrayList<>(mc.font.split(recado(), g.guiWidth() - 24));
+        linhas.addAll(mc.font.split(ajuda(), g.guiWidth() - 24));
+        int larg = linhas.stream().mapToInt(mc.font::width).max().orElse(0), meio = g.guiWidth() / 2, y = 26;      // abaixo da barra de um boss
+        g.fill(meio - larg / 2 - 6, y - 5, meio + larg / 2 + 6, y + linhas.size() * 11 + 3, 0xB0140C06);
+        for (FormattedCharSequence l : linhas) {
+            g.drawCenteredString(mc.font, l, meio, y, 0xFFF0E0BC);
+            y += 11;
+        }
+    }
+
+    private static Component ajuda() {
+        if (!preso) return Vilas.texto(exame != null && exame.desnivel() ? "botoes_marcar" : "botoes");
+        return Vilas.texto(exame != null && exame.serve() ? "botoes_plano" : "nivelar").withStyle(ChatFormatting.GRAY);
     }
 
     private static Component recado() {
-        if (canto == null || exame == null) return Vilas.texto("sombra", "-");
+        if (canto == null || exame == null) return Vilas.texto("olhe");
         if (preso) return exame.serve() ? Vilas.texto("plano").withStyle(ChatFormatting.GREEN) : exame.texto().withStyle(ChatFormatting.YELLOW);
-        if (exame.serve()) return Vilas.texto("sombra", Vilas.texto("lado." + Planta.de(oque, giro).frente.getName()));
-        MutableComponent t = exame.texto().withStyle(ChatFormatting.RED);
-        return exame.desnivel() ? t.append(" ").append(Vilas.texto("marcar")) : t;
+        if (!exame.serve()) return exame.texto().withStyle(ChatFormatting.RED);
+        return Vilas.texto("sombra", oque.nome(), Vilas.texto("lado." + Planta.de(oque, giro).frente.getName())).withStyle(ChatFormatting.GREEN);
     }
 
     /** Longe demais, o mundo do jogador fica vazio e o chao pareceria um buraco so. */
@@ -153,14 +173,18 @@ public final class SombraCliente {
         event.setSwingHand(false);
         if (usar && segurando) return;
         if (event.isAttack()) {
-            som(mc, 1.4F);
             if (mc.player != null && mc.player.isSecondaryUseActive()) {
+                som(mc, 1.4F);
                 parar();
-                return;
-            }
-            giro = giro + 1 & 3;
-            canto = null;
+            } else girar();
         } else if (event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND) usar();
+    }
+
+    /** A entrada passa para o lado seguinte. */
+    public static void girar() {
+        som(Minecraft.getInstance(), 1.4F);
+        giro = giro + 1 & 3;
+        canto = null;
     }
 
     /** Confirma, se o lugar serve; se so falta nivelar, prende a sombra ali. Aberto para as fotos dos testes. */
@@ -176,7 +200,6 @@ public final class SombraCliente {
             som(mc, 1.0F);
             preso = true;
             espera = 0;
-            if (mc.player != null) mc.player.displayClientMessage(Vilas.texto("nivelar").withStyle(ChatFormatting.GOLD), false);
         } else som(mc, 0.6F);
     }
 

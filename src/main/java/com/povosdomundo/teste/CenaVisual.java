@@ -253,6 +253,17 @@ final class CenaVisual {
         abrirMarco(p);
     }
 
+    /** De frente para o construtor, para ver o esquadro na mao. */
+    static void verConstrutor(ServerPlayer p) {
+        for (var r : p.serverLevel().getEntitiesOfClass(com.povosdomundo.entity.RaceVillager.class, p.getBoundingBox().inflate(48.0D), r -> r.isInvulnerable())) {
+            r.setNoAi(true);
+            r.moveTo(VX + 3.5D, chaoDaVila(p, 3, 4).getY() + 1.0D, VZ + 4.5D, 180.0F, 0.0F);
+            r.setYBodyRot(180.0F);
+            r.setYHeadRot(180.0F);
+            p.teleportTo(p.serverLevel(), VX + 3.5D, r.getY(), VZ + 1.8D, 0.0F, 12.0F);
+        }
+    }
+
     static void obraComEsquadro(ServerPlayer p) {
         contratarObra(p);
         adiantarObra(p);

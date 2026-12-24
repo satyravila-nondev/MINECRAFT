@@ -716,10 +716,21 @@ public final class CapturasCliente {
             new Tela("terreno_nivelar", () -> { }),
             new Tela("terreno_plano_0", () -> servidor(CenaVisual::terrenoPlano)),
             new Tela("terreno_plano", () -> { }),
+            new Tela("terreno_giro_0", () -> {
+                servidor(CenaVisual::abrirMarco);
+            }),
+            new Tela("terreno_giro_1", () -> {
+                verNoMarco(com.povosdomundo.vila.Construcao.CASA_PEDRA);
+                if (Minecraft.getInstance().screen instanceof com.povosdomundo.vila.cliente.VilaScreen v) v.noChao();
+                com.povosdomundo.vila.cliente.SombraCliente.girar();
+            }),
+            new Tela("terreno_giro", () -> { }),
             new Tela("terreno_ouro_0", () -> servidor(CenaVisual::melhorarAnao)),
             new Tela("terreno_ouro", () -> verNoMarco(com.povosdomundo.vila.Construcao.TORRE_GUARDA)),
             new Tela("terreno_obra_0", () -> servidor(CenaVisual::obraComEsquadro)),
             new Tela("terreno_obra", () -> { }),
+            new Tela("terreno_construtor_0", () -> servidor(CenaVisual::verConstrutor)),
+            new Tela("terreno_construtor", () -> { }),
             new Tela("terreno_obra_tela", () -> servidor(CenaVisual::abrirMarco)),
             new Tela("terreno_livro", () -> GuiaScreen.abrir(19, 1)),
             new Tela("terreno_livro_2", () -> GuiaScreen.abrir(19, 2)),

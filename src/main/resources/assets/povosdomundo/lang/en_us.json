@@ -1463,7 +1463,7 @@
   "vila.povosdomundo.bau": "Counts what you carry and what is in chests touching the Marker.",
   "vila.povosdomundo.erguendo": "Building: %s%%",
   "vila.povosdomundo.fique_perto": "The builder only works with someone of the village within %s blocks.",
-  "vila.povosdomundo.sombra": "Entrance: %s | Use: confirm | Attack: rotate | Sneak + attack: give up",
+  "vila.povosdomundo.sombra": "%s: fits here. Entrance to the %s.",
   "vila.povosdomundo.fora": "Outside the village area.",
   "vila.povosdomundo.ocupado": "On top of another building.",
   "vila.povosdomundo.agua": "Too much water here.",
@@ -1754,9 +1754,8 @@
   "vila.povosdomundo.lado.east": "east",
   "vila.povosdomundo.lado.west": "west",
   "vila.povosdomundo.desnivel": "The ground is not flat: fill %s (blue), remove %s (red).",
-  "vila.povosdomundo.marcar": "Use: mark and level",
-  "vila.povosdomundo.plano": "Flat ground! Sneak + use: hire the builder",
-  "vila.povosdomundo.nivelar": "Spot marked. Flatten the ground with any blocks you like: fill the blue, remove the red. Then sneak and use to hire. To pick another spot, touch the Marker.",
+  "vila.povosdomundo.plano": "Flat ground!",
+  "vila.povosdomundo.nivelar": "Level it with any blocks you like | Touch the Marker: another spot",
   "vila.povosdomundo.so_esquadro": "Needs the %s",
   "vila.povosdomundo.sem_esquadro": "Not enough Doubloons: the next square costs %s.",
   "vila.povosdomundo.por_segundo": "%s blocks/s",
@@ -1767,5 +1766,9 @@
   "item.povosdomundo.esquadro_ouro": "Golden square",
   "item.povosdomundo.esquadro_diamante": "Diamond square",
   "guia.povosdomundo.terreno_obra.titulo": "Lugar e entrada",
-  "guia.povosdomundo.terreno_obra.texto": "Em \"Ver no chão\", a sombra da construção anda para onde você olha. Verde serve.\n\n§lEntrada§r\na seta amarela mostra por onde se entra. Atacar gira para os outros lados.\n\n§lTerreno plano§r\nse estiver vermelha com marcas, aperte usar: o lugar fica marcado e você nivela com os blocos que quiser. Azul é para tapar, vermelho é para tirar. Mato e árvore ficam por conta dele.\n\n§lContratar§r\nplano o chão, agache e use. O chão que você fez com pedra, tábua ou outro bloco trabalhado fica como está. Terra e pedra natural dão lugar ao piso da casa.\n\n§lMudar de ideia§r\nagachar e atacar desiste. Se já marcou, toque no Marco."
+  "guia.povosdomundo.terreno_obra.texto": "Em \"Ver no chão\", a sombra da construção anda para onde você olha. Verde serve.\n\n§lEntrada§r\na seta amarela mostra por onde se entra. Atacar gira para os outros lados.\n\n§lTerreno plano§r\nse estiver vermelha com marcas, aperte usar: o lugar fica marcado e você nivela com os blocos que quiser. Azul é para tapar, vermelho é para tirar. Mato e árvore ficam por conta dele.\n\n§lContratar§r\nplano o chão, agache e use. O chão que você fez com pedra, tábua ou outro bloco trabalhado fica como está. Terra e pedra natural dão lugar ao piso da casa.\n\n§lMudar de ideia§r\nagachar e atacar desiste. Se já marcou, toque no Marco.",
+  "vila.povosdomundo.olhe": "Look at the ground, near the Marker.",
+  "vila.povosdomundo.botoes": "Use: hire | Attack: rotate | Sneak + attack: give up",
+  "vila.povosdomundo.botoes_marcar": "Use: mark and level | Attack: rotate | Sneak + attack: give up",
+  "vila.povosdomundo.botoes_plano": "Sneak + use: hire the builder | Touch the Marker: another spot"
 }

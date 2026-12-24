@@ -1463,7 +1463,7 @@
   "vila.povosdomundo.bau": "Vale o que está com você e nos baús encostados no Marco.",
   "vila.povosdomundo.erguendo": "Em obra: %s%%",
   "vila.povosdomundo.fique_perto": "O construtor só trabalha com alguém da vila a até %s blocos.",
-  "vila.povosdomundo.sombra": "Entrada: %s | Usar: confirmar | Atacar: girar | Agachar + atacar: desistir",
+  "vila.povosdomundo.sombra": "%s: cabe aqui. Entrada para o %s.",
   "vila.povosdomundo.fora": "Fora da área da vila.",
   "vila.povosdomundo.ocupado": "Em cima de outra obra.",
   "vila.povosdomundo.agua": "Tem água demais aqui.",
@@ -1754,9 +1754,8 @@
   "vila.povosdomundo.lado.east": "leste",
   "vila.povosdomundo.lado.west": "oeste",
   "vila.povosdomundo.desnivel": "O terreno não está plano: tapar %s (azul), tirar %s (vermelho).",
-  "vila.povosdomundo.marcar": "Usar: marcar e nivelar",
-  "vila.povosdomundo.plano": "Terreno plano! Agachar + usar: contratar a obra",
-  "vila.povosdomundo.nivelar": "Lugar marcado. Deixe o terreno plano com os blocos que quiser: tape o azul e tire o vermelho. Depois agache e use para contratar. Para escolher outro lugar, toque no Marco.",
+  "vila.povosdomundo.plano": "Terreno plano!",
+  "vila.povosdomundo.nivelar": "Nivele com os blocos que quiser | Tocar no Marco: outro lugar",
   "vila.povosdomundo.so_esquadro": "Precisa do %s",
   "vila.povosdomundo.sem_esquadro": "Faltam Dobrões: o próximo esquadro custa %s.",
   "vila.povosdomundo.por_segundo": "%s blocos/s",
@@ -1767,5 +1766,9 @@
   "item.povosdomundo.esquadro_ouro": "Esquadro de ouro",
   "item.povosdomundo.esquadro_diamante": "Esquadro de diamante",
   "guia.povosdomundo.terreno_obra.titulo": "Lugar e entrada",
-  "guia.povosdomundo.terreno_obra.texto": "Em \"Ver no chão\", a sombra da construção anda para onde você olha. Verde serve.\n\n§lEntrada§r\na seta amarela mostra por onde se entra. Atacar gira para os outros lados.\n\n§lTerreno plano§r\nse estiver vermelha com marcas, aperte usar: o lugar fica marcado e você nivela com os blocos que quiser. Azul é para tapar, vermelho é para tirar. Mato e árvore ficam por conta dele.\n\n§lContratar§r\nplano o chão, agache e use. O chão que você fez com pedra, tábua ou outro bloco trabalhado fica como está. Terra e pedra natural dão lugar ao piso da casa.\n\n§lMudar de ideia§r\nagachar e atacar desiste. Se já marcou, toque no Marco."
+  "guia.povosdomundo.terreno_obra.texto": "Em \"Ver no chão\", a sombra da construção anda para onde você olha. Verde serve.\n\n§lEntrada§r\na seta amarela mostra por onde se entra. Atacar gira para os outros lados.\n\n§lTerreno plano§r\nse estiver vermelha com marcas, aperte usar: o lugar fica marcado e você nivela com os blocos que quiser. Azul é para tapar, vermelho é para tirar. Mato e árvore ficam por conta dele.\n\n§lContratar§r\nplano o chão, agache e use. O chão que você fez com pedra, tábua ou outro bloco trabalhado fica como está. Terra e pedra natural dão lugar ao piso da casa.\n\n§lMudar de ideia§r\nagachar e atacar desiste. Se já marcou, toque no Marco.",
+  "vila.povosdomundo.olhe": "Olhe para o chão, perto do Marco.",
+  "vila.povosdomundo.botoes": "Usar: contratar | Atacar: girar | Agachar + atacar: desistir",
+  "vila.povosdomundo.botoes_marcar": "Usar: marcar e nivelar | Atacar: girar | Agachar + atacar: desistir",
+  "vila.povosdomundo.botoes_plano": "Agachar + usar: contratar a obra | Tocar no Marco: outro lugar"
 }
