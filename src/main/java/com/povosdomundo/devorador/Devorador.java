@@ -385,7 +385,7 @@ public class Devorador extends Monster implements Golpeador {
         if (alcance == 0) return;
         if (procura < Lugar.Tipo.values().length) {
             Lugar.Tipo t = Lugar.Tipo.values()[procura++];
-            BlockPos achou = t == Lugar.Tipo.ARENA ? null : BussolaItem.procurar(mundo, t, this.blockPosition(), 1 + alcance / 900);
+            BlockPos achou = !t.povo() ? null : BussolaItem.procurar(mundo, t, this.blockPosition(), 1 + alcance / 900);
             if (achou != null && plano(achou) < (destino == null ? alcance : plano(destino))) {
                 destino = achou;
                 tipoDestino = t;

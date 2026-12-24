@@ -105,7 +105,7 @@ public class QuadroBlock extends HorizontalDirectionalBlock {
         CompoundTag t = new CompoundTag();
         t.put("Linhas", linhas);
         t.putString("Povo", povo.name());
-        t.put("Guerreiros", Contratados.escrever(p, povo));
+        t.put("Guerreiros", Contratados.escrever(p, povo, pos));
         t.put("Quadro", NbtUtils.writeBlockPos(pos));
         t.putLong("Dia", Reputacao.dia(p));
         Rede.estado(p);
@@ -113,13 +113,16 @@ public class QuadroBlock extends HorizontalDirectionalBlock {
     }
 
     // ------------------------------------------------------------------ o que acontece
-    static void apertou(ServerPlayer p, Rede.Botao b) {
+    public static void apertou(ServerPlayer p, Rede.Botao b) {
         if (p == null || !p.isAlive() || p.isSpectator() || p.distanceToSqr(b.quadro().getCenter()) > ALCANCE * ALCANCE || !p.level().isLoaded(b.quadro())) return;
         BlockState estado = p.level().getBlockState(b.quadro());
-        if (!estado.is(QUADRO.get())) return;
+        if (!estado.is(QUADRO.get())) {      // numa taverna, quem atende e um mercenario
+            if (b.acao() == Rede.Acao.CONTRATAR && b.vaga() >= 0 && b.vaga() < WarriorType.values().length) com.povosdomundo.taverna.Tavernas.contratar(p, WarriorType.values()[b.vaga()]);
+            return;
+        }
         Race povo = estado.getValue(POVO);
         if (b.acao() == Rede.Acao.CONTRATAR) {
-            if (b.vaga() >= 0 && b.vaga() < WarriorType.values().length) Contratados.contratar(p, povo, WarriorType.values()[b.vaga()]);
+            if (b.vaga() >= 0 && b.vaga() < WarriorType.values().length) Contratados.contratarNaCidade(p, povo, WarriorType.values()[b.vaga()]);
             abrir(p, b.quadro(), povo);
             return;
         }

@@ -1,6 +1,13 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.50.0:
+- Tavernas de mercenários: cinco tipos, cada um com três povos que não são inimigos. Caneca Rachada (orc, goblin, elfo), Brasa do Brejo (kobold, lizardfolk, elfo), Última Estrela (anão, exilado, elfo), Presa e Escama (orc, lizardfolk, anão) e Beco dos Sem-Bandeira (goblin, kobold, exilado).
+- Os guerreiros de elite saem do quadro das cidades e passam para as tavernas: fale com qualquer mercenário para contratar. Preço, reputação, 1 hora de contrato e limite não mudam. Os comuns continuam na cidade.
+- No quadro da cidade, o guerreiro de elite mostra a taverna mais próxima com gente do povo dele, com distância e direção.
+- Tavernas só nascem em terreno ainda não explorado. Os mercenários da taverna não brigam, não se ferem e não saem do salão. Contratos já pagos seguem até o fim.
+- Página nova no livro: "Tavernas de mercenários".
+
 Novidades da v0.49.0:
 - Guerreiros pagos, companheiro da trompa, construtor e moradores da vila têm nome próprio, do jeito do povo deles. Aparece ao olhar de perto, como o de uma etiqueta, e não se repete entre os seus.
 - O nome não muda: o guerreiro guarda o dele até o fim do contrato, e cada povo manda sempre o mesmo construtor para a sua vila. Uma etiqueta do jogo troca o nome, e a troca fica.

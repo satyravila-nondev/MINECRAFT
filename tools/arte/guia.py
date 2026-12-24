@@ -347,10 +347,19 @@ PAGINAS = {
                '§lNas lojas§r\ncada morador compra a mesma coisa só 3 vezes por dia, e vende até 8.'),
     'contratar': ('Guerreiros pagos',
                   'No quadro de cada cidade, a aba Guerreiros mostra quem luta por Dobrões.\n\n'
-                  '§lQuem contrata§r\nAmigo do povo: os comuns, por 10. Aliado: os de elite, por 20, com mais vida.\n\n'
+                  '§lQuem contrata§r\nAmigo do povo: os comuns, na cidade, por 10. Aliado: os de elite, nas tavernas, por 20, com mais vida.\n\n'
                   '§lO contrato§r\ndura 1 hora de jogo. Sozinho, você tem até 2. Com mais gente no mundo, 1 por pessoa. Se ele cair, acabou, sem devolução.\n\n'
                   '§lNa luta§r\nele entra na arena com você e ataca quem você atacar. Os golpes dele fazem o Campeão ou o boss virar para ele: aproveite para se curar. Só não enfrenta o Campeão do próprio povo.\n\n'
                   'Dê comida na mão dele para curar. De mão vazia, ele diz quanto falta. Cada um tem nome próprio, e uma etiqueta troca.'),
+    'tavernas': ('Tavernas de mercenários',
+                 'Os guerreiros de elite não esperam em cidade. Bebem em cinco tipos de taverna, espalhadas pelo mundo. Fale com qualquer um deles para contratar.\n\n'
+                 '§lCaneca Rachada§r\norcs, goblins e um elfo.\n'
+                 '§lBrasa do Brejo§r\nkobolds, lizardfolk e um elfo.\n'
+                 '§lÚltima Estrela§r\nanões, exilados e um elfo.\n'
+                 '§lPresa e Escama§r\norcs, lizardfolk e um anão.\n'
+                 '§lBeco dos Sem-Bandeira§r\ngoblins, kobolds e um exilado.\n\n'
+                 '§lComo achar§r\nno quadro da cidade, o guerreiro de elite mostra a taverna mais próxima do povo dele. Elas só nascem em terras que ninguém explorou ainda.\n\n'
+                 'Lá dentro ninguém briga, e nem adianta tentar.'),
     'marco': ('Marco da Vila',
               'Um marco de pedra com duas flâmulas. Onde ele fica de pé, a vila é sua, até 48 blocos para cada lado.\n\n'
               '§lReceita§r\n1 estandarte de qualquer cor, 2 Dobrões, 1 tijolo de pedra talhado e 3 andesitos polidos.\n\n'

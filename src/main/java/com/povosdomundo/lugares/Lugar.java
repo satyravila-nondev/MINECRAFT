@@ -28,7 +28,9 @@ public record Lugar(Tipo tipo, int nome, BoundingBox area) {
     public enum Tipo {
         GOBLIN("goblin", "goblin", 0x9BD65A), KOBOLD("kobold", "kobold", 0xD79AF5), LIZARDFOLK("lizardfolk", "lizardfolk", 0x5AD6B4),
         ANAO("anao", "anao", 0xF5B04A), ELFO("elfo", "elfos", 0xB5EE96), ORC("orc", "orc", 0xF0674E),
-        MORTO("morto", "morto", 0xB4C6B2), EXILADO("exilado", "exilado", 0xA9C2FF), ARENA("arena", null, 0xC79BFF);
+        MORTO("morto", "morto", 0xB4C6B2), EXILADO("exilado", "exilado", 0xA9C2FF), ARENA("arena", null, 0xC79BFF),
+        /** As cinco tavernas; quem sabe onde ficam e taverna/Tavernas. */
+        TAVERNA("taverna", null, 0xE8B45A);
 
         public final String id;
         public final int cor;
@@ -39,6 +41,11 @@ public record Lugar(Tipo tipo, int nome, BoundingBox area) {
             this.id = id;
             this.cor = cor;
             this.estrutura = cidade == null ? null : new ResourceLocation(PovosDoMundo.MOD_ID, "cidade_" + cidade);
+        }
+
+        /** Terra de um dos oito povos; so nestes o nome serve em Race.valueOf. */
+        public boolean povo() {
+            return estrutura != null;
         }
 
         @Nullable

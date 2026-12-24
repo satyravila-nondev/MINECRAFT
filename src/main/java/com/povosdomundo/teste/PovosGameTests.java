@@ -965,6 +965,91 @@ public class PovosGameTests {
         h.succeedWhen(() -> igual(h, outro.isRemoved(), true, "sem contrato, vai embora"));
     }
 
+    /** As cinco nascem inteiras, com cinco mercenarios de povos da casa, sem inimigos entre si; ninguem fica preso, se fere, briga ou sai do salao. */
+    @GameTest(template = VAZIO, batch = "tavernas", timeoutTicks = 400)
+    public static void tavernasDeMercenarios(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        int cz = 21000;
+        var tavernas = com.povosdomundo.taverna.Taverna.values();
+        java.util.Map<Race, Integer> vezes = new java.util.EnumMap<>(Race.class);
+        for (var t : tavernas) {
+            for (Race a : t.povos) {
+                vezes.merge(a, 1, Integer::sum);
+                for (Race b : t.povos) igual(h, com.povosdomundo.guerra.Aliancas.inimigos(a, b), false, "inimigos juntos em " + t);
+            }
+            chunks(level, 21000 + t.ordinal() * 200, cz, 3, true);
+        }
+        for (Race r : Race.values()) igual(h, vezes.getOrDefault(r, 0) >= 2, !r.hostil(), "em quantas tavernas: " + r);
+        int solo = level.getHeight(Heightmap.Types.WORLD_SURFACE, 21000, cz) - 1;
+        h.runAfterDelay(20, () -> {
+            for (var t : tavernas) {
+                int cx = 21000 + t.ordinal() * 200;
+                var fonte = level.getServer().createCommandSourceStack().withLevel(level).withPosition(new Vec3(cx, solo + 1, cz));
+                igual(h, level.getServer().getCommands().performPrefixedCommand(fonte, "place structure povosdomundo:taverna_" + t.id + " " + cx + " " + (solo + 1) + " " + cz) > 0, true, "comando /place de " + t);
+            }
+        });
+        h.runAfterDelay(220, () -> {
+            for (var t : tavernas) {
+                int cx = 21000 + t.ordinal() * 200;
+                var gente = level.getEntitiesOfClass(RaceWarrior.class, new AABB(cx - 60, solo - 5, cz - 60, cx + 60, solo + 40, cz + 60));
+                igual(h, gente.size(), 5, "mercenarios em " + t);
+                igual(h, gente.stream().map(RaceWarrior::povo).collect(java.util.stream.Collectors.toSet()), java.util.Set.copyOf(t.povos), "povos em " + t);
+                for (RaceWarrior w : gente) {
+                    igual(h, w.taverna() == t && Contratados.elite(w.warrior()) && w.isInvulnerable() && w.hasRestriction(), true, "mercenario " + w + " em " + t);
+                    igual(h, w.blockPosition().getY(), solo + 1, "no chao do salao: " + w + " em " + t);
+                    igual(h, w.isInWall(), false, "livre: " + w + " em " + t);
+                    igual(h, Math.sqrt(w.blockPosition().distSqr(w.getRestrictCenter())) < 6.0D, true, "no salao: " + w + " em " + t);
+                    igual(h, gente.stream().anyMatch(w::canAttack), false, "ninguem briga em " + t);
+                    w.discard();
+                }
+                chunks(level, cx, cz, 3, false);
+            }
+            h.succeed();
+        });
+    }
+
+    /** O de elite so se contrata na taverna, por um Aliado e com o mercenario por perto; na cidade, o quadro recusa e vende so o comum. */
+    @GameTest(template = VAZIO, batch = "taverna_contrato", timeoutTicks = 200)
+    public static void eliteSoNaTaverna(GameTestHelper h) {
+        limpar(h);
+        ServerLevel level = h.getLevel();
+        var p = aventureiro(level);
+        p.getInventory().clearContent();
+        BlockPos aqui = h.absolutePos(new BlockPos(2, 2, 2));
+        p.setPos(aqui.getX() + 0.5D, aqui.getY(), aqui.getZ() + 0.5D);
+        p.getInventory().add(com.povosdomundo.moeda.Moedas.dobroes(60));
+        Reputacao.gravar(p, Race.ORC, 90, false);
+        BlockPos quadro = aqui.offset(1, 0, 1);
+        level.setBlockAndUpdate(quadro, QuadroBlock.QUADRO.get().defaultBlockState().setValue(QuadroBlock.POVO, Race.ORC));
+        igual(h, Contratados.contratarNaCidade(p, Race.ORC, WarriorType.ORC_BERSERKER), false, "elite na cidade");
+        igual(h, Contratados.contratarNaCidade(p, Race.ORC, WarriorType.ORC_GUERREIRO), true, "comum na cidade");
+        igual(h, com.povosdomundo.taverna.Tavernas.contratar(p, WarriorType.ORC_BERSERKER), false, "sem mercenario por perto");
+        igual(h, com.povosdomundo.taverna.Tavernas.perto(level, Race.ORC, quadro) == null, true, "mundo plano nao tem tavernas");
+        level.setBlockAndUpdate(quadro, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+
+        RaceWarrior m = ModEntities.WARRIORS.get(WarriorType.LIZARDFOLK_ESCUDEIRO).get().create(level);
+        m.moveTo(aqui.getX() + 3.5D, aqui.getY(), aqui.getZ() + 0.5D);
+        m.empregar(com.povosdomundo.taverna.Taverna.PRESA_ESCAMA, 3);
+        level.addFreshEntity(m);
+        igual(h, m.hurt(level.damageSources().playerAttack(p), 5.0F) || m.canBeLeashed(p) || m.startRiding(p, false), false, "nao se fere nem sai dali");
+        igual(h, m.interact(p, InteractionHand.MAIN_HAND).consumesAction(), true, "fala com o jogador");
+        igual(h, com.povosdomundo.taverna.Tavernas.contratar(p, WarriorType.GOBLIN_BRUTO), false, "povo que nao e da casa");
+        igual(h, com.povosdomundo.taverna.Tavernas.contratar(p, WarriorType.ORC_GUERREIRO), false, "comum nao fica na taverna");
+        igual(h, com.povosdomundo.taverna.Tavernas.contratar(p, WarriorType.ANAO_GUERREIRO), false, "neutro com os anoes");
+        igual(h, com.povosdomundo.taverna.Tavernas.contratar(p, WarriorType.ORC_BERSERKER), true, "elite na taverna");
+        igual(h, p.getInventory().countItem(com.povosdomundo.moeda.Moedas.DOBRAO.get()), 30, "pagou 10 e 20");
+        igual(h, Contratados.quantos(p), 2, "os dois contratos");
+
+        var tag = new net.minecraft.nbt.CompoundTag();
+        m.saveWithoutId(tag);
+        RaceWarrior volta = ModEntities.WARRIORS.get(WarriorType.LIZARDFOLK_ESCUDEIRO).get().create(level);
+        volta.load(tag);
+        igual(h, volta.taverna() == com.povosdomundo.taverna.Taverna.PRESA_ESCAMA && volta.isInvulnerable(), true, "continua empregado depois de carregar");
+        for (RaceWarrior w : Contratados.de(p)) Contratados.encerrar(p, w);
+        m.discard();
+        h.succeed();
+    }
+
     // ------------------------------------------------------------------ itens dos povos
     /** Cada povo tem material, bussola e quatro pecas com receita; as quatro juntas dao o bonus e misturadas contam povos. */
     @GameTest(template = VAZIO, batch = "conjuntos")
@@ -1726,8 +1811,8 @@ public class PovosGameTests {
         ServerLevel level = h.getLevel();
         for (Lugar.Tipo t : Lugar.Tipo.values()) {
             igual(h, pt.containsKey("lugar.povosdomundo." + t.id + ".sub"), true, "subtitulo de " + t);
-            for (int i = 0; i < Lugar.NOMES && t != Lugar.Tipo.ARENA; i++) igual(h, pt.containsKey("lugar.povosdomundo." + t.id + "." + i), true, "nome " + i + " de " + t);
-            igual(h, t == Lugar.Tipo.ARENA || t.estrutura(level) != null, true, "estrutura de " + t);
+            for (int i = 0; i < (t.povo() ? Lugar.NOMES : t == Lugar.Tipo.TAVERNA ? com.povosdomundo.taverna.Taverna.values().length : 0); i++) igual(h, pt.containsKey("lugar.povosdomundo." + t.id + "." + i), true, "nome " + i + " de " + t);
+            igual(h, !t.povo() || t.estrutura(level) != null, true, "estrutura de " + t);
         }
         int[] vezes = new int[Lugar.NOMES];
         for (int x = 0; x < 40; x++) for (int z = 0; z < 40; z++) vezes[Lugar.nome(1234L, new ChunkPos(x * 40, z * 40))]++;

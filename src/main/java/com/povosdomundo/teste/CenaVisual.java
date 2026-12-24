@@ -269,6 +269,51 @@ final class CenaVisual {
         p.teleportTo(p.serverLevel(), VX - 2.0D, chaoDaVila(p, 0, fila - 20).getY() + 24.0D, VZ + fila - 24.0D, 0.0F, 34.0F);
     }
 
+    private static final int TZ = Z + 1200;
+
+    /** Uma taverna de cada vez, montada de frente para o jogador. dentro: a camera fica perto da porta, no salao. */
+    static void taverna(ServerPlayer p, com.povosdomundo.taverna.Taverna t, boolean dentro) {
+        p.closeContainer();
+        ServerLevel mundo = p.serverLevel();
+        int x = X + t.ordinal() * 80;
+        for (int i = -3; i <= 4; i++) for (int j = -3; j <= 4; j++) mundo.getChunk((x >> 4) + i, (TZ >> 4) + j);
+        int y = mundo.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, new BlockPos(x - 12, 0, TZ - 12)).getY();
+        p.setGameMode(GameType.SPECTATOR);
+        if (!dentro) {
+            var fonte = p.server.createCommandSourceStack().withLevel(mundo).withPosition(new net.minecraft.world.phys.Vec3(x, y, TZ));
+            p.server.getCommands().performPrefixedCommand(fonte, "place template povosdomundo:taverna/" + t.id + " " + x + " " + (y - 2) + " " + TZ);
+            p.teleportTo(mundo, x - 5.0D, y + 9.0D, TZ - 13.0D, -38.0F, 18.0F);
+            return;
+        }
+        p.teleportTo(mundo, x + 6.0D, y + 1.6D, TZ + 6.6D, -28.0F, 12.0F);
+    }
+
+    /** A tela de quem e Aliado de um dos povos da casa. */
+    static void telaDaTaverna(ServerPlayer p, com.povosdomundo.taverna.Taverna t) {
+        for (Race r : t.povos) com.povosdomundo.reputacao.Reputacao.gravar(p, r, r == t.povos.get(2) ? 40 : 95, false);
+        p.getInventory().add(com.povosdomundo.moeda.Moedas.dobroes(40));
+        p.serverLevel().getEntitiesOfClass(RaceWarrior.class, p.getBoundingBox().inflate(16.0D), w -> w.taverna() == t).stream().findFirst().ifPresent(w -> com.povosdomundo.taverna.Tavernas.abrir(p, w));
+    }
+
+    /** O quadro com o caminho, como num mundo com tavernas (o das fotos e plano e nao tem). */
+    static void quadroComCaminho(ServerPlayer p) {
+        var dados = new net.minecraft.nbt.CompoundTag();
+        dados.putString("Povo", "ORC");
+        dados.put("Quadro", net.minecraft.nbt.NbtUtils.writeBlockPos(p.blockPosition()));
+        var g = com.povosdomundo.reputacao.Contratados.escrever(p, com.povosdomundo.taverna.Taverna.PRESA_ESCAMA);
+        for (var t : g.getList("Classes", 10)) {
+            var onde = new net.minecraft.nbt.CompoundTag();
+            var c = (net.minecraft.nbt.CompoundTag) t;
+            boolean orc = c.getInt("Classe") == com.povosdomundo.entity.WarriorType.ORC_BERSERKER.ordinal();
+            onde.putInt("Qual", orc ? com.povosdomundo.taverna.Taverna.SEM_BANDEIRA.ordinal() : -1);
+            onde.putInt("Longe", 380);
+            onde.putString("Direcao", "ne");
+            c.put("Onde", onde);
+        }
+        dados.put("Guerreiros", g);
+        com.povosdomundo.reputacao.Rede.quadro(p, dados);
+    }
+
     static void contratados(ServerPlayer p) {
         p.closeContainer();
         p.teleportTo(p.serverLevel(), X + 0.5D, p.getY(), Z - 14.0D, 180.0F, 12.0F);

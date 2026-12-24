@@ -79,11 +79,11 @@ class Build:
                 b['nbt'] = nbt
             blocks.append(tag.Compound(b))
         ents = []
-        for (x, y, z, eid) in self.entities:
+        for k, (x, y, z, eid) in enumerate(self.entities):
             ents.append(tag.Compound({
                 'pos': tag.List[tag.Double]([x - mx + 0.5, float(y - my), z - mz + 0.5]),
                 'blockPos': tag.List[tag.Int]([x - mx, y - my, z - mz]),
-                'nbt': tag.Compound({'id': tag.String(eid), 'PersistenceRequired': tag.Byte(1)}),
+                'nbt': tag.Compound({'id': tag.String(eid), 'PersistenceRequired': tag.Byte(1), **getattr(self, 'extra', {}).get(k, {})}),
             }))
         root = tag.Compound({
             'DataVersion': tag.Int(DATA_VERSION),

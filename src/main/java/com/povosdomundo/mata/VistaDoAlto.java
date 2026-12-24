@@ -72,7 +72,7 @@ public final class VistaDoAlto {
     }
 
     private static void procurar(Busca b, Lugar.Tipo tipo) {
-        if (b.p.serverLevel().dimension() != Level.OVERWORLD) return;
+        if (!tipo.povo() || b.p.serverLevel().dimension() != Level.OVERWORLD) return;
         int alcance = MataConfig.ILHA_ALCANCE.get();
         BlockPos onde = BussolaItem.procurar(b.p.serverLevel(), tipo, b.daqui, 1 + alcance / 900);
         if (onde == null) return;

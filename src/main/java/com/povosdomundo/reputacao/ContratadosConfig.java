@@ -4,14 +4,14 @@ import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.common.ForgeConfigSpec.DoubleValue;
 import net.minecraftforge.common.ForgeConfigSpec.IntValue;
 
-/** Os guerreiros que se contratam no quadro, na secao "contratados" da config. */
+/** Os guerreiros que se contratam no quadro e nas tavernas, na secao "contratados" da config. */
 public final class ContratadosConfig {
 
     public static IntValue PRECO_COMUM, PRECO_ELITE, MINUTOS, SOZINHO, EM_GRUPO;
     public static DoubleValue VIDA_COMUM, VIDA_ELITE, PUXA;
 
     public static void definir(ForgeConfigSpec.Builder b) {
-        b.comment("Guerreiros pagos com Dobroes no quadro de recompensas").push("contratados");
+        b.comment("Guerreiros pagos com Dobroes no quadro das cidades (comuns) e nas tavernas (elite)").push("contratados");
         PRECO_COMUM = b.comment("Dobroes por um guerreiro comum. So para Amigos do povo").defineInRange("preco_comum", 10, 0, 640);
         PRECO_ELITE = b.comment("Dobroes por um guerreiro de elite. So para Aliados do povo").defineInRange("preco_elite", 20, 0, 640);
         MINUTOS = b.comment("Quanto dura o contrato, em minutos de jogo com o dono conectado").defineInRange("minutos", 60, 1, 6000);
