@@ -1,6 +1,11 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.56.0:
+- O mod inteiro fala português, mesmo com o Minecraft em inglês ou em qualquer outro idioma: charadas dos contratos, Mapa-Charada, habilidades dos itens, cartas, falas e telas.
+- "Boss" virou Chefão, "set" virou conjunto e o Orc Berserker agora é o Orc Furioso.
+- No código, só o `pt_br.json` vale. O jar leva uma cópia dele como `en_us.json`; um teste confere.
+
 Novidades da v0.54.0:
 - Casa do Colecionador: cartas, armas e armaduras expostas agora ficam dentro da Vitrine, um vidro com cantos de ouro que ninguém quebra. Picareta, explosão e pistão não a tiram do lugar.
 - Vale também para as casas que já nasceram: a troca é feita sozinha quando alguém chega perto. Peça que já saiu de lá não volta.

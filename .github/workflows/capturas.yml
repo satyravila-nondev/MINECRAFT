@@ -26,7 +26,9 @@ jobs:
           printf 'level-type=minecraft\\:flat\nlevel-seed=1\nspawn-monsters=false\n' > run/server.properties
           ./gradlew runGameTestServer --no-daemon || true      # so precisa do mundo gerado
           cp -r run/world run/saves/teste
-          printf 'lang:pt_br\nguiScale:2\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\npauseOnLostFocus:false\nrenderDistance:8\nsoundCategory_master:0.0\n' > run/options.txt
+          # nome de ramo com "ingles": fotografa com o jogo em ingles, para conferir que o mod continua em portugues
+          lang=pt_br; case "$GITHUB_REF_NAME" in *ingles*) lang=en_us;; esac
+          printf "lang:$lang"''\nguiScale:2\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\npauseOnLostFocus:false\nrenderDistance:8\nsoundCategory_master:0.0\n' > run/options.txt
       - name: Fotos
         env:
           RECADO: ${{ github.event.head_commit.message }}
