@@ -345,7 +345,7 @@ def presa_escama():
             if y < 4:
                 bloco(b, int(x + lado), y, -3, 'bone_block')
     for x in range(1, W, 3):                   # espinhos ao longo da cumeeira
-        bloco(b, x, H + 9, 6, 'bone_block'); b.set(x, H + 10, 6, 'pointed_dripstone', thickness='tip', vertical_direction='up', waterlogged='false')
+        bloco(b, x, H + 8, 6, 'bone_block'); b.set(x, H + 9, 6, 'pointed_dripstone', thickness='tip', vertical_direction='up', waterlogged='false')
     for x, z in ((2, 0), (14, 0)):             # escudos pendurados
         b.set(x, 4, -1, 'spruce_trapdoor', facing='north', half='bottom', open='true', powered='false', waterlogged='false')
     b.set(4, 4, -1, 'green_wall_banner', facing='north'); b.set(12, 4, -1, 'red_wall_banner', facing='north')

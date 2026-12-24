@@ -996,7 +996,7 @@ public class PovosGameTests {
                 igual(h, gente.stream().map(RaceWarrior::povo).collect(java.util.stream.Collectors.toSet()), java.util.Set.copyOf(t.povos), "povos em " + t);
                 for (RaceWarrior w : gente) {
                     igual(h, w.taverna() == t && Contratados.elite(w.warrior()) && w.isInvulnerable() && w.hasRestriction(), true, "mercenario " + w + " em " + t);
-                    igual(h, w.blockPosition().getY(), solo + 1, "no chao do salao: " + w + " em " + t);
+                    igual(h, w.getY() >= solo + 1 && w.getY() < solo + 3, true, "no salao, no maximo em cima de um banco: " + w + " em " + t);
                     igual(h, w.isInWall(), false, "livre: " + w + " em " + t);
                     igual(h, Math.sqrt(w.blockPosition().distSqr(w.getRestrictCenter())) < 6.0D, true, "no salao: " + w + " em " + t);
                     igual(h, gente.stream().anyMatch(w::canAttack), false, "ninguem briga em " + t);
