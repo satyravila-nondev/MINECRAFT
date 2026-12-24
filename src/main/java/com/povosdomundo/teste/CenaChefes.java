@@ -86,20 +86,21 @@ final class CenaChefes {
                     boss = Chamado.chamar(m, n + 1);
                     preparar(boss);
                 }
+                if (t == 51) boss.setNoAi(true);      // fica de frente para a camera
                 if (t == 52 && n != 2) m.broadcastEntityEvent(boss, n == 1 ? Golpeador.EVENTO_PROVOCAR : Golpeador.EVENTO_ESPECIAL);
             }, g - 24.0F, g + 10.0F, 9.5D, alto ? 6.2D : 5.4D, 1.0D, 1.6D, alto ? 1.9D : 1.7D, 0.0D));
         }
         // Pudge: gancho, puxao, mordida e nuvem
         TOMADAS.add(new Tomada("pudge_1", 14, 116, (m, t) -> {
             if (t == 0) {
-                duelo(m, 0, WarriorType.ANAO_GUERREIRO, 6.0D, 7.0D);
+                duelo(m, 0, WarriorType.ANAO_GUERREIRO, 5.5D, 5.5D);
                 rival.removeFreeWill();
                 boss.setHealth(boss.getMaxHealth() * 0.45F);
                 por(boss, "esperaGancho", 200);
             }
             if (t == 10) por(boss, "esperaGancho", 6);
             if (t == 1) por(boss, "esperaNuvem", 48);
-        }, 68.0F, 104.0F, 12.5D, 7.5D, 3.2D, 2.6D, 1.4D, 0.35D));
+        }, 68.0F, 104.0F, 12.0D, 8.5D, 3.0D, 2.6D, 1.4D, 0.4D));
         // Axe: grito, giro e execucao
         TOMADAS.add(new Tomada("axe_1", 10, 126, (m, t) -> {
             if (t == 0) {
@@ -112,41 +113,41 @@ final class CenaChefes {
                 rival.setHealth(Math.min(rival.getHealth(), 30.0F));
                 if (t == 90) por(boss, "esperaExecucao", 0);
             }
-        }, 70.0F, 108.0F, 9.0D, 7.2D, 3.0D, 2.2D, 1.5D, 0.4D));
+        }, 70.0F, 108.0F, 9.5D, 8.2D, 3.0D, 2.2D, 1.5D, 0.45D));
         // Mirana: flecha da lua
         TOMADAS.add(new Tomada("mirana_1", 10, 56, (m, t) -> {
             if (t == 0) {
-                duelo(m, 2, WarriorType.ORC_BERSERKER, 6.0D, 6.0D);
+                duelo(m, 2, WarriorType.ORC_BERSERKER, 4.8D, 4.8D);
                 rival.removeFreeWill();
                 por(boss, "esperaTiro", 999);
                 por(boss, "esperaFlecha", 8);
                 por(boss, "esperaSalto", 999);
             }
-        }, 58.0F, 84.0F, 9.5D, 8.0D, 2.6D, 2.8D, 1.6D, 0.35D));
+        }, 62.0F, 86.0F, 10.5D, 9.5D, 2.4D, 2.6D, 1.5D, 0.48D));
         // Mirana: salto e ronda atirando
-        TOMADAS.add(new Tomada("mirana_2", 8, 84, (m, t) -> {
+        TOMADAS.add(new Tomada("mirana_2", 8, 62, (m, t) -> {
             if (t == 0) {
                 duelo(m, 2, WarriorType.ORC_BERSERKER, 0.0D, 3.6D);
                 por(boss, "esperaTiro", 30);
                 por(boss, "esperaFlecha", 999);
                 por(boss, "esperaSalto", 10);
             }
-        }, 100.0F, 76.0F, 9.0D, 9.0D, 3.2D, 2.6D, 1.6D, 0.2D));
+        }, 100.0F, 76.0F, 10.5D, 10.0D, 3.0D, 2.6D, 1.7D, 0.25D));
         // Lone Druid: urso e raizes
         TOMADAS.add(new Tomada("druida_1", 34, 72, (m, t) -> {
             if (t == 0) {
-                duelo(m, 3, WarriorType.EXILADO_VINDICANTE, 6.0D, 5.0D);
+                duelo(m, 3, WarriorType.EXILADO_VINDICANTE, 5.0D, 4.6D);
                 rival.setNoAi(true);
                 por(boss, "esperaUrso", 14);
                 por(boss, "esperaRaizes", 40);
             }
             if (t < 30) boss.getNavigation().stop();
             if (t == 30) rival.setNoAi(false);
-        }, 64.0F, 100.0F, 10.0D, 8.6D, 3.4D, 2.8D, 1.4D, 0.4D));
+        }, 64.0F, 100.0F, 11.0D, 9.6D, 3.2D, 2.8D, 1.4D, 0.5D));
         // Lone Druid: vira urso e investe
         TOMADAS.add(new Tomada("druida_2", 10, 82, (m, t) -> {
             if (t == 0) {
-                duelo(m, 3, WarriorType.EXILADO_VINDICANTE, 6.0D, 4.5D);
+                duelo(m, 3, WarriorType.EXILADO_VINDICANTE, 5.0D, 4.0D);
                 rival.removeFreeWill();
                 por(boss, "esperaUrso", 999);
                 por(boss, "esperaRaizes", 999);
@@ -157,7 +158,7 @@ final class CenaChefes {
                 boss.setNoAi(false);
                 por(campo(boss, "investida"), "espera", 0);
             }
-        }, 58.0F, 98.0F, 8.0D, 8.6D, 2.4D, 2.6D, 1.4D, 0.25D));
+        }, 58.0F, 98.0F, 9.6D, 10.4D, 2.4D, 2.6D, 1.5D, 0.4D));
         // Lich: chao gelado
         TOMADAS.add(new Tomada("lich_1", 10, 58, (m, t) -> {
             if (t == 0) {
@@ -167,23 +168,23 @@ final class CenaChefes {
                 por(boss, "esperaChao", 10);
                 por(boss, "esperaEsfera", 999);
             }
-        }, 66.0F, 88.0F, 10.0D, 8.6D, 3.6D, 3.4D, 1.5D, 0.5D));
+        }, 66.0F, 88.0F, 10.6D, 9.8D, 3.6D, 3.4D, 1.6D, 0.5D));
         // Lich: esfera que ricocheteia
         TOMADAS.add(new Tomada("lich_2", 10, 88, (m, t) -> {
             if (t == 0) {
-                duelo(m, 4, WarriorType.ORC_GUERREIRO, 5.5D, 5.0D);
+                duelo(m, 4, WarriorType.ORC_GUERREIRO, 4.7D, 4.5D);
                 rival.removeFreeWill();
                 por(boss, "esperaTiro", 999);
                 por(boss, "esperaChao", 999);
                 por(boss, "esperaEsfera", 10);
                 por(boss, "esperaNova", 999);
             }
-        }, 112.0F, 80.0F, 9.5D, 8.8D, 2.4D, 3.0D, 1.7D, 0.45D));
+        }, 112.0F, 80.0F, 10.4D, 9.8D, 2.4D, 3.0D, 1.7D, 0.48D));
         // os cinco juntos
         TOMADAS.add(new Tomada("todos", 30, 110, (m, t) -> {
             if (t == 0) {
                 limpar(m);
-                double[] x = {-4.2D, 4.2D, -8.6D, 8.6D, 0.0D}, z = {-0.6D, -0.6D, 1.0D, 1.0D, -1.6D};
+                double[] x = {-4.2D, 4.2D, -8.0D, 8.0D, 0.0D}, z = {-0.6D, -0.6D, 1.0D, 1.0D, -1.6D};
                 for (int i = 0; i < 5; i++) {
                     BossDaArena b = Chamado.chamar(m, i + 1);
                     por(b, "despertando", 0);
@@ -202,7 +203,7 @@ final class CenaChefes {
                 b.playSound(new com.povosdomundo.Sons.Voz[]{com.povosdomundo.Sons.Voz.PUDGE, com.povosdomundo.Sons.Voz.AXE, com.povosdomundo.Sons.Voz.MIRANA, com.povosdomundo.Sons.Voz.DRUIDA, com.povosdomundo.Sons.Voz.LICH}[ordem[i]].ambiente(), 1.6F, 1.0F);
             }
             if (t == 100) boss.playSound(com.povosdomundo.Sons.BOSS_FURIA.get(), 2.0F, 1.0F);
-        }, 74.0F, 100.0F, 13.5D, 11.0D, 1.4D, 2.2D, 1.9D, 0.0D));
+        }, 74.0F, 100.0F, 18.0D, 15.6D, 1.5D, 2.4D, 1.9D, 0.0D));
     }
 
     // ------------------------------------------------------------------ servidor
@@ -319,8 +320,8 @@ final class CenaChefes {
         espera++;
         if (espera == 1) {
             mc.options.hideGui = true;
-            mc.options.fov().set(60);
-            mc.options.gamma().set(0.8D);
+            mc.options.fov().set(46);
+            mc.options.gamma().set(1.0D);
             mc.options.framerateLimit().set(260);
             mc.options.enableVsync().set(false);
             mc.setScreen(null);
@@ -357,6 +358,7 @@ final class CenaChefes {
             tela = 0.0D;
             quadro = 0;
             foco = null;
+            mc.particleEngine.setLevel(mc.level);
             if (tomada >= TOMADAS.size()) {
                 ativo = false;
                 vez.release(1000);
@@ -411,7 +413,7 @@ final class CenaChefes {
         try {
             if (ffmpeg == null) {
                 ffmpeg = new ProcessBuilder("ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", rt.width + "x" + rt.height, "-r", "30", "-i", "-",
-                        "-vf", "vflip", "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p", new File(mc.gameDirectory, "filme/" + a.nome() + ".mp4").getAbsolutePath())
+                        "-vf", "vflip", "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-pix_fmt", "yuv420p", new File(mc.gameDirectory, "filme/" + a.nome() + ".mp4").getAbsolutePath())
                         .redirectErrorStream(true).redirectOutput(new File(mc.gameDirectory, "filme/ffmpeg.log")).start();
                 cano = Channels.newChannel(ffmpeg.getOutputStream());
             }
