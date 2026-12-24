@@ -3088,12 +3088,17 @@ public class PovosGameTests {
     }
 
     private static <T extends net.minecraft.world.entity.animal.horse.AbstractHorse> T selada(ServerLevel level, net.minecraft.world.entity.EntityType<T> tipo, BlockPos pos, Player dono) {
+        return selada(level, tipo, pos, dono, m -> { });
+    }
+
+    private static <T extends net.minecraft.world.entity.animal.horse.AbstractHorse> T selada(ServerLevel level, net.minecraft.world.entity.EntityType<T> tipo, BlockPos pos, Player dono, java.util.function.Consumer<net.minecraft.world.entity.animal.horse.AbstractHorse> antes) {
         T m = tipo.create(level);
         m.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, 0.0F, 0.0F);
         m.setNoAi(true);
         m.setTamed(true);
         m.setOwnerUUID(dono.getUUID());
         m.equipSaddle(null);
+        antes.accept(m);
         level.addFreshEntity(m);
         return m;
     }
@@ -3115,16 +3120,18 @@ public class PovosGameTests {
         for (var tipo : tipos) for (ServerLevel de : new ServerLevel[]{level, nether}) {
             var p = assobiador(level, b.offset(0, 0, 8));
             igual(h, estabulo.assobiar(p, null), false, "sem montaria: " + tipo);
-            var m = selada(de, tipo, alto, p);
-            if (m instanceof com.povosdomundo.entity.montaria.Montaria x) {
-                x.darBagagem();
-                x.bagagem().setItem(5, new ItemStack(net.minecraft.world.item.Items.DIAMOND, 7));
-            }
+            // no Nether o lugar nao esta carregado, entao tudo tem de estar pronto antes de ela entrar no mundo
+            var m = selada(de, tipo, alto, p, n -> {
+                if (n instanceof com.povosdomundo.entity.montaria.Montaria x) {
+                    x.darBagagem();
+                    x.bagagem().setItem(5, new ItemStack(net.minecraft.world.item.Items.DIAMOND, 7));
+                    com.povosdomundo.alfa.Alfas.crescer(n, 1.5D);
+                }
+                n.setHealth(9.0F);
+            });
             var copia = new net.minecraft.nbt.CompoundTag();
             m.saveWithoutId(copia);
             copia.putString("id", net.minecraft.world.entity.EntityType.getKey(tipo).toString());
-            if (de == level && m instanceof com.povosdomundo.entity.montaria.Montaria) com.povosdomundo.alfa.Alfas.crescer(m, 1.5D);      // crescer cura
-            m.setHealth(9.0F);
             float largura = m.getBbWidth();
             igual(h, estabulo.assobiar(p, null), true, "assobiou: " + tipo + " de " + de.dimension().location());
             var vieram = doDono(level, b, p);
@@ -3132,7 +3139,7 @@ public class PovosGameTests {
             var veio = vieram.get(0);
             igual(h, veio.getUUID().equals(m.getUUID()) && veio.isSaddled() && veio.distanceTo(p) < 16.0F, true, "a mesma, selada e perto: " + tipo);
             igual(h, veio.getHealth(), 9.0F, "com a mesma vida: " + tipo);
-            igual(h, de == nether || Math.abs(veio.getBbWidth() - largura) < 0.01F, true, "do mesmo tamanho: " + tipo);
+            igual(h, Math.abs(veio.getBbWidth() - largura) < 0.01F, true, "do mesmo tamanho: " + tipo);
             igual(h, level.noCollision(veio), true, "em lugar com espaco: " + tipo);
             if (veio instanceof com.povosdomundo.entity.montaria.Montaria x) {
                 igual(h, x.bagagem().getItem(5).getCount(), 7, "com a bagagem: " + tipo);

@@ -1,6 +1,12 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.59.0:
+- Assobio: a tecla H chama a última montaria montada, de qualquer lugar ou dimensão. Ela aparece a uns 12 blocos e vem correndo. Segurar a tecla abre a lista para escolher outra. Vale para as seis do mod e para cavalo, burro e mula, com dono, adultos e selados.
+- Deixada longe de casa, a montaria volta sozinha quando o dono se afasta 64 blocos ou se teleporta: para perto do Marco da vila ou, sem ele, da cama. Sem casa, espera o assobio. Presa com laço, fica onde está. Em casa continua à vista e pode morrer.
+- Não vem no meio da luta, na arena, sem espaço ou com alguém montado. 10 segundos entre um assobio e outro. Tudo na seção `assobio` da config. Página nova no livro: "O assobio".
+- No código: `assobio/Estabulo.java` guarda uma ficha por montaria, com um número que barra cópias antigas; nada duplica.
+
 Novidades da v0.57.0:
 - Os bichos pequenos andam de verdade: caranguejo, tatu-bola, marreco, esquilo, pinguim, escorpião e ratazana ganharam juntas nas pernas, e o pé fica firme no chão enquanto o corpo avança. Antes o balanço encolhia com a velocidade, e bicho lento parecia deslizar.
 - Parados, também se mexem: o caranguejo come com as pinças, o tatu fareja, o marreco cisca e arruma as penas, o esquilo senta para roer, o pinguim sacode as asas.
