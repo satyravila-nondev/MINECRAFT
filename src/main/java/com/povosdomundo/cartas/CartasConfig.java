@@ -12,6 +12,7 @@ public final class CartasConfig {
     public static final ForgeConfigSpec.DoubleValue DROP_RARA;
     public static final ForgeConfigSpec.DoubleValue DROP_LENDARIA;
     public static final ForgeConfigSpec.DoubleValue DROP_CAMPEAO;
+    public static final ForgeConfigSpec.DoubleValue PRAGA;
 
     public static final ForgeConfigSpec.DoubleValue GUERREIRO_RARA;
     public static final ForgeConfigSpec.DoubleValue GUERREIRO_EPICA;
@@ -30,6 +31,7 @@ public final class CartasConfig {
         DROP_RARA = chance(b, "rara", 0.0004D);
         DROP_LENDARIA = chance(b, "lendaria", 0.0001D);
         DROP_CAMPEAO = chance(b, "campeao", 0.10D);
+        PRAGA = b.comment("Quantas vezes mais as cartas da ratazana e do escorpiao caem").defineInRange("vezes_nas_pragas", 3.0D, 0.0D, 100.0D);
         b.pop();
         b.comment("Raridade da arma dos guerreiros. O que sobrar e comum").push("arma_do_guerreiro");
         GUERREIRO_RARA = chance(b, "rara", 0.25D);

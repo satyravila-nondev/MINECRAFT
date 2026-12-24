@@ -4,8 +4,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.povosdomundo.PovosDoMundo;
 import com.povosdomundo.client.LuzAtraves;
 import com.povosdomundo.ferramentas.FerramentasConfig;
+import com.povosdomundo.ferramentas.PicaretaEcoItem;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -26,25 +30,28 @@ public final class EcoCliente {
     private static final int LIMITE = 250;
     private static final double BLOCOS_POR_TICK = 0.8D;
 
-    private record Achado(BlockPos pos, int cor, double longe) {}
+    private record Achado(BlockPos pos, int cor, double longe, boolean detrito) {}
 
     private static List<Achado> achados = List.of();
     private static Level mundo;
     private static long inicio;
 
-    public static void ecoar(BlockPos centro) {
+    public static void ecoar(Player quem) {
+        BlockPos centro = quem.blockPosition();
         mundo = Minecraft.getInstance().level;
         if (mundo == null) return;
         inicio = mundo.getGameTime();
-        int r = FerramentasConfig.ECO_RAIO.get();
+        int r = PicaretaEcoItem.raio(quem);
         List<Achado> lista = new ArrayList<>();
         for (BlockPos p : BlockPos.betweenClosed(centro.offset(-r, -r, -r), centro.offset(r, r, r))) {
             double longe = Math.sqrt(p.distSqr(centro));
             if (longe > r) continue;
             BlockState b = mundo.getBlockState(p);
-            if (b.is(Tags.Blocks.ORES)) lista.add(new Achado(p.immutable(), cor(b), longe));
+            if (b.is(Tags.Blocks.ORES)) lista.add(new Achado(p.immutable(), cor(b), longe, b.is(Tags.Blocks.ORES_NETHERITE_SCRAP)));
         }
-        lista.sort(Comparator.comparingDouble(Achado::longe));
+        lista.sort(Comparator.comparing(Achado::detrito).reversed().thenComparingDouble(Achado::longe));      // no meio de tanto quartzo, o detrito nunca fica de fora
+        long detritos = lista.stream().filter(Achado::detrito).count();
+        if (detritos > 0) quem.displayClientMessage(Component.translatable("eco.povosdomundo.detrito", detritos, Math.round(lista.get(0).longe)).withStyle(ChatFormatting.GOLD), true);
         achados = lista.size() > LIMITE ? List.copyOf(lista.subList(0, LIMITE)) : lista;
     }
 
@@ -58,7 +65,7 @@ public final class EcoCliente {
         if (b.is(Tags.Blocks.ORES_LAPIS)) return 0x4C74FF;
         if (b.is(Tags.Blocks.ORES_COAL)) return 0x8A8A92;
         if (b.is(Tags.Blocks.ORES_QUARTZ)) return 0xF2ECE2;
-        if (b.is(Tags.Blocks.ORES_NETHERITE_SCRAP)) return 0xB0705A;
+        if (b.is(Tags.Blocks.ORES_NETHERITE_SCRAP)) return 0xFF6A1F;
         return 0xC07CFF;
     }
 
@@ -83,6 +90,7 @@ public final class EcoCliente {
             double desde = t - a.longe / BLOCOS_POR_TICK;
             if (desde < 0.0D || mc.level.getBlockState(a.pos).isAir()) continue;
             float alfa = (float) (Math.min(1.0D, desde / 3.0D) * Math.min(1.0D, (fim + 20.0D - t) / 20.0D));
+            if (a.detrito) alfa *= 0.65F + 0.35F * (float) Math.sin(t * 0.5D);
             LuzAtraves.arestas(v, pose.last().pose(), a.pos, a.cor, alfa);
         }
         LuzAtraves.fechar(buffer);

@@ -450,7 +450,7 @@ public final class CapturasCliente {
             new Tela("ferr_trepadeira", () -> { }),
             new Tela("ferr_eco_0", () -> servidor(CenaVisual::parede)),
             new Tela("ferr_eco_1", () -> { }),
-            new Tela("ferr_eco", () -> com.povosdomundo.ferramentas.cliente.EcoCliente.ecoar(Minecraft.getInstance().player.blockPosition())),
+            new Tela("ferr_eco", () -> com.povosdomundo.ferramentas.cliente.EcoCliente.ecoar(Minecraft.getInstance().player)),
             new Tela("ferr_corda_0", () -> {
                 Minecraft.getInstance().player.getInventory().selected = 0;
                 servidor(CenaVisual::corda);
@@ -650,6 +650,14 @@ public final class CapturasCliente {
             new Tela("moeda_quadro", () -> servidor(CenaVisual::abrirQuadro)),
             new Tela("moeda_mochila", () -> Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(Minecraft.getInstance().player))),
             new Tela("moeda_livro", () -> GuiaScreen.abrir(13, 1)),
+            new Tela("mina_0", () -> { Minecraft.getInstance().setScreen(null); servidor(CenaVisual::mina); }),
+            new Tela("mina_1", () -> { }),
+            new Tela("mina_eco_0", () -> com.povosdomundo.ferramentas.cliente.EcoCliente.ecoar(Minecraft.getInstance().player)),
+            new Tela("mina_eco", () -> com.povosdomundo.ferramentas.cliente.EcoCliente.ecoar(Minecraft.getInstance().player)),
+            new Tela("mina_carta_ratazana", () -> CartaScreen.abrir(Cartas.item(TipoCarta.RATAZANA, NivelCarta.RARA))),
+            new Tela("mina_carta_escorpiao", () -> CartaScreen.abrir(Cartas.item(TipoCarta.ESCORPIAO, NivelCarta.LENDARIA))),
+            new Tela("mina_livro", () -> GuiaScreen.abrir(0, 6)),
+            new Tela("mina_livro_pecas", () -> GuiaScreen.abrir(10, 4)),
             new Tela("montaria_familia_0", () -> {
                 Minecraft.getInstance().setScreen(null);
                 servidor(CenaMontaria::familia);

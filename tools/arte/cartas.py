@@ -15,6 +15,7 @@ from PIL import Image, ImageDraw
 import classes as CL
 import criaturas as CK
 from rustico import envelhecer
+import bichos as BC
 import bosses as BO
 import jakiro as JK
 import materiais
@@ -63,6 +64,8 @@ ICONE = {
     'ALCANCE': ('FFB0E8', ['....#', '...#.', '#.#..', '##...', '###..']),
     'COLECIONADOR': ('FFD24A', ['###..', '#.###', '#.#.#', '###.#', '..###']),
     'MINERACAO': ('B0C4D8', ['.###.', '#.#.#', '..#..', '..#..', '..#..']),
+    'VEIO': ('FFC24A', ['..#..', '.#.#.', '#.#.#', '.#.#.', '..#..']),
+    'FARO': ('7AF0E0', ['#..#.', '.#..#', '..#.#', '.#..#', '#..#.']),
     'CAMPEAO': ('FFD850', ['#.#.#', '#####', '#####', '.....', '#####']),
     'BOSS': ('9CFF5A', ['.###.', '#.#.#', '##.##', '.###.', '.#.#.']),
 }
@@ -96,6 +99,7 @@ TEXTOS = {
         'carta.povosdomundo.atributo.alcance': '+%s blocos de alcance',
         'carta.povosdomundo.atributo.colecionador': '+%s%% de chance de carta',
         'carta.povosdomundo.atributo.mineracao': '+%s%% ao quebrar blocos',
+        'carta.povosdomundo.atributo.veio': '%s%% de minério em dobro', 'carta.povosdomundo.atributo.faro': 'Eco da picareta: +%s blocos',
         **{f'carta.povosdomundo.nome_atributo.{k}': v for k, v in {
             'dano': 'Dano', 'armadura': 'Armadura', 'velocidade': 'Velocidade', 'perfuracao': 'Perfuração',
             'velocidade_ataque': 'Velocidade de ataque', 'critico': 'Crítico', 'roubo_vida': 'Roubo de vida',
@@ -103,7 +107,7 @@ TEXTOS = {
             'espinhos': 'Espinhos', 'respiracao': 'Respiração aquática', 'dano_critico': 'Dano crítico', 'arqueiro': 'Arqueiro',
             'firmeza': 'Firmeza', 'protecao_magia': 'Proteção contra magia e fogo',
             'cacador': 'Caçador', 'sabedoria': 'Sabedoria', 'protecao_flechas': 'Proteção contra flechas', 'queda_leve': 'Queda leve',
-            'alcance': 'Alcance', 'colecionador': 'Colecionador', 'mineracao': 'Mineração'}.items()},
+            'alcance': 'Alcance', 'colecionador': 'Colecionador', 'mineracao': 'Mineração', 'veio': 'Veio farto', 'faro': 'Faro de minério'}.items()},
         'carta.povosdomundo.local.arma': 'Encaixa em: armas', 'carta.povosdomundo.local.corpo_a_corpo': 'Encaixa em: armas corpo a corpo',
         'carta.povosdomundo.local.a_distancia': 'Encaixa em: arcos e bestas', 'carta.povosdomundo.tela.a_distancia': 'Arco ou besta:',
         'carta.povosdomundo.local.peca': 'Encaixa em: armaduras e escudo', 'carta.povosdomundo.local.ambos': 'Encaixa em: armas, armaduras e escudo',
@@ -167,6 +171,7 @@ TEXTOS = {
         'carta.povosdomundo.atributo.alcance': '+%s blocks of reach',
         'carta.povosdomundo.atributo.colecionador': '+%s%% card chance',
         'carta.povosdomundo.atributo.mineracao': '+%s%% block breaking',
+        'carta.povosdomundo.atributo.veio': '%s%% chance of double ore', 'carta.povosdomundo.atributo.faro': 'Pickaxe echo: +%s blocks',
         **{f'carta.povosdomundo.nome_atributo.{k}': v for k, v in {
             'dano': 'Damage', 'armadura': 'Armor', 'velocidade': 'Speed', 'perfuracao': 'Piercing',
             'velocidade_ataque': 'Attack speed', 'critico': 'Critical', 'roubo_vida': 'Life steal',
@@ -174,7 +179,7 @@ TEXTOS = {
             'espinhos': 'Thorns', 'respiracao': 'Water breathing', 'dano_critico': 'Critical damage', 'arqueiro': 'Archer',
             'firmeza': 'Steadiness', 'protecao_magia': 'Magic and fire protection',
             'cacador': 'Hunter', 'sabedoria': 'Wisdom', 'protecao_flechas': 'Arrow protection', 'queda_leve': 'Soft landing',
-            'alcance': 'Reach', 'colecionador': 'Collector', 'mineracao': 'Mining'}.items()},
+            'alcance': 'Reach', 'colecionador': 'Collector', 'mineracao': 'Mining', 'veio': 'Rich vein', 'faro': 'Ore sense'}.items()},
         'carta.povosdomundo.local.arma': 'Fits: weapons', 'carta.povosdomundo.local.corpo_a_corpo': 'Fits: melee weapons',
         'carta.povosdomundo.local.a_distancia': 'Fits: bows and crossbows', 'carta.povosdomundo.tela.a_distancia': 'Bow or crossbow:',
         'carta.povosdomundo.local.peca': 'Fits: armor and shield', 'carta.povosdomundo.local.ambos': 'Fits: weapons, armor and shield',
@@ -284,7 +289,8 @@ def cabeca(mob):
     mob.allocate()
     tex = mob.texture(0)
     cubos = mob.cubes
-    mob.cubes = [c for c in cubos if c.part.startswith(('head', 'hat', 'cabeca_', 'mandibula_')) and c.variant in (None, 0)]
+    partes = ('head', 'body', 'cauda') if mob.name == 'escorpiao' else ('head', 'hat', 'cabeca_', 'mandibula_')      # sem o ferrao ninguem reconhece
+    mob.cubes = [c for c in cubos if c.part.startswith(partes) and c.variant in (None, 0)]
     els = mob.elements(0, 't')
     mob.cubes = cubos
     lo = np.min([e['f'] for e in els], 0); hi = np.max([e['t'] for e in els], 0)
@@ -303,7 +309,7 @@ def cabeca(mob):
 def povo(cid):
     """Cenario da criatura: o do povo dela ou, nos monstros, o do povo de quem sao inimigos."""
     return {'javali': 'goblin', 'aranha_cristal': 'kobold', 'crocodilo': 'lizardfolk', 'troll': 'anao', 'ent': 'elfo',
-            'javali_guerra': 'orc'}.get(cid) \
+            'javali_guerra': 'orc', 'escorpiao': 'orc', 'ratazana': 'kobold'}.get(cid) \
         or (cid if cid.startswith('campeao_') or cid in cartas_fundo.BOSSES else cid.split('_')[0])
 
 
@@ -427,7 +433,7 @@ def bancada():
 
 def gerar():
     mobs = {s.id: s.build for s in CL.WARRIORS}
-    mobs.update({fn.__name__: fn for fn in CK.CRIATURAS + CK.HUMANOIDES + BO.BOSSES + [JK.jakiro]})
+    mobs.update({fn.__name__: fn for fn in CK.CRIATURAS + CK.HUMANOIDES + BO.BOSSES + BC.TODOS + [JK.jakiro]})
     tex = os.path.join(ASSETS, 'textures/item/carta')
     os.makedirs(tex, exist_ok=True)
     molduras = {n: moldura(n) for n in MOLDURA}

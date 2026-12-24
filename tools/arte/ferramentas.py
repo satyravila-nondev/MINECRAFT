@@ -396,7 +396,8 @@ F, I, D = 'ferramentas.povosdomundo.', 'item.povosdomundo.', 'tooltip.povosdomun
 TEXTOS = {
     'pt_br': {
         I + 'boneco_sucata': 'Boneco de Sucata', D + 'boneco_sucata': 'Chocalha e atrai os monstros por 45 segundos. Se quebrarem, explode. Agachado, pega de volta.',
-        I + 'picareta_eco': 'Picareta do Eco', D + 'picareta_eco': 'Botão direito: os minérios em volta brilham através da pedra.',
+        'eco.povosdomundo.detrito': 'O eco achou detrito ancestral: %s, o mais perto a %s blocos',
+        I + 'picareta_eco': 'Picareta do Eco', D + 'picareta_eco': 'Botão direito: os minérios em volta brilham através da pedra. No Nether, avisa quando há detrito ancestral.',
         I + 'arpao_corda': 'Arpão de Corda', D + 'arpao_corda': 'Fisga e puxa itens, bichos e amigos. Preso em algo grande, puxa você. No barco, puxa o barco até a margem.',
         I + 'marreta_tunel': 'Marreta de Túnel', D + 'marreta_tunel': 'Quebra 3x3. Agachado, um bloco só.',
         I + 'semente_trepadeira': 'Semente Trepadeira', D + 'semente_trepadeira': 'Na parede vira escada. No chão, na beira de um buraco, vira ponte. Seca em 1 minuto.',
@@ -423,7 +424,8 @@ TEXTOS = {
     },
     'en_us': {
         I + 'boneco_sucata': 'Scrap Dummy', D + 'boneco_sucata': 'Rattles and lures monsters for 45 seconds. Explodes if they break it. Sneak to pick it up.',
-        I + 'picareta_eco': 'Echo Pickaxe', D + 'picareta_eco': 'Right-click: nearby ores glow through the stone.',
+        'eco.povosdomundo.detrito': 'The echo found ancient debris: %s, the closest %s blocks away',
+        I + 'picareta_eco': 'Echo Pickaxe', D + 'picareta_eco': 'Right-click: nearby ores glow through the stone. In the Nether, it warns you of ancient debris.',
         I + 'arpao_corda': 'Rope Harpoon', D + 'arpao_corda': 'Hooks and pulls items, creatures and friends. Stuck in something big, it pulls you. In a boat, it pulls the boat ashore.',
         I + 'marreta_tunel': 'Tunnel Sledge', D + 'marreta_tunel': 'Breaks 3x3. Sneaking, a single block.',
         I + 'semente_trepadeira': 'Climbing Seed', D + 'semente_trepadeira': 'On a wall it becomes a ladder. On the ground, at the edge of a gap, a bridge. Withers in 1 minute.',

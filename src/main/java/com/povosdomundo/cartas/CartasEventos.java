@@ -380,7 +380,7 @@ public final class CartasEventos {
         }
         TipoCarta tipo = TipoCarta.daEntidade(id.getPath());
         if (tipo == null) return;
-        NivelCarta nivel = sortear(tipo, random.nextDouble() / (1.0D + soma(cartasDoGolpe(event.getSource()), Atributo.COLECIONADOR) / 100.0D) / com.povosdomundo.alfa.Alfas.sorteDeCarta(morto) / com.povosdomundo.fera.Feras.sorteDeCarta(morto));
+        NivelCarta nivel = sortear(tipo, random.nextDouble() / (1.0D + soma(cartasDoGolpe(event.getSource()), Atributo.COLECIONADOR) / 100.0D) / com.povosdomundo.alfa.Alfas.sorteDeCarta(morto) / com.povosdomundo.fera.Feras.sorteDeCarta(morto) / (tipo.praga() ? CartasConfig.PRAGA.get() : 1.0D));
         if (nivel != null) soltar(event, new ItemStack(Cartas.item(tipo, nivel)));
     }
 

@@ -736,6 +736,18 @@ final class CenaVisual {
         p.teleportTo(m, XF + 0.5D, y + 0.6D, Z - 3.5D, 0.0F, -4.0F);
     }
 
+    /** Um pedaco de Nether, para o eco achar o detrito no meio do quartzo e do ouro. */
+    static void mina(ServerPlayer p) {
+        parede(p);
+        ServerLevel m = p.serverLevel();
+        for (BlockPos q : BlockPos.betweenClosed(XF - 8, p.getBlockY(), Z + 1, XF + 8, p.getBlockY() + 7, Z + 7)) {
+            Block b = m.getBlockState(q).getBlock();
+            Block novo = b == Blocks.DEEPSLATE ? Blocks.NETHERRACK : b == Blocks.DEEPSLATE_DIAMOND_ORE || b == Blocks.DEEPSLATE_LAPIS_ORE ? Blocks.ANCIENT_DEBRIS
+                    : b == Blocks.DEEPSLATE_GOLD_ORE ? Blocks.NETHER_GOLD_ORE : Blocks.NETHER_QUARTZ_ORE;
+            m.setBlock(q, novo.defaultBlockState(), 2);
+        }
+    }
+
     static void corda(ServerPlayer p) {
         int y = oficina(p);
         ServerLevel m = p.serverLevel();

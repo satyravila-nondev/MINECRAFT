@@ -4229,4 +4229,71 @@ public class PovosGameTests {
         igual(h, Math.abs(vale - 1440.0D) < 1.0D, true, "Lich com dois vale " + vale);
         h.succeed();
     }
+
+    // ------------------------------------------------------------------ cartas de mina
+    /** Tres pecas com a Ratazana lendaria: todo minerio rende em dobro, menos o que alguem pos de volta. */
+    @GameTest(template = VAZIO, batch = "mina", timeoutTicks = 100)
+    public static void minerioEmDobro(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        Player p = h.makeMockPlayer();
+        ItemStack picareta = new ItemStack(Items.DIAMOND_PICKAXE), suave = new ItemStack(Items.DIAMOND_PICKAXE);
+        suave.enchant(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH, 1);
+        var pedra = net.minecraft.world.level.block.Blocks.DIAMOND_ORE.defaultBlockState();
+        var detrito = net.minecraft.world.level.block.Blocks.ANCIENT_DEBRIS.defaultBlockState();
+        BlockPos aqui = h.absolutePos(new BlockPos(1, 30, 1)), ali = aqui.east(2), la = aqui.above(4);
+        java.util.function.Function<Object[], String> cai = o -> {
+            var t = new java.util.TreeMap<String, Integer>();
+            for (ItemStack s : net.minecraft.world.level.block.Block.getDrops((net.minecraft.world.level.block.state.BlockState) o[0], level, (BlockPos) o[1], null, (Player) o[2], (ItemStack) o[3])) t.merge(s.getItem().toString(), s.getCount(), Integer::sum);
+            return t.toString();
+        };
+        igual(h, cai.apply(new Object[]{pedra, aqui, p, picareta}), "{diamond=1}", "sem carta");
+        EquipmentSlot[] onde = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS};
+        String[] peca = {"capacete_anao", "peitoral_anao", "calcas_anao"};
+        for (int i = 0; i < 3; i++) p.setItemSlot(onde[i], lendaria(net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new net.minecraft.resources.ResourceLocation(PovosDoMundo.MOD_ID, peca[i])), TipoCarta.RATAZANA));
+        igual(h, com.povosdomundo.mina.Veio.chance(p), 100.0D, "tres lendarias, no limite");
+        igual(h, cai.apply(new Object[]{pedra, aqui, p, picareta}), "{diamond=2}", "com as cartas");
+        igual(h, cai.apply(new Object[]{pedra, aqui, p, suave}), "{diamond_ore=1}", "toque suave nao dobra");
+        igual(h, cai.apply(new Object[]{detrito, aqui, p, picareta}), "{ancient_debris=1, netherite_scrap=1}", "detrito rende sucata");
+        igual(h, cai.apply(new Object[]{net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), aqui, p, picareta}), "{cobblestone=1}", "pedra comum nao dobra");
+        var maquina = aventureiro(level);
+        for (int i = 0; i < 3; i++) maquina.setItemSlot(onde[i], p.getItemBySlot(onde[i]).copy());
+        igual(h, cai.apply(new Object[]{pedra, aqui, maquina, picareta}), "{diamond=1}", "maquina nao dobra");
+        for (EquipmentSlot e : onde) maquina.setItemSlot(e, ItemStack.EMPTY);
+        // posto de volta por alguem
+        level.setBlockAndUpdate(ali.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        ItemStack bloco = new ItemStack(Items.ANCIENT_DEBRIS);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, bloco);
+        bloco.useOn(new net.minecraft.world.item.context.UseOnContext(p, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(ali.below().getCenter(), net.minecraft.core.Direction.UP, ali.below(), false)));
+        igual(h, level.getBlockState(ali).is(net.minecraft.world.level.block.Blocks.ANCIENT_DEBRIS), true, "posto de volta");
+        igual(h, cai.apply(new Object[]{detrito, ali, p, picareta}), "{ancient_debris=1}", "recolocado nao rende");
+        // e empurrado por pistao
+        level.setBlockAndUpdate(la.east(), pedra);
+        level.setBlockAndUpdate(la, net.minecraft.world.level.block.Blocks.PISTON.defaultBlockState().setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.FACING, net.minecraft.core.Direction.EAST));
+        level.setBlockAndUpdate(la.west(), net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState());
+        h.runAfterDelay(20, () -> {
+            igual(h, level.getBlockState(la.east(2)).is(net.minecraft.world.level.block.Blocks.DIAMOND_ORE), true, "o pistao empurrou");
+            igual(h, cai.apply(new Object[]{pedra, la.east(2), p, picareta}), "{diamond=1}", "empurrado nao rende");
+            for (BlockPos b : new BlockPos[]{la.west(), la, la.east(), la.east(2), ali, ali.below()}) level.setBlock(b, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            h.succeed();
+        });
+    }
+
+    /** O faro soma no eco ate o limite, e quem vende as cartas de mina sao kobolds e anoes, mesmo os moradores antigos. */
+    @GameTest(template = VAZIO)
+    public static void cartasDeMina(GameTestHelper h) {
+        Player p = h.makeMockPlayer();
+        igual(h, com.povosdomundo.ferramentas.PicaretaEcoItem.raio(p), 10, "eco sem carta");
+        p.setItemSlot(EquipmentSlot.CHEST, lendaria(ModItems.PEITORAL_ANAO.get(), TipoCarta.ESCORPIAO));
+        igual(h, com.povosdomundo.ferramentas.PicaretaEcoItem.raio(p), 16, "eco com uma lendaria");
+        for (Race r : Race.values()) {
+            var ofertas = new net.minecraft.world.item.trading.MerchantOffers();
+            igual(h, r.faltaCarta(ofertas), r == Race.KOBOLD || r == Race.ANAO, "lista antiga, " + r);
+            r.addTrades(ofertas);
+            igual(h, r.faltaCarta(ofertas), false, "lista nova, " + r);
+            long cartas = ofertas.stream().filter(o -> o.getResult().getItem() instanceof CartaItem).count();
+            igual(h, cartas, r == Race.KOBOLD || r == Race.ANAO ? 1L : 0L, "cartas a venda, " + r);
+        }
+        for (TipoCarta t : TipoCarta.values()) igual(h, t.cenario().isEmpty(), false, "cenario de " + t);
+        h.succeed();
+    }
 }

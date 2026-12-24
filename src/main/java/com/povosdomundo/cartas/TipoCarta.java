@@ -44,6 +44,9 @@ public enum TipoCarta {
     EXILADO_SENTINELA(Atributo.ALCANCE),
     EXILADO_CACADOR(Atributo.COLECIONADOR),
     EXILADO_CURANDEIRO(Atributo.REGENERACAO),
+    // pragas: ajudam quem vive na mina
+    RATAZANA(Atributo.VEIO),
+    ESCORPIAO(Atributo.FARO),
     // campeoes (atributo nulo = efeito unico)
     CAMPEAO_GOBLIN(null),
     CAMPEAO_KOBOLD(null),
@@ -82,6 +85,11 @@ public enum TipoCarta {
         return campeao() && !id.startsWith("campeao_");
     }
 
+    /** Bicho fraco: a carta dele cai mais. */
+    public boolean praga() {
+        return this == RATAZANA || this == ESCORPIAO;
+    }
+
     /** O unico nivel das cartas de efeito unico. */
     public NivelCarta nivelUnico() {
         return boss() ? NivelCarta.BOSS : NivelCarta.CAMPEAO;
@@ -100,7 +108,8 @@ public enum TipoCarta {
             case CROCODILO -> "lizardfolk";
             case TROLL -> "anao";
             case ENT -> "elfo";
-            case JAVALI_GUERRA -> "orc";
+            case JAVALI_GUERRA, ESCORPIAO -> "orc";
+            case RATAZANA -> "kobold";
             default -> campeao() ? id : id.substring(0, id.indexOf('_'));
         };
     }

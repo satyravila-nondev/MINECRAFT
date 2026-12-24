@@ -63,6 +63,7 @@ public class PovosDoMundo {
         com.povosdomundo.bicho.Bichos.iniciar(modBus);
         com.povosdomundo.moeda.Moedas.iniciar(modBus);
         com.povosdomundo.devorador.Devoradores.iniciar(modBus);
+        com.povosdomundo.mina.Veio.iniciar(modBus);
         ModItems.EFEITOS.register(modBus);
         TABS.register(modBus);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);

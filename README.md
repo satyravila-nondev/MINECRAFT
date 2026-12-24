@@ -1,6 +1,14 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.45.0:
+- Carta da Ratazana (armaduras e escudo): 10% a 40% de chance de o minério render em dobro. As peças somam até 100%. O detrito ancestral rende uma sucata de netherita a mais.
+- Carta do Escorpião (armaduras e escudo): a Picareta do Eco alcança de 2 a 6 blocos a mais por peça, até 24.
+- As duas caem 3 vezes mais que as outras cartas (config `vezes_nas_pragas`). Kobolds vendem a da Ratazana e anões, a do Escorpião, por 10 Dobrões. Moradores antigos atualizam a lista ao abrir a loja.
+- No Nether, a Picareta do Eco avisa quantos detritos ancestrais ouviu e a que distância está o mais perto, e eles piscam em laranja.
+- Trava contra fazenda: minério recolocado, empurrado por pistão, tirado com toque suave ou por máquina não rende a mais.
+- Página nova no livro: "Minerar melhor".
+
 Novidades da v0.44.0:
 - Portal: dois blocos feitos só para ele substituem o bloco de netherita e a obsidiana chorona. Pedra do Juramento (1 lingote de netherita, 4 blocos de lápis-lazúli e 4 Dobrões) e Pedra do Pranto (1 obsidiana chorona, 4 ametistas, 2 Ossos Malditos e 2 Lascas de Prisma). Portal já montado do jeito antigo continua valendo.
 - Armas dos cinco primeiros povos mais fortes: Adaga Goblin 6, Martelo Kobold 8, Lança Lizardfolk 8, Machado Anão 9, Espada Élfica 8, e as armas dos guerreiros deles na mesma medida. Os guerreiros e Campeões que usam essas armas continuam batendo igual.

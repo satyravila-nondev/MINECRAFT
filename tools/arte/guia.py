@@ -365,6 +365,12 @@ PAGINAS = {
                '§lMontagem§r\nEm pé, 10 blocos, sem os cantos. Cada Campeão deixa a Pedra Rúnica do seu povo. Embaixo vão a Pedra do Juramento e a Pedra do Pranto, feitas na bancada. Bloco de netherita e obsidiana chorona, o jeito antigo, ainda servem.\n\n'
                '§lAcender§r\nUse qualquer Emblema na moldura pronta. Ele não é gasto. Se faltar algo, a mensagem diz quantos blocos estão no lugar.\n\n'
                'A ordem é a do desenho. Vale também espelhada.'),
+    'minerar': ('Minerar melhor',
+                'Minério falta? Ninguém precisa cavar às cegas.\n\n'
+                '§lAchar§r\nA Picareta do Eco, dos kobolds, mostra os minérios através da pedra. No Nether, por volta da altura 15, ela avisa quantos detritos ancestrais ouviu e a que distância. Cada um rende sucata de netherita.\n\n'
+                '§lRender mais§r\nA Carta da Ratazana, em armaduras e escudo, dá chance de o minério sair em dobro. A Carta do Escorpião faz o eco ir mais longe. Várias peças somam.\n\n'
+                'Kobolds vendem a primeira e anões, a segunda. Os dois bichos também deixam as suas.\n\n'
+                'Minério que alguém pôs de volta não rende em dobro.'),
     'forja': ('Forja dos Povos',
               'Receita: 3 ferros em cima; cobre, bigorna e cobre no meio; 3 ardósias profundas embaixo.\n\n'
               'Coloque uma arma, armadura ou escudo dos povos e os minérios que ela pede. A melhoria nunca falha, e o item guarda as cartas e os encantamentos.\n\n'
@@ -574,13 +580,14 @@ DESCRICAO = {
     'FIRMEZA': 'menos empurrão', 'PROTECAO_MAGIA': 'menos dano de magia e fogo',
     'CACADOR': 'mais dano em mortos-vivos', 'SABEDORIA': 'mais experiência', 'PROTECAO_FLECHAS': 'menos dano de flechas', 'QUEDA_LEVE': 'menos dano de queda',
     'ALCANCE': 'golpe alcança mais longe, em blocos', 'COLECIONADOR': 'mais chance de cair carta', 'MINERACAO': 'quebra blocos mais rápido',
+    'VEIO': 'chance de o minério render em dobro', 'FARO': 'a Picareta do Eco alcança mais longe, em blocos',
 }
 NOMES = {'DANO': 'Dano', 'PERFURACAO': 'Perfuração', 'VELOCIDADE_ATAQUE': 'Velocidade de ataque', 'CRITICO': 'Crítico', 'ROUBO_VIDA': 'Roubo de vida',
          'PILHAGEM': 'Pilhagem', 'RAPTO': 'Rapto', 'ARMADURA': 'Armadura', 'VELOCIDADE': 'Velocidade', 'VIDA': 'Vida',
          'REGENERACAO': 'Regeneração', 'ESPINHOS': 'Espinhos', 'RESPIRACAO': 'Respiração aquática', 'DANO_CRITICO': 'Dano crítico',
          'ARQUEIRO': 'Arqueiro', 'FIRMEZA': 'Firmeza', 'PROTECAO_MAGIA': 'Magia e fogo',
          'CACADOR': 'Caçador', 'SABEDORIA': 'Sabedoria', 'PROTECAO_FLECHAS': 'Flechas', 'QUEDA_LEVE': 'Queda leve',
-         'ALCANCE': 'Alcance', 'COLECIONADOR': 'Colecionador', 'MINERACAO': 'Mineração'}
+         'ALCANCE': 'Alcance', 'COLECIONADOR': 'Colecionador', 'MINERACAO': 'Mineração', 'VEIO': 'Veio farto', 'FARO': 'Faro de minério'}
 
 
 def atributos():

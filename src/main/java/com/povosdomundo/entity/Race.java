@@ -1,5 +1,9 @@
 package com.povosdomundo.entity;
 
+import com.povosdomundo.cartas.CartaItem;
+import com.povosdomundo.cartas.Cartas;
+import com.povosdomundo.cartas.NivelCarta;
+import com.povosdomundo.cartas.TipoCarta;
 import com.povosdomundo.ModItems;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -46,6 +50,7 @@ public enum Race implements net.minecraft.util.StringRepresentable {
                 offers.add(buy(new ItemStack(Items.COAL, 12), 1));
                 offers.add(sell(2, new ItemStack(Items.AMETHYST_SHARD, 4)));
                 offers.add(sell(4, new ItemStack(Items.COPPER_INGOT, 8)));
+                offers.add(sell(10, carta(TipoCarta.RATAZANA)));
             }
             case LIZARDFOLK -> {
                 offers.add(buy(new ItemStack(Items.COD, 6), 1));
@@ -56,6 +61,7 @@ public enum Race implements net.minecraft.util.StringRepresentable {
                 offers.add(buy(new ItemStack(Items.IRON_INGOT, 4), 1));
                 offers.add(sell(4, new ItemStack(Items.GOLD_INGOT, 2)));
                 offers.add(sell(12, new ItemStack(Items.DIAMOND, 1)));
+                offers.add(sell(10, carta(TipoCarta.ESCORPIAO)));
             }
             case ELFO -> {
                 offers.add(buy(new ItemStack(Items.SWEET_BERRIES, 12), 1));
@@ -82,6 +88,15 @@ public enum Race implements net.minecraft.util.StringRepresentable {
                 offers.add(sell(10, new ItemStack(Items.ENDER_PEARL, 2)));
             }
         }
+    }
+
+    private static ItemStack carta(TipoCarta tipo) {
+        return new ItemStack(Cartas.item(tipo, NivelCarta.COMUM));
+    }
+
+    /** Morador de antes das cartas de mina: falta a carta na lista dele. */
+    public boolean faltaCarta(MerchantOffers offers) {
+        return (this == KOBOLD || this == ANAO) && offers.stream().noneMatch(o -> o.getResult().getItem() instanceof CartaItem);
     }
 
     /** O material do povo e a bussola do povo seguinte na jornada. */

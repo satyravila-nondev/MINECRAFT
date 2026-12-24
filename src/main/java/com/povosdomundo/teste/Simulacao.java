@@ -90,6 +90,7 @@ public class Simulacao {
         lojas(level);
         missoes(level);
         distancias(level);
+        eco(level);
         List<Mob> bichos = new ArrayList<>();
         BlockPos base = h.absolutePos(new BlockPos(1, 2, 1));
         int i = 0;
@@ -122,6 +123,35 @@ public class Simulacao {
             linha("FIM", bichos.size());
             h.succeed();
         });
+    }
+
+    /** Quantos detritos ancestrais o eco ouve no Nether de verdade, por altura e alcance, de um ponto qualquer. */
+    private static void eco(ServerLevel level) {
+        ServerLevel nether = level.getServer().getLevel(net.minecraft.world.level.Level.NETHER);
+        int lado = 14, x0 = 160;
+        for (int x = -1; x <= lado; x++) for (int z = -1; z <= lado; z++) nether.getChunk(x0 + x, x0 + z);
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        List<BlockPos> detritos = new ArrayList<>();
+        int[] altura = new int[128];
+        for (int x = 0; x < lado * 16; x++) for (int z = 0; z < lado * 16; z++) for (int y = 1; y < 127; y++) {
+            if (nether.getBlockState(p.set(x0 * 16 + x, y, x0 * 16 + z)).is(net.minecraft.world.level.block.Blocks.ANCIENT_DEBRIS)) {
+                detritos.add(p.immutable());
+                altura[y]++;
+            }
+        }
+        linha("DETRITO_TOTAL", lado * lado, detritos.size());
+        for (int y = 1; y < 127; y++) if (altura[y] > 0) linha("DETRITO_ALTURA", y, altura[y]);
+        for (int y : new int[]{12, 14, 15, 16, 18}) for (int raio : new int[]{10, 12, 14, 16, 20, 24}) {
+            int n = 0, soma = 0, vazios = 0;
+            for (int x = 24; x < lado * 16 - 24; x += 4) for (int z = 24; z < lado * 16 - 24; z += 4) {
+                int aqui = 0;
+                for (BlockPos d : detritos) if (d.distToLowCornerSqr(x0 * 16 + x, y, x0 * 16 + z) <= (double) raio * raio) aqui++;
+                n++;
+                soma += aqui;
+                if (aqui == 0) vazios++;
+            }
+            linha("ECO", y, raio, (double) soma / n, (double) vazios / n);
+        }
     }
 
     private static double valor(LivingEntity m, net.minecraft.world.entity.ai.attributes.Attribute a) {
