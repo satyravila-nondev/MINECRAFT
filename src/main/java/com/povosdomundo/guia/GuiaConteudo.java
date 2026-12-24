@@ -74,7 +74,7 @@ public final class GuiaConteudo {
         List<Capitulo> livro = new ArrayList<>();
         livro.add(new Capitulo("comeco", "minecraft:writable_book", List.of(
                 texto("pacto", "minecraft:writable_book"), texto("jornada", "minecraft:filled_map"),
-                texto("cidades", "minecraft:bell"), texto("set", MOD + "peitoral_anao"), texto("portal", "minecraft:crying_obsidian"),
+                texto("cidades", "minecraft:bell"), texto("set", MOD + "peitoral_anao"), texto("portal", MOD + "pedra_pranto"),
                 texto("forja", MOD + "forja_povos"))));
         for (Race r : Race.values()) {
             String raca = r.name().toLowerCase(Locale.ROOT);

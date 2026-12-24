@@ -35,6 +35,9 @@ public final class Config {
     public static final ForgeConfigSpec.DoubleValue AXE_ARMOR_PIERCE_MAX;
     public static final ForgeConfigSpec.IntValue BOW_PIERCE_LEVEL;
 
+    // Lutas
+    public static final ForgeConfigSpec.DoubleValue HEALTH_PER_EXTRA_PLAYER;
+
     // Guerreiros
     public static final ForgeConfigSpec.BooleanValue WARRIORS_ATTACK_PLAYERS;
 
@@ -101,6 +104,11 @@ public final class Config {
                 .define("guerreiros_atacam_jogador", false);
         ORC_PATROL_MINUTES = b.comment("Patrulhas de orcs montados: em media, uma a cada tantos minutos na savana e nas badlands. 0 = nenhuma")
                 .defineInRange("patrulha_orc_minutos", 6, 0, 1000);
+        b.pop();
+
+        b.push("lutas");
+        HEALTH_PER_EXTRA_PLAYER = b.comment("Quanto a vida de Campeoes e bosses aumenta para cada jogador alem do primeiro na luta. 0.6 = 60% a mais com dois. 0 = nada")
+                .defineInRange("vida_por_jogador_a_mais", 0.6D, 0.0D, 5.0D);
         b.pop();
 
         b.push("guerra");

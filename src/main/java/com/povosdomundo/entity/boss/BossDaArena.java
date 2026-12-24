@@ -2,6 +2,7 @@ package com.povosdomundo.entity.boss;
 
 import com.povosdomundo.Sons;
 import com.povosdomundo.entity.anim.Golpe;
+import com.povosdomundo.entity.Grupo;
 import com.povosdomundo.entity.anim.Golpeador;
 import com.povosdomundo.entity.anim.Movimento;
 import com.povosdomundo.invocador.Historia;
@@ -49,6 +50,7 @@ public abstract class BossDaArena extends Monster implements Golpeador {
 
     protected final ServerBossEvent barra;
     private final Set<UUID> lutadores = new HashSet<>();
+    private final Grupo grupo = new Grupo();
     private int despertando = 0;
     private boolean furia = false;
 
@@ -118,6 +120,7 @@ public abstract class BossDaArena extends Monster implements Golpeador {
     public void aiStep() {
         super.aiStep();
         if (!(this.level() instanceof ServerLevel mundo) || !this.isAlive()) return;
+        grupo.tick(this);
         this.getAttribute(Attributes.ATTACK_DAMAGE).removeModifier(DANO_DA_ARMA);      // o ataque dele e o que a carta e o livro mostram, sem somar a arma
         barra.setProgress(this.getHealth() / this.getMaxHealth());
         if (despertando > 0) {
@@ -155,7 +158,9 @@ public abstract class BossDaArena extends Monster implements Golpeador {
     @Override
     public boolean hurt(DamageSource fonte, float dano) {
         if (!this.level().isClientSide && fonte.getEntity() instanceof Player p) lutadores.add(p.getUUID());
-        return super.hurt(fonte, dano);
+        boolean pegou = super.hurt(fonte, fonte.is(DamageTypeTags.BYPASSES_INVULNERABILITY) ? dano : dano * Grupo.parte(this));
+        if (pegou && !this.level().isClientSide && this.isAlive() && fonte.getEntity() instanceof Player p) grupo.bateu(this, p);
+        return pegou;
     }
 
     /** Verdadeiro para quem ja bateu nele nesta luta. */

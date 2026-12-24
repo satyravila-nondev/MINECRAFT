@@ -46,7 +46,7 @@ def gravar_json(p, d):
 
 
 def gravar_png(nome, a, anim=None):
-    if nome.startswith(('selo_portao', 'pedra_runica')) and not nome.endswith('_marca'):
+    if nome.startswith(('selo_portao', 'pedra_')) and not nome.endswith('_marca'):
         a = envelhecer(a, sum(map(ord, nome)), tom=0.88, quadros=a.shape[0] // a.shape[1])
     p = os.path.join(RES, 'assets/povosdomundo/textures/block', nome + '.png')
     os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -97,6 +97,74 @@ def runa(povo):
             a[y, x] = rgb(luz) * (.55 + .45 * forca) + (60 * forca if topo else 0)
         quadros.append(a)
     return np.concatenate(quadros)
+
+
+def juramento():
+    """Netherita batida em quatro chapas, com lapis nas juntas e no simbolo do pacto."""
+    rnd = random.Random(12)
+    a = np.zeros((16, 16, 3))
+    for y in range(16):
+        for x in range(16):
+            k = 1 + rnd.uniform(-.13, .13)
+            u, v = x % 8, y % 8
+            k *= 1.35 if (u == 0 or v == 0) and u != 7 and v != 7 else .55 if u == 7 or v == 7 else 1.0
+            a[y, x] = rgb('4A4246') * k
+    veio = {(7, y) for y in range(16)} | {(x, 7) for x in range(16)}
+    aro = {(x, y) for x in range(16) for y in range(16) if 3.2 <= math.hypot(x - 7.5, y - 7.5) < 4.5}
+    miolo = {(x, y) for x in range(6, 10) for y in range(6, 10)}
+    for x, y in veio | {(8, y) for y in range(4, 12)} | {(x, 8) for x in range(4, 12)}:
+        a[y, x] = rgb('1E3F8C') * rnd.uniform(.8, 1.15)
+    for x, y in aro:
+        a[y, x] = rgb('B07A34') * (1.25 if x + y < 14 else .75) * rnd.uniform(.9, 1.1)
+    for x, y in miolo:
+        a[y, x] = rgb('3C6CF0') * rnd.uniform(.9, 1.05)
+    a[6, 6] = a[6, 7] = rgb('9CC0FF')
+    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):                       # cravos de bronze
+        a[y, x] = rgb('D09A4C'); a[y + 1, x] = rgb('2A2022')
+    return a
+
+
+def pranto(n=6):
+    """Obsidiana que chora: ametista cravada no olho e lagrimas que descem."""
+    rnd = random.Random(31)
+    chao = np.zeros((16, 16, 3))
+    for y in range(16):
+        for x in range(16):
+            k = 1 + rnd.uniform(-.22, .22)
+            b = min(x, y, 15 - x, 15 - y)
+            k *= 1.5 if b == 0 and (x == 0 or y == 0) else .6 if b == 0 else 1
+            chao[y, x] = rgb('241638') * k
+    for x, y, c in ((1, 3, '5A2E9A'), (2, 3, '5A2E9A'), (12, 1, '4A2488'), (13, 2, '4A2488'), (2, 12, '4A2488'), (13, 11, '5A2E9A'), (14, 12, '3C1C70')):
+        chao[y, x] = rgb(c)
+    for x in range(2, 14):                                                   # palpebra de osso em volta do cristal
+        alto = 3.4 * math.sin((x - 1.5) / 12 * math.pi)
+        for y in (round(6.5 - alto), round(6.5 + alto)):
+            chao[y, x] = rgb('B8AC90') * rnd.uniform(.7, 1.05)
+        for y in range(round(6.5 - alto) + 1, round(6.5 + alto)):
+            chao[y, x] = rgb('120A20')
+    for y, larg in ((4, 1), (5, 2), (6, 3), (7, 3), (8, 2), (9, 1)):
+        for x in range(8 - larg, 8 + larg):
+            chao[y, x] = rgb('9A50F0' if x < 8 else '6A2CC0') * (1.2 if y < 6 else 1)
+    chao[5, 6] = chao[6, 6] = rgb('F0D0FF')
+    fr = []
+    for f in range(n):
+        a = chao.copy()
+        for x, topo, fase in ((5, 10, 0), (8, 10, 3), (11, 10, 5)):
+            for y in range(topo, 16):
+                a[y, x] = rgb('5A24A8') * .9
+            y = topo + (f + fase) % n
+            if y < 16:
+                a[y, x] = rgb('D890FF')
+            if y - 1 >= topo:
+                a[y - 1, x] = rgb('A050F0')
+        fr.append(a)
+    return np.concatenate(fr)
+
+
+BASES = {'juramento': ('Pedra do Juramento', 'Oathstone', 'Netherita e lápis-lazúli. Fica embaixo, à esquerda, na moldura do portal.',
+                       'Netherite and lapis. Goes at the bottom left of the portal frame.'),
+         'pranto': ('Pedra do Pranto', 'Weeping Stone', 'Ela chora por quem ficou do outro lado. Fica embaixo, à direita, na moldura do portal.',
+                    'It weeps for those left on the other side. Goes at the bottom right of the portal frame.')}
 
 
 def vortice(n=24):
@@ -377,7 +445,7 @@ def borda(b, rnd):
 
 MOLDURA = {(1, 4): M + 'pedra_runica_elfo', (2, 4): M + 'pedra_runica_exilado', (0, 3): M + 'pedra_runica_anao', (0, 2): M + 'pedra_runica_lizardfolk',
            (0, 1): M + 'pedra_runica_goblin', (3, 3): M + 'pedra_runica_morto', (3, 2): M + 'pedra_runica_orc', (3, 1): M + 'pedra_runica_kobold',
-           (1, 0): 'netherite_block', (2, 0): 'crying_obsidian'}
+           (1, 0): M + 'pedra_juramento', (2, 0): M + 'pedra_pranto'}
 
 
 def volta(b):
@@ -446,19 +514,24 @@ def gerar(so_textos=False):
     A, D = 'assets/povosdomundo/', 'data/povosdomundo/'
     for povo in POVOS:
         gravar_png('pedra_runica_' + povo, runa(povo), {'interpolate': True, 'frametime': 24})
+    gravar_png('pedra_juramento', juramento())
+    gravar_png('pedra_pranto', pranto(), {'interpolate': True, 'frametime': 6})
     gravar_png('portal_povos', vortice(), {'frametime': 2})
     for n in TEMAS:
         gravar_png(f'selo_portao_{n}', selo(n, False)); gravar_png(f'selo_portao_{n}_marca', selo(n, True))
     cubo = lambda t: {'parent': 'minecraft:block/cube_all', 'textures': {'all': M + 'block/' + t}}
     saque = lambda i: {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': M + i}],
                                                              'conditions': [{'condition': 'minecraft:survives_explosion'}]}]}
-    for povo in POVOS:
-        i = 'pedra_runica_' + povo
+    for i in ['pedra_runica_' + povo for povo in POVOS] + ['pedra_' + k for k in BASES]:
         gravar_json(A + f'blockstates/{i}.json', {'variants': {'': {'model': M + 'block/' + i}}})
         gravar_json(A + f'models/block/{i}.json', cubo(i))
         gravar_json(A + f'models/item/{i}.json', {'parent': M + 'block/' + i})
         gravar_json(D + f'loot_tables/blocks/{i}.json', saque(i))
-    gravar_json('data/minecraft/tags/blocks/mineable/pickaxe.json', {'replace': False, 'values': [M + 'pedra_runica_' + p for p in POVOS] + [M + 'forja_povos']})
+    receita = lambda linhas, itens, sai: {'type': 'minecraft:crafting_shaped', 'category': 'building', 'pattern': linhas,
+                                          'key': {k: {'item': v} for k, v in itens.items()}, 'result': {'item': M + sai}}
+    gravar_json(D + 'recipes/pedra_juramento.json', receita(['DLD', 'LNL', 'DLD'], {'D': M + 'vintem', 'L': 'minecraft:lapis_block', 'N': 'minecraft:netherite_ingot'}, 'pedra_juramento'))
+    gravar_json(D + 'recipes/pedra_pranto.json', receita(['OAP', 'ACA', 'PAO'], {'O': M + 'osso_maldito', 'P': M + 'lasca_prisma', 'A': 'minecraft:amethyst_shard', 'C': 'minecraft:crying_obsidian'}, 'pedra_pranto'))
+    gravar_json('data/minecraft/tags/blocks/mineable/pickaxe.json', {'replace': False, 'values': [M + 'pedra_runica_' + p for p in POVOS] + [M + 'pedra_' + k for k in BASES] + [M + 'forja_povos']})
     variantes = {}
     for n in TEMAS:
         for m in (False, True):
@@ -490,8 +563,10 @@ def gerar(so_textos=False):
 
 
 TEXTOS = {
-    'pt_br': {**{f'block.povosdomundo.pedra_runica_{k}': f'Pedra Rúnica {v[2]}' for k, v in POVOS.items()},
+    'pt_br': {**{f'block.povosdomundo.pedra_{k}': v[0] for k, v in BASES.items()}, **{f'tooltip.povosdomundo.pedra_{k}': v[2] for k, v in BASES.items()},
+              **{f'block.povosdomundo.pedra_runica_{k}': f'Pedra Rúnica {v[2]}' for k, v in POVOS.items()},
               **{f'tooltip.povosdomundo.pedra_runica_{k}': 'Uma das oito marcas da moldura do portal.' for k in POVOS},
+              'tooltip.povosdomundo.emblema_volta': 'Não se gasta: volta para você depois da receita.',
               'block.povosdomundo.portal_povos': 'Portal dos Povos', 'block.povosdomundo.selo_portao': 'Selo do Portão',
               'portal.povosdomundo.incompleta': 'Moldura incompleta: %s de 10 blocos no lugar', 'portal.povosdomundo.obstruida': 'Tire o que está no meio da moldura',
               'portal.povosdomundo.aceso': 'As oito marcas respondem. O portal está aberto.',
@@ -503,8 +578,10 @@ TEXTOS = {
               'arena.povosdomundo.acordou': '%s acordou!',
               'arena.povosdomundo.vencido': 'O selo %s se rendeu a você. O próximo está ouvindo.',
               'arena.povosdomundo.vencido_todos': 'O selo %s se rendeu a você. Não sobrou ninguém ouvindo: os cinco selos são seus.'},
-    'en_us': {**{f'block.povosdomundo.pedra_runica_{k}': f'{v[3]} Runestone' for k, v in POVOS.items()},
+    'en_us': {**{f'block.povosdomundo.pedra_{k}': v[1] for k, v in BASES.items()}, **{f'tooltip.povosdomundo.pedra_{k}': v[3] for k, v in BASES.items()},
+              **{f'block.povosdomundo.pedra_runica_{k}': f'{v[3]} Runestone' for k, v in POVOS.items()},
               **{f'tooltip.povosdomundo.pedra_runica_{k}': 'One of the eight marks of the portal frame.' for k in POVOS},
+              'tooltip.povosdomundo.emblema_volta': 'Never used up: you get it back after crafting.',
               'block.povosdomundo.portal_povos': 'Portal of the Peoples', 'block.povosdomundo.selo_portao': 'Gate Seal',
               'portal.povosdomundo.incompleta': 'Incomplete frame: %s of 10 blocks in place', 'portal.povosdomundo.obstruida': 'Clear the middle of the frame',
               'portal.povosdomundo.aceso': 'The eight marks answer. The portal is open.',

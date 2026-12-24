@@ -68,6 +68,9 @@ public final class CriaturaNaTela {
         if (criatura instanceof EnderDragon && a == Attributes.ATTACK_DAMAGE) return "10";      // a mordida dele nao e um atributo
         if (criatura == null || criatura.getAttribute(a) == null) return "0";
         double v = criatura.getAttributeBaseValue(a);
+        if (a == Attributes.ATTACK_DAMAGE && criatura instanceof RaceWarrior) {      // eles batem com a arma: conta junto. Os bosses, nao
+            for (var arma : criatura.getMainHandItem().getAttributeModifiers(EquipmentSlot.MAINHAND).get(a)) v += arma.getAmount();
+        }
         return Math.abs(v - Math.rint(v)) < 1.0E-6D ? String.valueOf(Math.round(v)) : String.valueOf(v);
     }
 

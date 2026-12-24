@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "DLD",
+    "LNL",
+    "DLD"
+  ],
+  "key": {
+    "D": {
+      "item": "povosdomundo:vintem"
+    },
+    "L": {
+      "item": "minecraft:lapis_block"
+    },
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:pedra_juramento"
+  }
+}

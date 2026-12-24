@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "OAP",
+    "ACA",
+    "PAO"
+  ],
+  "key": {
+    "O": {
+      "item": "povosdomundo:osso_maldito"
+    },
+    "P": {
+      "item": "povosdomundo:lasca_prisma"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "C": {
+      "item": "minecraft:crying_obsidian"
+    }
+  },
+  "result": {
+    "item": "povosdomundo:pedra_pranto"
+  }
+}

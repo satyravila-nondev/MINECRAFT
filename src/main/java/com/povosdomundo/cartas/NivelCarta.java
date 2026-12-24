@@ -2,7 +2,7 @@ package com.povosdomundo.cartas;
 
 import net.minecraft.ChatFormatting;
 
-/** Niveis das cartas. 5 iguais viram 1 do nivel seguinte ate LENDARIA; CAMPEAO e BOSS nao se fundem. */
+/** Niveis das cartas. 3 iguais viram 1 do nivel seguinte ate LENDARIA; CAMPEAO e BOSS nao se fundem. */
 public enum NivelCarta {
     COMUM("comum", ChatFormatting.WHITE),
     MEDIA("media", ChatFormatting.GREEN),

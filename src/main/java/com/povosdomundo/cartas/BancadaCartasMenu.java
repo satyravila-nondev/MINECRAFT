@@ -12,18 +12,18 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Esquerda: 5 cartas iguais viram 1 do nivel seguinte.
+ * Esquerda: 3 cartas iguais viram 1 do nivel seguinte.
  * Direita: arma com cartas; a ultima carta aparece ao lado e sai da arma quando o jogador a pega.
  */
 public class BancadaCartasMenu extends AbstractContainerMenu {
 
-    public static final int FUSAO = 5;                 // slots 0-4
-    public static final int SLOT_FUNDIDA = 5;
-    public static final int SLOT_ARMA = 6;
-    public static final int SLOT_RETIRADA = 7;
-    private static final int INVENTARIO = 8;
-    /** Posicoes das 5 cartas, em leque ao redor do resultado. */
-    public static final int[][] POS = {{16, 60}, {24, 36}, {48, 24}, {72, 36}, {80, 60}};
+    public static final int FUSAO = 3;                 // slots 0-2
+    public static final int SLOT_FUNDIDA = FUSAO;
+    public static final int SLOT_ARMA = FUSAO + 1;
+    public static final int SLOT_RETIRADA = FUSAO + 2;
+    private static final int INVENTARIO = FUSAO + 3;
+    /** Posicoes das cartas, em leque ao redor do resultado. */
+    public static final int[][] POS = {{18, 38}, {48, 24}, {78, 38}};
 
     private final ContainerLevelAccess acesso;
     private final Container cartas = vigiado(FUSAO);
@@ -115,7 +115,7 @@ public class BancadaCartasMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(s, INVENTARIO, slots.size(), true)) return ItemStack.EMPTY;
             slot.onQuickCraft(s, antes);
         } else if (s.getItem() instanceof CartaItem) {
-            // cada espaco aceita uma carta: repete ate encher os 5
+            // cada espaco aceita uma carta: repete ate encher os 3
             while (!s.isEmpty() && moveItemStackTo(s, 0, FUSAO, false)) { }
             if (s.getCount() == antes.getCount()) return ItemStack.EMPTY;
         } else if (!moveItemStackTo(s, SLOT_ARMA, SLOT_ARMA + 1, false)) {

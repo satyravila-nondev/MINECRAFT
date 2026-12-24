@@ -47,8 +47,16 @@ public final class Moldura {
         DESENHO.put(new Lugar(3, 3), Portal.PEDRAS.get(Race.MORTO));
         DESENHO.put(new Lugar(3, 2), Portal.PEDRAS.get(Race.ORC));
         DESENHO.put(new Lugar(3, 1), Portal.PEDRAS.get(Race.KOBOLD));
-        DESENHO.put(new Lugar(1, 0), () -> Blocks.NETHERITE_BLOCK);
-        DESENHO.put(new Lugar(2, 0), () -> Blocks.CRYING_OBSIDIAN);
+        DESENHO.put(new Lugar(1, 0), Portal.JURAMENTO);
+        DESENHO.put(new Lugar(2, 0), Portal.PRANTO);
+    }
+
+    /** O que ficava embaixo antes de existirem os blocos proprios: os portais ja montados continuam valendo. */
+    private static final Map<Lugar, Block> ANTIGOS = Map.of(new Lugar(1, 0), Blocks.NETHERITE_BLOCK, new Lugar(2, 0), Blocks.CRYING_OBSIDIAN);
+
+    private static boolean serve(BlockState estado, Lugar lugar) {
+        Block antigo = ANTIGOS.get(lugar);
+        return estado.is(DESENHO.get(lugar).get()) || antigo != null && estado.is(antigo);
     }
 
     /** Uma moldura possivel no mundo e quantos dos 10 blocos dela estao no lugar. */
@@ -63,7 +71,7 @@ public final class Moldura {
     }
 
     public static boolean faz(BlockState estado) {
-        return DESENHO.values().stream().anyMatch(b -> estado.is(b.get()));
+        return DESENHO.keySet().stream().anyMatch(lugar -> serve(estado, lugar));
     }
 
     /** A moldura mais completa que passa por este bloco. */
@@ -71,13 +79,13 @@ public final class Moldura {
         Achado melhor = new Achado(pos, Direction.EAST, 0);
         BlockState clicado = mundo.getBlockState(pos);
         for (Direction d : Direction.Plane.HORIZONTAL) {
-            for (var e : DESENHO.entrySet()) {
-                if (!clicado.is(e.getValue().get())) continue;
-                BlockPos canto = pos.relative(d, -e.getKey().lado()).below(e.getKey().altura());
+            for (Lugar aqui : DESENHO.keySet()) {
+                if (!serve(clicado, aqui)) continue;
+                BlockPos canto = pos.relative(d, -aqui.lado()).below(aqui.altura());
                 Achado vazio = new Achado(canto, d, 0);
                 int certos = 0;
-                for (var f : DESENHO.entrySet()) {
-                    if (mundo.getBlockState(vazio.em(f.getKey().lado(), f.getKey().altura())).is(f.getValue().get())) certos++;
+                for (Lugar outro : DESENHO.keySet()) {
+                    if (serve(mundo.getBlockState(vazio.em(outro.lado(), outro.altura())), outro)) certos++;
                 }
                 if (certos > melhor.certos()) melhor = new Achado(canto, d, certos);
             }

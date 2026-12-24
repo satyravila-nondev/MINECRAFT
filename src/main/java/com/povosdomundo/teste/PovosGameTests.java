@@ -139,7 +139,7 @@ public class PovosGameTests {
             if (t.campeao()) continue;
             for (int n = 0; n < 4; n++) {
                 Player p = h.makeMockPlayer();
-                p.getInventory().setItem(9, new ItemStack(carta(t, NivelCarta.values()[n]), 7));
+                p.getInventory().setItem(9, new ItemStack(carta(t, NivelCarta.values()[n]), 5));
                 BancadaCartasMenu m = new BancadaCartasMenu(1, p.getInventory());
                 m.quickMoveStack(p, 8);                       // shift-clique: uma carta em cada espaco
                 if (n == 3) {
@@ -149,14 +149,14 @@ public class PovosGameTests {
                 igual(h, p.getInventory().getItem(9).getCount(), 2, "cartas que sobraram de " + t);
                 igual(h, m.getSlot(BancadaCartasMenu.SLOT_FUNDIDA).getItem().getItem(), carta(t, NivelCarta.values()[n + 1]), "fusao de " + t);
                 m.quickMoveStack(p, BancadaCartasMenu.SLOT_FUNDIDA);
-                igual(h, m.getSlot(0).hasItem() || m.getSlot(4).hasItem() || m.getSlot(BancadaCartasMenu.SLOT_FUNDIDA).hasItem(), false, "cartas gastas");
+                igual(h, m.getSlot(0).hasItem() || m.getSlot(2).hasItem() || m.getSlot(BancadaCartasMenu.SLOT_FUNDIDA).hasItem(), false, "cartas gastas");
                 igual(h, p.getInventory().countItem(carta(t, NivelCarta.values()[n + 1])), 1, "carta fundida no inventario");
             }
         }
         // cartas diferentes nao fundem
         Player p = h.makeMockPlayer();
         BancadaCartasMenu m = new BancadaCartasMenu(1, p.getInventory());
-        for (int i = 0; i < 5; i++) m.getSlot(i).set(new ItemStack(carta(i == 3 ? TipoCarta.TROLL : TipoCarta.JAVALI, NivelCarta.COMUM)));
+        for (int i = 0; i < 3; i++) m.getSlot(i).set(new ItemStack(carta(i == 2 ? TipoCarta.TROLL : TipoCarta.JAVALI, NivelCarta.COMUM)));
         igual(h, m.getSlot(BancadaCartasMenu.SLOT_FUNDIDA).hasItem(), false, "fusao de cartas diferentes");
         h.succeed();
     }
@@ -4031,7 +4031,7 @@ public class PovosGameTests {
         };
         for (var manso : java.util.List.of(EntityType.COW, EntityType.PIG, EntityType.VILLAGER, ModEntities.GOBLIN.get(), com.povosdomundo.bicho.Bichos.Especie.TATU.tipo.get())) igual(h, soma.apply(manso, 200)[0], 0, "manso nao deixa: " + manso);
         int zumbi = soma.apply(EntityType.ZOMBIE, 4000)[0], goblin = soma.apply(ModEntities.WARRIORS.get(WarriorType.GOBLIN_BRUTO).get(), 4000)[0], troll = soma.apply(ModEntities.TROLL.get(), 4000)[0];
-        igual(h, zumbi > 300 && zumbi < 500, true, "zumbi, em 4000: " + zumbi);
+        igual(h, zumbi > 850 && zumbi < 1150, true, "zumbi, em 4000: " + zumbi);
         igual(h, goblin > 1900 && goblin < 3300 && troll >= goblin, true, "goblin e troll, em 4000: " + goblin + " " + troll);
         igual(h, soma.apply(ModEntities.CHAMPIONS.get(ChampionType.CAMPEAO_GOBLIN).get(), 50)[1] >= 10, true, "campeao sempre deixa");
         igual(h, soma.apply(ModEntities.PUDGE.get(), 50)[1] >= 20, true, "boss sempre deixa");
@@ -4105,6 +4105,128 @@ public class PovosGameTests {
             for (Missao m : Missao.doDia(r, dia, 7L)) if (!m.caca() && vendem.contains(m.alvo())) missoes.add(r.getSerializedName() + ":" + m.alvo());
         }
         com.mojang.logging.LogUtils.getLogger().info("MISSOES COM ITEM DE ALDEAO: {}", missoes);
+        h.succeed();
+    }
+
+    // ------------------------------------------------------------------ ajustes da progressao
+    /** Quem montou o portal com netherita e obsidiana chorona continua com ele, em qualquer mistura. */
+    @GameTest(template = VAZIO, batch = "portal_antigo")
+    public static void portalAntigoContinua(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos base = h.absolutePos(new BlockPos(2, 30, 2));
+        var lado = net.minecraft.core.Direction.EAST;
+        var netherita = net.minecraft.world.level.block.Blocks.NETHERITE_BLOCK.defaultBlockState();
+        var chorona = net.minecraft.world.level.block.Blocks.CRYING_OBSIDIAN.defaultBlockState();
+        for (int caso = 0; caso < 4; caso++) {
+            moldura(level, base, lado);
+            if ((caso & 1) != 0) level.setBlockAndUpdate(base.relative(lado, 1), netherita);
+            if ((caso & 2) != 0) level.setBlockAndUpdate(base.relative(lado, 2), chorona);
+            Moldura.acender(level, base.relative(lado, 2));
+            BlockPos folha = base.relative(lado, 1).above();
+            igual(h, level.getBlockState(folha).is(Portal.PORTAL.get()), true, "acende, caso " + caso);
+            level.getBlockState(folha).updateNeighbourShapes(level, folha, 3);
+            level.updateNeighborsAt(base.relative(lado, 1), net.minecraft.world.level.block.Blocks.STONE);
+            igual(h, level.getBlockState(folha).is(Portal.PORTAL.get()), true, "continua aceso, caso " + caso);
+            Moldura.DESENHO.keySet().forEach(l -> level.removeBlock(base.relative(lado, l.lado()).above(l.altura()), false));
+        }
+        moldura(level, base, lado);
+        level.setBlockAndUpdate(base.relative(lado, 1), chorona);
+        level.setBlockAndUpdate(base.relative(lado, 2), netherita);
+        igual(h, Moldura.procurar(level, base.above()).certos(), 8, "trocados de lugar nao valem");
+        Moldura.DESENHO.keySet().forEach(l -> level.removeBlock(base.relative(lado, l.lado()).above(l.altura()), false));
+        h.succeed();
+    }
+
+    /** Toda receita que pede um Emblema devolve o Emblema, e so ele. */
+    @GameTest(template = VAZIO)
+    public static void emblemaVolta(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        int receitas = 0;
+        for (var r : level.getRecipeManager().getAllRecipesFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING)) {
+            if (!r.getId().getNamespace().equals(PovosDoMundo.MOD_ID) || !(r instanceof net.minecraft.world.item.crafting.ShapedRecipe forma)) continue;
+            var grade = new net.minecraft.world.inventory.TransientCraftingContainer(new net.minecraft.world.inventory.AbstractContainerMenu(null, 0) {
+                @Override public ItemStack quickMoveStack(Player p, int i) { return ItemStack.EMPTY; }
+                @Override public boolean stillValid(Player p) { return true; }
+            }, 3, 3);
+            int postos = 0;
+            for (int i = 0; i < forma.getIngredients().size(); i++) {
+                var opcoes = forma.getIngredients().get(i).getItems();
+                if (opcoes.length == 0) continue;
+                ItemStack um = opcoes[0].copyWithCount(1);
+                if (Moldura.ehEmblema(um)) postos++;
+                grade.setItem(i % forma.getWidth() + 3 * (i / forma.getWidth()), um);
+            }
+            if (postos == 0) continue;
+            receitas++;
+            igual(h, forma.matches(grade, level), true, "receita montada: " + r.getId());
+            int voltaram = 0;
+            for (ItemStack resto : forma.getRemainingItems(grade)) if (Moldura.ehEmblema(resto)) voltaram += resto.getCount();
+            igual(h, voltaram, postos, "Emblemas que voltam em " + r.getId());
+        }
+        igual(h, receitas, 11, "receitas com Emblema");
+        for (String id : new String[]{"pedra_juramento", "pedra_pranto"}) igual(h, level.getRecipeManager().byKey(new net.minecraft.resources.ResourceLocation(PovosDoMundo.MOD_ID, id)).isPresent(), true, "receita de " + id);
+        h.succeed();
+    }
+
+    /** Nenhum guerreiro bate mais que o Campeao do seu povo, ja com a arma na mao. */
+    @GameTest(template = VAZIO, batch = "ataques", timeoutTicks = 60)
+    public static void campeaoBateMaisQueOsSeus(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        java.util.Map<Race, Double> campeoes = new java.util.EnumMap<>(Race.class);
+        java.util.function.Function<net.minecraft.world.entity.Mob, Double> ataque = m -> {
+            m.moveTo(h.absolutePos(new BlockPos(2, 40, 2)), 0.0F, 0.0F);
+            m.finalizeSpawn(level, level.getCurrentDifficultyAt(m.blockPosition()), net.minecraft.world.entity.MobSpawnType.EVENT, null, null);
+            m.setNoAi(true);
+            m.tick();
+            double v = m.getAttributeValue(Attributes.ATTACK_DAMAGE);
+            m.discard();
+            return v;
+        };
+        StringBuilder conta = new StringBuilder();
+        for (ChampionType c : ChampionType.values()) {
+            double v = ataque.apply(ModEntities.CHAMPIONS.get(c).get().create(level));
+            campeoes.put(c.base.race, v);
+            conta.append(c.id).append('=').append(v).append(' ');
+        }
+        com.mojang.logging.LogUtils.getLogger().info("ATAQUE DOS CAMPEOES: {}", conta);
+        for (WarriorType w : WarriorType.values()) {
+            double v = ataque.apply(ModEntities.WARRIORS.get(w).get().create(level));
+            igual(h, v < campeoes.get(w.race), true, w.id + " bate " + v + ", o Campeao bate " + campeoes.get(w.race));
+        }
+        igual(h, campeoes.get(Race.GOBLIN), 14.0D, "as armas novas nao deixaram o Campeao Goblin mais forte");
+        h.succeed();
+    }
+
+    /** Dois na luta: 60% a mais de vida, na mesma proporcao, sem repetir nem encolher, mesmo acima do limite do jogo. */
+    @GameTest(template = VAZIO, batch = "grupo")
+    public static void vidaPorJogador(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        var c = ModEntities.CHAMPIONS.get(ChampionType.CAMPEAO_GOBLIN).get().create(level);
+        c.setHealth(60.0F);
+        com.povosdomundo.entity.Grupo.medir(c, 1);
+        igual(h, c.getMaxHealth(), 120.0F, "sozinho, nada muda");
+        com.povosdomundo.entity.Grupo.medir(c, 2);
+        igual(h, perto(c.getMaxHealth(), 192.0D) && perto(c.getHealth(), 96.0D), true, "com dois: " + c.getHealth() + "/" + c.getMaxHealth());
+        com.povosdomundo.entity.Grupo.medir(c, 2);
+        com.povosdomundo.entity.Grupo.medir(c, 1);
+        igual(h, perto(c.getMaxHealth(), 192.0D), true, "nao soma de novo nem encolhe na luta");
+        var grupo = new com.povosdomundo.entity.Grupo();
+        for (int i = 0; i < 700; i++) grupo.tick(c);
+        igual(h, perto(c.getMaxHealth(), 120.0D) && perto(c.getHealth(), 60.0D), true, "acabou a luta: " + c.getHealth() + "/" + c.getMaxHealth());
+        var campeao = ModEntities.CHAMPIONS.get(ChampionType.CAMPEAO_ORC).get().create(level);
+        campeao.moveTo(h.absolutePos(new BlockPos(2, 40, 2)), 0.0F, 0.0F);
+        Player um = h.makeMockPlayer(), dois = h.makeMockPlayer();
+        dois.setUUID(java.util.UUID.randomUUID());
+        um.setUUID(java.util.UUID.randomUUID());
+        campeao.hurt(level.damageSources().playerAttack(um), 5.0F);
+        igual(h, campeao.getMaxHealth(), 300.0F, "so um bateu");
+        campeao.invulnerableTime = 0;
+        campeao.hurt(level.damageSources().playerAttack(dois), 5.0F);
+        igual(h, perto(campeao.getMaxHealth(), 480.0D), true, "o segundo bateu: " + campeao.getMaxHealth());
+        var lich = (net.minecraft.world.entity.Mob) net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getValue(new net.minecraft.resources.ResourceLocation(PovosDoMundo.MOD_ID, "lich")).create(level);
+        com.povosdomundo.entity.Grupo.medir(lich, 2);
+        double vale = lich.getMaxHealth() / com.povosdomundo.entity.Grupo.parte(lich);
+        igual(h, Math.abs(vale - 1440.0D) < 1.0D, true, "Lich com dois vale " + vale);
         h.succeed();
     }
 }

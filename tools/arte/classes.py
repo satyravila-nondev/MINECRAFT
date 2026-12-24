@@ -50,7 +50,7 @@ WARRIORS = [
         C('body', 'faca_2', (-1.5, 6, -3), (1, 3, 1), 'goblinsteel'),
     ] + pair(C('right_arm', 'bracadeira', (-1.5, 3, -1.5), (3, 2, 3), 'brownleather'), 'left_arm'),
         [dict(band='redcloth', tunic='leather'), dict(band='black', tunic='brownleather')],
-        health=20, damage=4, speed=0.36, armor=1, egg=(0x578533, 0xA23032)),
+        health=20, damage=3, speed=0.36, armor=1, egg=(0x578533, 0xA23032)),
     WarriorSpec('goblin_arqueiro', 'goblin', 'Goblin Arqueiro', 'Goblin Archer', 'Ataca de longe escondido na mata.', goblin, [
         C('head', 'capuz', (-5.5, -8.5, -5), (11, 9, 10), 'hood', holes={'south': (1, 2, 9, 7)}),
         C('head', 'capuz_ponta', (-2, -10.5, 1), (4, 2, 4), 'hood'),
@@ -79,7 +79,7 @@ WARRIORS = [
       + pair(C('right_arm', 'espinho', (-1, -4.5, -0.5), (1, 2, 1), 'bone'), 'left_arm')
       + pair(C('right_arm', 'braco_grosso', (-1.5, 0, -1.5), (3, 6, 3), 'skin'), 'left_arm'),
         [dict(metal='goblinsteel'), dict(metal='copper')], scale=(0.98, 0.98, 0.98), hitbox=(0.7, 1.5),
-        health=40, damage=7, speed=0.25, armor=6, egg=(0x578533, 0x687867)),
+        health=40, damage=6, speed=0.25, armor=6, egg=(0x578533, 0x687867)),
 
     # ---------------------------------------------------------------- KOBOLDS
     WarriorSpec('kobold_lanceiro', 'kobold', 'Kobold Lanceiro', 'Kobold Spearman', 'Guarda das minas, em formação.', kobold, [
@@ -89,7 +89,7 @@ WARRIORS = [
         C('body', 'escudo_costas', (-3, 0, 2), (6, 6, 1), 'copper',
           face={'north': ([".......", "...G...", "..GGG..", "...G..."], {'G': ('gold', 4)})}),
     ], [dict(skin='koboldskin'), dict(skin='koboldred')],
-        health=22, damage=4, speed=0.3, armor=3, egg=(0x714D78, 0xC66B2C)),
+        health=22, damage=2, speed=0.3, armor=3, egg=(0x714D78, 0xC66B2C)),
     WarriorSpec('kobold_sapador', 'kobold', 'Kobold Sapador', 'Kobold Sapper', 'Explosivo e imprevisível.', kobold, [
         C('head', 'oculos_tira', (-4, -5, -4), (8, 1, 8), 'brownleather'),
         C('head', 'lente_dir', (-3, -5.5, -4.5), (2, 2, 1), 'amberglass'),
@@ -101,7 +101,7 @@ WARRIORS = [
         C('body', 'mochila', (-2.5, 0.5, 2), (5, 5, 2), 'brownleather'),
         C('body', 'pavio', (1, -1, 3), (1, 2, 1), 'flame'),
     ], [dict(skin='koboldblue'), dict(skin='koboldskin')],
-        health=18, damage=6, speed=0.32, armor=1, egg=(0x3D5A82, 0xC24646)),
+        health=18, damage=4, speed=0.32, armor=1, egg=(0x3D5A82, 0xC24646)),
     WarriorSpec('kobold_xama', 'kobold', 'Kobold Xamã de Cristal', 'Kobold Crystal Shaman', 'Canaliza a energia dos cristais.', kobold, [
         C('head', 'cristal_testa', (-0.5, -8, -3.75), (1, 2, 1), 'amethyst'),
         C('head', 'cristal_lado', (2, -7.5, -1), (1, 2, 1), 'amethyst'),
@@ -117,7 +117,7 @@ WARRIORS = [
         C('body', 'cachecol_ponta', (1, 0.5, 2.5), (2, 4, 1), 'scarf'),
         C('body', 'arnes', (-3.25, 3, -2.25), (7, 1, 5), 'leather'),
     ], [dict(scarf='redcloth'), dict(scarf='bluecloth', skin='koboldred')],
-        health=16, damage=3, speed=0.4, armor=0, egg=(0x86452A, 0xA23032)),
+        health=16, damage=2, speed=0.4, armor=0, egg=(0x86452A, 0xA23032)),
 
     # ---------------------------------------------------------------- LIZARDFOLK
     WarriorSpec('lizardfolk_lanceiro', 'lizardfolk', 'Lizardfolk Lanceiro', 'Lizardfolk Spearman', 'Caçador do pântano, letal com a lança.', lizardfolk, [
@@ -126,7 +126,7 @@ WARRIORS = [
         C('body', 'placa_osso', (-4, 0.5, -3.5), (8, 5, 1), 'bone'),
     ] + pair(C('right_arm', 'ombreira_osso', (-2.5, -2.5, -2.5), (5, 2, 5), 'bone'), 'left_arm'),
         [dict(skin='lizardskin', crest='redcloth'), dict(skin='lizardbrown', crest='lizardcrest')],
-        health=30, damage=6, speed=0.3, armor=4, egg=(0x357561, 0xCBC29E)),
+        health=30, damage=4, speed=0.3, armor=4, egg=(0x357561, 0xCBC29E)),
     WarriorSpec('lizardfolk_cacador', 'lizardfolk', 'Lizardfolk Caçador', 'Lizardfolk Hunter', 'Embosca a presa com dardos.', lizardfolk, [
         C('head', 'capuz_folhas', (-4, -7, -4), (8, 3, 8), 'leaves', pattern='leaves'),
         C('head', 'capuz_caida', (-4, -4, 3.5), (8, 5, 1), 'leaves', pattern='leaves'),
@@ -156,7 +156,7 @@ WARRIORS = [
         C('body', 'peitoral_casco', (-4, 0.5, -3.75), (8, 6, 1), 'shell', pattern='scales'),
     ] + pair(C('right_arm', 'bracadeira', (-2, 4, -2), (4, 2, 4), 'shell'), 'left_arm'),
         [dict(shell='scales'), dict(shell='lizardbrown', skin='lizardsand')],
-        health=36, damage=5, speed=0.26, armor=8, egg=(0x357561, 0x2B7B69)),
+        health=36, damage=3, speed=0.26, armor=8, egg=(0x357561, 0x2B7B69)),
 
     # ---------------------------------------------------------------- ANOES
     WarriorSpec('anao_guerreiro', 'anao', 'Anão Guerreiro', 'Dwarf Warrior', 'Muralha de aço com machado.', anao, [
@@ -167,7 +167,7 @@ WARRIORS = [
       + pair(C('right_arm', 'ombreira', (-3.5, -2.5, -2.5), (5, 3, 5), 'metal'), 'left_arm')
       + pair(C('right_arm', 'ombreira_borda', (-3.75, 0.25, -2.75), (5, 1, 5), 'gold'), 'left_arm'),
         [dict(metal='steel', beard='beard'), dict(metal='dsteel', beard='beardgrey')],
-        health=40, damage=7, speed=0.24, armor=8, egg=(0xA23032, 0x9AA3B0)),
+        health=40, damage=5, speed=0.24, armor=8, egg=(0xA23032, 0x9AA3B0)),
     WarriorSpec('anao_besteiro', 'anao', 'Anão Besteiro', 'Dwarf Crossbowman', 'Atira virotes do alto das muralhas.', anao, [
         C('head', 'chapeu', (-4.5, -9, -4.5), (9, 2, 9), 'brownleather'),
         C('head', 'aba', (-5.5, -7.25, -5.5), (11, 1, 11), 'brownleather'),
@@ -184,7 +184,7 @@ WARRIORS = [
         C('body', 'bolso_avental', (-2, 6, -3.75), (4, 2, 1), 'brownleather'),
     ] + pair(C('right_arm', 'luva', (-3.25, 5, -2.25), (5, 3, 5), 'brownleather'), 'left_arm'),
         [dict(tunic='redcloth', beard='beardgrey'), dict(tunic='whitecloth', beard='beardbrown')],
-        health=34, damage=6, speed=0.25, armor=4, egg=(0xA23032, 0xE08E43)),
+        health=34, damage=4, speed=0.25, armor=4, egg=(0xA23032, 0xE08E43)),
     WarriorSpec('anao_guarda', 'anao', 'Anão Guarda', 'Dwarf Guard', 'Vigia os portões da montanha.', anao, [
         C('head', 'elmo_alto', (-4.5, -10, -4.5), (9, 5, 9), 'metal'),
         C('head', 'pluma', (-0.5, -12.5, -4), (1, 3, 8), 'redcloth'),
@@ -194,7 +194,7 @@ WARRIORS = [
         C('body', 'cota', (-5.25, 0, -3.25), (11, 9, 7), 'chain'),
     ] + pair(C('right_arm', 'ombreira', (-3.5, -2.5, -2.5), (5, 3, 5), 'metal'), 'left_arm'),
         [dict(metal='silver', chain='dsteel'), dict(metal='gold', chain='steel')],
-        health=38, damage=6, speed=0.25, armor=7, egg=(0x3D5A82, 0xEEC54C)),
+        health=38, damage=4, speed=0.25, armor=7, egg=(0x3D5A82, 0xEEC54C)),
 
     # ---------------------------------------------------------------- ELFOS
     WarriorSpec('elfo_arqueiro', 'elfo', 'Elfo Arqueiro', 'Elf Archer', 'Olhos de águia, nunca erra o alvo.', elfo, [
@@ -211,7 +211,7 @@ WARRIORS = [
         C('body', 'bainha_dir', (-4.75, 7, -1), (1, 4, 2), 'leather'),
         C('body', 'bainha_esq', (3.75, 7, -1), (1, 4, 2), 'leather'),
     ], [dict(mask='purplecloth', tunic='hoodgreen', hair='elfhairdark'), dict(mask='black', tunic='purplecloth', hair='elfhairsilver')],
-        health=22, damage=5, speed=0.38, armor=1, egg=(0x583484, 0x1E1030)),
+        health=22, damage=4, speed=0.38, armor=1, egg=(0x583484, 0x1E1030)),
     WarriorSpec('elfo_guardiao', 'elfo', 'Elfo Guardião', 'Elf Guardian', 'Espadachim de armadura prateada.', elfo, [
         C('head', 'elmo', (-4, -8.5, -4), (8, 4, 8), 'metal'),
         C('body', 'peitoral', (-4, 0, -2.5), (8, 9, 5), 'metal'),
@@ -220,7 +220,7 @@ WARRIORS = [
     ] + pair(C('head', 'asa_elmo_dir', (-5, -9.5, -0.5), (1, 4, 4), 'metal'), 'head')
       + pair(C('right_arm', 'ombreira', (-2, -2.5, -2), (4, 2, 4), 'metal'), 'left_arm'),
         [dict(metal='silver', cape='bluecloth'), dict(metal='gold', cape='hoodgreen')],
-        health=34, damage=6, speed=0.3, armor=7, egg=(0x50925E, 0xBAC3CB)),
+        health=34, damage=4, speed=0.3, armor=7, egg=(0x50925E, 0xBAC3CB)),
     WarriorSpec('elfo_mago', 'elfo', 'Elfo Mago', 'Elf Mage', 'Domina a magia da floresta.', elfo, [
         C('body', 'manto_longo', (-4, 10, -2.5), (8, 10, 5), 'robe'),
         C('body', 'gola_alta', (-4, -1, -3), (8, 2, 6), 'trim'),

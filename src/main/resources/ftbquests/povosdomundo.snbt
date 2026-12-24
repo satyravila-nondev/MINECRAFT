@@ -619,7 +619,7 @@
 			title: "Os cinco Emblemas"
 			x: 24.0d
 			y: 0.0d
-			icon: "minecraft:crying_obsidian"
+			icon: "povosdomundo:pedra_pranto"
 			shape: "gear"
 			size: 2.0d
 			description: [
@@ -676,7 +676,7 @@
 			x: 0.0d
 			y: -2.0d
 			description: [
-				"Criaturas dos povos podem deixar cartas. Na bancada, 5 cartas iguais viram 1 mais forte."
+				"Criaturas dos povos podem deixar cartas. Na bancada, 3 cartas iguais viram 1 mais forte."
 			]
 			dependencies: [
 				"50564D0000000004"
@@ -693,7 +693,7 @@
 					id: "50564D0000000054"
 					type: "item"
 					item: "povosdomundo:carta_troll_comum"
-					count: 5
+					count: 3
 				}
 				{
 					id: "50564D0000000055"
@@ -708,7 +708,7 @@
 			x: 2.0d
 			y: -2.0d
 			description: [
-				"Use as 5 cartas de Troll que você ganhou e faça uma de nível Médio."
+				"Use as 3 cartas de Troll que você ganhou e faça uma de nível Médio."
 				""
 				"Ela encaixa em armaduras e escudos de raridade Rara ou melhor."
 			]
@@ -1138,12 +1138,12 @@
 				{
 					id: "50564D000000008E"
 					type: "item"
-					item: "minecraft:netherite_block"
+					item: "povosdomundo:pedra_juramento"
 				}
 				{
 					id: "50564D000000008F"
 					type: "item"
-					item: "minecraft:crying_obsidian"
+					item: "povosdomundo:pedra_pranto"
 				}
 			]
 			rewards: [

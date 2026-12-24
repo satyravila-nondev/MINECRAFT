@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -15,6 +16,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 /**
@@ -28,6 +30,7 @@ public class RaceChampion extends RaceWarrior {
 
     private final ChampionType champion;
     private final ServerBossEvent bossBar;
+    private final Grupo grupo = new Grupo();
     private int slamCooldown = 80;
     private int preparo = 0;
     private boolean enraged = false;
@@ -66,6 +69,7 @@ public class RaceChampion extends RaceWarrior {
     public void aiStep() {
         super.aiStep();
         if (this.level().isClientSide) return;
+        grupo.tick(this);
         LivingEntity target = this.getTarget();
         bossBar.setProgress(this.getHealth() / this.getMaxHealth());
         bossBar.setVisible(target != null && target.isAlive());
@@ -86,6 +90,13 @@ public class RaceChampion extends RaceWarrior {
             this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 60 * 10, 0));
             this.playSound(Sons.RUGIDO_CAMPEAO.get(), 1.8F, 1.0F);
         }
+    }
+
+    @Override
+    public boolean hurt(DamageSource fonte, float dano) {
+        boolean pegou = super.hurt(fonte, dano);
+        if (pegou && !this.level().isClientSide && this.isAlive() && fonte.getEntity() instanceof Player p) grupo.bateu(this, p);
+        return pegou;
     }
 
     /** Entre os povos do pacto e os orcs ninguem se fere; os mortos-vivos ferem e sao feridos por todos. */

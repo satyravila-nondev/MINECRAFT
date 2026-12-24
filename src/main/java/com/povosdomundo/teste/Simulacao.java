@@ -108,6 +108,7 @@ public class Simulacao {
         h.runAfterDelay(20, () -> {
             for (Mob m : bichos) {
                 m.setInvulnerable(false);
+                m.tick();      // longe do centro o mundo nao anda: sem isto a arma na mao nao conta no ataque
                 String nome = String.valueOf(ForgeRegistries.ENTITY_TYPES.getKey(m.getType()));
                 try {
                     linha("BICHO", nome, (double) m.getMaxHealth(), valor(m, Attributes.ARMOR), valor(m, Attributes.ATTACK_DAMAGE), com.povosdomundo.alfa.Alfas.alfa(m));

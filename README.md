@@ -1,6 +1,15 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.44.0:
+- Portal: dois blocos feitos só para ele substituem o bloco de netherita e a obsidiana chorona. Pedra do Juramento (1 lingote de netherita, 4 blocos de lápis-lazúli e 4 Dobrões) e Pedra do Pranto (1 obsidiana chorona, 4 ametistas, 2 Ossos Malditos e 2 Lascas de Prisma). Portal já montado do jeito antigo continua valendo.
+- Armas dos cinco primeiros povos mais fortes: Adaga Goblin 6, Martelo Kobold 8, Lança Lizardfolk 8, Machado Anão 9, Espada Élfica 8, e as armas dos guerreiros deles na mesma medida. Os guerreiros e Campeões que usam essas armas continuam batendo igual.
+- O Emblema não se gasta mais: volta para você depois da receita.
+- Monstro do jogo deixa Dobrão 25% das vezes, em vez de 10%.
+- A Bancada de Cartas funde 3 cartas iguais, em vez de 5.
+- Campeões, bosses e o Guardião ganham 60% a mais de vida para cada jogador além do primeiro que entrar na luta. Sozinho, nada muda. Na config, `lutas.vida_por_jogador_a_mais`.
+- O ataque dos guerreiros e Campeões no livro e na carta agora conta a arma na mão.
+
 Novidades da v0.43.1:
 - A moeda agora se chama Dobrão. Quem já tinha Vintém continua com as mesmas moedas, só muda o nome.
 - Esmeralda não vira Dobrão: os elfos deixaram de comprar maçã, que o fazendeiro do jogo vende por esmeralda, e passaram a comprar bagas doces. Um teste confere todas as trocas dos aldeões contra as lojas dos povos. As trocas dos aldeões não mudaram.
@@ -213,7 +222,7 @@ Novidades da v0.15.0:
 
 Novidades da v0.14.0:
 - Pedras Rúnicas: cada um dos 8 Campeões passa a deixar a do seu povo, junto com o Emblema.
-- Portal dos Povos: moldura em pé de 10 blocos, sem os cantos (as 8 pedras, um bloco de netherita e uma obsidiana chorona).
+- Portal dos Povos: moldura em pé de 10 blocos, sem os cantos (as 8 Pedras Rúnicas, a Pedra do Juramento e a Pedra do Pranto).
   Acende com qualquer Emblema, que não é gasto. De baixo para cima: goblin, lizardfolk e anão de um lado; kobold, orc e
   morto-vivo do outro; elfo e exilado no topo. O desenho está no Livro dos Povos.
 - Arena, dimensão nova: ilha no vazio com 5 portões lacrados, um tema para cada boss que vem. Ninguém quebra nem constrói nela
@@ -267,12 +276,12 @@ Novidades da v0.9.0:
 - Testar com o FTB Quests: `gradlew runClient -Pftb`.
 
 Novidades da v0.8.0:
-- Bancada de Cartas (papel, ametista, ouro e tábuas): funde 5 cartas iguais e retira cartas das armas. A bancada comum não faz mais isso.
+- Bancada de Cartas (papel, ametista, ouro e tábuas): funde 3 cartas iguais e retira cartas das armas. A bancada comum não faz mais isso.
 - Botão direito com a carta na mão abre a carta em tela cheia, com a criatura em 3D.
 - Fotos automáticas das telas no GitHub: workflow "Fotos das telas".
 
 Novidades da v0.7.0 (cartas):
-- Cada monstro e guerreiro tem sua carta (dano, armadura ou velocidade), em 4 níveis. 5 iguais viram 1 do nível seguinte.
+- Cada monstro e guerreiro tem sua carta (dano, armadura ou velocidade), em 4 níveis. 3 iguais viram 1 do nível seguinte.
 - Campeões têm carta própria, com efeito único.
 - Armas têm raridade: comum (0 encaixes), rara (1), épica (2) e lendária (3). Fabricada sai comum; guerreiros e Campeões carregam as melhores.
 - Encaixar: segure a carta no inventário e clique com o botão direito na arma.

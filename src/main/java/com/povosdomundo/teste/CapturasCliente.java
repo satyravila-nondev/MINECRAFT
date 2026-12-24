@@ -1362,7 +1362,7 @@ public final class CapturasCliente {
         p.level().setBlockAndUpdate(pos, Cartas.BANCADA.get().defaultBlockState());
         p.openMenu(Cartas.BANCADA.get().defaultBlockState().getMenuProvider(p.level(), pos));
         if (!(p.containerMenu instanceof BancadaCartasMenu m)) return;
-        for (int i = 0; i < 5; i++) m.getSlot(i).set(new ItemStack(Cartas.item(TipoCarta.TROLL, NivelCarta.COMUM)));
+        for (int i = 0; i < BancadaCartasMenu.FUSAO; i++) m.getSlot(i).set(new ItemStack(Cartas.item(TipoCarta.TROLL, NivelCarta.COMUM)));
         ItemStack arma = Encaixes.comRaridade(new ItemStack(ModItems.PEITORAL_ANAO.get()), RaridadeArma.LENDARIA);
         Encaixes.encaixar(arma, Cartas.item(TipoCarta.GOBLIN_BRUTO, NivelCarta.RARA));
         m.getSlot(BancadaCartasMenu.SLOT_ARMA).set(arma);

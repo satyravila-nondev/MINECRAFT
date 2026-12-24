@@ -124,7 +124,7 @@ TEXTOS = {
         'carta.povosdomundo.efeito.jakiro': 'Cada golpe queima ou gela',
         'tooltip.povosdomundo.ovo_jakiro': 'Duas cabeças, dois sopros. Uma queima o que a outra congela.',
         'carta.povosdomundo.como_encaixar': 'Segure a carta e clique com o botão direito na arma ou armadura',
-        'carta.povosdomundo.como_fundir': 'Junte 5 iguais na Bancada de Cartas para subir de nível',
+        'carta.povosdomundo.como_fundir': 'Junte 3 iguais na Bancada de Cartas para subir de nível',
         'carta.povosdomundo.como_ver': 'Botão direito com a carta na mão: ver a carta',
         'block.povosdomundo.bancada_cartas': 'Bancada de Cartas',
         'tooltip.povosdomundo.bancada_cartas': 'Funde cartas iguais e retira cartas de armas e armaduras.',
@@ -195,7 +195,7 @@ TEXTOS = {
         'carta.povosdomundo.efeito.jakiro': 'Every hit burns or chills',
         'tooltip.povosdomundo.ovo_jakiro': 'Two heads, two breaths. One burns what the other freezes.',
         'carta.povosdomundo.como_encaixar': 'Hold the card and right-click the weapon or armor',
-        'carta.povosdomundo.como_fundir': 'Combine 5 of the same at the Card Bench to level up',
+        'carta.povosdomundo.como_fundir': 'Combine 3 of the same at the Card Bench to level up',
         'carta.povosdomundo.como_ver': 'Right-click with the card in hand to view it',
         'block.povosdomundo.bancada_cartas': 'Card Bench',
         'tooltip.povosdomundo.bancada_cartas': 'Fuses equal cards and removes cards from weapons and armor.',
@@ -400,7 +400,7 @@ def bancada():
             gema(d, x, y, 3, rgb('B060F0'))
     for x, y in ((0, 0), (larg - 1, 0), (0, alt - 1), (larg - 1, alt - 1)):
         g.putpixel((x, y), (0, 0, 0, 0))
-    pos = [(16, 60), (24, 36), (48, 24), (72, 36), (80, 60)]
+    pos = [(18, 38), (48, 24), (78, 38)]
     for x, y in pos:                                                                                        # raios ate o resultado
         d.line((x + 8, y + 8, 56, 68), fill=hx('B98AE0'), width=2)
     d.ellipse((41, 53, 71, 83), fill=hx('6A4408')); d.ellipse((42, 54, 70, 82), fill=hx('E8B040')); d.ellipse((44, 56, 68, 80), fill=hx('3A1658'))

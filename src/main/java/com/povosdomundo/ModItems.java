@@ -61,30 +61,30 @@ public final class ModItems {
     // ---------- Tier 1: Goblins ----------
     public static final RegistryObject<Item> ESCUDO_GOBLIN = ITEMS.register("escudo_goblin",
             () -> new GoblinShieldItem(new Item.Properties().durability(400)));
-    // Dano 5 | Velocidade 2.0
+    // Dano 6 | Velocidade 2.0
     public static final RegistryObject<Item> ADAGA_GOBLIN = ITEMS.register("adaga_goblin",
-            () -> new SwordItem(ModTiers.GOBLIN, 4, -2.0F, new Item.Properties()));
+            () -> new SwordItem(ModTiers.GOBLIN, 5, -2.0F, new Item.Properties()));
 
     // ---------- Tier 2: Kobolds ----------
     public static final RegistryObject<Item> BOTAS_KOBOLD = ITEMS.register("botas_kobold",
             () -> new RaceArmorItem(ModArmorMaterials.KOBOLD, ArmorItem.Type.BOOTS, new Item.Properties(), "botas_kobold"));
-    // Dano 6 | Velocidade 1.2
+    // Dano 8 | Velocidade 1.2
     public static final RegistryObject<Item> MARTELO_KOBOLD = ITEMS.register("martelo_kobold",
-            () -> new PickaxeItem(ModTiers.KOBOLD, 5, -2.8F, new Item.Properties()));
+            () -> new PickaxeItem(ModTiers.KOBOLD, 7, -2.8F, new Item.Properties()));
 
     // ---------- Tier 3: Lizardfolk ----------
     public static final RegistryObject<Item> CALCAS_LIZARDFOLK = ITEMS.register("calcas_lizardfolk",
             () -> new RaceArmorItem(ModArmorMaterials.LIZARDFOLK, ArmorItem.Type.LEGGINGS, new Item.Properties(), "calcas_lizardfolk"));
-    // Dano 6 | Velocidade 1.4
+    // Dano 8 | Velocidade 1.4
     public static final RegistryObject<Item> LANCA_LIZARDFOLK = ITEMS.register("lanca_lizardfolk",
-            () -> new LizardSpearItem(ModTiers.LIZARDFOLK, 5, -2.6F, new Item.Properties()));
+            () -> new LizardSpearItem(ModTiers.LIZARDFOLK, 7, -2.6F, new Item.Properties()));
 
     // ---------- Tier 4: Anoes ----------
     public static final RegistryObject<Item> PEITORAL_ANAO = ITEMS.register("peitoral_anao",
             () -> new RaceArmorItem(ModArmorMaterials.ANAO, ArmorItem.Type.CHESTPLATE, new Item.Properties(), "peitoral_anao"));
-    // Dano 7 | Velocidade 1.0
+    // Dano 9 | Velocidade 1.0
     public static final RegistryObject<Item> MACHADO_ANAO = ITEMS.register("machado_anao",
-            () -> new AxeItem(ModTiers.ANAO, 6.0F, -3.0F, new Item.Properties()));
+            () -> new AxeItem(ModTiers.ANAO, 8.0F, -3.0F, new Item.Properties()));
 
     // ---------- Tier 5: Elfos ----------
     public static final RegistryObject<Item> CAPACETE_ELFO = ITEMS.register("capacete_elfo",
@@ -93,22 +93,22 @@ public final class ModItems {
             () -> new ElvenBowItem(new Item.Properties().durability(500)));
 
     // ---------- Armas das classes de guerreiros (tambem caem dos guerreiros) ----------
-    public static final RegistryObject<Item> ADAGA_SERRILHADA = sword("adaga_serrilhada", ModTiers.GOBLIN, 3, -1.8F);
-    public static final RegistryObject<Item> CLAVA_SUCATA = sword("clava_sucata", ModTiers.GOBLIN, 5, -3.0F);
+    public static final RegistryObject<Item> ADAGA_SERRILHADA = sword("adaga_serrilhada", ModTiers.GOBLIN, 4, -1.8F);
+    public static final RegistryObject<Item> CLAVA_SUCATA = sword("clava_sucata", ModTiers.GOBLIN, 6, -3.0F);
     public static final RegistryObject<Item> CAJADO_OSSO = sword("cajado_osso", ModTiers.GOBLIN, 2, -2.4F);
     public static final RegistryObject<Item> ARCO_GOBLIN = bow("arco_goblin", 300);
     public static final RegistryObject<Item> LANCA_COBRE = ITEMS.register("lanca_cobre",
-            () -> new LizardSpearItem(ModTiers.KOBOLD, 4, -2.6F, new Item.Properties()));
+            () -> new LizardSpearItem(ModTiers.KOBOLD, 6, -2.6F, new Item.Properties()));
     public static final RegistryObject<Item> CAJADO_CRISTAL = sword("cajado_cristal", ModTiers.KOBOLD, 2, -2.4F);
-    public static final RegistryObject<Item> ADAGA_KOBOLD = sword("adaga_kobold", ModTiers.KOBOLD, 3, -1.8F);
+    public static final RegistryObject<Item> ADAGA_KOBOLD = sword("adaga_kobold", ModTiers.KOBOLD, 4, -1.8F);
     public static final RegistryObject<Item> ZARABATANA = bow("zarabatana", 250);
     public static final RegistryObject<Item> CAJADO_TOTEM = sword("cajado_totem", ModTiers.LIZARDFOLK, 2, -2.4F);
-    public static final RegistryObject<Item> MACA_CASCO = sword("maca_casco", ModTiers.LIZARDFOLK, 5, -3.0F);
+    public static final RegistryObject<Item> MACA_CASCO = sword("maca_casco", ModTiers.LIZARDFOLK, 7, -3.0F);
     public static final RegistryObject<Item> BESTA_ANA = bow("besta_ana", 465);
-    public static final RegistryObject<Item> MARTELO_FORJA = sword("martelo_forja", ModTiers.ANAO, 5, -3.0F);
-    public static final RegistryObject<Item> MARTELO_GUERRA = sword("martelo_guerra", ModTiers.ANAO, 7, -3.2F);
-    public static final RegistryObject<Item> ADAGA_ELFICA = sword("adaga_elfica", ModTiers.ELFO, 4, -1.8F);
-    public static final RegistryObject<Item> ESPADA_ELFICA = sword("espada_elfica", ModTiers.ELFO, 5, -2.4F);
+    public static final RegistryObject<Item> MARTELO_FORJA = sword("martelo_forja", ModTiers.ANAO, 7, -3.0F);
+    public static final RegistryObject<Item> MARTELO_GUERRA = sword("martelo_guerra", ModTiers.ANAO, 9, -3.2F);
+    public static final RegistryObject<Item> ADAGA_ELFICA = sword("adaga_elfica", ModTiers.ELFO, 5, -1.8F);
+    public static final RegistryObject<Item> ESPADA_ELFICA = sword("espada_elfica", ModTiers.ELFO, 7, -2.4F);
     public static final RegistryObject<Item> CAJADO_MAGO = sword("cajado_mago", ModTiers.ELFO, 2, -2.4F);
 
     // Tier 6: Orcs. Machado Orc: dano 9 | velocidade 0.95. Machado Duplo: dano 11 | velocidade 0.8
@@ -326,7 +326,7 @@ public final class ModItems {
     }
 
     private static RegistryObject<Item> emblem(String name) {
-        return ITEMS.register(name, () -> new Item(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
+        return ITEMS.register(name, () -> new com.povosdomundo.item.EmblemaItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
     }
 
     private ModItems() {}

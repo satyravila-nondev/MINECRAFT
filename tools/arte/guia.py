@@ -342,7 +342,7 @@ PAGINAS = {
     'vintem': ('Dobrão',
                'A moeda dos povos do pacto: bronze batido a martelo, com um furo no meio para levar no barbante e oito marcas, uma por povo. Todos aceitam. Esmeralda, para eles, é só pedra bonita.\n\n'
                '§lComo ganhar§r\nmissões e contratos dos quadros, peles e bichos vivos, defender cidades, a Insígnia do rival e o que você vence em luta.\n\n'
-               '§lQuem deixa§r\nmonstros do mundo, às vezes, um. Guerreiros e feras dos povos, mais. Alfas, Campeões, bosses e o Guardião sempre deixam uma boa quantia.\n\n'
+               '§lQuem deixa§r\nmonstros do mundo, de vez em quando, um. Guerreiros e feras dos povos, mais. Alfas, Campeões, bosses e o Guardião sempre deixam uma boa quantia.\n\n'
                '§lO que não rende§r\nbicho manso, gerador de monstros e luta que não foi sua. Depois de uns 24 achados no mesmo dia, inimigo comum para de deixar.\n\n'
                '§lNas lojas§r\ncada morador compra a mesma coisa só 3 vezes por dia, e vende até 8.'),
     'charadas': ('Pá e charadas',
@@ -362,7 +362,7 @@ PAGINAS = {
                  'Para achar os primeiros goblins, faça Sucata Torta em casa e monte a bússola deles.\n\n'
                  'Quando quiser procurar outra cidade, use de novo em outro lugar.'),
     'portal': ('O portal adormecido',
-               '§lMontagem§r\nEm pé, 10 blocos, sem os cantos. Cada Campeão deixa a Pedra Rúnica do seu povo. Embaixo vão um bloco de netherita e uma obsidiana chorona.\n\n'
+               '§lMontagem§r\nEm pé, 10 blocos, sem os cantos. Cada Campeão deixa a Pedra Rúnica do seu povo. Embaixo vão a Pedra do Juramento e a Pedra do Pranto, feitas na bancada. Bloco de netherita e obsidiana chorona, o jeito antigo, ainda servem.\n\n'
                '§lAcender§r\nUse qualquer Emblema na moldura pronta. Ele não é gasto. Se faltar algo, a mensagem diz quantos blocos estão no lugar.\n\n'
                'A ordem é a do desenho. Vale também espelhada.'),
     'forja': ('Forja dos Povos',
@@ -552,7 +552,7 @@ PAGINAS = {
                  'Em peças diferentes, os efeitos somam.'),
     'bancada': ('Bancada de Cartas',
                 'Receita: 3 papéis em cima; ametista, ouro e ametista no meio; 3 tábuas embaixo.\n\n'
-                'Do lado esquerdo, 5 cartas iguais viram 1 do nível seguinte.\n\n'
+                'Do lado esquerdo, 3 cartas iguais viram 1 do nível seguinte.\n\n'
                 'Do lado direito, coloque uma arma ou peça e pegue de volta a última carta encaixada. Nada se perde.'),
     'atributos_arma': ('Atributos de arma', None),
     'atributos_peca': ('Atributos de armadura', None),
@@ -792,10 +792,10 @@ def missoes():
                       [item('minecraft:diamond', 2 + i), xp(300 + 150 * i)], [visita], f'{MOD}emblema_{povo}', 'diamond', 1.5)
     cinco = quest('Os cinco Emblemas', 24, 0, ['Lado a lado, os Emblemas vibram. As bordas se encaixam como peças de uma moldura.', '',
           'O que foi fechado pode ser aberto. Mas a moldura tem mais três lugares, e eles estão vazios.'], [item_tarefa(f'{MOD}emblema_{p[0]}') for p in POVOS],
-          [item(MOD + 'carta_campeao_elfo'), xp(1500)], [antes], 'minecraft:crying_obsidian', 'gear', 2)
-    banca = quest('Bancada de Cartas', 0, -2, ['Criaturas dos povos podem deixar cartas. Na bancada, 5 cartas iguais viram 1 mais forte.'],
-                  [item_tarefa(MOD + 'bancada_cartas')], [item(MOD + 'carta_troll_comum', 5), xp(50)], [inicio])
-    quest('Primeira fusão', 2, -2, ['Use as 5 cartas de Troll que você ganhou e faça uma de nível Médio.', '',
+          [item(MOD + 'carta_campeao_elfo'), xp(1500)], [antes], MOD + 'pedra_pranto', 'gear', 2)
+    banca = quest('Bancada de Cartas', 0, -2, ['Criaturas dos povos podem deixar cartas. Na bancada, 3 cartas iguais viram 1 mais forte.'],
+                  [item_tarefa(MOD + 'bancada_cartas')], [item(MOD + 'carta_troll_comum', 3), xp(50)], [inicio])
+    quest('Primeira fusão', 2, -2, ['Use as 3 cartas de Troll que você ganhou e faça uma de nível Médio.', '',
           'Ela encaixa em armaduras e escudos de raridade Rara ou melhor.'], [item_tarefa(MOD + 'carta_troll_media')],
           [item('minecraft:amethyst_shard', 8), xp(100)], [banca])
     capitulo_id = novo()
@@ -811,7 +811,7 @@ def missoes():
                       [item('minecraft:diamond', 8), xp(1200)], [visita], f'{MOD}emblema_{povo}', 'diamond', 1.5)
     moldura = quest('A moldura completa', 40, 0, ['Oito marcas, oito Pedras Rúnicas. Juntas, elas zumbem na mesma nota.', '',
                     'O Livro dos Povos mostra a ordem dos blocos. Monte a moldura em pé e encoste nela um Emblema.'],
-                    [item_tarefa(f'{MOD}pedra_runica_{p[0]}') for p in POVOS + DE_FORA] + [item_tarefa('minecraft:netherite_block'), item_tarefa('minecraft:crying_obsidian')],
+                    [item_tarefa(f'{MOD}pedra_runica_{p[0]}') for p in POVOS + DE_FORA] + [item_tarefa(MOD + 'pedra_juramento'), item_tarefa(MOD + 'pedra_pranto')],
                     [item('minecraft:golden_apple', 8), xp(2000)], [cinco], f'{MOD}pedra_runica_exilado', 'gear', 2)
     quest('Do outro lado', 42, 0, ['Atravesse. Cinco portões, cinco selos, e ninguém para receber você. Ainda.'],
           [{'id': novo(), 'type': 'dimension', 'dimension': MOD + 'arena'}], [item('minecraft:enchanted_golden_apple'), xp(1500)], [moldura], 'minecraft:ender_eye', 'diamond', 1.5)

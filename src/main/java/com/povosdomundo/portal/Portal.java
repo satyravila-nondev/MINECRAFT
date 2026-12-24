@@ -39,6 +39,17 @@ public final class Portal {
         }
     }
 
+    /** As duas de baixo da moldura, feitas na bancada so para o portal. */
+    public static final RegistryObject<Block> JURAMENTO = base("pedra_juramento", MapColor.COLOR_BLUE, SoundType.NETHERITE_BLOCK, 5);
+    public static final RegistryObject<Block> PRANTO = base("pedra_pranto", MapColor.COLOR_PURPLE, SoundType.STONE, 9);
+
+    private static RegistryObject<Block> base(String id, MapColor cor, SoundType som, int luz) {
+        RegistryObject<Block> bloco = BLOCOS.register(id, () -> new Block(BlockBehaviour.Properties.of().mapColor(cor)
+                .strength(5.0F, 1200.0F).requiresCorrectToolForDrops().sound(som).lightLevel(s -> luz).pushReaction(PushReaction.BLOCK)));
+        ITENS.register(id, () -> new BlockItem(bloco.get(), new Item.Properties().rarity(Rarity.RARE).fireResistant()));
+        return bloco;
+    }
+
     public static final RegistryObject<Block> PORTAL = BLOCOS.register("portal_povos",
             () -> new PortalPovosBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).noCollission().noOcclusion()
                     .strength(-1.0F, 3600000.0F).noLootTable().sound(SoundType.GLASS).lightLevel(s -> 12).pushReaction(PushReaction.BLOCK)));

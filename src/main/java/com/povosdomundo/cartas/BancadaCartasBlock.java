@@ -17,7 +17,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Bancada de Cartas: funde 5 cartas iguais e retira cartas das armas. */
+/** Bancada de Cartas: funde 3 cartas iguais e retira cartas das armas. */
 public class BancadaCartasBlock extends Block {
 
     private static final VoxelShape FORMA = Shapes.or(Block.box(0, 11, 0, 16, 14, 16), Block.box(1, 0, 1, 15, 11, 15));
