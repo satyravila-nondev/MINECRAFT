@@ -1,6 +1,10 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.53.0:
+- Nenhuma construção do mundo dá mais bloco de valor de graça: saem o ouro (a nave dos Exilados tinha 72 blocos), a esmeralda, a obsidiana chorona, a rocha negra dourada e a mesa de encantamento. No lugar entram favo de mel, cobre cortado, terracota esmaltada, osso e pedra. O ferro das ferrarias continua. Vale em terreno novo.
+- Os baús das cidades, das casas soltas e das tavernas têm insumos do povo que mora ali: o material dele, comida, matéria-prima e às vezes Dobrões. Vale também para os baús ainda fechados de mundos antigos.
+
 Novidades da v0.52.0:
 - O Colecionador: Valdrik mora numa casa perdida pelo mundo, com cartas, armas e armaduras expostas em vidro. Fundir 3 cartas iguais e retirar cartas de armas e peças agora se faz falando com ele. A tela, as contas e as cartas são as mesmas.
 - A casa aparece em quase todo terreno, só em partes do mundo ainda não exploradas. A mais próxima costuma ficar entre 200 e 600 blocos.

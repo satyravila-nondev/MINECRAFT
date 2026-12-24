@@ -314,7 +314,7 @@ def covil(seed=4242):
             if d < 4.3:
                 b.set(MEIO + x, CHAO - 1, MEIO + z, 'magma_block' if 2.6 < d and rnd.random() < .3 else 'blackstone')
             if d < 2.6:
-                b.set(MEIO + x, CHAO, MEIO + z, 'polished_blackstone' if d < 1.6 else rnd.choice(['blackstone', 'gilded_blackstone', 'basalt']))
+                b.set(MEIO + x, CHAO, MEIO + z, 'polished_blackstone' if d < 1.6 else rnd.choice(['blackstone', 'polished_blackstone_bricks', 'basalt']))
     b.set(MEIO, CHAO + 1, MEIO, MOD + 'ninho_guardiao', brasa=4)
     return b
 

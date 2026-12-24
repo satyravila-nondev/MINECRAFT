@@ -11,6 +11,7 @@ import random
 import casas_racas as CR
 import cidades as CI
 import estruturas as ES
+from baus import loot
 from casas_racas import barrel, bed, campfire, candle, chest, pillar, skull, wpick
 from cidades import M, bloco, curto
 
@@ -112,8 +113,8 @@ def tenda_chefe():
             bloco(b, x, y, 5, 'bone_block')
         skull(b, x, 4, 5, 8)
     for z in (-1, 1):
-        chest(b, 5, 1, z, CR.LOOT_FORJA, 'west'); barrel(b, -5, 1, z)
-    b.set(5, 1, 0, 'gold_block'); b.set(-5, 1, 0, 'cartography_table')
+        chest(b, 5, 1, z, loot('orc_forja'), 'west'); barrel(b, -5, 1, z)
+    b.set(5, 1, 0, 'chiseled_red_sandstone'); b.set(-5, 1, 0, 'cartography_table')
     bed(b, -4, 1, 3, 'red', 'north'); candle(b, 5, 2, 0, 'red')
     b.entity(3, 1, 2, M + 'orc_guerreiro'); b.entity(-3, 1, -2, M + 'orc')
     return b
@@ -125,7 +126,7 @@ def tenda_guerreiros():
     for x, z, f in ((-4, 1, 'north'), (-2, 4, 'west'), (4, 1, 'north'), (2, 4, 'east')):
         bed(b, x, 1, z, 'brown', f)
     b.set(4, 1, -3, 'grindstone', face='floor', facing='west'); barrel(b, -4, 1, -2)
-    b.set(-4, 1, -3, 'smithing_table'); chest(b, 0, 1, 5, CR.LOOT_SAQUE)
+    b.set(-4, 1, -3, 'smithing_table'); chest(b, 0, 1, 5, loot('orc_tenda'))
     b.entity(2, 1, 0, M + 'orc_guerreiro'); b.entity(-2, 1, 1, M + 'orc_berserker')
     return b
 
@@ -136,7 +137,7 @@ def tenda_xama():
     for x, z in ((-3, 3), (3, 3), (0, 5)):
         bloco(b, x, 1, z, 'bone_block'); skull(b, x, 2, z, 8)
     b.set(-4, 1, 0, 'brewing_stand', has_bottle_0='false', has_bottle_1='false', has_bottle_2='false')
-    b.set(4, 1, 0, 'water_cauldron', level='3'); chest(b, 4, 1, 2, CR.LOOT_TEMPLO, 'west')
+    b.set(4, 1, 0, 'water_cauldron', level='3'); chest(b, 4, 1, 2, loot('orc_xama'), 'west')
     candle(b, -4, 1, 2, 'cyan'); candle(b, 2, 1, 4, 'cyan'); bed(b, -3, 1, -3, 'cyan', 'south')
     b.entity(1, 1, 2, M + 'orc_xama')
     return b
@@ -146,7 +147,7 @@ def tenda_cacadores():
     b, _ = tenda('tenda_cacadores', 5, 'white_terracotta', 'brown_wool')
     fogo(b)
     b.set(-3, 1, 2, 'target'); b.set(3, 1, 2, 'fletching_table'); barrel(b, 3, 1, 1)
-    bed(b, 1, 1, 4, 'orange', 'west'); chest(b, 3, 1, -2, CR.LOOT_SAQUE, 'west')
+    bed(b, 1, 1, 4, 'orange', 'west'); chest(b, 3, 1, -2, loot('orc_tenda'), 'west')
     for x in (-4, 4):                                     # couros secando do lado de fora
         for z in (-7, -5):
             for y in (1, 2):
@@ -175,7 +176,7 @@ def tenda_despensa():
             barrel(b, x, y, z)
     for x, z in ((3, 2), (0, 4), (1, 4), (0, 3)):
         b.set(x, 1, z, 'hay_block', axis='y')
-    chest(b, -1, 1, 4, CR.LOOT_SAQUE); b.set(3, 1, -2, 'dried_kelp_block'); b.set(-3, 1, -2, 'pumpkin')
+    chest(b, -1, 1, 4, loot('orc_tenda')); b.set(3, 1, -2, 'dried_kelp_block'); b.set(-3, 1, -2, 'pumpkin')
     lanterna(b, 0, 4, 0); b.set(0, 5, 0, 'dark_oak_fence')
     b.entity(0, 1, 0, M + 'orc')
     return b
@@ -216,7 +217,7 @@ def forja():
     b.set(1, 9, 3, 'campfire', facing='north', lit='true', signal_fire='true', waterlogged='false')
     b.set(-1, 1, -1, 'anvil', facing='east'); b.set(3, 1, -1, 'smithing_table'); b.set(-3, 1, -2, 'grindstone', face='floor', facing='north')
     b.set(4, 1, 1, 'water_cauldron', level='3'); barrel(b, -4, 1, 2); barrel(b, -4, 2, 2); barrel(b, -4, 1, 3)
-    chest(b, -3, 1, 3, CR.LOOT_FORJA); b.set(-2, 1, 3, 'coal_block'); b.set(4, 1, 3, 'raw_iron_block'); b.set(4, 2, 3, 'raw_iron_block'); b.set(3, 1, 3, 'raw_iron_block')
+    chest(b, -3, 1, 3, loot('orc_forja')); b.set(-2, 1, 3, 'coal_block'); b.set(4, 1, 3, 'raw_iron_block'); b.set(4, 2, 3, 'raw_iron_block'); b.set(3, 1, 3, 'raw_iron_block')
     lanterna(b, -3, 4, 0); lanterna(b, 3, 4, -2)
     for x, z in ((-3, 0), (3, -2)):
         b.set(x, 5, z, 'dark_oak_planks'); b.set(x, 6, z, 'dark_oak_planks')
