@@ -1800,5 +1800,6 @@
   "guia.povosdomundo.cartas_boss.titulo": "Cartas de Boss",
   "guia.povosdomundo.cartas_boss.texto": "Cada boss da arena deixa sempre a sua carta. Não podem ser fundidas e encaixam em armas.\n\nPudge: 20%% de chance de puxar o alvo e deixá-lo lento. Combina bem com arcos.\n\nAxe: derruba na hora quem está com menos de 15%% da vida. Não vale para jogadores nem bosses.\n\nMirana: a mais de 15 blocos, 25%% de chance de atordoar por 2 segundos. Não vale para bosses.\n\nLone Druid: 8%% de chance por golpe de chamar um urso que luta com você por 15 segundos.\n\nLich: cada golpe deixa lentos o alvo e os monstros colados nele.\n\nJakiro: cada golpe queima por 4 segundos ou gela e deixa lento, metade das vezes cada um.\n\nInvoker: 15%% de chance por golpe de soltar um elemento: o gelo prende, a tempestade joga para o alto e o fogo queima.",
   "block.povosdomundo.vitrine": "Vitrine do Colecionador",
-  "tooltip.povosdomundo.vitrine": "Nada a quebra. Só sai no modo criativo."
+  "tooltip.povosdomundo.vitrine": "Nada a quebra. Só sai no modo criativo.",
+  "block.povosdomundo.liga_exilada": "Liga Dourada dos Exilados"
 }

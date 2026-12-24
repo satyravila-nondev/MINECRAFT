@@ -51,6 +51,7 @@ import bichos as BI
 import moeda as MD
 import vila as VL
 import baus as BA
+import liga_exilada as LG
 import cidades as CI                                      # noqa: E402
 import acampamento_orc as AO                              # noqa: E402
 import catacumbas_mortos as CM                            # noqa: E402
@@ -261,6 +262,7 @@ def gerar():
     out['nave'] = NE.gerar(data)
     out['arena'] = PA.gerar()
     PA.textos()
+    LG.gerar()
     FO.gerar()
     BL.gerar()
     AT.gerar()

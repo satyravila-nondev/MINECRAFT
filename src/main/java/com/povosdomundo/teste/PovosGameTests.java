@@ -4968,4 +4968,51 @@ public class PovosGameTests {
         chunks(level, cx, cz, 5, false);
         h.succeed();
     }
+
+    /** Nave de mundo antigo: o ouro do desenho vira liga, uma vez so, em qualquer giro. Ouro de jogador fica. */
+    @GameTest(template = VAZIO, batch = "naves", timeoutTicks = 200)
+    public static void naveAntigaTrocaOuro(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        var estrutura = Lugar.Tipo.EXILADO.estrutura(level);
+        var gerador = level.getChunkSource().getGenerator();
+        var ouro = net.minecraft.world.level.block.Blocks.GOLD_BLOCK.defaultBlockState();
+        var liga = com.povosdomundo.lugares.Naves.LIGA.get();
+        for (int i = 0; i < 3; i++) {
+            int cx = 23000 + i * 320, cz = 23000;
+            chunks(level, cx, cz, 6, true);
+            ChunkPos origem = new ChunkPos(new BlockPos(cx, 0, cz));
+            var nave = estrutura.generate(level.registryAccess(), gerador, gerador.getBiomeSource(), level.getChunkSource().randomState(), level.getStructureManager(), level.getSeed(), origem, 0, level, b -> true);
+            igual(h, nave.isValid(), true, "nave gerada");
+            var area = nave.getBoundingBox();
+            level.getChunk(origem.x, origem.z).setStartForStructure(estrutura, nave);
+            var pedacos = new java.util.ArrayList<ChunkPos>();
+            for (int x = area.minX() >> 4; x <= area.maxX() >> 4; x++) for (int z = area.minZ() >> 4; z <= area.maxZ() >> 4; z++) {
+                ChunkPos c = new ChunkPos(x, z);
+                pedacos.add(c);
+                level.getChunk(x, z).addReferenceForStructure(estrutura, origem.toLong());
+                nave.placeInChunk(level, level.structureManager(), gerador, level.getRandom(), new net.minecraft.world.level.levelgen.structure.BoundingBox(c.getMinBlockX(), level.getMinBuildHeight(), c.getMinBlockZ(), c.getMaxBlockX(), level.getMaxBuildHeight(), c.getMaxBlockZ()), c);
+            }
+            var dourados = com.povosdomundo.lugares.Naves.dourados(level, nave);
+            igual(h, dourados.size(), 72, "blocos dourados");
+            for (BlockPos p : dourados) {
+                igual(h, level.getBlockState(p).is(liga), true, "nave nova ja nasce com a liga em " + p);
+                level.setBlock(p, ouro, 2);
+            }
+            BlockPos levado = dourados.get(0), meu = new BlockPos(area.getCenter().getX(), area.maxY() + 2, area.getCenter().getZ());
+            level.setBlock(levado, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);      // alguem ja tirou este
+            level.setBlock(meu, ouro, 2);
+            int mudou = 0;
+            for (ChunkPos c : pedacos) mudou += com.povosdomundo.lugares.Naves.trocar(level, c);
+            igual(h, mudou, 71, "trocados");
+            for (BlockPos p : dourados) igual(h, level.getBlockState(p).is(liga), !p.equals(levado), "trocado em " + p);
+            igual(h, level.getBlockState(levado).isAir(), true, "o que saiu nao volta");
+            igual(h, level.getBlockState(meu).is(ouro.getBlock()), true, "ouro fora do desenho fica");
+            level.setBlock(levado, ouro, 2);
+            for (ChunkPos c : pedacos) igual(h, com.povosdomundo.lugares.Naves.trocar(level, c), 0, "uma vez so");
+            igual(h, level.getBlockState(levado).is(ouro.getBlock()), true, "ouro posto depois fica");
+            level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, AABB.of(area).inflate(8.0D), e -> !(e instanceof Player)).forEach(net.minecraft.world.entity.Entity::discard);
+            chunks(level, cx, cz, 6, false);
+        }
+        h.succeed();
+    }
 }
