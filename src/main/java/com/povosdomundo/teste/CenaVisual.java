@@ -807,6 +807,28 @@ final class CenaVisual {
         p.teleportTo(m, XL + 0.2D, y + 0.6D, Z - 4.4D, 0.0F, 16.0F);
     }
 
+    /** Soltos num cercado com um laguinho, cada um cuidando da vida. */
+    static void bichosSoltos(ServerPlayer p) {
+        int y = palco(p, 6000L);
+        ServerLevel m = p.serverLevel();
+        int cx = (int) XL, cz = Z + 3;
+        for (int dx = -7; dx <= 7; dx++) for (int dz = -5; dz <= 5; dz++) {
+            BlockPos chao = new BlockPos(cx + dx, y - 1, cz + dz);
+            boolean borda = Math.abs(dx) == 7 || Math.abs(dz) == 5, lago = dx < -1 && dx > -7 && Math.abs(dz) < 4;
+            m.setBlock(chao.below(), Blocks.SAND.defaultBlockState(), 2);
+            m.setBlock(chao, (lago ? Blocks.WATER : Blocks.SMOOTH_SANDSTONE).defaultBlockState(), 2);
+            if (borda) for (int h = 1; h <= 2; h++) m.setBlock(chao.above(h), Blocks.BARRIER.defaultBlockState(), 2);
+        }
+        for (var e : com.povosdomundo.bicho.Bichos.Especie.values()) for (int i = 0; i < 2; i++) {
+            if (e.praga()) continue;
+            boolean nada = e == com.povosdomundo.bicho.Bichos.Especie.MARRECO || e == com.povosdomundo.bicho.Bichos.Especie.PINGUIM;
+            var b = e.tipo.get().create(m);
+            b.moveTo(cx + (nada ? -4.0D + i : 1.0D + e.ordinal() * 0.9D), y, cz - 2.0D + i * 3.0D, i * 120.0F, 0.0F);
+            m.addFreshEntity(b);
+        }
+        p.teleportTo(m, cx, y + 2.2D, Z - 3.5D, 0.0F, 32.0F);
+    }
+
     /** O tatu do fundo se fecha de susto e abre sozinho em cinco segundos. */
     static void tatuBola(ServerPlayer p) {
         ServerLevel m = p.serverLevel();

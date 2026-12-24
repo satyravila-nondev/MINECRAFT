@@ -70,8 +70,9 @@ public final class CapturasCliente {
         int passo = (t - 95) / 25, resto = (t - 95) % 25;
         if (t < 95) return;
         if (passo >= TELAS.size()) {
-            if (!SO.isEmpty()) mc.stop();
-            else if (filme == null) mc.setScreen(filme = new CenaGolpes());
+            boolean bichos = SO.startsWith("filme");
+            if (!SO.isEmpty() && !bichos) mc.stop();
+            else if (filme == null) mc.setScreen(filme = new CenaGolpes(bichos));
             else if (filme.terminou()) mc.stop();
         } else if (resto == 0) {
             TELAS.get(passo).abrir().run();
@@ -656,6 +657,15 @@ public final class CapturasCliente {
             new Tela("cozinha_mochila", () -> Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(Minecraft.getInstance().player))),
             new Tela("cozinha_livro", () -> GuiaScreen.abrir(18, 1)),
             new Tela("cozinha_indice", () -> GuiaScreen.abrir(-1, 0)),
+            new Tela("filme_bichos_0", () -> {
+                Minecraft.getInstance().setScreen(null);
+                servidor(CenaVisual::bichosSoltos);
+            }),
+            new Tela("filme_bichos_1", () -> { }),
+            new Tela("filme_bichos_2", () -> { }),
+            new Tela("filme_bichos_3", () -> { }),
+            new Tela("filme_bichos_4", () -> { }),
+            new Tela("filme_bichos_5", () -> { }),
             new Tela("bichos_todos_0", () -> {
                 Minecraft.getInstance().setScreen(null);
                 servidor(CenaVisual::bichos);

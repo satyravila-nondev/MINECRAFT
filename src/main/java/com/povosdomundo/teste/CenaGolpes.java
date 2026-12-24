@@ -18,7 +18,7 @@ import java.util.List;
 /** Filma os movimentos quadro a quadro: cada quadro e um tick do jogo. So abre no modo de fotos. */
 final class CenaGolpes extends Screen {
 
-    enum Modo { GOLPE, ESPECIAL, PROVOCAR, GIRO, ANDAR }
+    enum Modo { GOLPE, ESPECIAL, PROVOCAR, GIRO, ANDAR, PASSEAR, PARADO }
 
     record Ator(String id, Modo modo) {}
 
@@ -64,12 +64,21 @@ final class CenaGolpes extends Screen {
                     new Ator("urso_espiritual", Modo.GOLPE), new Ator("urso_espiritual", Modo.ESPECIAL), new Ator("urso_espiritual", Modo.ANDAR))),
             new Cena("lich", 1, List.of(new Ator("lich", Modo.GOLPE), new Ator("lich", Modo.ESPECIAL), new Ator("lich", Modo.PROVOCAR), new Ator("lich", Modo.ANDAR))));
 
+    private static final String[] PEQUENOS = {"caranguejo", "tatu", "marreco", "esquilo", "pinguim", "escorpiao", "ratazana"};
+    /** Os bichos no passo em que andam de verdade no mundo, bem mais devagar que as outras cenas, e depois parados. */
+    private static final List<Cena> BICHOS = List.of(
+            new Cena("bichos_anda", 1, java.util.stream.Stream.concat(java.util.Arrays.stream(PEQUENOS), java.util.stream.Stream.of("lebre_galhada", "capivara", "javali")).map(id -> new Ator(id, Modo.PASSEAR)).toList()),
+            new Cena("bichos_para", 2, java.util.stream.Stream.concat(java.util.Arrays.stream(PEQUENOS).map(id -> new Ator(id, Modo.PARADO)),
+                    java.util.stream.Stream.of("caranguejo", "escorpiao", "ratazana").map(id -> new Ator(id, Modo.GOLPE))).toList()));
+
     private final List<Mob> mobs = new ArrayList<>();
+    private final List<Cena> cenas;
     private int cena = 0, tick = -4;
     private boolean fim = false;
 
-    CenaGolpes() {
+    CenaGolpes(boolean bichos) {
         super(Component.literal("golpes"));
+        this.cenas = bichos ? BICHOS : CENAS;
     }
 
     boolean terminou() {
@@ -78,11 +87,11 @@ final class CenaGolpes extends Screen {
 
     private void montar() {
         mobs.clear();
-        for (Ator a : CENAS.get(cena).atores) {
+        for (Ator a : cenas.get(cena).atores) {
             LivingEntity viva = CriaturaNaTela.criar(a.id);
             if (!(viva instanceof Mob m)) throw new IllegalStateException("Sem criatura: " + a.id);
-            m.setAggressive(a.modo != Modo.ANDAR);
-            m.yBodyRot = m.yBodyRotO = m.yHeadRot = m.yHeadRotO = 180.0F + 48.0F;
+            m.setAggressive(a.modo.ordinal() < Modo.ANDAR.ordinal());
+            m.yBodyRot = m.yBodyRotO = m.yHeadRot = m.yHeadRotO = a.id.equals("caranguejo") ? 285.0F : 180.0F + 48.0F;
             if (m instanceof Golpeador g) {
                 m.tickCount = BASE - 20;
                 for (int i = 0; i < 3; i++) g.movimento().guarda(a.modo != Modo.ANDAR, BASE - 20 + i * 5);
@@ -95,7 +104,7 @@ final class CenaGolpes extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float parcial) {
         g.fillGradient(0, 0, width, height, 0xFF3A4654, 0xFF1C222B);
         if (fim) return;
-        Cena c = CENAS.get(cena);
+        Cena c = cenas.get(cena);
         if (mobs.isEmpty()) montar();
         int larg = width / COLUNAS, linhas = (c.atores.size() + COLUNAS - 1) / COLUNAS, alt = Math.min(height / linhas, larg * 5 / 4);
         for (int i = 0; i < mobs.size(); i++) {
@@ -110,6 +119,14 @@ final class CenaGolpes extends Screen {
                 if (a.modo == Modo.GIRO) gp.movimento().especial(BASE + t, Golpeador.EVENTO_GIRO);
             }
             if (a.modo == Modo.ANDAR) for (int k = 0; k < c.passo; k++) m.walkAnimation.update(0.75F, 1.0F);
+            if (a.modo == Modo.PASSEAR) {      // a velocidade que a perna de fato ve: 4 vezes os blocos andados por tick
+                double v = m.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) * 0.9D;
+                m.walkAnimation.update((float) Math.min(1.0D, v * v * 8.6D), 1.0F);
+            }
+            if (a.modo == Modo.GOLPE && !(m instanceof Golpeador)) {
+                float bate = (t % 24 - 2) / 6.0F;
+                m.attackAnim = m.oAttackAnim = bate > 0.0F && bate < 1.0F ? bate : 0.0F;
+            }
             int x = larg * (i % COLUNAS), y = alt * (i / COLUNAS);
             float tam = Math.max(m.getBbHeight() * 1.35F, m.getBbWidth() * 1.7F);
             g.fill(x + 6, y + alt - 14, x + larg - 6, y + alt - 13, 0x40FFFFFF);
@@ -123,10 +140,10 @@ final class CenaGolpes extends Screen {
             Screenshot.grab(mc.gameDirectory, String.format("%s_%02d.png", c.nome, tick), mc.getMainRenderTarget(), x -> {});
         }
         tick += tick < 0 ? 1 : c.passo;
-        if (tick >= TICKS) {
+        if (tick >= (c.nome.equals("bichos_para") ? 180 : TICKS)) {
             tick = -4;
             mobs.clear();
-            fim = ++cena >= CENAS.size();
+            fim = ++cena >= cenas.size();
             if (fim) cena = 0;
         }
     }
