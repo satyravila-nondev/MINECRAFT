@@ -1,6 +1,11 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.49.0:
+- Guerreiros pagos, companheiro da trompa, construtor e moradores da vila têm nome próprio, do jeito do povo deles. Aparece ao olhar de perto, como o de uma etiqueta, e não se repete entre os seus.
+- O nome não muda: o guerreiro guarda o dele até o fim do contrato, e cada povo manda sempre o mesmo construtor para a sua vila. Uma etiqueta do jogo troca o nome, e a troca fica.
+- Quem já estava contratado ou morando na vila ganha nome ao entrar no mundo. A aba Moradores mostra o nome de quem vive em cada casa.
+
 Novidades da v0.48.0:
 - Moradores na sua vila: com reputação 100 com um povo e uma casa pronta, 30 Dobrões trazem um morador. Qualquer povo aceita qualquer casa, até povos inimigos entre si.
 - Ele abre a loja do povo dele na sua vila, com preço de Aliado e os itens só de aliado. Para quem cair abaixo de 70, a loja fecha até recuperar.

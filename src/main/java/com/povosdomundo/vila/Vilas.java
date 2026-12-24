@@ -1,6 +1,8 @@
 package com.povosdomundo.vila;
 
 import com.povosdomundo.PovosDoMundo;
+import com.povosdomundo.entity.Nomes;
+import com.povosdomundo.entity.Race;
 import com.povosdomundo.moeda.Moedas;
 import com.povosdomundo.reputacao.Nivel;
 import com.povosdomundo.reputacao.Reputacao;
@@ -29,6 +31,7 @@ import net.minecraftforge.items.IItemHandler;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -48,6 +51,8 @@ public final class Vilas extends SavedData {
         boolean dePe = true;
         final Map<UUID, String> membros = new LinkedHashMap<>();
         final List<Obra> obras = new ArrayList<>();
+        /** O construtor de cada povo e sempre o mesmo: aqui fica o nome dele. */
+        final Map<Race, String> construtores = new EnumMap<>(Race.class);
 
         Vila(UUID dono, String nome, BlockPos marco) {
             this.dono = dono;
@@ -93,6 +98,26 @@ public final class Vilas extends SavedData {
         return vilas.values();
     }
 
+    /** Os nomes de todos os moradores e construtores. */
+    public List<String> nomes() {
+        List<String> l = new ArrayList<>();
+        for (Vila v : vilas.values()) {
+            l.addAll(v.construtores.values());
+            for (Obra o : v.obras) if (o.morador != null && o.nomeDoMorador != null) l.add(o.nomeDoMorador);
+        }
+        return l;
+    }
+
+    public String nomeDoConstrutor(ServerLevel mundo, Vila v, Race povo) {
+        String nome = v.construtores.get(povo);
+        if (nome == null) {
+            nome = Nomes.sortear(mundo.getServer(), povo, mundo.random);
+            v.construtores.put(povo, nome);
+            setDirty();
+        }
+        return nome;
+    }
+
     /** A vila do jogador, dele ou dividida. */
     @Nullable
     public Vila doJogador(Player p) {
@@ -127,7 +152,10 @@ public final class Vilas extends SavedData {
         boolean volta = v != null && longe(v.marco, onde) <= VilaConfig.RAIO.get();
         if (!volta) {
             Vila nova = new Vila(p.getUUID(), p.getGameProfile().getName(), onde);
-            if (v != null) nova.membros.putAll(v.membros);
+            if (v != null) {
+                nova.membros.putAll(v.membros);
+                nova.construtores.putAll(v.construtores);
+            }
             vilas.put(p.getUUID(), nova);
         } else {
             v.marco = onde.immutable();
@@ -282,6 +310,8 @@ public final class Vilas extends SavedData {
             Vila v = new Vila(c.getUUID("Dono"), c.getString("Nome"), NbtUtils.readBlockPos(c.getCompound("Marco")));
             v.dePe = c.getBoolean("DePe");
             for (Tag m : c.getList("Membros", Tag.TAG_COMPOUND)) v.membros.put(((CompoundTag) m).getUUID("Id"), ((CompoundTag) m).getString("Nome"));
+            CompoundTag nomes = c.getCompound("Construtores");
+            for (Race r : Race.values()) if (nomes.contains(r.name())) v.construtores.put(r, nomes.getString(r.name()));
             for (Tag o : c.getList("Obras", Tag.TAG_COMPOUND)) {
                 try {
                     v.obras.add(Obra.ler((CompoundTag) o));
@@ -311,6 +341,9 @@ public final class Vilas extends SavedData {
                 membros.add(m);
             });
             for (Obra o : v.obras) obras.add(o.gravar());
+            CompoundTag nomes = new CompoundTag();
+            v.construtores.forEach((povo, nome) -> nomes.putString(povo.name(), nome));
+            c.put("Construtores", nomes);
             c.put("Membros", membros);
             c.put("Obras", obras);
             l.add(c);

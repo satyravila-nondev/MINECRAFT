@@ -833,6 +833,26 @@ public class PovosGameTests {
         igual(h, orc != null && o.caixa().isInside(orc.blockPosition()) && orc.race() == Race.ORC, true, "esta dentro de casa");
         com.povosdomundo.vila.Moradores.cuidar(orc);
         igual(h, orc.isRemoved(), false, "tem casa, fica");
+        String nome = orc.getName().getString();
+        igual(h, com.povosdomundo.entity.Nomes.de(Race.ORC).contains(nome) && nome.equals(com.povosdomundo.vila.Moradores.nome(level, o)), true, "nome de orc: " + nome);
+        String construtor = vilas.nomeDoConstrutor(level, v, Race.ORC);
+        igual(h, vilas.nomes().contains(nome) && vilas.nomes().contains(construtor) && !construtor.equals(nome), true, "o construtor tem outro nome");
+        var relida = com.povosdomundo.vila.Vilas.ler(vilas.save(new net.minecraft.nbt.CompoundTag()));
+        igual(h, relida.nomes().contains(nome) && relida.nomeDoConstrutor(level, relida.doJogador(p), Race.ORC).equals(construtor), true, "os nomes ficam gravados");
+        ItemStack etiqueta = new ItemStack(Items.NAME_TAG);
+        etiqueta.setHoverName(net.minecraft.network.chat.Component.literal("Bisteca"));
+        p.setItemInHand(InteractionHand.MAIN_HAND, etiqueta);
+        orc.interact(p, InteractionHand.MAIN_HAND);
+        igual(h, com.povosdomundo.vila.Moradores.nome(level, o), "Bisteca", "a etiqueta troca o nome na vila");
+        orc.setCustomName(null);      // como quem ja morava na vila antes de haver nomes
+        com.povosdomundo.vila.Moradores.cuidar(orc);
+        igual(h, orc.getName().getString(), "Bisteca", "sem nome, recebe o da casa");
+        var antiga = vilas.save(new net.minecraft.nbt.CompoundTag());
+        for (var a : antiga.getList("Vilas", 10)) for (var b : ((net.minecraft.nbt.CompoundTag) a).getList("Obras", 10)) ((net.minecraft.nbt.CompoundTag) b).remove("NomeDoMorador");
+        orc.setCustomName(null);
+        String novo = com.povosdomundo.vila.Moradores.nome(level, com.povosdomundo.vila.Vilas.ler(antiga).doJogador(p).obras().get(0));
+        igual(h, com.povosdomundo.entity.Nomes.de(Race.ORC).contains(novo), true, "vila de antes ganha nome: " + novo);
+        com.povosdomundo.vila.Moradores.cuidar(orc);
         p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         Reputacao.gravar(p, Race.ORC, 69, false);
         orc.interact(p, InteractionHand.MAIN_HAND);
@@ -858,6 +878,22 @@ public class PovosGameTests {
         igual(h, vilas.no(marco) == null && vilas.recusa(p, marco.offset(3, 0, 0)) == null && vilas.recusa(p, marco.offset(120, 0, 0)) != null, true, "tirou, e so volta para perto");
         vilas.esquecer(p.getUUID());
         p.getInventory().clearContent();
+        h.succeed();
+    }
+
+    /** Cada povo vivo tem nomes de sobra, sem repetir entre povos; acabando, vem o segundo do mesmo nome. */
+    @GameTest(template = VAZIO, batch = "reputacao_nomes")
+    public static void nomesProprios(GameTestHelper h) {
+        var todos = new java.util.HashSet<String>();
+        var sorte = net.minecraft.util.RandomSource.create(7L);
+        for (Race r : Race.values()) {
+            if (r.hostil()) continue;
+            var nomes = com.povosdomundo.entity.Nomes.de(r);
+            for (String n : nomes) igual(h, todos.add(n), true, "nome repetido: " + n);
+            var usados = new java.util.HashSet<String>();
+            for (int i = 0; i < nomes.size() + 5; i++) igual(h, usados.add(com.povosdomundo.entity.Nomes.sortear(r, sorte, usados)), true, "sem repetir: " + r);
+            igual(h, usados.containsAll(nomes) && usados.stream().filter(n -> n.endsWith(" II")).count() == 5, true, "primeiro todos, depois os segundos: " + r);
+        }
         h.succeed();
     }
 
@@ -888,6 +924,8 @@ public class PovosGameTests {
         for (int i = 0; i < 20 && Contratados.de(p).size() < 2; i++) Contratados.segundo(p, 2);
         igual(h, Contratados.de(p).size(), 2, "os dois chegaram");
         RaceWarrior comum = Contratados.de(p).get(0), elite = Contratados.de(p).get(1);
+        String nome = comum.getName().getString();
+        igual(h, com.povosdomundo.entity.Nomes.de(Race.ORC).contains(nome) && Contratados.nomes(p).contains(nome), true, "nome proprio: " + nome);
         igual(h, comum.getMaxHealth(), 66.0F, "vida do comum");
         igual(h, elite.getMaxHealth(), 80.0F, "vida do de elite");
         igual(h, comum.shouldBeSaved() || comum.canAttack(p) || comum.canAttack(elite), false, "nao se grava nem ataca os seus");
@@ -918,6 +956,7 @@ public class PovosGameTests {
         comum.discard();
         for (int i = 0; i < 20 && Contratados.de(p).size() < 2; i++) Contratados.segundo(p, 2);
         igual(h, Math.round(Contratados.de(p).get(0).getHealth()), 36, "volta com a vida que tinha");
+        igual(h, Contratados.de(p).get(0).getName().getString(), nome, "volta com o mesmo nome");
         RaceWarrior outro = Contratados.de(p).get(1);
         Contratados.encerrar(p, outro);
         igual(h, Contratados.quantos(p), 1, "morto, o contrato acaba");

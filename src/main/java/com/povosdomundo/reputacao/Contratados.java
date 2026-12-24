@@ -4,6 +4,7 @@ import com.povosdomundo.PovosDoMundo;
 import com.povosdomundo.Sons;
 import com.povosdomundo.entity.ChampionType;
 import com.povosdomundo.entity.ModEntities;
+import com.povosdomundo.entity.Nomes;
 import com.povosdomundo.entity.Race;
 import com.povosdomundo.entity.RaceChampion;
 import com.povosdomundo.entity.RaceWarrior;
@@ -16,6 +17,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -52,7 +54,7 @@ import java.util.UUID;
 @Mod.EventBusSubscriber(modid = PovosDoMundo.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class Contratados {
 
-    private static final String CAIXA = "PovosContratados", LISTA = "Lista", ID = "Id", QUEM = "Quem", RESTA = "Resta", VIDA = "Vida", PARADO = "Parado";
+    private static final String CAIXA = "PovosContratados", LISTA = "Lista", ID = "Id", QUEM = "Quem", RESTA = "Resta", VIDA = "Vida", PARADO = "Parado", NOME = "Nome";
     private static final double LONGE = 22.0D, QUEDA = 12.0D;
     private static final int AVISO = 300;
     private static final Map<UUID, RaceWarrior> ATIVOS = new HashMap<>();
@@ -124,6 +126,19 @@ public final class Contratados {
         return l;
     }
 
+    /** O nome proprio, que e o mesmo ate o contrato acabar. Contrato de antes dos nomes ganha o seu aqui. */
+    private static MutableComponent nome(CompoundTag contrato, WarriorType quem, ServerPlayer dono) {
+        if (!contrato.contains(NOME)) contrato.putString(NOME, Nomes.sortear(dono.server, quem.race, dono.getRandom()));
+        return Component.literal(contrato.getString(NOME));
+    }
+
+    /** Os nomes de quem tem contrato com o jogador, esteja ao lado dele ou nao. */
+    public static List<String> nomes(Player p) {
+        List<String> l = new ArrayList<>();
+        for (Tag t : lista(p)) if (((CompoundTag) t).contains(NOME)) l.add(((CompoundTag) t).getString(NOME));
+        return l;
+    }
+
     private static int dobroes(Player p) {
         return p.getInventory().countItem(Moedas.DOBRAO.get());
     }
@@ -147,7 +162,7 @@ public final class Contratados {
         p.level().playSound(null, p.blockPosition(), Sons.MOEDAS.get(), SoundSource.PLAYERS, 0.8F, 0.9F);
         p.level().playSound(null, p.blockPosition(), Sons.TROMPA_INVASAO.get(), SoundSource.PLAYERS, 0.8F, 1.35F);
         chegar(p, c);
-        avisar(p, texto("contratou", ModEntities.WARRIORS.get(quem).get().getDescription(), ContratadosConfig.MINUTOS.get()), ChatFormatting.GREEN);
+        avisar(p, texto("contratou", nome(c, quem, p), ModEntities.WARRIORS.get(quem).get().getDescription(), ContratadosConfig.MINUTOS.get()), ChatFormatting.GREEN);
         return true;
     }
 
@@ -181,7 +196,7 @@ public final class Contratados {
             }
             if (andando >= limite) {
                 if (w != null) sair(w);
-                if (!c.getBoolean(PARADO)) p.displayClientMessage(texto("parado", nome(quem, p)).withStyle(ChatFormatting.GRAY), false);
+                if (!c.getBoolean(PARADO)) p.displayClientMessage(texto("parado", nome(c, quem, p)).withStyle(ChatFormatting.GRAY), false);
                 c.putBoolean(PARADO, true);
                 continue;
             }
@@ -196,16 +211,17 @@ public final class Contratados {
                 }
                 l.remove(i--);
                 andando--;
-                p.displayClientMessage(texto("acabou", nome(quem, p)).withStyle(ChatFormatting.GRAY), false);
+                p.displayClientMessage(texto("acabou", nome(c, quem, p)).withStyle(ChatFormatting.GRAY), false);
                 continue;
             }
-            if (resta == AVISO) p.displayClientMessage(texto("aviso", nome(quem, p), AVISO / 60).withStyle(ChatFormatting.GOLD), false);
+            if (resta == AVISO) p.displayClientMessage(texto("aviso", nome(c, quem, p), AVISO / 60).withStyle(ChatFormatting.GOLD), false);
             if (w == null || w.level() != p.level()) {
                 if (w != null) sair(w);
                 chegar(p, c);
                 continue;
             }
             c.putFloat(VIDA, w.getHealth() / w.getMaxHealth());
+            if (w.hasCustomName()) c.putString(NOME, w.getCustomName().getString());      // o dono pode ter usado uma etiqueta
             boolean caiu = w.getY() < p.getY() - QUEDA && p.onGround();
             if ((caiu || w.distanceToSqr(p) > LONGE * LONGE && p.onGround()) && Companheiros.trazer(w, p)) {
                 w.setTarget(null);
@@ -229,14 +245,10 @@ public final class Contratados {
         AttributeInstance vida = w.getAttribute(Attributes.MAX_HEALTH);
         if (vida != null) vida.setBaseValue(vida(quem));
         w.setHealth(Math.max(1.0F, w.getMaxHealth() * contrato.getFloat(VIDA)));
-        w.setCustomName(nome(quem, p).withStyle(elite(quem) ? ChatFormatting.GOLD : ChatFormatting.GREEN));
+        w.setCustomName(nome(contrato, quem, p).withStyle(elite(quem) ? ChatFormatting.GOLD : ChatFormatting.GREEN));
         ATIVOS.put(contrato.getUUID(ID), w);
         mundo.addFreshEntity(w);
         mundo.sendParticles(ParticleTypes.CLOUD, w.getX(), w.getY(0.3D), w.getZ(), 14, 0.4D, 0.4D, 0.4D, 0.02D);
-    }
-
-    private static MutableComponent nome(WarriorType quem, Player dono) {
-        return Reputacao.texto("companheiro", ModEntities.WARRIORS.get(quem).get().getDescription(), dono.getGameProfile().getName());
     }
 
     private static void sair(RaceWarrior w) {

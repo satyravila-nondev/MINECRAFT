@@ -7,6 +7,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -79,6 +80,7 @@ public final class Construtor {
             int agoraMesmo = (int) ((agora + 1) * porSegundo / 20 - agora * porSegundo / 20);
             if (agoraMesmo > 0) trabalhar(mundo, v, o, agoraMesmo, quem);
             if (!o.pronta) acompanhar(mundo, o, quem, agora);
+            if (agora % 20 == 0 && quem != null && quem.hasCustomName()) v.construtores.put(quem.race(), quem.getCustomName().getString());      // alguem pode ter usado uma etiqueta
             vilas.setDirty();
         }
     }
@@ -209,6 +211,7 @@ public final class Construtor {
         if (quem == null) return null;
         quem.virarConstrutor(() -> Vilas.texto("andamento", o.oque.nome(), o.porcento()));
         quem.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(o.oque.povo == Race.ANAO || o.oque.povo == Race.KOBOLD || o.oque.povo == Race.EXILADO ? Items.IRON_PICKAXE : Items.IRON_AXE));
+        quem.setCustomName(Component.literal(Vilas.de(mundo.getServer()).nomeDoConstrutor(mundo, v, o.oque.povo)));
         quem.moveTo(beirada(mundo, o, lugar(o, o.planta(), o.passo)));
         mundo.addFreshEntity(quem);
         TRABALHANDO.put(v.dono, quem);

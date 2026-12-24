@@ -246,6 +246,7 @@ final class CenaVisual {
             var morador = com.povosdomundo.vila.Moradores.em(p.serverLevel(), o);
             if (morador == null) continue;
             morador.setNoAi(true);
+            morador.setCustomNameVisible(true);      // no jogo o nome so aparece ao olhar para ele
             morador.moveTo(m.getX() - 4.0D + i * 2.6D, m.getY(), m.getZ() + 1.5D, 180.0F, 0.0F);
             morador.setYBodyRot(180.0F);
             morador.setYHeadRot(180.0F);
@@ -276,6 +277,7 @@ final class CenaVisual {
         double lado = -1.3D;
         for (RaceWarrior w : com.povosdomundo.reputacao.Contratados.de(p)) {
             w.setNoAi(true);
+            w.setCustomNameVisible(true);
             w.moveTo(X + 0.5D + lado, p.getY(), Z - 18.0D, 0.0F, 0.0F);
             w.setYBodyRot(0.0F);
             w.setYHeadRot(0.0F);

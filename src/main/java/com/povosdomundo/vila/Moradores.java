@@ -1,5 +1,6 @@
 package com.povosdomundo.vila;
 
+import com.povosdomundo.entity.Nomes;
 import com.povosdomundo.entity.Race;
 import com.povosdomundo.entity.RaceVillager;
 import com.povosdomundo.moeda.Moedas;
@@ -40,11 +41,13 @@ public final class Moradores {
         novo.morar(cama);
         casa.morador = novo.getUUID();
         casa.povoDoMorador = povo;
+        casa.nomeDoMorador = Nomes.sortear(p.server, povo, p.getRandom());
+        novo.setCustomName(Component.literal(casa.nomeDoMorador));
         Vilas.de(p.server).setDirty();
         p.serverLevel().addFreshEntity(novo);
         p.serverLevel().sendParticles(ParticleTypes.HAPPY_VILLAGER, novo.getX(), novo.getY(0.7D), novo.getZ(), 20, 0.5D, 0.6D, 0.5D, 0.0D);
         novo.playSound(novo.getNotifyTradeSound(), 1.0F, novo.getVoicePitch());
-        Vilas.avisar(p.server, v, Vilas.texto("chegou", novo.getType().getDescription(), casa.oque.nome()).withStyle(ChatFormatting.GREEN));
+        Vilas.avisar(p.server, v, Vilas.texto("chegou", novo.getName(), novo.getType().getDescription(), casa.oque.nome()).withStyle(ChatFormatting.GREEN));
         return true;
     }
 
@@ -82,14 +85,35 @@ public final class Moradores {
     /** A cada segundo: de noite fica em casa, la se cura, e se foi parar longe demais volta. Quem perdeu a casa vai embora. */
     public static void cuidar(RaceVillager quem) {
         if (!(quem.level() instanceof ServerLevel mundo) || quem.lar() == null) return;
-        if (quem.tickCount % 100 == 0 && casaDe(mundo, quem) == null) {
-            quem.discard();
-            return;
+        if (quem.tickCount % 100 == 0 || !quem.hasCustomName()) {
+            Obra casa = casaDe(mundo, quem);
+            if (casa == null) {
+                quem.discard();
+                return;
+            }
+            String nome = nome(mundo, casa, quem);
+            if (!quem.hasCustomName()) quem.setCustomName(Component.literal(nome));
         }
         quem.restrictTo(quem.lar(), mundo.isDay() ? DE_DIA : DE_NOITE);
         double longe = quem.distanceToSqr(quem.lar().getCenter());
         if (longe > LONGE * LONGE) quem.moveTo(quem.lar().getX() + 0.5D, quem.lar().getY(), quem.lar().getZ() + 0.5D);
         else if (longe < 25.0D && quem.tickCount % 60 == 0 && quem.getHealth() < quem.getMaxHealth()) quem.heal(1.0F);
+    }
+
+    /** O nome de quem mora na casa. Vale o que estiver no morador, porque alguem pode ter usado uma etiqueta; quem ainda nao tem nome ganha um. */
+    private static String nome(ServerLevel mundo, Obra casa, @Nullable RaceVillager quem) {
+        String nome = quem != null && quem.hasCustomName() ? quem.getCustomName().getString()
+                : casa.nomeDoMorador != null ? casa.nomeDoMorador : Nomes.sortear(mundo.getServer(), casa.povoDoMorador, mundo.random);
+        if (!nome.equals(casa.nomeDoMorador)) {
+            casa.nomeDoMorador = nome;
+            Vilas.de(mundo.getServer()).setDirty();
+        }
+        return nome;
+    }
+
+    /** Vazio se nao mora ninguem. */
+    public static String nome(ServerLevel mundo, Obra casa) {
+        return casa.povoDoMorador() == null ? "" : nome(mundo, casa, em(mundo, casa));
     }
 
     public static void morreu(ServerLevel mundo, RaceVillager quem) {
@@ -99,7 +123,7 @@ public final class Moradores {
                 if (!quem.getUUID().equals(o.morador)) continue;
                 o.morador = null;
                 vilas.setDirty();
-                Vilas.avisar(mundo.getServer(), v, Vilas.texto("morador_caiu", o.oque.nome()).withStyle(ChatFormatting.RED));
+                Vilas.avisar(mundo.getServer(), v, Vilas.texto("morador_caiu", quem.getName(), o.oque.nome()).withStyle(ChatFormatting.RED));
                 return;
             }
         }

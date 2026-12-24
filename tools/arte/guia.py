@@ -350,7 +350,7 @@ PAGINAS = {
                   '§lQuem contrata§r\nAmigo do povo: os comuns, por 10. Aliado: os de elite, por 20, com mais vida.\n\n'
                   '§lO contrato§r\ndura 1 hora de jogo. Sozinho, você tem até 2. Com mais gente no mundo, 1 por pessoa. Se ele cair, acabou, sem devolução.\n\n'
                   '§lNa luta§r\nele entra na arena com você e ataca quem você atacar. Os golpes dele fazem o Campeão ou o boss virar para ele: aproveite para se curar. Só não enfrenta o Campeão do próprio povo.\n\n'
-                  'Dê comida na mão dele para curar. De mão vazia, ele diz quanto falta.'),
+                  'Dê comida na mão dele para curar. De mão vazia, ele diz quanto falta. Cada um tem nome próprio, e uma etiqueta troca.'),
     'marco': ('Marco da Vila',
               'Um marco de pedra com duas flâmulas. Onde ele fica de pé, a vila é sua, até 48 blocos para cada lado.\n\n'
               '§lReceita§r\n1 estandarte de qualquer cor, 2 Dobrões, 1 tijolo de pedra talhado e 3 andesitos polidos.\n\n'
@@ -372,7 +372,7 @@ PAGINAS = {
                        'Terra, planta e enfeite ficam por conta dele. Antes de completar, Cancelar devolve tudo, até a mão de obra.'),
     'moradores': ('Moradores',
                   'Com reputação 100 com um povo, alguém dele aceita viver na sua vila. Abra o Marco e aperte Moradores.\n\n'
-                  '§lUma casa para cada§r\nserve qualquer construção marcada como Casa, já pronta, de qualquer povo. Cada morador pede 30 Dobrões. Povos inimigos aceitam ser vizinhos.\n\n'
+                  '§lUma casa para cada§r\nserve qualquer construção marcada como Casa, já pronta, de qualquer povo. Cada morador tem nome próprio e pede 30 Dobrões. Povos inimigos aceitam ser vizinhos.\n\n'
                   '§lA loja§r\nele vende e compra como na cidade dele, com preço de Aliado. Se a sua reputação cair abaixo de 70, a loja fecha para você até recuperar. Agachado, dá para levar presente.\n\n'
                   '§lCuidado§r\nde noite ele volta para casa, e nela se cura. Se morrer, a casa fica vazia e é preciso pagar outro. Cerque e ilumine a vila.'),
     'charadas': ('Pá e charadas',

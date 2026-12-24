@@ -145,6 +145,7 @@ public final class RedeVila {
             q.putInt("Obra", i);
             q.putString("Oque", c.oque.id());
             q.putString("Povo", c.povoDoMorador() == null ? "" : c.povoDoMorador().name());
+            q.putString("Nome", Moradores.nome(p.serverLevel(), c));
             casas.add(q);
         }
         t.put("Casas", casas);

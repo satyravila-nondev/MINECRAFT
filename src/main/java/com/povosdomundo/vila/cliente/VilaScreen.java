@@ -48,8 +48,8 @@ public class VilaScreen extends PainelScreen {
     private boolean completa, certeza;
     private int porcento, tique;
 
-    /** Uma casa pronta: que numero tem na vila, o que e e o povo de quem mora nela. */
-    private record Casa(int numero, Construcao oque, @Nullable Race povo) {}
+    /** Uma casa pronta: que numero tem na vila, o que e, e o povo e o nome de quem mora nela. */
+    private record Casa(int numero, Construcao oque, @Nullable Race povo, String nome) {}
 
     private final List<Casa> casas = new ArrayList<>();
     private boolean moradores;
@@ -87,7 +87,7 @@ public class VilaScreen extends PainelScreen {
         casas.clear();
         for (Tag t : dados.getList("Casas", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) t;
-            casas.add(new Casa(c.getInt("Obra"), Construcao.valueOf(c.getString("Oque").toUpperCase(Locale.ROOT)), c.getString("Povo").isEmpty() ? null : Race.valueOf(c.getString("Povo"))));
+            casas.add(new Casa(c.getInt("Obra"), Construcao.valueOf(c.getString("Oque").toUpperCase(Locale.ROOT)), c.getString("Povo").isEmpty() ? null : Race.valueOf(c.getString("Povo")), c.getString("Nome")));
         }
         casa = Math.max(0, Math.min(casa, casas.size() - 1));
         primeira = Math.max(0, Math.min(primeira, casas.size() - CASAS));
@@ -171,7 +171,7 @@ public class VilaScreen extends PainelScreen {
             boolean este = primeira + i == casa, sobre = dentro(mx, my, x + 16, ly, LISTA_L, LINHA - 1);
             g.fill(x + 16, ly, x + 16 + LISTA_L, ly + LINHA - 1, este ? 0xFF6E4A22 : sobre ? 0xFF4A3420 : 0x80201208);
             letra(g, c.oque.nome(), x + 20, ly + 3, 74, este ? 0xFFFFF0C8 : CLARO, 0.9F, true);
-            letra(g, c.povo == null ? Vilas.texto("casa_vazia") : nome(c.povo), x + 97, ly + 3, 25, c.povo == null ? FRACO : 0xFF8CD070, 0.7F, true);
+            letra(g, c.povo == null ? Vilas.texto("casa_vazia") : Component.literal(c.nome), x + 97, ly + 3, 25, c.povo == null ? FRACO : 0xFF8CD070, 0.7F, true);
         }
         if (daFigura != quem) {
             daFigura = quem;
@@ -183,7 +183,7 @@ public class VilaScreen extends PainelScreen {
             CriaturaNaTela.desenhar(g, figura, x + FOLHA_X + 4, y + 32, x + FOLHA_X + FOLHA_LARG - 4, y + 110, escala, Math.round(mx * escala), Math.round(my * escala));
             g.pose().popPose();
         }
-        letra(g, nome(quem), px, y + 113, 70, TINTA, 1.0F, false);
+        letra(g, esta.povo == null ? nome(quem) : Component.literal(esta.nome + ", ").append(nome(quem)), px, y + 113, 70, TINTA, 1.0F, false);
         if (esta.povo != null) letra(g, Vilas.texto("mora_aqui"), x + FOLHA_X + 80, y + 114, 42, Nivel.AMIGO.tinta, 0.8F, false);
         linhas(g, Vilas.texto("loja"), px, y + 125);
         if (esta.povo != null) {

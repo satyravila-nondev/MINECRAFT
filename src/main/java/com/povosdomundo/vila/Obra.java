@@ -32,6 +32,9 @@ public final class Obra {
     UUID morador;
     @Nullable
     Race povoDoMorador;
+    /** Nulo em quem chegou antes de os moradores terem nome, ate alguem precisar dele. */
+    @Nullable
+    String nomeDoMorador;
 
     Obra(Construcao oque, BlockPos canto, int giro, int[] precisa, int pago) {
         this.oque = oque;
@@ -85,6 +88,7 @@ public final class Obra {
         if (morador != null && povoDoMorador != null) {
             t.putUUID("Morador", morador);
             t.putString("PovoDoMorador", povoDoMorador.name());
+            if (nomeDoMorador != null) t.putString("NomeDoMorador", nomeDoMorador);
         }
         CompoundTag itens = new CompoundTag();
         entregues.forEach((i, n) -> itens.putInt(BuiltInRegistries.ITEM.getKey(i).toString(), n));
@@ -101,6 +105,7 @@ public final class Obra {
         if (t.hasUUID("Morador")) {
             o.morador = t.getUUID("Morador");
             o.povoDoMorador = Race.valueOf(t.getString("PovoDoMorador"));
+            if (t.contains("NomeDoMorador")) o.nomeDoMorador = t.getString("NomeDoMorador");
         }
         CompoundTag itens = t.getCompound("Entregues");
         for (String k : itens.getAllKeys()) o.entregues.put(BuiltInRegistries.ITEM.get(new ResourceLocation(k)), itens.getInt(k));
