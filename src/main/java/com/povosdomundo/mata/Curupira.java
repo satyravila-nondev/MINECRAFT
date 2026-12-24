@@ -90,6 +90,7 @@ public class Curupira extends PathfinderMob implements Golpeador {
         c.moveTo(onde.getX() + 0.5D, onde.getY(), onde.getZ() + 0.5D, p.getYRot() + 180.0F, 0.0F);
         c.jeito = jeito;
         c.quem = p.getUUID();
+        c.cobra = p.blockPosition();
         c.jogador = p;
         c.getAttribute(Attributes.MAX_HEALTH).setBaseValue(MataConfig.CURUPIRA_VIDA.get());
         c.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(MataConfig.CURUPIRA_DANO.get());
@@ -136,6 +137,14 @@ public class Curupira extends PathfinderMob implements Golpeador {
         return c;
     }
 
+    /** Onde estava o jogador quando ele veio: perto da divisa entre duas matas, e essa a conta que vale. */
+    @Nullable
+    private BlockPos cobra;
+
+    private BlockPos divida() {
+        return cobra == null ? this.blockPosition() : cobra;
+    }
+
     public Jeito jeito() {
         return jeito;
     }
@@ -153,7 +162,7 @@ public class Curupira extends PathfinderMob implements Golpeador {
         if (quem != null && (jogador == null || jogador.isRemoved())) jogador = (ServerPlayer) mundo.getPlayerByUUID(quem);      // morreu e voltou e outro objeto
         ServerPlayer p = jogador != null && jogador.level() == mundo ? jogador : null;
         if (jeito != Jeito.SOLTO && (p == null || !p.isAlive() || p.distanceToSqr(this) > 52.0D * 52.0D)) {
-            if (jeito == Jeito.RAIVA && p != null && !p.isAlive()) Caca.conta(mundo, quem, this.blockPosition()).pontos = 0.0D;      // conta paga
+            if (jeito == Jeito.RAIVA && p != null && !p.isAlive()) Caca.conta(mundo, quem, divida()).pontos = 0.0D;      // conta paga
             sumir();
             return;
         }
@@ -163,7 +172,7 @@ public class Curupira extends PathfinderMob implements Golpeador {
         }
         switch (jeito) {
             case RAIVA -> {
-                if (Caca.conta(mundo, quem, this.blockPosition()).estagio() == 0) {
+                if (Caca.conta(mundo, quem, divida()).estagio() == 0) {
                     p.displayClientMessage(Mata.texto("curupira.foi").withStyle(ChatFormatting.GREEN), true);
                     sumir();
                     return;
@@ -270,7 +279,7 @@ public class Curupira extends PathfinderMob implements Golpeador {
         this.playSound(Sons.CURUPIRA_RI.get(), 1.8F, 0.9F);
         if (this.level() instanceof ServerLevel mundo) {
             if (jeito == Jeito.RAIVA && quem != null) {
-                Caca.conta(mundo, quem, this.blockPosition()).pontos = Math.max(0.0D, MataConfig.CACA_ASSOBIO.get() - 1.0D);
+                Caca.conta(mundo, quem, divida()).pontos = Math.max(0.0D, MataConfig.CACA_ASSOBIO.get() - 1.0D);
                 if (jogador != null) jogador.displayClientMessage(Mata.texto("curupira.vencido").withStyle(ChatFormatting.GOLD), false);
             }
             if (jeito != Jeito.AJUDA) ExperienceOrb.award(mundo, this.position(), 25);
@@ -294,7 +303,7 @@ public class Curupira extends PathfinderMob implements Golpeador {
         ItemStack item = p.getItemInHand(mao);
         if (!item.is(Caca.OFERENDAS)) return InteractionResult.PASS;
         if (p instanceof ServerPlayer s) {
-            Caca.aceitar(s, s.serverLevel(), s.position(), item);      // na divisa entre duas matas, vale a conta de onde o jogador esta
+            Caca.aceitar(s, s.serverLevel(), s.getUUID().equals(quem) ? net.minecraft.world.phys.Vec3.atCenterOf(divida()) : this.position(), item);
             this.heal(20.0F);
         }
         return InteractionResult.sidedSuccess(this.level().isClientSide);

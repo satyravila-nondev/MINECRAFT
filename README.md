@@ -7,6 +7,7 @@ Novidades da v0.46.0:
 - Eles entram na arena com você e mudam de dimensão junto. Os golpes deles chamam a atenção do Campeão ou do boss, e só não enfrentam o Campeão do próprio povo.
 - Comida na mão cura o guerreiro; mão vazia mostra a vida e o tempo que falta. O que ele vence conta como seu.
 - Jogadores e quem luta ao lado deles não se ferem mais, o que inclui o companheiro da trompa.
+- Curupira: perto da divisa entre duas matas, vencer ou dar a oferenda às vezes acertava a conta da mata errada. Corrigido.
 - Tudo se ajusta na seção `contratados` da config. Página nova no livro: "Guerreiros pagos".
 
 Novidades da v0.45.0:
