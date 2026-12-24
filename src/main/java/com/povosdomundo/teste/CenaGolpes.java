@@ -18,7 +18,7 @@ import java.util.List;
 /** Filma os movimentos quadro a quadro: cada quadro e um tick do jogo. So abre no modo de fotos. */
 final class CenaGolpes extends Screen {
 
-    enum Modo { GOLPE, ESPECIAL, PROVOCAR, GIRO, ANDAR, PASSEAR, PARADO }
+    enum Modo { GOLPE, ESPECIAL, PROVOCAR, GIRO, ANDAR, PASSEAR, PARADO, VOAR, PLANAR, QUIETO }
 
     record Ator(String id, Modo modo) {}
 
@@ -71,14 +71,26 @@ final class CenaGolpes extends Screen {
             new Cena("bichos_para", 2, java.util.stream.Stream.concat(java.util.Arrays.stream(PEQUENOS).map(id -> new Ator(id, Modo.PARADO)),
                     java.util.stream.Stream.of("caranguejo", "escorpiao", "ratazana").map(id -> new Ator(id, Modo.GOLPE))).toList()));
 
+    private static final String[] AVES = {"passarinho", "coruja", "gaivota"};
+    private static final List<Cena> ENFEITES = List.of(
+            new Cena("enfeites_anda", 1, java.util.stream.Stream.concat(java.util.Arrays.stream(new String[]{"passarinho", "coruja", "gaivota", "cogumelo"}).map(id -> new Ator(id, Modo.PASSEAR)),
+                    java.util.stream.Stream.of(new Ator("cogumelo", Modo.QUIETO))).toList()),
+            new Cena("enfeites_voa", 1, java.util.stream.Stream.concat(java.util.Arrays.stream(AVES).map(id -> new Ator(id, Modo.VOAR)), java.util.Arrays.stream(AVES).map(id -> new Ator(id, Modo.PLANAR))).toList()),
+            new Cena("enfeites_para", 2, java.util.stream.Stream.concat(java.util.Arrays.stream(new String[]{"passarinho", "coruja", "gaivota", "cogumelo"}).map(id -> new Ator(id, Modo.PARADO)),
+                    java.util.stream.Stream.of(new Ator("coruja", Modo.QUIETO))).toList()));
+
     private final List<Mob> mobs = new ArrayList<>();
     private final List<Cena> cenas;
     private int cena = 0, tick = -4;
     private boolean fim = false;
 
-    CenaGolpes(boolean bichos) {
+    CenaGolpes(String quais) {
         super(Component.literal("golpes"));
-        this.cenas = bichos ? BICHOS : CENAS;
+        this.cenas = switch (quais) {
+            case "bichos" -> BICHOS;
+            case "enfeites" -> ENFEITES;
+            default -> CENAS;
+        };
     }
 
     boolean terminou() {
@@ -87,14 +99,19 @@ final class CenaGolpes extends Screen {
 
     private void montar() {
         mobs.clear();
+        int i = 0;
         for (Ator a : cenas.get(cena).atores) {
             LivingEntity viva = CriaturaNaTela.criar(a.id);
             if (!(viva instanceof Mob m)) throw new IllegalStateException("Sem criatura: " + a.id);
             m.setAggressive(a.modo.ordinal() < Modo.ANDAR.ordinal());
             m.yBodyRot = m.yBodyRotO = m.yHeadRot = m.yHeadRotO = a.id.equals("caranguejo") ? 285.0F : 180.0F + 48.0F;
+            if (m instanceof com.povosdomundo.bicho.Enfeite f) {
+                f.cor(i++ % f.especie().variantes);
+                f.posar(a.modo == Modo.VOAR || a.modo == Modo.PLANAR ? 1.0F : 0.0F, a.modo == Modo.VOAR ? 0.5F : 0.0F, a.modo == Modo.QUIETO ? 1.0F : 0.0F);
+            }
             if (m instanceof Golpeador g) {
                 m.tickCount = BASE - 20;
-                for (int i = 0; i < 3; i++) g.movimento().guarda(a.modo != Modo.ANDAR, BASE - 20 + i * 5);
+                for (int k = 0; k < 3; k++) g.movimento().guarda(a.modo != Modo.ANDAR, BASE - 20 + k * 5);
             }
             mobs.add(m);
         }
@@ -128,7 +145,7 @@ final class CenaGolpes extends Screen {
                 m.attackAnim = m.oAttackAnim = bate > 0.0F && bate < 1.0F ? bate : 0.0F;
             }
             int x = larg * (i % COLUNAS), y = alt * (i / COLUNAS);
-            float tam = Math.max(m.getBbHeight() * 1.35F, m.getBbWidth() * 1.7F);
+            float tam = Math.max(m.getBbHeight() * 1.35F, m.getBbWidth() * 1.7F) * (a.modo == Modo.VOAR || a.modo == Modo.PLANAR ? 1.8F : 1.0F);
             g.fill(x + 6, y + alt - 14, x + larg - 6, y + alt - 13, 0x40FFFFFF);
             InventoryScreen.renderEntityInInventory(g, x + larg / 2, y + alt - 18, Math.round((alt - 22) / tam),
                     new Quaternionf().rotateZ((float) Math.PI).rotateX(-0.12F), null, m);
@@ -140,7 +157,7 @@ final class CenaGolpes extends Screen {
             Screenshot.grab(mc.gameDirectory, String.format("%s_%02d.png", c.nome, tick), mc.getMainRenderTarget(), x -> {});
         }
         tick += tick < 0 ? 1 : c.passo;
-        if (tick >= (c.nome.equals("bichos_para") ? 180 : TICKS)) {
+        if (tick >= (c.nome.endsWith("_para") ? 180 : TICKS)) {
             tick = -4;
             mobs.clear();
             fim = ++cena >= cenas.size();

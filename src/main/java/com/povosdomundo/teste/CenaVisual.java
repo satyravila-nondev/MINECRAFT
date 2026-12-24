@@ -793,6 +793,7 @@ final class CenaVisual {
         ServerLevel m = p.serverLevel();
         double[] onde = {4.6D, 3.0D, 1.6D, 0.4D, -0.8D, -2.4D, -4.2D};
         for (var e : com.povosdomundo.bicho.Bichos.Especie.values()) {
+            if (e.enfeite) continue;
             for (int fila = 0; fila < 2; fila++) {
                 var b = e.tipo.get().create(m);
                 for (int i = 0; i < 64 && Math.floorMod(b.getUUID().hashCode(), 2) != fila; i++) b.setUUID(java.util.UUID.randomUUID());
@@ -820,7 +821,7 @@ final class CenaVisual {
             if (borda) for (int h = 1; h <= 2; h++) m.setBlock(chao.above(h), Blocks.BARRIER.defaultBlockState(), 2);
         }
         for (var e : com.povosdomundo.bicho.Bichos.Especie.values()) for (int i = 0; i < 2; i++) {
-            if (e.praga()) continue;
+            if (e.praga() || e.enfeite) continue;
             boolean nada = e == com.povosdomundo.bicho.Bichos.Especie.MARRECO || e == com.povosdomundo.bicho.Bichos.Especie.PINGUIM;
             var b = e.tipo.get().create(m);
             b.moveTo(cx + (nada ? -4.0D + i : 1.0D + e.ordinal() * 0.9D), y, cz - 2.0D + i * 3.0D, i * 120.0F, 0.0F);

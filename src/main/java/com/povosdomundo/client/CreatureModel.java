@@ -58,7 +58,13 @@ public class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
         if (passos != null) {
             float parcial = ageInTicks - entity.tickCount;
             var manso = entity instanceof com.povosdomundo.bicho.Bichinho b ? b : null;
+            var enfeite = entity instanceof com.povosdomundo.bicho.Enfeite f ? f : null;
             float bate = entity instanceof Golpeador g ? g.movimento().fase(ageInTicks, DURACAO_GOLPE) : this.attackTime;
+            if (enfeite != null) {
+                passos.enfeitar(new PassosBicho.Estado(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, entity.getId() % 97, false, 0.0F, enfeite.nado(parcial), enfeite.medo(parcial), enfeite.voo(parcial)),
+                        enfeite.sobe(parcial), enfeite.curva(parcial));
+                return;
+            }
             passos.animar(new PassosBicho.Estado(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, entity.getId() % 97, entity.isBaby(), Math.max(bate, 0.0F),
                     manso == null ? 0.0F : manso.nado(parcial), manso == null ? 0.0F : manso.medo(parcial), manso == null ? 0.0F : manso.voo(parcial)));
             return;

@@ -1,0 +1,128 @@
+package com.povosdomundo.teste;
+
+import com.mojang.logging.LogUtils;
+import com.povosdomundo.bicho.Bichos;
+import com.povosdomundo.bicho.Enfeite;
+import com.povosdomundo.bicho.cliente.EnfeitesVisuais;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+
+import java.util.List;
+import java.util.function.Consumer;
+
+/** Um campinho com flores, lago e arvore: filma os enfeites de dia e de noite e mede o peso deles, alternando com e sem. */
+final class CenaEnfeites {
+
+    private static final int X = 3100, Z = 3100, FASES = 8, FASE = 140, FOLGA = 40, MEDE = 420;
+    private static int t, y;
+    private static long quadros, soma, anterior;
+
+    /** Chamado a cada tick; verdadeiro quando acabou. */
+    static boolean tick(Minecraft mc, Consumer<Consumer<ServerPlayer>> servidor) {
+        t++;
+        if (t == 1) {
+            mc.options.framerateLimit().set(260);
+            mc.options.enableVsync().set(false);
+            servidor.accept(CenaEnfeites::montar);
+        }
+        if (t == 80) servidor.accept(p -> soltar(p, 2));
+        if (t == 90) EnfeitesVisuais.encher(mc);
+        if (t >= 100 && t < 220 && t % 2 == 0) CapturasCliente.foto(String.format("mundo_dia_%02d", (t - 100) / 2));
+        if (t == 150) servidor.accept(p -> p.serverLevel().getEntitiesOfClass(Enfeite.class, area()).forEach(Enfeite::decolar));
+        if (t == 225) servidor.accept(p -> p.serverLevel().setDayTime(17500L));
+        if (t == 250) EnfeitesVisuais.encher(mc);
+        if (t >= 300 && t < 360 && t % 2 == 0) CapturasCliente.foto(String.format("mundo_noite_%02d", (t - 300) / 2));
+        if (t == MEDE - 40) servidor.accept(p -> p.serverLevel().setDayTime(6000L));
+        int n = t - MEDE;
+        if (n < 0) return false;
+        int fase = n / FASE, resto = n % FASE;
+        if (fase >= FASES) return true;
+        boolean com = fase % 2 == 1;
+        if (resto == 0) {
+            servidor.accept(p -> {
+                p.serverLevel().getEntitiesOfClass(Mob.class, area()).forEach(Mob::discard);
+                if (com) soltar(p, 3);
+            });
+            mc.particleEngine.setLevel(mc.level);
+            if (com) EnfeitesVisuais.encher(mc);
+        }
+        if (resto == FOLGA) quadros = soma = 0L;
+        if (resto == FASE - 1) {
+            LogUtils.getLogger().info("PESO|tela|{}|{} ms por quadro|{} quadros|servidor {} ms por tick|{} particulas", com ? "com" : "sem", String.format("%.3f", soma / 1.0E6D / Math.max(1L, quadros)), quadros,
+                    String.format("%.3f", mc.getSingleplayerServer().getAverageTickTime()), mc.particleEngine.countParticles());
+        }
+        return false;
+    }
+
+    static void quadro() {
+        long agora = System.nanoTime();
+        if (anterior != 0L) {
+            soma += agora - anterior;
+            quadros++;
+        }
+        anterior = agora;
+    }
+
+    private static AABB area() {
+        return new AABB(X - 60, -64, Z - 60, X + 60, 300, Z + 60);
+    }
+
+    private static void montar(ServerPlayer p) {
+        ServerLevel m = p.serverLevel();
+        p.setGameMode(GameType.SPECTATOR);
+        m.setDayTime(6000L);
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) m.getChunk((X >> 4) + dx, (Z >> 4) + dz);
+        y = m.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, X, Z);
+        m.getEntitiesOfClass(Mob.class, area()).forEach(Mob::discard);
+        List<Block> flores = List.of(Blocks.POPPY, Blocks.DANDELION, Blocks.CORNFLOWER, Blocks.AZURE_BLUET, Blocks.ALLIUM);
+        for (int dx = -14; dx <= 14; dx++) for (int dz = -2; dz <= 22; dz++) {
+            BlockPos chao = new BlockPos(X + dx, y - 1, Z + dz);
+            boolean lago = Math.hypot(dx + 7, dz - 9) < 3.6D;
+            m.setBlock(chao, (lago ? Blocks.WATER : Blocks.GRASS_BLOCK).defaultBlockState(), 2);
+            if (lago) m.setBlock(chao.below(), Blocks.CLAY.defaultBlockState(), 2);
+            else if (Math.floorMod(dx * 31 + dz * 17 + dx * dz, 9) == 0) m.setBlock(chao.above(), flores.get(Math.floorMod(dx + dz * 3, 5)).defaultBlockState(), 2);
+            else if (Math.floorMod(dx * 13 + dz * 7, 4) == 0) m.setBlock(chao.above(), Blocks.GRASS.defaultBlockState(), 2);
+        }
+        BlockPos tronco = new BlockPos(X + 6, y, Z + 11);
+        for (BlockPos f : BlockPos.betweenClosed(tronco.offset(-2, 3, -2), tronco.offset(2, 5, 2))) if (f.distManhattan(tronco.above(4)) < 5) m.setBlock(f, Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true), 2);
+        for (int i = 0; i < 4; i++) m.setBlock(tronco.above(i), Blocks.OAK_LOG.defaultBlockState(), 2);
+        for (int i = 0; i < 3; i++) m.setBlock(new BlockPos(X - 1, y + i, Z + 14), Blocks.OAK_FENCE.defaultBlockState(), 2);
+        p.teleportTo(m, X + 0.5D, y + 0.8D, Z - 1.5D, 0.0F, 6.0F);
+    }
+
+    private static void soltar(ServerPlayer p, int cada) {
+        ServerLevel m = p.serverLevel();
+        for (var e : Bichos.Especie.values()) {
+            if (!e.enfeite) continue;
+            for (int i = 0; i < cada; i++) {
+                Enfeite b = (Enfeite) e.tipo.get().create(m);
+                double x = X + 0.5D + switch (e) {
+                    case PASSARINHO -> 0.3D + i * 1.1D;
+                    case COGUMELO -> -2.6D + i * 1.4D;
+                    case GAIVOTA -> -7.0D + i * 1.6D;
+                    default -> -1.0D + i * 7.0D;
+                }, z = Z + 0.5D + switch (e) {
+                    case PASSARINHO -> 3.4D + i * 0.7D;
+                    case COGUMELO -> 5.0D;
+                    case GAIVOTA -> 9.0D;
+                    default -> 14.0D - i * 3.0D;
+                };
+                b.cor(i % e.variantes);
+                b.moveTo(x, m.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z)), z, Direction.NORTH.toYRot() + i * 50.0F, 0.0F);
+                m.addFreshEntity(b);
+            }
+        }
+    }
+
+    private CenaEnfeites() {}
+}

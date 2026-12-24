@@ -4603,6 +4603,83 @@ public class PovosGameTests {
         });
     }
 
+    /** Enfeites: limite proprio, cada um na sua hora, voam e pousam, e pesam menos que uma galinha. */
+    @GameTest(template = VAZIO, batch = "enfeites", timeoutTicks = 900)
+    public static void bichosDeEnfeite(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        limpar(h);
+        BlockPos b = pista(h);
+        piso(level, b, 12);
+        level.setDayTime(6000L);
+        level.setWeatherParameters(6000, 0, false, false);
+        level.setBlock(b.below(), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+        var limite = com.povosdomundo.bicho.Bichos.ENFEITE;
+        igual(h, limite.getMaxInstancesPerChunk() <= 12 && !limite.isPersistent(), true, "limite proprio, e somem de longe");
+        igual(h, net.minecraft.world.entity.MobCategory.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, limite).result().isPresent(), true, "o jogo sabe gravar o grupo");
+        for (var e : com.povosdomundo.bicho.Bichos.Especie.values()) {
+            if (!e.enfeite) continue;
+            igual(h, e.tipo.get().getCategory() == limite, true, "grupo de " + e.id);
+            igual(h, com.povosdomundo.moeda.Moedas.quanto((net.minecraft.world.entity.LivingEntity) e.tipo.get().create(level), net.minecraft.util.RandomSource.create(1L)), 0, "sem dobrao: " + e.id);
+            igual(h, PovosDoMundo.class.getResource("/assets/povosdomundo/textures/entity/" + e.id + "_" + (e.variantes - 1) + ".png") != null, true, "todas as cores de " + e.id);
+        }
+        for (String n : new String[]{"borboleta", "vaga_lume", "libelula", "bando"}) igual(h, PovosDoMundo.class.getResource("/assets/povosdomundo/particles/" + n + ".json") != null, true, "efeito " + n);
+        var biomas = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
+        for (var t : java.util.List.of(com.povosdomundo.bicho.Bichos.COM_BORBOLETAS, com.povosdomundo.bicho.Bichos.COM_VAGA_LUMES, com.povosdomundo.bicho.Bichos.COM_LIBELULAS)) igual(h, biomas.getTag(t).map(x -> x.size() > 0).orElse(false), true, "biomas de " + t);
+
+        // o peso: o mesmo tanto de tempo no jogo, lado a lado com galinhas
+        var aves = new java.util.ArrayList<Mob>();
+        var galinhas = new java.util.ArrayList<Mob>();
+        for (int i = 0; i < 24; i++) {
+            galinhas.add(solta(level, EntityType.CHICKEN, b, i % 6 - 3, i / 6 + 6));
+            var tipos = java.util.Arrays.stream(com.povosdomundo.bicho.Bichos.Especie.values()).filter(e -> e.enfeite).toList();
+            aves.add((Mob) solta(level, tipos.get(i % 4).tipo.get(), b, i % 6 - 3, i / 6 - 8));
+        }
+        double[] gasto = new double[2];
+        for (int rodada = 0; rodada < 14; rodada++) for (int k = 0; k < 2; k++) {
+            var grupo = k == 0 ? galinhas : aves;
+            long antes = System.nanoTime();
+            for (int v = 0; v < 60; v++) for (Mob m : grupo) if (m.isAlive()) m.tick();
+            if (rodada >= 4) gasto[k] += (System.nanoTime() - antes) / 1000.0D / (10 * 60 * 24);
+        }
+        com.mojang.logging.LogUtils.getLogger().info("PESO|servidor|galinha {} us por tick|enfeite {} us por tick", String.format("%.2f", gasto[0]), String.format("%.2f", gasto[1]));
+        igual(h, gasto[1] < gasto[0] * 1.5D, true, "enfeite nao pesa: " + gasto[1] + " contra " + gasto[0]);
+        for (Mob m : galinhas) m.discard();
+        for (Mob m : aves) m.discard();
+
+        var passaro = (com.povosdomundo.bicho.Enfeite) solta(level, com.povosdomundo.bicho.Bichos.Especie.PASSARINHO.tipo.get(), b, 6, 6);
+        var vizinho = (com.povosdomundo.bicho.Enfeite) solta(level, com.povosdomundo.bicho.Bichos.Especie.PASSARINHO.tipo.get(), b, 8, 6);
+        passaro.hurt(level.damageSources().generic(), 0.5F);
+        igual(h, passaro.voando() && vizinho.voando(), true, "o bando levanta junto");
+        boolean[] feito = {false};
+        double[] alto = {0.0D};
+        h.onEachTick(() -> alto[0] = Math.max(alto[0], passaro.getY() - b.getY()));
+        h.runAfterDelay(5, () -> {
+            var P = com.povosdomundo.bicho.Bichos.Especie.PASSARINHO;
+            var K = com.povosdomundo.bicho.Bichos.Especie.CORUJA;
+            BlockPos livre = b.offset(0, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, b.getX(), b.getZ()) - b.getY(), 0);
+            igual(h, com.povosdomundo.bicho.Bichos.enfeita(P, level, livre), true, "passarinho de dia");
+            igual(h, com.povosdomundo.bicho.Bichos.enfeita(K, level, livre), false, "coruja de dia, nao");
+            igual(h, com.povosdomundo.bicho.Bichos.enfeita(com.povosdomundo.bicho.Bichos.Especie.COGUMELO, level, b), true, "cogumelo na terra");
+            igual(h, com.povosdomundo.bicho.Bichos.enfeita(com.povosdomundo.bicho.Bichos.Especie.COGUMELO, level, b.offset(3, 0, 3)), false, "cogumelo na pedra, nao");
+            var cheio = new java.util.ArrayList<Mob>();
+            for (int i = 0; i < 8; i++) cheio.add((Mob) solta(level, com.povosdomundo.bicho.Bichos.Especie.COGUMELO.tipo.get(), b, i - 4, 9));
+            igual(h, com.povosdomundo.bicho.Bichos.enfeita(P, level, livre), false, "lugar cheio nao recebe mais");
+            for (Mob m : cheio) m.discard();
+            level.setDayTime(18000L);
+        });
+        h.runAfterDelay(10, () -> {
+            BlockPos livre = b.offset(0, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, b.getX(), b.getZ()) - b.getY(), 0);
+            igual(h, com.povosdomundo.bicho.Bichos.enfeita(com.povosdomundo.bicho.Bichos.Especie.CORUJA, level, livre), true, "coruja de noite");
+            level.setDayTime(6000L);
+            feito[0] = true;
+        });
+        h.succeedWhen(() -> {
+            igual(h, feito[0] && passaro.isAlive() && alto[0] > 1.5D && !passaro.voando(), true, "voou e pousou; subiu " + alto[0]);
+            passaro.discard();
+            vizinho.discard();
+        });
+    }
+
     /** O Dobrao: quem deixa e quanto, o limite por dia, as lojas sem esmeralda e os moradores de mundos antigos. */
     @GameTest(template = VAZIO, batch = "vintem", timeoutTicks = 200)
     public static void moedaDosPovos(GameTestHelper h) {

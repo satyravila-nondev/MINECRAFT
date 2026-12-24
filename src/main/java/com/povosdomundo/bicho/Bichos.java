@@ -3,6 +3,13 @@ package com.povosdomundo.bicho;
 import com.povosdomundo.PovosDoMundo;
 import com.povosdomundo.Sons;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
@@ -16,7 +23,9 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
@@ -33,7 +42,23 @@ import java.util.function.Supplier;
 public final class Bichos {
 
     private static final DeferredRegister<EntityType<?>> TIPOS = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, PovosDoMundo.MOD_ID);
+    private static final DeferredRegister<ParticleType<?>> PARTICULAS = DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, PovosDoMundo.MOD_ID);
     public static final DeferredRegister<Item> ITENS = DeferredRegister.create(ForgeRegistries.ITEMS, PovosDoMundo.MOD_ID);
+
+    /** Limite so dos enfeites, contado por jogador: eles nao tomam o lugar de animais nem de monstros. Somem a 96 blocos. */
+    public static final MobCategory ENFEITE = MobCategory.create("POVOS_ENFEITE", "povosdomundo:enfeite", 12, true, false, 96);
+
+    /** Os que sao so efeito visual, sem criatura nenhuma por tras. Quem os espalha e bicho/cliente/EnfeitesVisuais. */
+    public static final RegistryObject<SimpleParticleType> BORBOLETA = visual("borboleta"), VAGA_LUME = visual("vaga_lume"), LIBELULA = visual("libelula"), BANDO = visual("bando");
+    public static final TagKey<Biome> COM_BORBOLETAS = biomas("borboletas"), COM_BORBOLETAS_AZUIS = biomas("borboletas_azuis"), COM_VAGA_LUMES = biomas("vaga_lumes"), COM_LIBELULAS = biomas("libelulas");
+
+    private static RegistryObject<SimpleParticleType> visual(String nome) {
+        return PARTICULAS.register(nome, () -> new SimpleParticleType(true));
+    }
+
+    private static TagKey<Biome> biomas(String nome) {
+        return TagKey.create(Registries.BIOME, new ResourceLocation(PovosDoMundo.MOD_ID, nome));
+    }
 
     public enum Especie {
         CARANGUEJO(0.8F, 0.5F, 8.0D, 0.22D, 2.0D, 0.75F, 0.35F, Sons.Voz.CARANGUEJO, 0xA53227, 0xE2C89E, () -> List.of(Items.KELP, Items.SEAGRASS)),
@@ -42,18 +67,36 @@ public final class Bichos {
         ESQUILO(0.45F, 0.5F, 4.0D, 0.32D, 0.0D, 0.75F, 0.2F, Sons.Voz.ESQUILO, 0x7C3016, 0xC8A87C, () -> List.of(Items.SWEET_BERRIES, Items.PUMPKIN_SEEDS, Items.APPLE)),
         PINGUIM(0.5F, 0.95F, 8.0D, 0.17D, 0.0D, 0.9F, 0.3F, Sons.Voz.PINGUIM, 0x262226, 0xEBE5C8, () -> List.of(Items.COD, Items.SALMON)),
         ESCORPIAO(0.8F, 0.5F, 10.0D, 0.27D, 2.0D, 0.85F, 0.4F, Sons.Voz.ESCORPIAO, 0x181518, 0xE8A83A, null),
-        RATAZANA(0.6F, 0.55F, 6.0D, 0.31D, 1.5D, 0.85F, 0.3F, Sons.Voz.RATAZANA, 0x45301E, 0xD09474, null);
+        RATAZANA(0.6F, 0.55F, 6.0D, 0.31D, 1.5D, 0.85F, 0.3F, Sons.Voz.RATAZANA, 0x45301E, 0xD09474, null),
+        // enfeites, com o numero de cores no fim
+        PASSARINHO(0.35F, 0.4F, 3.0D, 0.2D, 0.55F, 0.15F, Sons.Voz.PASSARINHO, 0x4A2E1C, 0xDE8C3C, 4),
+        CORUJA(0.5F, 0.8F, 6.0D, 0.15D, 0.7F, 0.25F, Sons.Voz.CORUJA, 0x65432A, 0xFFB43A, 2),
+        GAIVOTA(0.5F, 0.55F, 5.0D, 0.2D, 0.7F, 0.25F, Sons.Voz.GAIVOTA, 0xF6F5F0, 0x7A7A80, 2),
+        COGUMELO(0.55F, 0.65F, 5.0D, 0.16D, 0.75F, 0.3F, Sons.Voz.COGUMELO, 0xA53227, 0xEBE5C8, 2);
 
         public final String id = name().toLowerCase(Locale.ROOT);
         public final float largura, altura, escala, sombra;
         public final double vida, passo, dano;
         public final Sons.Voz voz;
         final int corOvo, pintasOvo;
+        /** Quantas cores existem; e se e so enfeite. */
+        public final int variantes;
+        public final boolean enfeite;
         /** O que ele come; nulo para as pragas, que atacam. */
         final Supplier<List<Item>> comida;
         public RegistryObject<EntityType<? extends Mob>> tipo;
 
         Especie(float largura, float altura, double vida, double passo, double dano, float escala, float sombra, Sons.Voz voz, int corOvo, int pintasOvo, Supplier<List<Item>> comida) {
+            this(largura, altura, vida, passo, dano, escala, sombra, voz, corOvo, pintasOvo, comida, 2, false);
+        }
+
+        Especie(float largura, float altura, double vida, double passo, float escala, float sombra, Sons.Voz voz, int corOvo, int pintasOvo, int variantes) {
+            this(largura, altura, vida, passo, 0.0D, escala, sombra, voz, corOvo, pintasOvo, List::of, variantes, true);
+        }
+
+        Especie(float largura, float altura, double vida, double passo, double dano, float escala, float sombra, Sons.Voz voz, int corOvo, int pintasOvo, Supplier<List<Item>> comida, int variantes, boolean enfeite) {
+            this.variantes = variantes;
+            this.enfeite = enfeite;
             this.largura = largura;
             this.altura = altura;
             this.vida = vida;
@@ -77,6 +120,7 @@ public final class Bichos {
         }
 
         private EntityType<? extends Mob> criar() {
+            if (enfeite) return EntityType.Builder.<Enfeite>of((t, m) -> new Enfeite(t, m, this), ENFEITE).sized(largura, altura).clientTrackingRange(5).build(id);
             return praga() ? EntityType.Builder.<Praga>of((t, m) -> new Praga(t, m, this), MobCategory.MONSTER).sized(largura, altura).clientTrackingRange(8).build(id)
                     : EntityType.Builder.<Bichinho>of((t, m) -> new Bichinho(t, m, this), MobCategory.CREATURE).sized(largura, altura).clientTrackingRange(8).build(id);
         }
@@ -92,6 +136,7 @@ public final class Bichos {
     public static void iniciar(IEventBus modBus) {
         TIPOS.register(modBus);
         ITENS.register(modBus);
+        PARTICULAS.register(modBus);
         modBus.addListener(Bichos::aoDarAtributos);
         modBus.addListener(Bichos::aoDizerOndeNasce);
     }
@@ -102,7 +147,10 @@ public final class Bichos {
 
     private static void aoDizerOndeNasce(SpawnPlacementRegisterEvent event) {
         for (Especie e : Especie.values()) {
-            event.register(e.tipo.get(), SpawnPlacements.Type.ON_GROUND, e == Especie.RATAZANA ? Heightmap.Types.MOTION_BLOCKING : Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+            if (e.enfeite) {
+                event.register(e.tipo.get(), SpawnPlacements.Type.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING,
+                        (tipo, mundo, como, pos, sorte) -> enfeita(e, mundo, pos), SpawnPlacementRegisterEvent.Operation.REPLACE);
+            } else event.register(e.tipo.get(), SpawnPlacements.Type.ON_GROUND, e == Especie.RATAZANA ? Heightmap.Types.MOTION_BLOCKING : Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     (tipo, mundo, como, pos, sorte) -> podeNascer(e, mundo, pos, sorte), SpawnPlacementRegisterEvent.Operation.REPLACE);
         }
     }
@@ -112,6 +160,18 @@ public final class Bichos {
         if (!mundo.getBlockState(pos.below()).isSolid() || !BichosConfig.liga(e.praga() ? BichosConfig.PRAGAS : BichosConfig.NASCEM)) return false;
         if (!e.praga()) return mundo.getRawBrightness(pos, 0) > 8;
         return mundo.getDifficulty() != Difficulty.PEACEFUL && Monster.isDarkEnoughToSpawn(mundo, pos, sorte) && (e != Especie.RATAZANA || pos.getY() < mundo.getLevel().getSeaLevel() && !mundo.canSeeSky(pos));
+    }
+
+    /** Aves no alto (a copa das arvores vale), cada uma na sua hora; o cogumelo, na terra. Por ultimo, a conta de quantos ja ha por perto. */
+    public static boolean enfeita(Especie e, ServerLevelAccessor mundo, BlockPos pos) {
+        var chao = mundo.getBlockState(pos.below());
+        boolean agua = chao.getFluidState().is(FluidTags.WATER);
+        if (!mundo.isEmptyBlock(pos) || !(agua ? e == Especie.GAIVOTA : chao.isSolid() && chao.getFluidState().isEmpty())) return false;
+        if (e == Especie.COGUMELO) {
+            if (!chao.is(BlockTags.DIRT) || mundo.getRawBrightness(pos, 0) < 5) return false;
+        } else if (mundo.getLevel().isDay() == (e == Especie.CORUJA) || mundo.getLevel().isRaining() || pos.getY() != mundo.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ())) return false;
+        int limite = BichosConfig.numero(BichosConfig.ENFEITES, 8);
+        return limite > 0 && mundo.getEntitiesOfClass(Enfeite.class, new AABB(pos).inflate(48.0D, 32.0D, 48.0D)).size() < limite;
     }
 
     private Bichos() {}

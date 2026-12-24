@@ -111,7 +111,8 @@ public final class GuiaConteudo {
                 criatura("curupira"), texto("respeito", MOD + "assobio_curupira"), criatura("boitata"), texto("fogo", MOD + "lanterna_boitata"), criatura("esquilo"))));
         livro.add(new Capitulo("feras", MOD + "trompa_auroque", List.of(criatura("auroque"), texto("trompa_auroque", MOD + "trompa_auroque"), criatura("lebre_galhada"), texto("caca", MOD + "faca_esfolar"), criatura("capivara"), criatura("devorador"), texto("engasgo", MOD + "bucho_devorador"), texto("contratos", MOD + "cartaz_contrato"))));
         livro.add(new Capitulo("campo", MOD + "ensopado_acampamento", List.of(texto("carnes", MOD + "carne_auroque_assada"), texto("pratos", MOD + "ensopado_acampamento"), texto("banquete", MOD + "banquete"),
-                criatura("caranguejo"), criatura("tatu"), criatura("marreco"), criatura("pinguim"), criatura("escorpiao"))));
+                criatura("caranguejo"), criatura("tatu"), criatura("marreco"), criatura("pinguim"), criatura("escorpiao"),
+                texto("enfeites", "minecraft:poppy"), criatura("passarinho"), criatura("coruja"), criatura("gaivota"), criatura("cogumelo"))));
         livro.add(new Capitulo("vila", MOD + "marco_vila", List.of(texto("marco", MOD + "marco_vila"), texto("construtor", MOD + "esquadro_ferro"), texto("terreno_obra", "minecraft:grass_block"), texto("materiais_obra", "minecraft:oak_log"), texto("moradores", "minecraft:red_bed"))));
         return livro;
     }
@@ -126,10 +127,10 @@ public final class GuiaConteudo {
             case "corcel_ossudo" -> "morto";
             case "guardiao_caverna", "ratazana" -> "kobold";
             case "curupira" -> "elfo";
-            case "boitata", "capivara", "caranguejo", "marreco" -> "lizardfolk";
+            case "boitata", "capivara", "caranguejo", "marreco", "gaivota" -> "lizardfolk";
             case "auroque", "pinguim" -> "anao";
             case "devorador", "tatu", "escorpiao" -> "orc";
-            case "lebre_galhada", "esquilo" -> "elfo";
+            case "lebre_galhada", "esquilo", "passarinho", "coruja", "cogumelo" -> "elfo";
             default -> id;
         };
     }

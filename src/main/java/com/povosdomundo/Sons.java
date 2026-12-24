@@ -19,7 +19,8 @@ public final class Sons {
         GOBLIN, KOBOLD, LIZARDFOLK, ANAO, ELFO, ORC, MORTO, EXILADO,
         JAVALI, ARANHA, CROCODILO, TROLL, ENT, LOBO, CERVO, CORCEL, DRAGONETE, URSO,
         PUDGE, AXE, MIRANA, DRUIDA, LICH, INVOCADOR, GUARDIAO, CURUPIRA, BOITATA, AUROQUE, LEBRE, CAPIVARA, DEVORADOR,
-        CARANGUEJO, TATU, MARRECO, ESQUILO, PINGUIM, ESCORPIAO, RATAZANA;
+        CARANGUEJO, TATU, MARRECO, ESQUILO, PINGUIM, ESCORPIAO, RATAZANA,
+        PASSARINHO, CORUJA, GAIVOTA, COGUMELO;
 
         private final RegistryObject<SoundEvent> ambiente = registrar(id() + ".ambiente"), dor = registrar(id() + ".dor"), morte = registrar(id() + ".morte");
 
