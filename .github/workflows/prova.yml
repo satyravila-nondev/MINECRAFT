@@ -1,0 +1,22 @@
+name: Prova das tavernas
+on:
+  push:
+    branches: ['simula/tavernas']
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      matrix: { seed: [11, 222, 3333] }
+      fail-fast: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+      - env: { PROVA_TAVERNAS: '1' }
+        run: |
+          chmod +x gradlew; mkdir -p run; echo eula=true > run/eula.txt
+          printf 'level-seed=${{ matrix.seed }}\nspawn-monsters=false\nonline-mode=false\nmax-tick-time=-1\n' > run/server.properties
+          timeout 1200 ./gradlew runServer --no-daemon --args='nogui' 2>&1 | tee saida.txt | tail -60
+          grep PROVA saida.txt
