@@ -232,6 +232,11 @@ def mundo():
     b = casa()
     gravar_casa(b, os.path.join(DATA, 'structures/colecionador/casa.nbt'))
     ES.worldgen_race(DATA, 'colecionador', ['colecionador/casa'], BIOMAS, 604118257, structure='casa_colecionador', pool='colecionador/casa', spacing=40, separation=18)
+    # nunca colada numa taverna
+    p = os.path.join(DATA, 'worldgen/structure_set/casa_colecionador.json')
+    grade = json.load(open(p))
+    grade['placement']['exclusion_zone'] = {'other_set': MOD + 'tavernas', 'chunk_count': 5}
+    gravar(p, grade)
     return b
 
 

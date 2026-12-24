@@ -15,6 +15,8 @@ import com.povosdomundo.entity.anim.Golpeador;
 import com.povosdomundo.entity.anim.Movimento;
 import com.povosdomundo.guerra.Aliancas;
 import com.povosdomundo.guerra.Guerras;
+import com.povosdomundo.taverna.Taverna;
+import com.povosdomundo.taverna.Tavernas;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -175,7 +177,7 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
     /** Guerreiros de povos inimigos se atacam assim que se veem. Moradores so correm perigo com os mortos-vivos e com quem veio invadir. */
     protected boolean inimigoDoPovo(LivingEntity e) {
         Race outra = povoDe(e);
-        if (warrior == null || outra == null) return false;
+        if (warrior == null || outra == null || taverna != null || e instanceof RaceWarrior m && m.taverna != null) return false;
         if (e instanceof RaceVillager) return hostil() && !outra.hostil();       // mercador morto-vivo e pacifico
         if ((dono != null || e instanceof RaceWarrior c && c.dono != null) && !hostil() && !outra.hostil()) return false;      // companheiro nao leva guerra para dentro das cidades
         return Aliancas.inimigos(outra, warrior.race) || e instanceof RaceWarrior w && (w.invasor || invasor) && !aliado(outra);
@@ -183,6 +185,7 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
 
     /** Quem foi pago enfrenta o Campeao de qualquer povo, menos o do proprio, e o Campeao responde. */
     private boolean parceiro(LivingEntity e) {
+        if (taverna != null || e instanceof RaceWarrior m && m.taverna != null) return true;      // na taverna ninguem briga
         Race outra = povoDe(e);
         boolean duelo = e instanceof RaceWarrior w && (isChampion() && w.contrato != null || w.isChampion() && contrato != null);
         return duelo ? outra == povo() : aliado(outra);
@@ -250,10 +253,51 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
 
     @Override
     protected InteractionResult mobInteract(Player p, InteractionHand mao) {
+        if (this.entityData.get(MERCENARIO) && this.isAlive()) {
+            if (mao == InteractionHand.MAIN_HAND && p instanceof ServerPlayer s) Tavernas.abrir(s, this);
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
         if (!this.entityData.get(CONTRATADO) || !this.isAlive()) return super.mobInteract(p, mao);
         if (p instanceof ServerPlayer s) return Contratados.cuidar(this, s, mao) ? InteractionResult.CONSUME : super.mobInteract(p, mao);
         ItemStack i = p.getItemInHand(mao);
         return i.isEdible() || i.isEmpty() && mao == InteractionHand.MAIN_HAND ? InteractionResult.SUCCESS : super.mobInteract(p, mao);
+    }
+
+    // ------------------------------------------------------------------ mercenario de uma taverna
+    @Nullable
+    private Taverna taverna;
+    @Nullable
+    private BlockPos posto;
+    private int raio = 3;
+
+    @Nullable
+    public Taverna taverna() {
+        return taverna;
+    }
+
+    /** Fica no salao, nao briga e nao se fere: com ele se contrata a elite da casa. */
+    public void empregar(Taverna taverna, int raio) {
+        this.taverna = taverna;
+        this.raio = Math.max(1, raio);
+        this.entityData.set(MERCENARIO, true);
+        this.setInvulnerable(true);
+        this.setPersistenceRequired();
+    }
+
+    /** A estrutura gira ao nascer, entao o lugar dele so se conhece no primeiro tick. */
+    private void guardarPosto() {
+        if (posto == null) posto = this.blockPosition();
+        if (!this.hasRestriction()) this.restrictTo(posto, raio);
+    }
+
+    @Override
+    public boolean canBeLeashed(Player p) {
+        return !this.entityData.get(MERCENARIO) && super.canBeLeashed(p);
+    }
+
+    @Override
+    protected boolean canRide(net.minecraft.world.entity.Entity em) {
+        return taverna == null && super.canRide(em);
     }
 
     private boolean pertoDoDono(LivingEntity e) {
@@ -286,11 +330,14 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
 
     private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> CONTRATADO = net.minecraft.network.syncher.SynchedEntityData.defineId(RaceWarrior.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
 
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> MERCENARIO = net.minecraft.network.syncher.SynchedEntityData.defineId(RaceWarrior.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(MARCAS, 0);
         this.entityData.define(CONTRATADO, false);
+        this.entityData.define(MERCENARIO, false);
     }
 
     /** As cicatrizes de um rival, um bit para cada. */
@@ -338,6 +385,7 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
             LivingEntity alvo = this.getTarget();      // os que lutam de perto ja avisam sozinhos
             this.setAggressive(alvo != null && alvo.isAlive());
         }
+        if (!this.level().isClientSide && taverna != null) guardarPosto();
         if (!this.level().isClientSide && invasor && this.tickCount % 100 == 0 && !Guerras.emAtaque(this)) {
             this.discard();           // sobrou de um ataque que ja nao existe
             return;
@@ -517,6 +565,11 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
         if (patrulha) tag.putBoolean("Patrulha", true);
         if (lider != null) tag.putUUID("Lider", lider);
         if (dono != null) tag.putUUID("Dono", dono);
+        if (taverna != null) {
+            tag.putString("Taverna", taverna.id);
+            tag.putInt("Raio", raio);
+            if (posto != null) tag.put("Posto", net.minecraft.nbt.NbtUtils.writeBlockPos(posto));
+        }
     }
 
     @Override
@@ -526,6 +579,9 @@ public class RaceWarrior extends PathfinderMob implements Golpeador, RangedAttac
         patrulha = tag.getBoolean("Patrulha");
         lider = tag.hasUUID("Lider") ? tag.getUUID("Lider") : null;
         dono = tag.hasUUID("Dono") ? tag.getUUID("Dono") : null;
+        Taverna casa = Taverna.de(tag.getString("Taverna"));
+        if (casa != null) empregar(casa, tag.getInt("Raio"));
+        posto = casa != null && tag.contains("Posto") ? net.minecraft.nbt.NbtUtils.readBlockPos(tag.getCompound("Posto")) : null;
     }
 
     /** Montado, senta com o quadril na sela. */

@@ -265,8 +265,14 @@ TEXTOS = {
         V + 'material.madeira': 'Madeira', V + 'material.pedra': 'Pedra', V + 'material.barro': 'Barro', V + 'material.pano': 'Lã ou feno', V + 'material.vidro': 'Vidro', V + 'material.metal': 'Metal',
         V + 'entregar': 'Entregar', V + 'cancelar': 'Cancelar', V + 'certeza': 'Certeza?', V + 'falta': 'Traga os materiais', V + 'bau': 'Vale o que está com você e nos baús encostados no Marco.',
         V + 'erguendo': 'Em obra: %s%%', V + 'fique_perto': 'O construtor só trabalha com alguém da vila a até %s blocos.',
-        V + 'sombra': 'Usar: confirmar | Atacar: girar | Agachar + atacar: desistir', V + 'fora': 'Fora da área da vila.', V + 'ocupado': 'Em cima de outra obra.',
-        V + 'construido': 'Tem algo construído no caminho.', V + 'buraco': 'O chão é fundo demais aqui.', V + 'morro': 'Tem um morro no caminho.', V + 'agua': 'Tem água demais aqui.',
+        V + 'sombra': '%s: cabe aqui. Entrada para o %s.', V + 'olhe': 'Olhe para o chão, perto do Marco.', V + 'botoes': 'Usar: contratar | Atacar: girar | Agachar + atacar: desistir',
+        V + 'botoes_marcar': 'Usar: marcar e nivelar | Atacar: girar | Agachar + atacar: desistir', V + 'botoes_plano': 'Agachar + usar: contratar a obra | Tocar no Marco: outro lugar', V + 'lado.north': 'norte', V + 'lado.south': 'sul', V + 'lado.east': 'leste', V + 'lado.west': 'oeste',
+        V + 'desnivel': 'O terreno não está plano: tapar %s (azul), tirar %s (vermelho).', V + 'plano': 'Terreno plano!',
+        V + 'nivelar': 'Nivele com os blocos que quiser | Tocar no Marco: outro lugar',
+        V + 'so_esquadro': 'Precisa do %s', V + 'sem_esquadro': 'Faltam Dobrões: o próximo esquadro custa %s.', V + 'por_segundo': '%s blocos/s', V + 'subir': 'Melhorar: %s Dobrões', V + 'esquadro_ultimo': 'Já é o melhor.',
+        V + 'subiu': '%s, construtor %s da vila, agora trabalha com %s.',
+        'item.povosdomundo.esquadro_ferro': 'Esquadro de ferro', 'item.povosdomundo.esquadro_ouro': 'Esquadro de ouro', 'item.povosdomundo.esquadro_diamante': 'Esquadro de diamante', V + 'fora': 'Fora da área da vila.', V + 'ocupado': 'Em cima de outra obra.',
+        V + 'agua': 'Tem água demais aqui.',
         V + 'altura': 'Alto demais para construir.', V + 'sem_dinheiro': 'Faltam Dobrões: a mão de obra custa %s.', V + 'uma_por_vez': 'O construtor faz uma obra por vez.', V + 'combinado': '%s combinada por %s Dobrões. Agora traga os materiais ao Marco.',
         V + 'nada': 'Você não trouxe nada que falte na obra.', V + 'recebido': 'Materiais entregues: %s.', V + 'comecou': 'Está tudo aqui. O construtor já vai começar.', V + 'devolvido': 'Obra cancelada. Está tudo de volta com você.',
         V + 'pronta': '%s: obra pronta!', V + 'licenca': 'O construtor espera você sair do lugar.', V + 'andamento': '%s: %s%% pronta',
@@ -287,8 +293,14 @@ TEXTOS = {
         V + 'material.madeira': 'Wood', V + 'material.pedra': 'Stone', V + 'material.barro': 'Clay', V + 'material.pano': 'Wool or hay', V + 'material.vidro': 'Glass', V + 'material.metal': 'Metal',
         V + 'entregar': 'Deliver', V + 'cancelar': 'Cancel', V + 'certeza': 'Sure?', V + 'falta': 'Bring the materials', V + 'bau': 'Counts what you carry and what is in chests touching the Marker.',
         V + 'erguendo': 'Building: %s%%', V + 'fique_perto': 'The builder only works with someone of the village within %s blocks.',
-        V + 'sombra': 'Use: confirm | Attack: rotate | Sneak + attack: give up', V + 'fora': 'Outside the village area.', V + 'ocupado': 'On top of another building.',
-        V + 'construido': 'Something built is in the way.', V + 'buraco': 'The ground is too deep here.', V + 'morro': 'A hill is in the way.', V + 'agua': 'Too much water here.',
+        V + 'sombra': '%s: fits here. Entrance to the %s.', V + 'olhe': 'Look at the ground, near the Marker.', V + 'botoes': 'Use: hire | Attack: rotate | Sneak + attack: give up',
+        V + 'botoes_marcar': 'Use: mark and level | Attack: rotate | Sneak + attack: give up', V + 'botoes_plano': 'Sneak + use: hire the builder | Touch the Marker: another spot', V + 'lado.north': 'north', V + 'lado.south': 'south', V + 'lado.east': 'east', V + 'lado.west': 'west',
+        V + 'desnivel': 'The ground is not flat: fill %s (blue), remove %s (red).', V + 'plano': 'Flat ground!',
+        V + 'nivelar': 'Level it with any blocks you like | Touch the Marker: another spot',
+        V + 'so_esquadro': 'Needs the %s', V + 'sem_esquadro': 'Not enough Doubloons: the next square costs %s.', V + 'por_segundo': '%s blocks/s', V + 'subir': 'Upgrade: %s Doubloons', V + 'esquadro_ultimo': 'Already the best.',
+        V + 'subiu': '%s, the village builder (%s), now works with: %s.',
+        'item.povosdomundo.esquadro_ferro': 'Iron square', 'item.povosdomundo.esquadro_ouro': 'Golden square', 'item.povosdomundo.esquadro_diamante': 'Diamond square', V + 'fora': 'Outside the village area.', V + 'ocupado': 'On top of another building.',
+        V + 'agua': 'Too much water here.',
         V + 'altura': 'Too high to build.', V + 'sem_dinheiro': 'Not enough Doubloons: labour costs %s.', V + 'uma_por_vez': 'The builder takes one job at a time.', V + 'combinado': '%s agreed for %s Doubloons. Now bring the materials to the Marker.',
         V + 'nada': 'You brought nothing the building still needs.', V + 'recebido': 'Materials delivered: %s.', V + 'comecou': 'Everything is here. The builder is about to start.', V + 'devolvido': 'Building cancelled. You got everything back.',
         V + 'pronta': '%s: building finished!', V + 'licenca': 'The builder is waiting for you to step aside.', V + 'andamento': '%s: %s%% done',
@@ -298,13 +310,43 @@ for _id, (_pt, _en) in NOMES.items():
     TEXTOS['pt_br'][C + _id], TEXTOS['en_us'][C + _id] = _pt, _en
 
 
-def gerar():
-    marco()
+def esquadros():
+    """O esquadro do construtor, um por nivel: dois bracos em L com marcas de medida e um cabo de madeira."""
+    from PIL import Image
+    tons = {'ferro': ((68, 68, 72), (168, 168, 172), (226, 226, 228)), 'ouro': ((112, 72, 14), (226, 170, 40), (255, 232, 110)), 'diamante': ((14, 84, 88), (52, 190, 186), (172, 250, 240))}
+    for nome, (escuro, meio, claro) in tons.items():
+        im = Image.new('RGBA', (16, 16))
+        px = im.load()
+        for y in range(1, 15):
+            for x in range(2, 6):
+                px[x, y] = (*(escuro if x in (2, 5) or y in (1, 14) else claro if x == 3 else meio), 255)
+        for x in range(2, 15):
+            for y in range(11, 15):
+                px[x, y] = (*(escuro if y in (11, 14) and x > 4 or x in (2, 14) or y == 14 else claro if y == 12 and x > 3 or x == 3 else meio), 255)
+        for i in range(3):
+            px[4, 3 + i * 3] = px[6 + i * 3, 13] = (*escuro, 255)
+        for i in range(5):                                # a travessa que firma o canto
+            px[6 + i, 6 + i] = (92, 60, 30, 255)
+            if i < 4:
+                px[6 + i, 7 + i] = (150, 104, 56, 255)
+        im.save(os.path.join(ASSETS, f'textures/item/esquadro_{nome}.png'))
+        json.dump({'parent': 'item/handheld', 'textures': {'layer0': f'povosdomundo:item/esquadro_{nome}'}}, open(os.path.join(ASSETS, f'models/item/esquadro_{nome}.json'), 'w'), indent=2)
+
+
+def textos():
     for lang, t in TEXTOS.items():
         p = os.path.join(ASSETS, 'lang', lang + '.json')
         d = json.load(open(p, encoding='utf-8'))
         d.update(t)
+        for k in ('construido', 'buraco', 'morro', 'marcar'):       # avisos de antes do terreno plano
+            d.pop(V + k, None)
         json.dump(d, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+
+
+def gerar():
+    marco()
+    esquadros()
+    textos()
     return predios()
 
 

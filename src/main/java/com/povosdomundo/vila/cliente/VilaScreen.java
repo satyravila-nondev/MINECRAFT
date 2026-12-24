@@ -9,6 +9,7 @@ import com.povosdomundo.moeda.Moedas;
 import com.povosdomundo.reputacao.Nivel;
 import com.povosdomundo.reputacao.cliente.PainelScreen;
 import com.povosdomundo.vila.Construcao;
+import com.povosdomundo.vila.Esquadro;
 import com.povosdomundo.vila.Material;
 import com.povosdomundo.vila.Planta;
 import com.povosdomundo.vila.RedeVila;
@@ -125,6 +126,36 @@ public class VilaScreen extends PainelScreen {
         return dados.getIntArray("Precos")[c.tamanho.ordinal()];
     }
 
+    private Esquadro esquadro(Race r) {
+        return Esquadro.values()[dados.getIntArray("Esquadros")[r.ordinal()]];
+    }
+
+    private int precoDoEsquadro(Esquadro e) {
+        return dados.getIntArray("PrecosDoEsquadro")[e.ordinal()];
+    }
+
+    /** O esquadro aparece embaixo do catalogo e da obra andando. Pedindo material, a lista ocupa o lugar dele. */
+    private boolean mostraEsquadro() {
+        return obra == null || completa;
+    }
+
+    private Race povoDoConstrutor() {
+        return obra == null ? escolhida.povo : obra.povo;
+    }
+
+    private boolean podeSubir() {
+        Esquadro e = esquadro(povoDoConstrutor());
+        return !e.ultimo() && aliado(povoDoConstrutor()) && dobroes() >= precoDoEsquadro(e.proximo());
+    }
+
+    private void esquadros(GuiGraphics g, int mx, int my) {
+        Esquadro e = esquadro(povoDoConstrutor());
+        icone(g, e.pilha(), x + 16, y + 171, 1.0F);
+        letra(g, Component.empty().append(e.nome()).append(": ").append(Vilas.texto("por_segundo", dados.getIntArray("Blocos")[e.ordinal()])), x + 36, y + 168, 88, CLARO, 0.75F, true);
+        if (e.ultimo()) letra(g, Vilas.texto("esquadro_ultimo"), x + 36, y + 179, 88, FRACO, 0.75F, true);
+        else botao(g, Vilas.texto("subir", precoDoEsquadro(e.proximo())), x + 36, y + 177, 88, 13, podeSubir(), mx, my);
+    }
+
     private static int dobroes() {
         var p = Minecraft.getInstance().player;
         return p == null ? 0 : p.getAbilities().instabuild ? Integer.MAX_VALUE : p.getInventory().countItem(Moedas.DOBRAO.get());
@@ -154,6 +185,7 @@ public class VilaScreen extends PainelScreen {
         PlantaNaTela.desenhar(g, c, x + FOLHA_X + 4, y + 32, x + FOLHA_X + FOLHA_LARG - 4, y + 110, escala, (System.currentTimeMillis() % 24000L) * 0.015F);
         if (obra == null) catalogo(g, mx, my);
         else andamento(g, mx, my);
+        if (mostraEsquadro()) esquadros(g, mx, my);
     }
 
     private void moradores(GuiGraphics g, int mx, int my) {
@@ -240,7 +272,7 @@ public class VilaScreen extends PainelScreen {
             int ly = y + 60 + i * LINHA;
             boolean este = c == escolhida, sobre = dentro(mx, my, x + 16, ly, LISTA_L, LINHA - 1);
             g.fill(x + 16, ly, x + 16 + LISTA_L, ly + LINHA - 1, este ? 0xFF6E4A22 : sobre ? 0xFF4A3420 : 0x80201208);
-            letra(g, c.nome(), x + 20, ly + 3, c.casa ? 78 : 100, este ? 0xFFFFF0C8 : CLARO, 0.9F, true);
+            letra(g, c.nome(), x + 20, ly + 3, c.casa ? 78 : 100, este ? 0xFFFFF0C8 : esquadro(c.povo).faz(c) ? CLARO : FRACO, 0.9F, true);
             if (c.casa) letra(g, Vilas.texto("casa"), x + 102, ly + 3, 20, FRACO, 0.7F, true);
         }
         int px = x + FOLHA_X + 7;
@@ -258,7 +290,8 @@ public class VilaScreen extends PainelScreen {
             letra(g, Component.literal(m[q.ordinal()] + " ").append(q.nome()), ix + 13, iy + 2, 45, TINTA_FRACA, 0.8F, false);
             n++;
         }
-        if (aliado(escolhida.povo)) botao(g, Vilas.texto("escolher"), x + FOLHA_X + 24, y + 174, 80, 13, dobroes() >= preco(escolhida), mx, my);
+        if (aliado(escolhida.povo) && !esquadro(escolhida.povo).faz(escolhida)) letra(g, Vilas.texto("so_esquadro", Esquadro.para(escolhida).nome()), px, y + 177, 114, Nivel.INIMIGO.tinta, 0.85F, false);
+        else if (aliado(escolhida.povo)) botao(g, Vilas.texto("escolher"), x + FOLHA_X + 24, y + 174, 80, 13, dobroes() >= preco(escolhida), mx, my);
         else letra(g, Component.empty().append(Ataque.povo(escolhida.povo)).append(": ").append(Vilas.texto("so_aliado", pontos(escolhida.povo), dados.getInt("Aliado"))), px, y + 177, 114, Nivel.INIMIGO.tinta, 0.85F, false);
     }
 
@@ -312,6 +345,11 @@ public class VilaScreen extends PainelScreen {
             return true;
         }
         if (moradores) return clicouEmMoradores(mx, my) || super.mouseClicked(mouseX, mouseY, botao);
+        if (mostraEsquadro() && podeSubir() && dentro(mx, my, x + 36, y + 177, 88, 13)) {
+            clique();
+            RedeVila.mandar(new RedeVila.Subir(marco, povoDoConstrutor()));
+            return true;
+        }
         if (obra != null) {
             if (completa) return super.mouseClicked(mouseX, mouseY, botao);
             if (dentro(mx, my, x + FOLHA_X + 6, y + 174, 60, 13)) {
@@ -340,7 +378,7 @@ public class VilaScreen extends PainelScreen {
             escolhida = lista.get(i);
             return true;
         }
-        if (aliado(escolhida.povo) && dobroes() >= preco(escolhida) && dentro(mx, my, x + FOLHA_X + 24, y + 174, 80, 13)) {
+        if (aliado(escolhida.povo) && esquadro(escolhida.povo).faz(escolhida) && dobroes() >= preco(escolhida) && dentro(mx, my, x + FOLHA_X + 24, y + 174, 80, 13)) {
             clique();
             noChao();
             return true;

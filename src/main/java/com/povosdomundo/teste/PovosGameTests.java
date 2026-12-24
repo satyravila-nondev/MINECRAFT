@@ -734,6 +734,10 @@ public class PovosGameTests {
                 igual(h, p.blocos.size(), blocos, "mesmos blocos girada: " + c);
                 igual(h, p.blocos.stream().allMatch(b -> b.x() >= 0 && b.z() >= 0 && b.x() < p.largura && b.z() < p.fundo && b.y() >= 0), true, "dentro das medidas: " + c);
                 igual(h, p.blocos.stream().noneMatch(b -> valiosos.contains(b.estado().getBlock())), true, "sem blocos de valor: " + c);
+                for (var b : p.blocos) if (b.y() <= 3 && b.estado().getBlock() instanceof net.minecraft.world.level.block.DoorBlock)
+                    igual(h, b.estado().getValue(net.minecraft.world.level.block.DoorBlock.FACING), p.frente, "a porta olha para a frente: " + c);
+                igual(h, p.portaX >= 0 && p.portaZ >= 0 && p.portaX < p.largura && p.portaZ < p.fundo, true, "porta dentro das medidas: " + c);
+                igual(h, com.povosdomundo.vila.Planta.giroPara(c, p.frente), giro, "o giro que deixa a frente para ca: " + c);
                 igual(h, p.largura <= 32 && p.fundo <= 32 && !p.colunas.isEmpty(), true, "tamanho: " + c);
             }
             int[] m = com.povosdomundo.vila.Planta.de(c, 0).materiais();
@@ -765,12 +769,29 @@ public class PovosGameTests {
         p.getInventory().add(com.povosdomundo.moeda.Moedas.dobroes(30));
         igual(h, vilas.contratar(p, v, casa, canto, 1), false, "amigo ainda nao contrata");
         Reputacao.gravar(p, Race.ANAO, 70, false);
-        igual(h, vilas.contratar(p, v, com.povosdomundo.vila.Construcao.TORRE_GUARDA, canto, 0), false, "faltam Dobroes");
+        igual(h, vilas.contratar(p, v, com.povosdomundo.vila.Construcao.TORRE_GUARDA, canto, 0), false, "a media pede esquadro de ouro");
         igual(h, vilas.contratar(p, v, casa, marco.offset(40, -1, 0), 0), false, "fora da area");
         BlockPos meu = canto.offset(4, 2, 4);
         level.setBlockAndUpdate(meu, net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState());
         igual(h, vilas.contratar(p, v, casa, canto, 1), false, "tem coisa do jogador no caminho");
         level.setBlockAndUpdate(meu, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        // o terreno: buraco e sobra impedem, qualquer bloco firme serve de chao
+        var girada = com.povosdomundo.vila.Planta.de(casa, 1);
+        java.util.function.Supplier<com.povosdomundo.vila.Terreno.Exame> exame = () -> com.povosdomundo.vila.Terreno.examinar(level, girada, canto, marco, 48, v.caixas());
+        BlockPos furo = canto.offset(girada.colunas.get(20)[0], 0, girada.colunas.get(20)[1]), monte = canto.offset(girada.colunas.get(30)[0], 1, girada.colunas.get(30)[1]);
+        var gramado = level.getBlockState(furo);
+        level.setBlockAndUpdate(furo, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(monte, net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState());
+        igual(h, exame.get().desnivel() && exame.get().tapar().equals(java.util.List.of(furo)) && exame.get().tirar().equals(java.util.List.of(monte)), true, "marca o buraco e a sobra");
+        igual(h, vilas.contratar(p, v, casa, canto, 1), false, "terreno torto");
+        level.setBlockAndUpdate(furo, net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState());
+        level.setBlockAndUpdate(monte, net.minecraft.world.level.block.Blocks.GRASS.defaultBlockState());
+        igual(h, exame.get().serve(), true, "tabua serve de chao, e mato nao atrapalha");
+        level.setBlockAndUpdate(furo, net.minecraft.world.level.block.Blocks.WATER.defaultBlockState());
+        igual(h, exame.get().tapar().contains(furo), true, "agua no chao se tapa");
+        level.setBlockAndUpdate(furo, gramado);
+        BlockPos porao = furo.below();
+        level.setBlockAndUpdate(porao, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
         igual(h, p.getInventory().countItem(com.povosdomundo.moeda.Moedas.DOBRAO.get()), 30, "nada cobrado");
         igual(h, vilas.contratar(p, v, casa, canto, 1), true, "contratou");
         igual(h, p.getInventory().countItem(com.povosdomundo.moeda.Moedas.DOBRAO.get()), 6, "pagou a mao de obra");
@@ -799,6 +820,7 @@ public class PovosGameTests {
         level.setBlockAndUpdate(tabua, net.minecraft.world.level.block.Blocks.BOOKSHELF.defaultBlockState());
         for (int i = 0; i < 40 && !o.pronta(); i++) com.povosdomundo.vila.Construtor.trabalhar(level, v, o, 100, null);
         igual(h, o.pronta(), true, "pronta");
+        igual(h, level.getBlockState(porao).isAir(), true, "o porao embaixo do chao fica");
         int certos = 0, contam = 0;
         for (var b : planta.blocos) {
             if (b.terra()) continue;
@@ -811,6 +833,7 @@ public class PovosGameTests {
         igual(h, level.getBlockState(tabua).is(net.minecraft.world.level.block.Blocks.BOOKSHELF), true, "o do jogador ficou");
         p.getInventory().add(com.povosdomundo.moeda.Moedas.dobroes(60));
         igual(h, vilas.contratar(p, v, casa, canto.offset(3, 0, 3), 0), false, "em cima da outra");
+        niveisDoConstrutor(h, p, vilas, v);
         var lida = com.povosdomundo.vila.Vilas.ler(vilas.save(new net.minecraft.nbt.CompoundTag())).doJogador(p);
         igual(h, lida != null && lida.obras().size() == 1 && lida.obras().get(0).pronta() && lida.marco().equals(marco), true, "grava e le");
         for (int cx = -1; cx <= 1; cx++) for (int cz = -1; cz <= 1; cz++) level.setChunkForced((canto.getX() + 6 >> 4) + cx, (canto.getZ() + 6 >> 4) + cz, true);
@@ -818,6 +841,36 @@ public class PovosGameTests {
     }
 
     /** Continua o anterior, com a casa pronta: reputacao 100, um por casa, a loja que fecha e a casa que esvazia. */
+    /** Ferro, ouro e diamante: preco, obras, velocidade, um por povo e gravado. Devolve a mochila com os Dobroes de antes. */
+    private static void niveisDoConstrutor(GameTestHelper h, net.minecraftforge.common.util.FakePlayer p, com.povosdomundo.vila.Vilas vilas, com.povosdomundo.vila.Vilas.Vila v) {
+        var dobrao = com.povosdomundo.moeda.Moedas.DOBRAO.get();
+        int tinha = p.getInventory().countItem(dobrao);
+        var torre = com.povosdomundo.vila.Construcao.TORRE_GUARDA;
+        var salao = com.povosdomundo.vila.Construcao.SALAO_REI;
+        igual(h, v.esquadro(Race.ANAO), com.povosdomundo.vila.Esquadro.FERRO, "comeca com o de ferro");
+        igual(h, v.esquadro(Race.ANAO).blocosPorSegundo(), 4, "a velocidade de antes");
+        igual(h, vilas.subir(p, v, Race.MORTO), false, "morto-vivo nao constroi");
+        Reputacao.gravar(p, Race.ANAO, 60, false);
+        igual(h, vilas.subir(p, v, Race.ANAO), false, "so Aliado melhora");
+        Reputacao.gravar(p, Race.ANAO, 70, false);
+        igual(h, p.getInventory().countItem(dobrao), tinha, "nada cobrado");
+        igual(h, vilas.subir(p, v, Race.ANAO), true, "ouro");
+        igual(h, p.getInventory().countItem(dobrao), tinha - 30, "o ouro custa 30");
+        var ouro = v.esquadro(Race.ANAO);
+        igual(h, ouro.faz(torre) && !ouro.faz(salao) && ouro.blocosPorSegundo() == 8, true, "ouro faz as medias, a 8 por segundo");
+        p.getInventory().clearOrCountMatchingItems(s -> s.is(dobrao), 1000, p.inventoryMenu.getCraftSlots());
+        p.getInventory().add(com.povosdomundo.moeda.Moedas.dobroes(59));
+        igual(h, vilas.subir(p, v, Race.ANAO), false, "faltou 1 Dobrao");
+        p.getInventory().add(com.povosdomundo.moeda.Moedas.dobroes(1));
+        igual(h, vilas.subir(p, v, Race.ANAO), true, "diamante");
+        igual(h, p.getInventory().countItem(dobrao), 0, "o diamante custa 60");
+        igual(h, v.esquadro(Race.ANAO).faz(salao) && v.esquadro(Race.ANAO).blocosPorSegundo() == 12, true, "diamante faz todas, a 12 por segundo");
+        igual(h, vilas.subir(p, v, Race.ANAO), false, "nao ha depois do diamante");
+        igual(h, v.esquadro(Race.ELFO), com.povosdomundo.vila.Esquadro.FERRO, "o do elfo nao muda");
+        igual(h, com.povosdomundo.vila.Vilas.ler(vilas.save(new net.minecraft.nbt.CompoundTag())).doJogador(p).esquadro(Race.ANAO), com.povosdomundo.vila.Esquadro.DIAMANTE, "grava o esquadro");
+        for (int falta = tinha; falta > 0; falta -= 64) p.getInventory().add(com.povosdomundo.moeda.Moedas.dobroes(Math.min(64, falta)));
+    }
+
     private static void moradorDaVila(GameTestHelper h, net.minecraftforge.common.util.FakePlayer p, com.povosdomundo.vila.Vilas.Vila v, com.povosdomundo.vila.Obra o, BlockPos marco) {
         ServerLevel level = h.getLevel();
         var vilas = com.povosdomundo.vila.Vilas.de(level.getServer());
@@ -964,6 +1017,91 @@ public class PovosGameTests {
         for (int i = 0; i < 3700; i++) Contratados.segundo(p, 2);
         igual(h, Contratados.quantos(p), 0, "uma hora de jogo");
         h.succeedWhen(() -> igual(h, outro.isRemoved(), true, "sem contrato, vai embora"));
+    }
+
+    /** As cinco nascem inteiras, com cinco mercenarios de povos da casa, sem inimigos entre si; ninguem fica preso, se fere, briga ou sai do salao. */
+    @GameTest(template = VAZIO, batch = "tavernas", timeoutTicks = 400)
+    public static void tavernasDeMercenarios(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        int cz = 21000;
+        var tavernas = com.povosdomundo.taverna.Taverna.values();
+        java.util.Map<Race, Integer> vezes = new java.util.EnumMap<>(Race.class);
+        for (var t : tavernas) {
+            for (Race a : t.povos) {
+                vezes.merge(a, 1, Integer::sum);
+                for (Race b : t.povos) igual(h, com.povosdomundo.guerra.Aliancas.inimigos(a, b), false, "inimigos juntos em " + t);
+            }
+            chunks(level, 21000 + t.ordinal() * 200, cz, 3, true);
+        }
+        for (Race r : Race.values()) igual(h, vezes.getOrDefault(r, 0) >= 2, !r.hostil(), "em quantas tavernas: " + r);
+        int solo = level.getHeight(Heightmap.Types.WORLD_SURFACE, 21000, cz) - 1;
+        h.runAfterDelay(20, () -> {
+            for (var t : tavernas) {
+                int cx = 21000 + t.ordinal() * 200;
+                var fonte = level.getServer().createCommandSourceStack().withLevel(level).withPosition(new Vec3(cx, solo + 1, cz));
+                igual(h, level.getServer().getCommands().performPrefixedCommand(fonte, "place structure povosdomundo:taverna_" + t.id + " " + cx + " " + (solo + 1) + " " + cz) > 0, true, "comando /place de " + t);
+            }
+        });
+        h.runAfterDelay(220, () -> {
+            for (var t : tavernas) {
+                int cx = 21000 + t.ordinal() * 200;
+                var gente = level.getEntitiesOfClass(RaceWarrior.class, new AABB(cx - 60, solo - 5, cz - 60, cx + 60, solo + 40, cz + 60));
+                igual(h, gente.size(), 5, "mercenarios em " + t);
+                igual(h, gente.stream().map(RaceWarrior::povo).collect(java.util.stream.Collectors.toSet()), java.util.Set.copyOf(t.povos), "povos em " + t);
+                for (RaceWarrior w : gente) {
+                    igual(h, w.taverna() == t && Contratados.elite(w.warrior()) && w.isInvulnerable() && w.hasRestriction(), true, "mercenario " + w + " em " + t);
+                    igual(h, w.getY() >= solo + 1 && w.getY() < solo + 3, true, "no salao, no maximo em cima de um banco: " + w + " em " + t);
+                    igual(h, w.isInWall(), false, "livre: " + w + " em " + t);
+                    igual(h, Math.sqrt(w.blockPosition().distSqr(w.getRestrictCenter())) < 6.0D, true, "no salao: " + w + " em " + t);
+                    igual(h, gente.stream().anyMatch(w::canAttack), false, "ninguem briga em " + t);
+                    w.discard();
+                }
+                chunks(level, cx, cz, 3, false);
+            }
+            h.succeed();
+        });
+    }
+
+    /** O de elite so se contrata na taverna, por um Aliado e com o mercenario por perto; na cidade, o quadro recusa e vende so o comum. */
+    @GameTest(template = VAZIO, batch = "taverna_contrato", timeoutTicks = 200)
+    public static void eliteSoNaTaverna(GameTestHelper h) {
+        limpar(h);
+        ServerLevel level = h.getLevel();
+        var p = aventureiro(level);
+        p.getInventory().clearContent();
+        BlockPos aqui = h.absolutePos(new BlockPos(2, 2, 2));
+        p.setPos(aqui.getX() + 0.5D, aqui.getY(), aqui.getZ() + 0.5D);
+        p.getInventory().add(com.povosdomundo.moeda.Moedas.dobroes(60));
+        Reputacao.gravar(p, Race.ORC, 90, false);
+        BlockPos quadro = aqui.offset(1, 0, 1);
+        level.setBlockAndUpdate(quadro, QuadroBlock.QUADRO.get().defaultBlockState().setValue(QuadroBlock.POVO, Race.ORC));
+        igual(h, Contratados.contratarNaCidade(p, Race.ORC, WarriorType.ORC_BERSERKER), false, "elite na cidade");
+        igual(h, Contratados.contratarNaCidade(p, Race.ORC, WarriorType.ORC_GUERREIRO), true, "comum na cidade");
+        igual(h, com.povosdomundo.taverna.Tavernas.contratar(p, WarriorType.ORC_BERSERKER), false, "sem mercenario por perto");
+        igual(h, com.povosdomundo.taverna.Tavernas.perto(level, Race.ORC, quadro) == null, true, "mundo plano nao tem tavernas");
+        level.setBlockAndUpdate(quadro, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+
+        RaceWarrior m = ModEntities.WARRIORS.get(WarriorType.LIZARDFOLK_ESCUDEIRO).get().create(level);
+        m.moveTo(aqui.getX() + 3.5D, aqui.getY(), aqui.getZ() + 0.5D);
+        m.empregar(com.povosdomundo.taverna.Taverna.PRESA_ESCAMA, 3);
+        level.addFreshEntity(m);
+        igual(h, m.hurt(level.damageSources().playerAttack(p), 5.0F) || m.canBeLeashed(p) || m.startRiding(p, false), false, "nao se fere nem sai dali");
+        igual(h, m.interact(p, InteractionHand.MAIN_HAND).consumesAction(), true, "fala com o jogador");
+        igual(h, com.povosdomundo.taverna.Tavernas.contratar(p, WarriorType.GOBLIN_BRUTO), false, "povo que nao e da casa");
+        igual(h, com.povosdomundo.taverna.Tavernas.contratar(p, WarriorType.ORC_GUERREIRO), false, "comum nao fica na taverna");
+        igual(h, com.povosdomundo.taverna.Tavernas.contratar(p, WarriorType.ANAO_GUERREIRO), false, "neutro com os anoes");
+        igual(h, com.povosdomundo.taverna.Tavernas.contratar(p, WarriorType.ORC_BERSERKER), true, "elite na taverna");
+        igual(h, p.getInventory().countItem(com.povosdomundo.moeda.Moedas.DOBRAO.get()), 30, "pagou 10 e 20");
+        igual(h, Contratados.quantos(p), 2, "os dois contratos");
+
+        var tag = new net.minecraft.nbt.CompoundTag();
+        m.saveWithoutId(tag);
+        RaceWarrior volta = ModEntities.WARRIORS.get(WarriorType.LIZARDFOLK_ESCUDEIRO).get().create(level);
+        volta.load(tag);
+        igual(h, volta.taverna() == com.povosdomundo.taverna.Taverna.PRESA_ESCAMA && volta.isInvulnerable(), true, "continua empregado depois de carregar");
+        for (RaceWarrior w : Contratados.de(p)) Contratados.encerrar(p, w);
+        m.discard();
+        h.succeed();
     }
 
     // ------------------------------------------------------------------ itens dos povos
@@ -1727,9 +1865,9 @@ public class PovosGameTests {
         ServerLevel level = h.getLevel();
         for (Lugar.Tipo t : Lugar.Tipo.values()) {
             igual(h, pt.containsKey("lugar.povosdomundo." + t.id + ".sub"), true, "subtitulo de " + t);
-            for (int i = 0; i < Lugar.NOMES && t.povo(); i++) igual(h, pt.containsKey("lugar.povosdomundo." + t.id + "." + i), true, "nome " + i + " de " + t);
-            igual(h, t.povo() || pt.containsKey("lugar.povosdomundo." + t.id), true, "nome de " + t);
-            igual(h, t == Lugar.Tipo.ARENA || t.estrutura(level) != null, true, "estrutura de " + t);
+            for (int i = 0; i < (t.povo() ? Lugar.NOMES : t == Lugar.Tipo.TAVERNA ? com.povosdomundo.taverna.Taverna.values().length : 0); i++) igual(h, pt.containsKey("lugar.povosdomundo." + t.id + "." + i), true, "nome " + i + " de " + t);
+            igual(h, t.povo() || t == Lugar.Tipo.TAVERNA || pt.containsKey("lugar.povosdomundo." + t.id), true, "nome de " + t);
+            igual(h, !t.povo() && t != Lugar.Tipo.COLECIONADOR || t.estrutura(level) != null, true, "estrutura de " + t);
         }
         int[] vezes = new int[Lugar.NOMES];
         for (int x = 0; x < 40; x++) for (int z = 0; z < 40; z++) vezes[Lugar.nome(1234L, new ChunkPos(x * 40, z * 40))]++;

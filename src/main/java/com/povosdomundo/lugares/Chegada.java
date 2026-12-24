@@ -63,6 +63,7 @@ public final class Chegada {
         BlockPos aqui = BlockPos.containing(p.getX(), p.getY(), p.getZ());      // o jogador falso dos testes responde sempre zero em blockPosition()
         Lugar antes = ONDE.get(p.getUUID());
         Lugar agora = Lugar.em(mundo, aqui);
+        if (agora == null) agora = com.povosdomundo.taverna.Tavernas.em(mundo, aqui);
         if (agora == null) {
             if (antes != null && !antes.aindaEm(mundo, aqui)) ONDE.remove(p.getUUID());
             return null;

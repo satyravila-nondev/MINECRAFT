@@ -188,6 +188,7 @@ final class CenaVisual {
         p.getInventory().add(com.povosdomundo.moeda.Moedas.dobroes(64));
         BlockPos m = chaoDaVila(p, 0, 0).above();
         p.serverLevel().setBlockAndUpdate(m, com.povosdomundo.vila.MarcoBlock.MARCO.get().defaultBlockState());
+        com.povosdomundo.vila.Vilas.de(p.server).esquecer(p.getUUID());
         com.povosdomundo.vila.Vilas.de(p.server).fundar(p, m);
         p.teleportTo(p.serverLevel(), VX + 0.5D, m.getY(), VZ - 3.0D, 0.0F, 8.0F);
     }
@@ -222,6 +223,50 @@ final class CenaVisual {
         p.getAbilities().flying = true;
         p.onUpdateAbilities();
         p.teleportTo(p.serverLevel(), VX - 7.0D, chaoDaVila(p, 0, 6).getY() + 5.0D, VZ + 5.0D, -20.0F, 22.0F);
+    }
+
+    /** Um pedaco torto na frente do Marco: um monte de um lado e um buraco do outro. */
+    private static void torto(ServerPlayer p, boolean plano) {
+        BlockPos c = chaoDaVila(p, 0, 1);
+        ServerLevel mundo = p.serverLevel();
+        var ar = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        for (int x = -5; x <= 5; x++) for (int z = 9; z <= 19; z++) {
+            boolean monte = x >= 1 && z >= 13, buraco = x <= -1 && x >= -4 && z <= 13;
+            if (monte) for (int y = 1; y <= (x >= 3 ? 2 : 1); y++) mundo.setBlockAndUpdate(c.offset(x, y, z - 1), plano ? ar : net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState());
+            if (buraco) mundo.setBlockAndUpdate(c.offset(x, 0, z - 1), plano ? net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState() : ar);
+        }
+    }
+
+    static void terrenoTorto(ServerPlayer p) {
+        torto(p, false);
+        p.setNoGravity(true);
+        p.teleportTo(p.serverLevel(), VX + 0.5D, p.getY() + 7.0D, VZ + 1.0D, 0.0F, 32.0F);
+    }
+
+    static void terrenoPlano(ServerPlayer p) {
+        torto(p, true);
+    }
+
+    static void melhorarAnao(ServerPlayer p) {
+        var vilas = com.povosdomundo.vila.Vilas.de(p.server);
+        vilas.subir(p, vilas.doJogador(p), Race.ANAO);
+        abrirMarco(p);
+    }
+
+    /** De frente para o construtor, para ver o esquadro na mao. */
+    static void verConstrutor(ServerPlayer p) {
+        for (var r : p.serverLevel().getEntitiesOfClass(com.povosdomundo.entity.RaceVillager.class, p.getBoundingBox().inflate(48.0D), r -> r.isInvulnerable())) {
+            r.setNoAi(true);
+            r.moveTo(VX + 3.5D, chaoDaVila(p, 3, 4).getY() + 1.0D, VZ + 4.5D, 180.0F, 0.0F);
+            r.setYBodyRot(180.0F);
+            r.setYHeadRot(180.0F);
+            p.teleportTo(p.serverLevel(), VX + 3.5D, r.getY(), VZ + 1.8D, 0.0F, 12.0F);
+        }
+    }
+
+    static void obraComEsquadro(ServerPlayer p) {
+        contratarObra(p);
+        adiantarObra(p);
     }
 
     /** Quatro casas, tres com gente: uma vila pequena vista de cima do Marco. */
@@ -267,6 +312,51 @@ final class CenaVisual {
             if (i++ % 2 == 1) x += 22;
         }
         p.teleportTo(p.serverLevel(), VX - 2.0D, chaoDaVila(p, 0, fila - 20).getY() + 24.0D, VZ + fila - 24.0D, 0.0F, 34.0F);
+    }
+
+    private static final int TZ = Z + 1200;
+
+    /** Uma taverna de cada vez, montada de frente para o jogador. dentro: a camera fica perto da porta, no salao. */
+    static void taverna(ServerPlayer p, com.povosdomundo.taverna.Taverna t, boolean dentro) {
+        p.closeContainer();
+        ServerLevel mundo = p.serverLevel();
+        int x = X + t.ordinal() * 80;
+        for (int i = -3; i <= 4; i++) for (int j = -3; j <= 4; j++) mundo.getChunk((x >> 4) + i, (TZ >> 4) + j);
+        int y = mundo.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, new BlockPos(x - 12, 0, TZ - 12)).getY();
+        p.setGameMode(GameType.SPECTATOR);
+        if (!dentro) {
+            var fonte = p.server.createCommandSourceStack().withLevel(mundo).withPosition(new net.minecraft.world.phys.Vec3(x, y, TZ));
+            p.server.getCommands().performPrefixedCommand(fonte, "place template povosdomundo:taverna/" + t.id + " " + x + " " + (y - 2) + " " + TZ);
+            p.teleportTo(mundo, x - 5.0D, y + 9.0D, TZ - 13.0D, -38.0F, 18.0F);
+            return;
+        }
+        p.teleportTo(mundo, x + 6.0D, y + 1.6D, TZ + 6.6D, -28.0F, 12.0F);
+    }
+
+    /** A tela de quem e Aliado de um dos povos da casa. */
+    static void telaDaTaverna(ServerPlayer p, com.povosdomundo.taverna.Taverna t) {
+        for (Race r : t.povos) com.povosdomundo.reputacao.Reputacao.gravar(p, r, r == t.povos.get(2) ? 40 : 95, false);
+        p.getInventory().add(com.povosdomundo.moeda.Moedas.dobroes(40));
+        p.serverLevel().getEntitiesOfClass(RaceWarrior.class, p.getBoundingBox().inflate(16.0D), w -> w.taverna() == t).stream().findFirst().ifPresent(w -> com.povosdomundo.taverna.Tavernas.abrir(p, w));
+    }
+
+    /** O quadro com o caminho, como num mundo com tavernas (o das fotos e plano e nao tem). */
+    static void quadroComCaminho(ServerPlayer p) {
+        var dados = new net.minecraft.nbt.CompoundTag();
+        dados.putString("Povo", "ORC");
+        dados.put("Quadro", net.minecraft.nbt.NbtUtils.writeBlockPos(p.blockPosition()));
+        var g = com.povosdomundo.reputacao.Contratados.escrever(p, com.povosdomundo.taverna.Taverna.PRESA_ESCAMA);
+        for (var t : g.getList("Classes", 10)) {
+            var onde = new net.minecraft.nbt.CompoundTag();
+            var c = (net.minecraft.nbt.CompoundTag) t;
+            boolean orc = c.getInt("Classe") == com.povosdomundo.entity.WarriorType.ORC_BERSERKER.ordinal();
+            onde.putInt("Qual", orc ? com.povosdomundo.taverna.Taverna.SEM_BANDEIRA.ordinal() : -1);
+            onde.putInt("Longe", 380);
+            onde.putString("Direcao", "ne");
+            c.put("Onde", onde);
+        }
+        dados.put("Guerreiros", g);
+        com.povosdomundo.reputacao.Rede.quadro(p, dados);
     }
 
     static void contratados(ServerPlayer p) {

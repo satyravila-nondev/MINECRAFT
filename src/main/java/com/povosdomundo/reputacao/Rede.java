@@ -22,7 +22,7 @@ import java.util.function.Supplier;
 /** O que a tela do jogador precisa saber, e os botoes do quadro. */
 public final class Rede {
 
-    private static final String VERSAO = "3";
+    private static final String VERSAO = "4";
     private static final SimpleChannel CANAL = NetworkRegistry.newSimpleChannel(new ResourceLocation(PovosDoMundo.MOD_ID, "reputacao"), () -> VERSAO, VERSAO::equals, VERSAO::equals);
 
     /** Pontos com todos os povos, os limites dos niveis e as missoes aceitas. */
@@ -96,7 +96,7 @@ public final class Rede {
         mandar(p, new Mudou(povo, antes, agora));
     }
 
-    static void quadro(ServerPlayer p, CompoundTag dados) {
+    public static void quadro(ServerPlayer p, CompoundTag dados) {
         mandar(p, new Quadro(dados));
     }
 

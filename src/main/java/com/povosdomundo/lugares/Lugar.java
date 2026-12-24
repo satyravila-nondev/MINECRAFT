@@ -26,23 +26,28 @@ public record Lugar(Tipo tipo, int nome, BoundingBox area) {
     private static final int ALTURA_ACIMA = 24, ALTURA_ABAIXO = 8;
 
     public enum Tipo {
-        GOBLIN("goblin", "cidade_goblin", 0x9BD65A), KOBOLD("kobold", "cidade_kobold", 0xD79AF5), LIZARDFOLK("lizardfolk", "cidade_lizardfolk", 0x5AD6B4),
-        ANAO("anao", "cidade_anao", 0xF5B04A), ELFO("elfo", "cidade_elfos", 0xB5EE96), ORC("orc", "cidade_orc", 0xF0674E),
-        MORTO("morto", "cidade_morto", 0xB4C6B2), EXILADO("exilado", "cidade_exilado", 0xA9C2FF), ARENA("arena", null, 0xC79BFF),
-        COLECIONADOR("colecionador", "casa_colecionador", 0xD77BC0);
+        GOBLIN("goblin", "goblin", 0x9BD65A), KOBOLD("kobold", "kobold", 0xD79AF5), LIZARDFOLK("lizardfolk", "lizardfolk", 0x5AD6B4),
+        ANAO("anao", "anao", 0xF5B04A), ELFO("elfo", "elfos", 0xB5EE96), ORC("orc", "orc", 0xF0674E),
+        MORTO("morto", "morto", 0xB4C6B2), EXILADO("exilado", "exilado", 0xA9C2FF), ARENA("arena", null, 0xC79BFF),
+        /** As cinco tavernas; quem sabe onde ficam e taverna/Tavernas. */
+        TAVERNA("taverna", null, 0xE8B45A), COLECIONADOR("colecionador", 0xD77BC0, "casa_colecionador");
 
         public final String id;
         public final int cor;
         @Nullable
         private final ResourceLocation estrutura;
 
-        Tipo(String id, @Nullable String estrutura, int cor) {
+        Tipo(String id, @Nullable String cidade, int cor) {
+            this(id, cor, cidade == null ? null : "cidade_" + cidade);
+        }
+
+        Tipo(String id, int cor, @Nullable String estrutura) {
             this.id = id;
             this.cor = cor;
             this.estrutura = estrutura == null ? null : new ResourceLocation(PovosDoMundo.MOD_ID, estrutura);
         }
 
-        /** As cidades. Os outros lugares nao tem povo, reputacao nem invasao. */
+        /** Terra de um dos oito povos; so nestes o nome serve em Race.valueOf. */
         public boolean povo() {
             return ordinal() < ARENA.ordinal();
         }
@@ -54,7 +59,7 @@ public record Lugar(Tipo tipo, int nome, BoundingBox area) {
     }
 
     public static Component titulo(Tipo tipo, int nome) {
-        return Component.translatable("lugar.povosdomundo." + tipo.id + (tipo.povo() ? "." + nome : ""));
+        return Component.translatable("lugar.povosdomundo." + tipo.id + (tipo == Tipo.ARENA || tipo == Tipo.COLECIONADOR ? "" : "." + nome));
     }
 
     public static Component subtitulo(Tipo tipo) {

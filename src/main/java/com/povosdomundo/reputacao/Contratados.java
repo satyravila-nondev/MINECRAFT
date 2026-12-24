@@ -12,7 +12,10 @@ import com.povosdomundo.entity.WarriorType;
 import com.povosdomundo.entity.boss.BossDaArena;
 import com.povosdomundo.guerra.Ataque;
 import com.povosdomundo.moeda.Moedas;
+import com.povosdomundo.taverna.Taverna;
+import com.povosdomundo.taverna.Tavernas;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -48,7 +51,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Guerreiros pagos no quadro de recompensas. O contrato fica gravado no jogador; o guerreiro nao se grava no mundo,
+ * Guerreiros pagos: os comuns no quadro das cidades, os de elite nas tavernas. O contrato fica gravado no jogador; o guerreiro nao se grava no mundo,
  * e refeito ao lado do dono sempre que ele entra no jogo ou muda de dimensao, com a vida que tinha.
  */
 @Mod.EventBusSubscriber(modid = PovosDoMundo.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
@@ -141,6 +144,11 @@ public final class Contratados {
 
     private static int dobroes(Player p) {
         return p.getInventory().countItem(Moedas.DOBRAO.get());
+    }
+
+    /** No quadro da cidade so se contratam os comuns: os de elite ficam nas tavernas. */
+    public static boolean contratarNaCidade(ServerPlayer p, Race povo, WarriorType quem) {
+        return elite(quem) ? avisar(p, Tavernas.texto("so_la"), ChatFormatting.RED) : contratar(p, povo, quem);
     }
 
     public static boolean contratar(ServerPlayer p, Race povo, WarriorType quem) {
@@ -326,20 +334,38 @@ public final class Contratados {
         return true;
     }
 
-    // ------------------------------------------------------------------ o que o quadro mostra
-    static CompoundTag escrever(ServerPlayer p, Race povo) {
-        CompoundTag t = new CompoundTag();
+    // ------------------------------------------------------------------ o que o quadro e as tavernas mostram
+    /** Na cidade: os comuns para contratar e, no de elite, onde fica a taverna dele. */
+    static CompoundTag escrever(ServerPlayer p, Race povo, BlockPos quadro) {
         ListTag l = new ListTag();
         for (WarriorType w : classes(povo)) {
-            CompoundTag c = new CompoundTag();
-            c.putInt("Classe", w.ordinal());
-            c.putInt("Preco", preco(w));
-            c.putInt("Vida", (int) vida(w));
-            c.putBoolean("Elite", elite(w));
-            c.putBoolean("Pode", Reputacao.nivel(p, povo).ordinal() >= precisa(w).ordinal());
+            CompoundTag c = ficha(p, w);
+            if (elite(w)) c.put("Onde", Tavernas.indicar(p, povo, quadro));
             l.add(c);
         }
-        t.put("Classes", l);
+        return folha(p, l);
+    }
+
+    /** Na taverna: o de elite de cada povo da casa. */
+    public static CompoundTag escrever(ServerPlayer p, Taverna taverna) {
+        ListTag l = new ListTag();
+        for (Race povo : taverna.povos) for (WarriorType w : classes(povo)) if (elite(w)) l.add(ficha(p, w));
+        return folha(p, l);
+    }
+
+    private static CompoundTag ficha(ServerPlayer p, WarriorType w) {
+        CompoundTag c = new CompoundTag();
+        c.putInt("Classe", w.ordinal());
+        c.putInt("Preco", preco(w));
+        c.putInt("Vida", (int) vida(w));
+        c.putBoolean("Elite", elite(w));
+        c.putBoolean("Pode", Reputacao.nivel(p, w.race).ordinal() >= precisa(w).ordinal());
+        return c;
+    }
+
+    private static CompoundTag folha(ServerPlayer p, ListTag classes) {
+        CompoundTag t = new CompoundTag();
+        t.put("Classes", classes);
         t.putInt("Tem", quantos(p));
         t.putInt("Limite", limite(p.server));
         t.putInt("Minutos", ContratadosConfig.MINUTOS.get());

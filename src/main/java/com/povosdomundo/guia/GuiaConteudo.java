@@ -101,7 +101,7 @@ public final class GuiaConteudo {
                 texto("montarias", "minecraft:saddle"), criatura("lobo_gigante"), criatura("cervo_real"), criatura("corcel_ossudo"), criatura("crocodilo_gigante"), criatura("dragonete"))));
         livro.add(new Capitulo("itens", MOD + "peitoral_orc", List.of(
                 texto("materiais", MOD + "lingote_runico"), texto("vintem", MOD + "vintem"), texto("conjuntos", MOD + "capacete_orc"), texto("bussolas", MOD + "bussola_goblin"),
-                texto("ferramentas", MOD + "marreta_tunel"), texto("ferramentas_2", MOD + "arpeu_prisma"), texto("charadas", MOD + "mapa_charada"), texto("contratar", MOD + "vintem"))));
+                texto("ferramentas", MOD + "marreta_tunel"), texto("ferramentas_2", MOD + "arpeu_prisma"), texto("charadas", MOD + "mapa_charada"), texto("contratar", MOD + "vintem"), texto("tavernas", "minecraft:barrel"))));
         livro.add(new Capitulo("guerra", "minecraft:shield", List.of(
                 texto("reputacao", "minecraft:bell"), texto("quadro", "minecraft:oak_sign"), texto("falar", MOD + "bandeira_paz"), texto("companheiro", MOD + "trompa_orc"),
                 texto("aliancas", "minecraft:white_banner"), texto("invasoes", "minecraft:goat_horn"), texto("hordas", MOD + "osso_maldito"), texto("rival", MOD + "insignia_rival"))));
@@ -112,7 +112,7 @@ public final class GuiaConteudo {
         livro.add(new Capitulo("feras", MOD + "trompa_auroque", List.of(criatura("auroque"), texto("trompa_auroque", MOD + "trompa_auroque"), criatura("lebre_galhada"), texto("caca", MOD + "faca_esfolar"), criatura("capivara"), criatura("devorador"), texto("engasgo", MOD + "bucho_devorador"), texto("contratos", MOD + "cartaz_contrato"))));
         livro.add(new Capitulo("campo", MOD + "ensopado_acampamento", List.of(texto("carnes", MOD + "carne_auroque_assada"), texto("pratos", MOD + "ensopado_acampamento"), texto("banquete", MOD + "banquete"),
                 criatura("caranguejo"), criatura("tatu"), criatura("marreco"), criatura("pinguim"), criatura("escorpiao"))));
-        livro.add(new Capitulo("vila", MOD + "marco_vila", List.of(texto("marco", MOD + "marco_vila"), texto("construtor", "minecraft:iron_axe"), texto("materiais_obra", "minecraft:oak_log"), texto("moradores", "minecraft:red_bed"))));
+        livro.add(new Capitulo("vila", MOD + "marco_vila", List.of(texto("marco", MOD + "marco_vila"), texto("construtor", MOD + "esquadro_ferro"), texto("terreno_obra", "minecraft:grass_block"), texto("materiais_obra", "minecraft:oak_log"), texto("moradores", "minecraft:red_bed"))));
         return livro;
     }
 

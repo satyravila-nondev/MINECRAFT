@@ -167,9 +167,10 @@ public class GuiaScreen extends Screen {
         return capituloAberto < 0 && i < NO_COMECO;
     }
 
-    /** Com oito paginas a lista aperta um pouco, para nao encostar na volta ao indice. */
+    /** Com oito paginas a lista aperta um pouco, e com nove fica como a do indice, para nao encostar na volta ao indice. */
     private int linhaDoCapitulo() {
-        return livro.get(capituloAberto).paginas().size() > 7 ? LINHA - 1 : LINHA;
+        int paginas = livro.get(capituloAberto).paginas().size();
+        return paginas > 8 ? 14 : paginas > 7 ? LINHA - 1 : LINHA;
     }
 
     private int passo(int i) {

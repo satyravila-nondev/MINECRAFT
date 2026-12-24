@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.CarpetBlock;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SugarCaneBlock;
@@ -51,7 +52,14 @@ public final class Planta {
     /** As colunas (x, z) que a construcao ocupa. */
     public final List<int[]> colunas;
 
-    private Planta(int largura, int fundo, List<Bloco> blocos, List<int[]> colunas) {
+    /** Para que lado a entrada olha, e a coluna em que ela esta. */
+    public final Direction frente;
+    public final int portaX, portaZ;
+
+    private Planta(int largura, int fundo, List<Bloco> blocos, List<int[]> colunas, Direction frente, int portaX, int portaZ) {
+        this.frente = frente;
+        this.portaX = portaX;
+        this.portaZ = portaZ;
         this.largura = largura;
         this.fundo = fundo;
         this.blocos = List.copyOf(blocos);
@@ -65,6 +73,11 @@ public final class Planta {
         Planta pronta = PRONTAS.get(c.ordinal() * 4 + g);
         if (pronta == null) PRONTAS.put(c.ordinal() * 4 + g, pronta = g == 0 ? ler(c) : de(c, g - 1).girada());
         return pronta;
+    }
+
+    /** O giro que deixa a entrada virada para este lado. */
+    public static int giroPara(Construcao c, Direction lado) {
+        return lado.get2DDataValue() - c.frente().get2DDataValue() & 3;
     }
 
     static boolean planta(BlockState b) {
@@ -128,7 +141,11 @@ public final class Planta {
             if (b.is(Blocks.WATER) && !cercada(p, todos, usa)) b = Blocks.MUD.defaultBlockState();
             blocos.add(new Bloco(p.getX() - x0, p.getY() - chao, p.getZ() - z0, b, p.getY() == chao && CHAO.contains(b.getBlock()) && !b.is(Blocks.WATER)));
         }
-        return new Planta(x1 - x0 + 1, z1 - z0 + 1, ordenar(blocos), colunas);
+        int largura = x1 - x0 + 1, fundo = z1 - z0 + 1;
+        Direction frente = c.frente();
+        // a porta perto do chao que olha para a frente; sem porta, o meio
+        Bloco porta = blocos.stream().filter(b -> b.y <= 3 && b.estado.getBlock() instanceof DoorBlock && b.estado.getValue(DoorBlock.FACING) == frente).findFirst().orElse(null);
+        return new Planta(largura, fundo, ordenar(blocos), colunas, frente, porta == null ? largura / 2 : porta.x, porta == null ? fundo / 2 : porta.z);
     }
 
     /** Agua que perdeu a margem no corte escorreria. */
@@ -153,7 +170,7 @@ public final class Planta {
         for (Bloco q : blocos) b.add(new Bloco(fundo - 1 - q.z, q.y, q.x, q.estado.rotate(Rotation.CLOCKWISE_90), q.terra));
         List<int[]> c = new ArrayList<>();
         for (int[] q : colunas) c.add(new int[]{fundo - 1 - q[1], q[0]});
-        return new Planta(fundo, largura, ordenar(b), c);
+        return new Planta(fundo, largura, ordenar(b), c, frente.getClockWise(), fundo - 1 - portaZ, portaX);
     }
 
     // ------------------------------------------------------------------ medidas e materiais

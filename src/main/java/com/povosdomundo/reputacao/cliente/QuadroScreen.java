@@ -9,6 +9,8 @@ import com.povosdomundo.reputacao.Missao;
 import com.povosdomundo.reputacao.Nivel;
 import com.povosdomundo.reputacao.Rede;
 import com.povosdomundo.reputacao.Reputacao;
+import com.povosdomundo.taverna.Taverna;
+import com.povosdomundo.taverna.Tavernas;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
@@ -31,11 +33,21 @@ public class QuadroScreen extends PainelScreen {
     private record Linha(Missao missao, boolean aceita, boolean entregue) {}
 
     private Race povo;
+    /** A taverna em que se abriu a tela, ou nulo no quadro de uma cidade. */
+    @Nullable
+    private Taverna taverna;
     private BlockPos quadro;
     private long dia;
     private final List<Linha> linhas = new ArrayList<>();
     private int primeira = 0;
-    private record Vaga(WarriorType quem, int preco, int vida, boolean elite, boolean pode, @Nullable LivingEntity figura) {}
+    private record Vaga(WarriorType quem, int preco, int vida, boolean elite, boolean pode, @Nullable Onde onde, @Nullable LivingEntity figura) {}
+
+    /** Onde se contrata quem nao fica na cidade; sem taverna quando nao ha nenhuma por perto. */
+    private record Onde(@Nullable Taverna taverna, int longe, String direcao) {
+        static Onde ler(CompoundTag t) {
+            return new Onde(t.getInt("Qual") < 0 ? null : Taverna.values()[t.getInt("Qual")], t.getInt("Longe"), t.getString("Direcao"));
+        }
+    }
 
     private static final int ABA_L = 74, ABA_A = 13;
     private final List<Vaga> vagas = new ArrayList<>();
@@ -54,7 +66,9 @@ public class QuadroScreen extends PainelScreen {
     }
 
     private void ler(CompoundTag dados) {
-        povo = Race.valueOf(dados.getString("Povo"));
+        taverna = dados.contains("Taverna") ? Taverna.values()[dados.getInt("Taverna")] : null;
+        povo = taverna == null ? Race.valueOf(dados.getString("Povo")) : null;
+        if (taverna != null) guerreiros = true;
         quadro = NbtUtils.readBlockPos(dados.getCompound("Quadro"));
         dia = dados.getLong("Dia");
         CompoundTag g = dados.getCompound("Guerreiros");
@@ -67,7 +81,7 @@ public class QuadroScreen extends PainelScreen {
             CompoundTag c = (CompoundTag) t;
             WarriorType quem = WarriorType.values()[c.getInt("Classe")];
             LivingEntity figura = antes.stream().filter(v -> v.quem == quem).map(Vaga::figura).findFirst().orElseGet(() -> CriaturaNaTela.criar(quem.id));
-            vagas.add(new Vaga(quem, c.getInt("Preco"), c.getInt("Vida"), c.getBoolean("Elite"), c.getBoolean("Pode"), figura));
+            vagas.add(new Vaga(quem, c.getInt("Preco"), c.getInt("Vida"), c.getBoolean("Elite"), c.getBoolean("Pode"), c.contains("Onde") ? Onde.ler(c.getCompound("Onde")) : null, figura));
         }
         linhas.clear();
         for (Tag t : dados.getList("Linhas", Tag.TAG_COMPOUND)) {
@@ -90,14 +104,11 @@ public class QuadroScreen extends PainelScreen {
     // ------------------------------------------------------------------ desenho
     @Override
     protected void desenhar(GuiGraphics g, int mx, int my) {
-        Component nome = Component.empty().append(title).append(": ").append(Ataque.povo(povo));
-        letra(g, nome, x + 18, y + 12, L - 44 - ABA_L, CLARO, 1.0F, true);
-        aba(g, mx, my);
-        int pontos = ReputacaoCliente.pontos(povo);
-        Nivel n = ReputacaoCliente.nivel(povo);
-        letra(g, n.nome(), x + 18, y + 26, 60, 0xFF000000 | n.cor, 1.0F, true);
-        ReputacaoCliente.barra(g, pontos, x + 82, y + 27, 138, 7, 1.0F);
-        letra(g, Component.literal(ReputacaoCliente.conta(pontos)), x + 226, y + 26, 34, FRACO, 0.9F, true);
+        if (taverna == null) cabecaDaCidade(g, mx, my);
+        else {
+            letra(g, taverna.nome(), x + 18, y + 12, L - 36, CLARO, 1.0F, true);
+            letra(g, Tavernas.texto("explica"), x + 18, y + 26, L - 36, FRACO, 0.9F, true);
+        }
         if (total() > VISIVEIS) letra(g, Component.literal((primeira + 1) + "-" + Math.min(total(), primeira + VISIVEIS) + "/" + total()), x + L - 44, y + A - 13, 30, FRACO, 0.75F, true);
         if (guerreiros) {
             for (int i = 0; i < VISIVEIS && primeira + i < vagas.size(); i++) vaga(g, vagas.get(primeira + i), y + TOPO + i * LINHA, mx, my);
@@ -111,12 +122,23 @@ public class QuadroScreen extends PainelScreen {
         }
     }
 
+    private void cabecaDaCidade(GuiGraphics g, int mx, int my) {
+        Component nome = Component.empty().append(title).append(": ").append(Ataque.povo(povo));
+        letra(g, nome, x + 18, y + 12, L - 44 - ABA_L, CLARO, 1.0F, true);
+        aba(g, mx, my);
+        int pontos = ReputacaoCliente.pontos(povo);
+        Nivel n = ReputacaoCliente.nivel(povo);
+        letra(g, n.nome(), x + 18, y + 26, 60, 0xFF000000 | n.cor, 1.0F, true);
+        ReputacaoCliente.barra(g, pontos, x + 82, y + 27, 138, 7, 1.0F);
+        letra(g, Component.literal(ReputacaoCliente.conta(pontos)), x + 226, y + 26, 34, FRACO, 0.9F, true);
+    }
+
     private int abaX() {
         return x + L - 18 - ABA_L;
     }
 
     private boolean naAba(int mx, int my) {
-        return !vagas.isEmpty() && mx >= abaX() && mx < abaX() + ABA_L && my >= y + 9 && my < y + 9 + ABA_A;
+        return taverna == null && !vagas.isEmpty() && mx >= abaX() && mx < abaX() + ABA_L && my >= y + 9 && my < y + 9 + ABA_A;
     }
 
     /** Um botao so, com o nome da outra aba. */
@@ -130,7 +152,7 @@ public class QuadroScreen extends PainelScreen {
     }
 
     private boolean serve(Vaga v) {
-        return v.pode && tem < limite && dobroes() >= v.preco;
+        return v.onde == null && v.pode && tem < limite && dobroes() >= v.preco;
     }
 
     private void vaga(GuiGraphics g, Vaga v, int ly, int mx, int my) {
@@ -145,8 +167,15 @@ public class QuadroScreen extends PainelScreen {
         }
         letra(g, com.povosdomundo.entity.ModEntities.WARRIORS.get(v.quem).get().getDescription(), px + 46, ly + 7, 132, TINTA, 1.0F, false);
         if (v.elite) letra(g, Reputacao.texto("contratado.elite"), px + 180, ly + 8, 54, Nivel.ALIADO.tinta, 0.85F, false);
+        if (v.onde != null) {      // na cidade, o de elite so mostra o caminho
+            Taverna la = v.onde.taverna;
+            letra(g, la == null ? Tavernas.texto("nenhuma") : Tavernas.texto("onde", la.nome()), px + 46, ly + 19, 188, 0xFF6B5638, 0.9F, false);
+            letra(g, la == null ? Tavernas.texto("nenhuma_perto") : Tavernas.texto("longe", v.onde.longe, com.povosdomundo.ferramentas.Ferramentas.texto("direcao." + v.onde.direcao)),
+                    px + 46, ly + 30, 188, TINTA, 0.9F, false);
+            return;
+        }
         if (v.pode) letra(g, Reputacao.texto("contratado.ficha", v.vida, CriaturaNaTela.atributo(v.figura, Attributes.ATTACK_DAMAGE)), px + 46, ly + 18, 130, 0xFF6B5638, 0.8F, false);
-        else letra(g, Reputacao.texto("contratado." + (v.elite ? "so_aliado" : "so_amigo"), Ataque.povo(povo)), px + 46, ly + 18, 130, Nivel.INIMIGO.tinta, 0.8F, false);
+        else letra(g, Reputacao.texto("contratado." + (v.elite ? "so_aliado" : "so_amigo"), Ataque.povo(v.quem.race)), px + 46, ly + 18, 130, Nivel.INIMIGO.tinta, 0.8F, false);
         g.pose().pushPose();
         g.pose().translate(px + 46, ly + 28, 0);
         g.pose().scale(0.7F, 0.7F, 1.0F);

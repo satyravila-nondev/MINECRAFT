@@ -53,6 +53,12 @@ public final class Vilas extends SavedData {
         final List<Obra> obras = new ArrayList<>();
         /** O construtor de cada povo e sempre o mesmo: aqui fica o nome dele. */
         final Map<Race, String> construtores = new EnumMap<>(Race.class);
+        /** O esquadro do construtor de cada povo. Quem nao esta aqui tem o de ferro. */
+        final Map<Race, Esquadro> esquadros = new EnumMap<>(Race.class);
+
+        public Esquadro esquadro(Race povo) {
+            return esquadros.getOrDefault(povo, Esquadro.FERRO);
+        }
 
         Vila(UUID dono, String nome, BlockPos marco) {
             this.dono = dono;
@@ -155,6 +161,7 @@ public final class Vilas extends SavedData {
             if (v != null) {
                 nova.membros.putAll(v.membros);
                 nova.construtores.putAll(v.construtores);
+                nova.esquadros.putAll(v.esquadros);
             }
             vilas.put(p.getUUID(), nova);
         } else {
@@ -220,13 +227,16 @@ public final class Vilas extends SavedData {
         boolean criativo = p.getAbilities().instabuild;
         if (v.atual() != null) nao = texto("uma_por_vez");
         else if (Reputacao.nivel(p, c.povo) != Nivel.ALIADO) nao = texto("so_aliado", Reputacao.pontos(p, c.povo), com.povosdomundo.reputacao.ReputacaoConfig.ALIADO.get());
+        else if (!v.esquadro(c.povo).faz(c)) nao = texto("so_esquadro", Esquadro.para(c).nome());
         else if (!criativo && p.getInventory().countItem(Moedas.DOBRAO.get()) < preco) nao = texto("sem_dinheiro", preco);
         else {
             Planta planta = Planta.de(c, giro);
             BoundingBox caixa = planta.caixa(canto);
-            String motivo = longe(canto, v.marco) > VilaConfig.RAIO.get() || !p.level().hasChunksAt(caixa.minX(), caixa.minZ(), caixa.maxX(), caixa.maxZ()) ? "fora"
-                    : Terreno.problema(p.level(), planta, canto, v.marco, VilaConfig.RAIO.get(), v.caixas());
-            if (motivo != null) nao = texto(motivo);
+            if (longe(canto, v.marco) > VilaConfig.RAIO.get() || !p.level().hasChunksAt(caixa.minX(), caixa.minZ(), caixa.maxX(), caixa.maxZ())) nao = texto("fora");
+            else {
+                Terreno.Exame exame = Terreno.examinar(p.level(), planta, canto, v.marco, VilaConfig.RAIO.get(), v.caixas());
+                if (!exame.serve()) nao = exame.texto();
+            }
         }
         if (nao != null) {
             p.displayClientMessage(nao.copy().withStyle(ChatFormatting.RED), true);
@@ -237,6 +247,26 @@ public final class Vilas extends SavedData {
         setDirty();
         p.displayClientMessage(texto("combinado", c.nome(), preco).withStyle(ChatFormatting.GOLD), false);
         som(p, SoundEvents.VILLAGER_WORK_CARTOGRAPHER);
+        return true;
+    }
+
+    /** Troca o esquadro do construtor de um povo pelo proximo. Vale para a vila toda, ate com obra em andamento. */
+    public boolean subir(ServerPlayer p, Vila v, Race povo) {
+        Esquadro atual = v.esquadro(povo), novo = atual.proximo();
+        if (povo.hostil() || atual.ultimo()) return false;
+        Component nao = null;
+        boolean criativo = p.getAbilities().instabuild;
+        if (Reputacao.nivel(p, povo) != Nivel.ALIADO) nao = texto("so_aliado", Reputacao.pontos(p, povo), com.povosdomundo.reputacao.ReputacaoConfig.ALIADO.get());
+        else if (!criativo && p.getInventory().countItem(Moedas.DOBRAO.get()) < novo.preco()) nao = texto("sem_esquadro", novo.preco());
+        if (nao != null) {
+            p.displayClientMessage(nao.copy().withStyle(ChatFormatting.RED), true);
+            return false;
+        }
+        if (!criativo && novo.preco() > 0) p.getInventory().clearOrCountMatchingItems(s -> s.is(Moedas.DOBRAO.get()), novo.preco(), p.inventoryMenu.getCraftSlots());
+        v.esquadros.put(povo, novo);
+        setDirty();
+        avisar(p.server, v, texto("subiu", nomeDoConstrutor(p.serverLevel(), v, povo), Component.translatable("entity.povosdomundo." + povo.name().toLowerCase(java.util.Locale.ROOT)), novo.nome()).withStyle(ChatFormatting.GOLD));
+        som(p, SoundEvents.SMITHING_TABLE_USE);
         return true;
     }
 
@@ -312,6 +342,8 @@ public final class Vilas extends SavedData {
             for (Tag m : c.getList("Membros", Tag.TAG_COMPOUND)) v.membros.put(((CompoundTag) m).getUUID("Id"), ((CompoundTag) m).getString("Nome"));
             CompoundTag nomes = c.getCompound("Construtores");
             for (Race povo : Race.values()) if (nomes.contains(povo.name())) v.construtores.put(povo, nomes.getString(povo.name()));
+            CompoundTag esquadros = c.getCompound("Esquadros");
+            for (Race povo : Race.values()) if (esquadros.contains(povo.name())) v.esquadros.put(povo, Esquadro.ler(esquadros.getString(povo.name())));
             for (Tag o : c.getList("Obras", Tag.TAG_COMPOUND)) {
                 try {
                     v.obras.add(Obra.ler((CompoundTag) o));
@@ -344,6 +376,9 @@ public final class Vilas extends SavedData {
             CompoundTag nomes = new CompoundTag();
             v.construtores.forEach((povo, nome) -> nomes.putString(povo.name(), nome));
             c.put("Construtores", nomes);
+            CompoundTag esquadros = new CompoundTag();
+            v.esquadros.forEach((povo, e) -> esquadros.putString(povo.name(), e.name()));
+            c.put("Esquadros", esquadros);
             c.put("Membros", membros);
             c.put("Obras", obras);
             l.add(c);

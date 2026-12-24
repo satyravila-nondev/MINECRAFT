@@ -1,0 +1,30 @@
+{
+  "structures": [
+    {
+      "structure": "povosdomundo:taverna_caneca_rachada",
+      "weight": 1
+    },
+    {
+      "structure": "povosdomundo:taverna_brasa_brejo",
+      "weight": 1
+    },
+    {
+      "structure": "povosdomundo:taverna_ultima_estrela",
+      "weight": 1
+    },
+    {
+      "structure": "povosdomundo:taverna_presa_escama",
+      "weight": 1
+    },
+    {
+      "structure": "povosdomundo:taverna_sem_bandeira",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 30,
+    "separation": 15,
+    "salt": 520417733
+  }
+}

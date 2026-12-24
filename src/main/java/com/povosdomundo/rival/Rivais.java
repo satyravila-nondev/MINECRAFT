@@ -215,7 +215,8 @@ public final class Rivais {
             if (!(e instanceof RaceWarrior w) || !w.isAlive()) marcarVolta(p, r, 0.4D);      // o jogador foi para longe: ele tenta de novo mais tarde
             return;
         }
-        if (agora < r.getLong("Volta") || p.serverLevel().dimension() != Level.OVERWORLD || p.isSleeping() || p.isPassenger() || Lugar.em(p.serverLevel(), p.blockPosition()) != null) return;
+        if (agora < r.getLong("Volta") || p.serverLevel().dimension() != Level.OVERWORLD || p.isSleeping() || p.isPassenger() || Lugar.em(p.serverLevel(), p.blockPosition()) != null
+                || com.povosdomundo.taverna.Tavernas.em(p.serverLevel(), p.blockPosition()) != null) return;
         if (emboscar(p) == null) r.putLong("Volta", agora + 400L);      // sem espaco aqui: tenta daqui a pouco
     }
 
