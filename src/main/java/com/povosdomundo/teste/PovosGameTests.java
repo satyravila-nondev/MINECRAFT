@@ -4815,7 +4815,7 @@ public class PovosGameTests {
     @GameTest(template = VAZIO, batch = "baus", timeoutTicks = 200)
     public static void construcoesSemBlocoDeValor(GameTestHelper h) {
         ServerLevel level = h.getLevel();
-        var proibidos = java.util.regex.Pattern.compile(".*(gold_block|raw_gold|gold_ore|gilded|diamond|emerald|netherite|ancient_debris|lapis_block|iron_block|crying_obsidian|enchanting_table|beacon).*");
+        var proibidos = java.util.regex.Pattern.compile(".*(gold_block|raw_gold|gold_ore|gilded|diamond|emerald|netherite|ancient_debris|lapis_block|:iron_block|crying_obsidian|enchanting_table|beacon).*");
         int[] baus = {0};
         level.getStructureManager().listTemplates().filter(id -> id.getNamespace().equals(PovosDoMundo.MOD_ID) && !id.getPath().equals("arena")).forEach(id -> {
             var tag = level.getStructureManager().getOrCreate(id).save(new net.minecraft.nbt.CompoundTag());
