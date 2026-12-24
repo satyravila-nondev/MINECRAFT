@@ -98,7 +98,7 @@ public final class GuiaConteudo {
         livro.add(new Capitulo("fim", MOD + "orbe_wex", List.of(
                 texto("testemunho", MOD + "testemunho_lich"), texto("altar", MOD + "altar_povos"), criatura("invocador"), texto("magias", MOD + "orbe_exort"))));
         livro.add(new Capitulo("montarias", "minecraft:saddle", List.of(
-                texto("montarias", "minecraft:saddle"), criatura("lobo_gigante"), criatura("cervo_real"), criatura("corcel_ossudo"), criatura("crocodilo_gigante"), criatura("dragonete"))));
+                texto("montarias", "minecraft:saddle"), texto("assobio", "minecraft:lead"), criatura("lobo_gigante"), criatura("cervo_real"), criatura("corcel_ossudo"), criatura("crocodilo_gigante"), criatura("dragonete"))));
         livro.add(new Capitulo("itens", MOD + "peitoral_orc", List.of(
                 texto("materiais", MOD + "lingote_runico"), texto("vintem", MOD + "vintem"), texto("conjuntos", MOD + "capacete_orc"), texto("bussolas", MOD + "bussola_goblin"),
                 texto("ferramentas", MOD + "marreta_tunel"), texto("ferramentas_2", MOD + "arpeu_prisma"), texto("charadas", MOD + "mapa_charada"), texto("contratar", MOD + "vintem"), texto("tavernas", "minecraft:barrel"))));

@@ -1541,6 +1541,15 @@
       }
     ]
   },
+  "evento.assobio_montaria": {
+    "subtitle": "legenda.povosdomundo.evento.assobio_montaria",
+    "sounds": [
+      {
+        "name": "povosdomundo:evento/assobio_montaria",
+        "attenuation_distance": 32
+      }
+    ]
+  },
   "evento.curupira_ri": {
     "subtitle": "legenda.povosdomundo.evento.curupira_ri",
     "sounds": [

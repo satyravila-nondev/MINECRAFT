@@ -3079,6 +3079,144 @@ public class PovosGameTests {
         });
     }
 
+    // ------------------------------------------------------------------ o assobio
+    private static net.minecraftforge.common.util.FakePlayer assobiador(ServerLevel level, BlockPos onde) {
+        var p = net.minecraftforge.common.util.FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "Assobiador"));
+        p.gameMode.changeGameModeForPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        p.moveTo(onde.getX() + 0.5D, onde.getY(), onde.getZ() + 0.5D, 180.0F, 0.0F);
+        return p;
+    }
+
+    private static <T extends net.minecraft.world.entity.animal.horse.AbstractHorse> T selada(ServerLevel level, net.minecraft.world.entity.EntityType<T> tipo, BlockPos pos, Player dono) {
+        T m = tipo.create(level);
+        m.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, 0.0F, 0.0F);
+        m.setNoAi(true);
+        m.setTamed(true);
+        m.setOwnerUUID(dono.getUUID());
+        m.equipSaddle(null);
+        level.addFreshEntity(m);
+        return m;
+    }
+
+    private static java.util.List<net.minecraft.world.entity.animal.horse.AbstractHorse> doDono(ServerLevel level, BlockPos b, Player p) {
+        return level.getEntitiesOfClass(net.minecraft.world.entity.animal.horse.AbstractHorse.class, new AABB(b).inflate(40.0D), m -> m.isAlive() && p.getUUID().equals(m.getOwnerUUID()));
+    }
+
+    /** Longe, em outro andar ou em outra dimensao: vem a mesma, com sela, vida e bagagem, e a copia antiga e barrada. */
+    @GameTest(template = VAZIO, batch = "assobio_chama")
+    public static void assobioTrazAMesmaMontaria(GameTestHelper h) {
+        ServerLevel level = h.getLevel(), nether = level.getServer().getLevel(net.minecraft.world.level.Level.NETHER);
+        BlockPos b = pista(h), alto = b.above(32);
+        for (BlockPos q : BlockPos.betweenClosed(alto.offset(-3, -1, -3), alto.offset(3, -1, 3))) level.setBlock(q, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+        var estabulo = com.povosdomundo.assobio.Estabulo.de(level.getServer());
+        java.util.List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.animal.horse.AbstractHorse>> tipos = java.util.List.of(ModEntities.LOBO_GIGANTE.get(), ModEntities.JAVALI_GUERRA.get(),
+                ModEntities.CERVO_REAL.get(), ModEntities.CORCEL_OSSUDO.get(), ModEntities.CROCODILO_GIGANTE.get(), ModEntities.DRAGONETE.get(),
+                net.minecraft.world.entity.EntityType.HORSE, net.minecraft.world.entity.EntityType.DONKEY, net.minecraft.world.entity.EntityType.MULE);
+        for (var tipo : tipos) for (ServerLevel de : new ServerLevel[]{level, nether}) {
+            var p = assobiador(level, b.offset(0, 0, 8));
+            igual(h, estabulo.assobiar(p, null), false, "sem montaria: " + tipo);
+            var m = selada(de, tipo, alto, p);
+            m.setHealth(9.0F);
+            if (m instanceof com.povosdomundo.entity.montaria.Montaria x) {
+                x.darBagagem();
+                x.bagagem().setItem(5, new ItemStack(net.minecraft.world.item.Items.DIAMOND, 7));
+            }
+            var copia = new net.minecraft.nbt.CompoundTag();
+            m.saveWithoutId(copia);
+            copia.putString("id", net.minecraft.world.entity.EntityType.getKey(tipo).toString());
+            if (de == level && m instanceof com.povosdomundo.entity.montaria.Montaria) com.povosdomundo.alfa.Alfas.crescer(m, 1.5D);
+            float largura = m.getBbWidth();
+            igual(h, estabulo.assobiar(p, null), true, "assobiou: " + tipo + " de " + de.dimension().location());
+            var vieram = doDono(level, b, p);
+            igual(h, vieram.size(), 1, "uma so: " + tipo);
+            var veio = vieram.get(0);
+            igual(h, veio.getUUID().equals(m.getUUID()) && veio.isSaddled() && veio.distanceTo(p) < 16.0F, true, "a mesma, selada e perto: " + tipo);
+            igual(h, veio.getHealth(), 9.0F, "com a mesma vida: " + tipo);
+            igual(h, de == nether || Math.abs(veio.getBbWidth() - largura) < 0.01F, true, "do mesmo tamanho: " + tipo);
+            igual(h, level.noCollision(veio), true, "em lugar com espaco: " + tipo);
+            if (veio instanceof com.povosdomundo.entity.montaria.Montaria x) {
+                igual(h, x.bagagem().getItem(5).getCount(), 7, "com a bagagem: " + tipo);
+                x.bagagem().setItem(5, ItemStack.EMPTY);
+            }
+            igual(h, estabulo.assobiar(p, null), false, "precisa de folego: " + tipo);
+            // a copia que ficou gravada no pedaco antigo do mundo tenta voltar
+            for (ServerLevel onde : new ServerLevel[]{level, nether}) {
+                var velha = net.minecraft.world.entity.EntityType.create(copia, onde).orElseThrow();
+                igual(h, onde.addFreshEntity(velha), false, "copia antiga barrada: " + tipo);
+            }
+            igual(h, doDono(level, b, p).size(), 1, "continua uma so: " + tipo);
+            veio.discard();
+            com.povosdomundo.assobio.Estabulo.descansar(p);
+            igual(h, estabulo.assobiar(p, null), false, "a que se foi nao volta: " + tipo);
+        }
+        h.succeed();
+    }
+
+    /** Tres montarias deixadas longe: cada uma volta para casa no seu espaco, e o assobio chama so a escolhida. */
+    @GameTest(template = VAZIO, batch = "assobio_casa")
+    public static void montariasVoltamParaCasa(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos b = pista(h), casa = b.offset(0, 0, 8), longe = b.offset(300, 0, 0);
+        var estabulo = com.povosdomundo.assobio.Estabulo.de(level.getServer());
+        var p = assobiador(level, longe);
+        var tres = new java.util.ArrayList<java.util.UUID>();
+        for (var tipo : java.util.List.of(ModEntities.LOBO_GIGANTE.get(), ModEntities.CERVO_REAL.get(), ModEntities.CROCODILO_GIGANTE.get())) {
+            var m = selada(level, tipo, b.offset(0, 0, 2 + tres.size() * 5), p);
+            p.moveTo(m.getX(), m.getY(), m.getZ());
+            p.startRiding(m, true);
+            p.stopRiding();
+            tres.add(m.getUUID());
+        }
+        estabulo.cuidar(p, true);
+        igual(h, doDono(level, b, p).size(), 3, "com o dono por perto, ficam");
+        p.moveTo(longe.getX(), longe.getY(), longe.getZ());
+        estabulo.cuidar(p, true);
+        igual(h, doDono(level, b, p).size(), 0, "sem casa, esperam o assobio");
+        estabulo.cuidar(p, true);
+        igual(h, estabulo.listar(p).stream().filter(t -> ((net.minecraft.nbt.CompoundTag) t).getString("Onde").equals("guardada")).count(), 3L, "na lista, guardadas");
+        // grava e le: nada se perde
+        var lido = com.povosdomundo.assobio.Estabulo.ler(estabulo.save(new net.minecraft.nbt.CompoundTag()));
+        igual(h, lido.listar(p).size(), 3, "gravadas com o mundo");
+        p.setRespawnPosition(level.dimension(), casa, 0.0F, false, false);
+        estabulo.cuidar(p, true);
+        igual(h, doDono(level, b, p).size(), 0, "so aparecem quando ele chega");
+        p.moveTo(casa.getX() + 0.5D, casa.getY(), casa.getZ() + 0.5D);
+        for (int i = 0; i < 10; i++) estabulo.cuidar(p, true);
+        var em = doDono(level, b, p);
+        igual(h, em.size(), 3, "as tres em casa");
+        for (var x : em) for (var y : em) igual(h, x != y && x.getBoundingBox().intersects(y.getBoundingBox()), false, "uma em cima da outra");
+        p.moveTo(longe.getX(), longe.getY(), longe.getZ());
+        estabulo.cuidar(p, true);
+        igual(h, doDono(level, b, p).size(), 3, "em casa, ficam a vista");
+        // no andar de cima, chama a segunda
+        BlockPos alto = b.above(40);
+        for (BlockPos q : BlockPos.betweenClosed(alto.offset(-4, -1, -4), alto.offset(4, -1, 20))) level.setBlock(q, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+        p.moveTo(alto.getX() + 0.5D, alto.getY(), alto.getZ() + 8.5D);
+        igual(h, estabulo.assobiar(p, tres.get(1)), true, "chamou a escolhida");
+        var cima = level.getEntitiesOfClass(net.minecraft.world.entity.animal.horse.AbstractHorse.class, new AABB(alto).inflate(20.0D), m -> p.getUUID().equals(m.getOwnerUUID()));
+        igual(h, cima.size() == 1 && cima.get(0).getUUID().equals(tres.get(1)), true, "so ela veio");
+        // sem numero, vem a ultima montada
+        com.povosdomundo.assobio.Estabulo.descansar(p);
+        var porco = porco(level, alto);
+        porco.hurt(level.damageSources().playerAttack(p), 1.0F);
+        igual(h, estabulo.assobiar(p, tres.get(0)), false, "lutando nao vem");
+        porco.discard();
+        com.povosdomundo.assobio.Estabulo.descansar(p);
+        // com alguem montado, nao vem
+        var primeira = em.stream().filter(m -> m.getUUID().equals(tres.get(0))).findFirst().orElseThrow();
+        var outro = assobiador(level, b);
+        outro.startRiding(primeira, true);
+        igual(h, estabulo.assobiar(p, tres.get(0)), false, "ocupada nao vem");
+        outro.stopRiding();
+        // se morrer, morreu
+        primeira.hurt(level.damageSources().fellOutOfWorld(), 10000.0F);
+        igual(h, estabulo.assobiar(p, tres.get(0)), false, "morta nao volta");
+        igual(h, estabulo.listar(p).size(), 2, "saiu da lista");
+        for (var m : level.getEntitiesOfClass(net.minecraft.world.entity.animal.horse.AbstractHorse.class, new AABB(b).inflate(60.0D), m -> p.getUUID().equals(m.getOwnerUUID()))) m.discard();
+        for (BlockPos q : BlockPos.betweenClosed(alto.offset(-4, -1, -4), alto.offset(4, -1, 20))) level.setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+        h.succeed();
+    }
+
     /** O ovo so choca no calor, o filhote nasce do dono, e um casal deixa um ovo com a heranca dentro. */
     @GameTest(template = VAZIO, batch = "montaria_ovo")
     public static void ovoDeDragonete(GameTestHelper h) {

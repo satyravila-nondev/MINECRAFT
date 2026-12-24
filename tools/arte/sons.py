@@ -803,6 +803,19 @@ def assobio_mata():
     return s.sala(2.4, .5, 4500).pronto(.5)
 
 
+def assobio_montaria():
+    """Assobio de dedos na boca, curto e forte: um toque baixo e outro que sobe e cai."""
+    s = Som(1.5, 1301)
+    for em, dur, alt in ((0, .16, [1500, 1720]), (.22, .46, [1650, 2550, 2620, 1900])):
+        n = int(dur * SR)
+        u = np.linspace(0, 1, n)
+        f = np.interp(u, np.linspace(0, 1, len(alt)), alt)
+        env = np.minimum(1, u * dur / .015) * np.minimum(1, (1 - u) / .15)
+        fase = 2 * np.pi * np.cumsum(f) / SR
+        s.soma((np.sin(fase) + .18 * np.sin(2 * fase) + .14 * s.ruido(1500, 6000, n)) * env, em, .9)
+    return s.sala(.8, .25, 5000).pronto(.5)
+
+
 def curupira_ri():
     """Risada de menino rouca, cada vez mais longe."""
     s = Som(2.4, 997)
@@ -1226,7 +1239,7 @@ EVENTOS = {   # nome: (funcao, legenda pt, legenda en, alcance em blocos)
     'fruto_cresce': (fruto_cresce, 'Algo cresce demais', 'Something grows too much', 32),
     'devorador_come': (devorador_come, 'Devorador mastiga', 'Devourer chews', 24), 'devorador_cresce': (devorador_cresce, 'Devorador cresce', 'Devourer grows', 96), 'devorador_suga': (devorador_suga, 'Devorador suga o ar', 'Devourer inhales', 32), 'devorador_engasga': (devorador_engasga, 'Devorador engasga', 'Devourer chokes', 32),
     'trompa_auroque': (trompa_auroque, 'Trompa de Auroque toca', 'Aurochs horn sounds', 64), 'laco_fecha': (laco_fecha, 'Laço fecha', 'A snare snaps', 24), 'esfolar': (esfolar, 'Pele arrancada', 'A pelt is taken', 12),
-    'moedas': (moedas, 'Moedas tilintam', 'Coins clink', 12), 'assobio_mata': (assobio_mata, 'Assobio no mato', 'A whistle in the woods', 40), 'curupira_ri': (curupira_ri, 'Curupira ri', 'Curupira laughs', 32),
+    'moedas': (moedas, 'Moedas tilintam', 'Coins clink', 12), 'assobio_mata': (assobio_mata, 'Assobio no mato', 'A whistle in the woods', 40), 'assobio_montaria': (assobio_montaria, 'Assobio chama a montaria', 'A whistle calls a mount', 32), 'curupira_ri': (curupira_ri, 'Curupira ri', 'Curupira laughs', 32),
     'pancada': (pancada, 'O chão treme', 'The ground shakes', 40),
 }
 ACAO = {'ambiente': ('%s resmunga', '%s mutters', 3), 'dor': ('%s se fere', '%s hurts', 2), 'morte': ('%s morre', '%s dies', 1)}

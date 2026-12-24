@@ -67,6 +67,7 @@ public final class CapturasCliente {
         fotografarDruida(mc);
         fotografarLich(mc);
         CenaInvoker.fotografar(mc);
+        if (CenaAssobio.quadro()) foto("assobio_filme_" + CenaAssobio.numero());
         int passo = (t - 95) / 25, resto = (t - 95) % 25;
         if (t < 95) return;
         if (passo >= TELAS.size()) {
@@ -684,6 +685,25 @@ public final class CapturasCliente {
             new Tela("cozinha_mochila", () -> Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(Minecraft.getInstance().player))),
             new Tela("cozinha_livro", () -> GuiaScreen.abrir(18, 1)),
             new Tela("cozinha_indice", () -> GuiaScreen.abrir(-1, 0)),
+            new Tela("assobio_0", () -> {
+                Minecraft.getInstance().setScreen(null);
+                servidor(CenaAssobio::preparar);
+            }),
+            new Tela("assobio_1", () -> { }),
+            new Tela("assobio_casa", () -> { }),
+            new Tela("assobio_longe_0", () -> servidor(CenaAssobio::irParaLonge)),
+            new Tela("assobio_longe_1", () -> { }),
+            new Tela("assobio_lista", () -> servidor(com.povosdomundo.assobio.RedeAssobio::mostrar)),
+            new Tela("assobio_corre_0", () -> {
+                Minecraft.getInstance().setScreen(null);
+                CenaAssobio.filmar();
+                com.povosdomundo.assobio.RedeAssobio.mandar(new com.povosdomundo.assobio.RedeAssobio.Chamar(java.util.Optional.empty()));
+            }),
+            new Tela("assobio_corre_1", () -> { }),
+            new Tela("assobio_corre_2", () -> { }),
+            new Tela("assobio_corre_3", () -> { }),
+            new Tela("assobio_corre_4", () -> { }),
+            new Tela("assobio_livro", () -> GuiaScreen.abrir(12, 1)),
             new Tela("filme_bichos_0", () -> {
                 Minecraft.getInstance().setScreen(null);
                 servidor(CenaVisual::bichosSoltos);

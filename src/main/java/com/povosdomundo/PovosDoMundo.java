@@ -57,6 +57,7 @@ public class PovosDoMundo {
         com.povosdomundo.reputacao.Rede.iniciar();
         com.povosdomundo.reputacao.QuadroBlock.BLOCOS.register(modBus);
         com.povosdomundo.vila.MarcoBlock.iniciar(modBus);
+        com.povosdomundo.assobio.RedeAssobio.iniciar();
         com.povosdomundo.alfa.Alfas.iniciar(modBus);
         com.povosdomundo.covil.Covil.iniciar(modBus);
         com.povosdomundo.colecionador.Colecoes.iniciar(modBus);
