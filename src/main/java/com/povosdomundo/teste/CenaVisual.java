@@ -224,6 +224,37 @@ final class CenaVisual {
         p.teleportTo(p.serverLevel(), VX - 7.0D, chaoDaVila(p, 0, 6).getY() + 5.0D, VZ + 5.0D, -20.0F, 22.0F);
     }
 
+    /** Quatro casas, tres com gente: uma vila pequena vista de cima do Marco. */
+    static void vilaComMoradores(ServerPlayer p) {
+        p.closeContainer();
+        var vilas = com.povosdomundo.vila.Vilas.de(p.server);
+        vilas.esquecer(p.getUUID());
+        for (int i = 0; i < 4; i++) p.getInventory().add(com.povosdomundo.moeda.Moedas.dobroes(64));
+        BlockPos m = chaoDaVila(p, 0, -100).above();
+        p.serverLevel().setBlockAndUpdate(m, com.povosdomundo.vila.MarcoBlock.MARCO.get().defaultBlockState());
+        vilas.fundar(p, m);
+        var v = vilas.doJogador(p);
+        com.povosdomundo.vila.Construcao[] casas = {com.povosdomundo.vila.Construcao.TOCA, com.povosdomundo.vila.Construcao.CASA_PEDRA, com.povosdomundo.vila.Construcao.TENDA_FAMILIA, com.povosdomundo.vila.Construcao.CASA_1,
+                com.povosdomundo.vila.Construcao.CASA_3};
+        int[][] onde = {{12, 2}, {-8, 6}, {-24, 2}, {-28, 22}, {8, 24}};
+        Race[] quem = {Race.GOBLIN, Race.ANAO, Race.ORC, Race.ELFO, null};
+        for (int i = 0; i < casas.length; i++) {
+            var o = com.povosdomundo.vila.Construtor.ergueNaVila(p.serverLevel(), v, casas[i], m.offset(onde[i][0], -1, onde[i][1]), 0);
+            if (quem[i] == null) continue;
+            com.povosdomundo.reputacao.Reputacao.gravar(p, quem[i], 100, false);
+            com.povosdomundo.vila.Moradores.chamar(p, v, o, quem[i]);
+            var morador = com.povosdomundo.vila.Moradores.em(p.serverLevel(), o);
+            if (morador == null) continue;
+            morador.setNoAi(true);
+            morador.moveTo(m.getX() - 4.0D + i * 2.6D, m.getY(), m.getZ() + 1.5D, 180.0F, 0.0F);
+            morador.setYBodyRot(180.0F);
+            morador.setYHeadRot(180.0F);
+        }
+        p.setGameMode(GameType.SURVIVAL);
+        p.setNoGravity(false);
+        p.teleportTo(p.serverLevel(), VX + 0.5D, m.getY(), VZ - 107.0D, 0.0F, 2.0F);
+    }
+
     /** Tudo o que o construtor de um povo faz, em duas fileiras. */
     static void galeria(ServerPlayer p, Race povo) {
         p.closeContainer();

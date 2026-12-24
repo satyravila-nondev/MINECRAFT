@@ -94,6 +94,34 @@ public class RaceVillager extends AbstractVillager {
         this.setPersistenceRequired();
     }
 
+    /** A cama da casa em que mora, na vila de um jogador. Nulo nos moradores das cidades. */
+    @Nullable
+    private net.minecraft.core.BlockPos lar;
+
+    @Nullable
+    public net.minecraft.core.BlockPos lar() {
+        return lar;
+    }
+
+    public void morar(net.minecraft.core.BlockPos lar) {
+        this.lar = lar.immutable();
+        this.setPersistenceRequired();
+        if (this.getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation n) n.setCanOpenDoors(true);
+        this.goalSelector.addGoal(2, new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true));
+    }
+
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        if (lar != null && this.tickCount % 20 == 0) com.povosdomundo.vila.Moradores.cuidar(this);
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (lar != null && this.level() instanceof ServerLevel mundo) com.povosdomundo.vila.Moradores.morreu(mundo, this);
+    }
+
     @Override
     public boolean shouldBeSaved() {
         return andamento == null && super.shouldBeSaved();
@@ -113,6 +141,11 @@ public class RaceVillager extends AbstractVillager {
             if (player instanceof ServerPlayer p) {
                 if (!race.hostil() && Reputacao.nivel(p, race) == Nivel.INIMIGO) {
                     p.displayClientMessage(Reputacao.texto("sem_negocio", Ataque.povo(race)).withStyle(ChatFormatting.RED), true);
+                    this.playSound(this.getHurtSound(this.damageSources().generic()), 0.6F, this.getVoicePitch());
+                    return InteractionResult.CONSUME;
+                }
+                if (lar != null && Reputacao.nivel(p, race) != Nivel.ALIADO) {
+                    p.displayClientMessage(com.povosdomundo.vila.Vilas.texto("loja_fechada", ReputacaoConfig.ALIADO.get(), Ataque.povo(race)).withStyle(ChatFormatting.RED), true);
                     this.playSound(this.getHurtSound(this.damageSources().generic()), 0.6F, this.getVoicePitch());
                     return InteractionResult.CONSUME;
                 }
@@ -157,12 +190,14 @@ public class RaceVillager extends AbstractVillager {
         super.addAdditionalSaveData(tag);
         if (!exclusivas.isEmpty()) this.getOffers().addAll(exclusivas);
         tag.putLong("DiaDasTrocas", diaDasTrocas);
+        if (lar != null) tag.put("Lar", net.minecraft.nbt.NbtUtils.writeBlockPos(lar));
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         diaDasTrocas = tag.contains("DiaDasTrocas") ? tag.getLong("DiaDasTrocas") : -1L;
+        if (tag.contains("Lar")) morar(net.minecraft.nbt.NbtUtils.readBlockPos(tag.getCompound("Lar")));
     }
 
     @Override

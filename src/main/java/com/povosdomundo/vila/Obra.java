@@ -1,5 +1,6 @@
 package com.povosdomundo.vila;
 
+import com.povosdomundo.entity.Race;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -8,8 +9,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
+import javax.annotation.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.UUID;
 
 /** Uma construcao da vila: o lugar, o que ja foi entregue e quanto o construtor ja fez. */
 public final class Obra {
@@ -24,6 +27,11 @@ public final class Obra {
     int pago;
     int passo;
     boolean pronta;
+    /** Quem mora aqui, se for casa e ja tiver alguem. */
+    @Nullable
+    UUID morador;
+    @Nullable
+    Race povoDoMorador;
 
     Obra(Construcao oque, BlockPos canto, int giro, int[] precisa, int pago) {
         this.oque = oque;
@@ -44,6 +52,11 @@ public final class Obra {
 
     public boolean pronta() {
         return pronta;
+    }
+
+    @Nullable
+    public Race povoDoMorador() {
+        return morador == null ? null : povoDoMorador;
     }
 
     public boolean completa() {
@@ -69,6 +82,10 @@ public final class Obra {
         t.putInt("Pago", pago);
         t.putInt("Passo", passo);
         t.putBoolean("Pronta", pronta);
+        if (morador != null && povoDoMorador != null) {
+            t.putUUID("Morador", morador);
+            t.putString("PovoDoMorador", povoDoMorador.name());
+        }
         CompoundTag itens = new CompoundTag();
         entregues.forEach((i, n) -> itens.putInt(BuiltInRegistries.ITEM.getKey(i).toString(), n));
         t.put("Entregues", itens);
@@ -81,6 +98,10 @@ public final class Obra {
         System.arraycopy(tem, 0, o.tem, 0, Math.min(tem.length, o.tem.length));
         o.passo = t.getInt("Passo");
         o.pronta = t.getBoolean("Pronta");
+        if (t.hasUUID("Morador")) {
+            o.morador = t.getUUID("Morador");
+            o.povoDoMorador = Race.valueOf(t.getString("PovoDoMorador"));
+        }
         CompoundTag itens = t.getCompound("Entregues");
         for (String k : itens.getAllKeys()) o.entregues.put(BuiltInRegistries.ITEM.get(new ResourceLocation(k)), itens.getInt(k));
         return o;

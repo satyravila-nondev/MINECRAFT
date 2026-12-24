@@ -6,6 +6,7 @@ import com.povosdomundo.reputacao.Reputacao;
 import com.povosdomundo.reputacao.ReputacaoConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,7 +28,7 @@ import java.util.function.Supplier;
 /** A tela do Marco e os pedidos que ela faz. O servidor confere tudo de novo. */
 public final class RedeVila {
 
-    private static final String VERSAO = "1";
+    private static final String VERSAO = "2";
     private static final SimpleChannel CANAL = NetworkRegistry.newSimpleChannel(new ResourceLocation(PovosDoMundo.MOD_ID, "vila"), () -> VERSAO, VERSAO::equals, VERSAO::equals);
     private static final double ALCANCE = 8.0D;
 
@@ -41,6 +42,9 @@ public final class RedeVila {
     /** O lugar escolhido para a construcao. */
     public record Lugar(BlockPos marco, Construcao oque, BlockPos canto, int giro) {}
 
+    /** Chamar um morador para a casa, ou mandar embora o que esta nela. */
+    public record Casa(BlockPos marco, int obra, Race povo, boolean chamar) {}
+
     static void iniciar() {
         CANAL.registerMessage(0, Tela.class, (m, b) -> b.writeNbt(m.dados), b -> new Tela(b.readNbt()),
                 (m, c) -> tratar(c, () -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.povosdomundo.vila.cliente.VilaScreen.receber(m.dados))), Optional.of(NetworkDirection.PLAY_TO_CLIENT));
@@ -49,6 +53,9 @@ public final class RedeVila {
         CANAL.registerMessage(2, Lugar.class, (m, b) -> b.writeBlockPos(m.marco).writeEnum(m.oque).writeBlockPos(m.canto).writeVarInt(m.giro),
                 b -> new Lugar(b.readBlockPos(), b.readEnum(Construcao.class), b.readBlockPos(), b.readVarInt()),
                 (m, c) -> tratar(c, () -> escolheu(c.get().getSender(), m)), Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CANAL.registerMessage(3, Casa.class, (m, b) -> b.writeBlockPos(m.marco).writeVarInt(m.obra).writeEnum(m.povo).writeBoolean(m.chamar),
+                b -> new Casa(b.readBlockPos(), b.readVarInt(), b.readEnum(Race.class), b.readBoolean()),
+                (m, c) -> tratar(c, () -> morar(c.get().getSender(), m)), Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
 
     private static void tratar(Supplier<NetworkEvent.Context> c, Runnable oque) {
@@ -86,6 +93,14 @@ public final class RedeVila {
         if (v != null) Vilas.de(p.server).contratar(p, v, l.oque, l.canto, l.giro);
     }
 
+    private static void morar(ServerPlayer p, Casa m) {
+        Vilas.Vila v = vila(p, m.marco);
+        if (v == null || p.distanceToSqr(m.marco.getCenter()) > ALCANCE * ALCANCE || m.obra < 0 || m.obra >= v.obras().size()) return;
+        if (m.chamar) Moradores.chamar(p, v, v.obras().get(m.obra), m.povo);
+        else Moradores.dispensar(p.serverLevel(), v.obras().get(m.obra));
+        abrir(p, v);
+    }
+
     // ------------------------------------------------------------------ o que a tela mostra
     public static void abrir(ServerPlayer p, Vilas.Vila v) {
         if (!(p instanceof FakePlayer) && p.connection != null) CANAL.send(PacketDistributor.PLAYER.with(() -> p), new Tela(escrever(p, v)));
@@ -120,6 +135,19 @@ public final class RedeVila {
             System.arraycopy(seis, 0, cantos, i * 6, 6);
         }
         t.putIntArray("Caixas", cantos);
+        t.putInt("PrecoMorador", VilaConfig.MORADOR.get());
+        t.putInt("Maxima", VilaConfig.MORADOR_REPUTACAO.get());
+        ListTag casas = new ListTag();
+        for (int i = 0; i < v.obras().size(); i++) {
+            Obra c = v.obras().get(i);
+            if (!c.oque.casa || !c.pronta()) continue;
+            CompoundTag q = new CompoundTag();
+            q.putInt("Obra", i);
+            q.putString("Oque", c.oque.id());
+            q.putString("Povo", c.povoDoMorador() == null ? "" : c.povoDoMorador().name());
+            casas.add(q);
+        }
+        t.put("Casas", casas);
         Obra o = v.atual();
         if (o != null) {
             CompoundTag q = new CompoundTag();

@@ -185,6 +185,15 @@ public final class Construtor {
         for (int i = 0; i < limpeza(p) + base(p) + p.blocos.size(); i++) passo(mundo, o, p, i);
     }
 
+    /** Uma construcao ja pronta na vila. Para as fotos. */
+    public static Obra ergueNaVila(ServerLevel mundo, Vilas.Vila v, Construcao c, BlockPos canto, int giro) {
+        erguerJa(mundo, c, canto, giro);
+        Obra o = new Obra(c, canto, giro, Planta.de(c, giro).materiais(), 0);
+        o.pronta = true;
+        v.obras.add(o);
+        return o;
+    }
+
     // ------------------------------------------------------------------ o morador
     /** O morador de cada povo tem o id do proprio povo. */
     static RaceVillager criar(ServerLevel mundo, Race povo) {

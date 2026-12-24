@@ -1,6 +1,12 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.48.0:
+- Moradores na sua vila: com reputação 100 com um povo e uma casa pronta, 30 Dobrões trazem um morador. Qualquer povo aceita qualquer casa, até povos inimigos entre si.
+- Ele abre a loja do povo dele na sua vila, com preço de Aliado e os itens só de aliado. Para quem cair abaixo de 70, a loja fecha até recuperar.
+- De noite ele volta para casa, e nela se cura aos poucos. Se morrer, a casa fica vazia e é preciso chamar outro.
+- Tudo na aba Moradores do Marco. Na config, `vila.preco_do_morador` e `vila.reputacao_do_morador`. Página nova no livro: "Moradores".
+
 Novidades da v0.47.0:
 - Marco da Vila: bloco novo que marca a sua vila, 48 blocos para cada lado. Cada jogador tem uma, e o dono divide com quem estiver por perto pelo botão "Dividir".
 - Construtor: Aliados de um povo contratam, no Marco, 40 construções dos sete povos. A sombra no chão mostra onde vai ficar, verde se cabe e vermelha se não.

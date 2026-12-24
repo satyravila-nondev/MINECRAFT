@@ -6,7 +6,7 @@ import net.minecraftforge.common.ForgeConfigSpec.IntValue;
 /** A vila do jogador e o construtor, na secao "vila" da config. */
 public final class VilaConfig {
 
-    public static IntValue RAIO, MEMBROS, PEQUENA, MEDIA, GRANDE, BLOCOS_POR_ITEM, BLOCOS_POR_SEGUNDO, PERTO;
+    public static IntValue RAIO, MEMBROS, PEQUENA, MEDIA, GRANDE, BLOCOS_POR_ITEM, BLOCOS_POR_SEGUNDO, PERTO, MORADOR, MORADOR_REPUTACAO;
 
     public static void definir(ForgeConfigSpec.Builder b) {
         b.comment("A vila do jogador: o Marco e o construtor").push("vila");
@@ -18,6 +18,8 @@ public final class VilaConfig {
         BLOCOS_POR_ITEM = b.comment("Quantos blocos da construcao cada material entregue paga. Maior = mais barato").defineInRange("blocos_por_item", 2, 1, 64);
         BLOCOS_POR_SEGUNDO = b.comment("Velocidade do construtor").defineInRange("blocos_por_segundo", 4, 1, 100);
         PERTO = b.comment("Ele so trabalha com alguem da vila a ate tantos blocos").defineInRange("distancia_para_trabalhar", 64, 16, 256);
+        MORADOR = b.comment("Dobroes para um morador vir viver na vila. Cada um ocupa uma casa pronta").defineInRange("preco_do_morador", 30, 0, 2304);
+        MORADOR_REPUTACAO = b.comment("Reputacao com o povo para chamar um morador. A loja dele fecha para quem deixa de ser Aliado").defineInRange("reputacao_do_morador", 100, -100, 100);
         b.pop();
     }
 

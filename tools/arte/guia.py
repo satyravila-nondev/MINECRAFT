@@ -370,6 +370,11 @@ PAGINAS = {
                        '§lVidro§r\nqualquer bloco de vidro.\n'
                        '§lMetal§r\nlingote de ferro ou de cobre.\n\n'
                        'Terra, planta e enfeite ficam por conta dele. Antes de completar, Cancelar devolve tudo, até a mão de obra.'),
+    'moradores': ('Moradores',
+                  'Com reputação 100 com um povo, alguém dele aceita viver na sua vila. Abra o Marco e aperte Moradores.\n\n'
+                  '§lUma casa para cada§r\nserve qualquer construção marcada como Casa, já pronta, de qualquer povo. Cada morador pede 30 Dobrões. Povos inimigos aceitam ser vizinhos.\n\n'
+                  '§lA loja§r\nele vende e compra como na cidade dele, com preço de Aliado. Se a sua reputação cair abaixo de 70, a loja fecha para você até recuperar. Agachado, dá para levar presente.\n\n'
+                  '§lCuidado§r\nde noite ele volta para casa, e nela se cura. Se morrer, a casa fica vazia e é preciso pagar outro. Cerque e ilumine a vila.'),
     'charadas': ('Pá e charadas',
                  'Use a Pá do Coveiro olhando para o ar: uma linha de fogo azul aponta para onde você morreu, com a distância e a altura.\n\n'
                  '§lMapa-Charada§r\nos guerreiros mortos-vivos às vezes carregam um, e o coveiro vende por 10 dobrões. Em vez de um X, ele tem três versos: como é o lugar, para que lado fica e quantos passos dar a partir de onde você abriu o mapa.\n\n'

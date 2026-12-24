@@ -812,6 +812,48 @@ public class PovosGameTests {
         igual(h, vilas.contratar(p, v, casa, canto.offset(3, 0, 3), 0), false, "em cima da outra");
         var lida = com.povosdomundo.vila.Vilas.ler(vilas.save(new net.minecraft.nbt.CompoundTag())).doJogador(p);
         igual(h, lida != null && lida.obras().size() == 1 && lida.obras().get(0).pronta() && lida.marco().equals(marco), true, "grava e le");
+        for (int cx = -1; cx <= 1; cx++) for (int cz = -1; cz <= 1; cz++) level.setChunkForced((canto.getX() + 6 >> 4) + cx, (canto.getZ() + 6 >> 4) + cz, true);
+        h.runAfterDelay(20, () -> moradorDaVila(h, p, v, o, marco));
+    }
+
+    /** Continua o anterior, com a casa pronta: reputacao 100, um por casa, a loja que fecha e a casa que esvazia. */
+    private static void moradorDaVila(GameTestHelper h, net.minecraftforge.common.util.FakePlayer p, com.povosdomundo.vila.Vilas.Vila v, com.povosdomundo.vila.Obra o, BlockPos marco) {
+        ServerLevel level = h.getLevel();
+        var vilas = com.povosdomundo.vila.Vilas.de(level.getServer());
+        BlockPos canto = o.canto;
+        int tinha = p.getInventory().countItem(com.povosdomundo.moeda.Moedas.DOBRAO.get());
+        Reputacao.gravar(p, Race.ORC, 99, false);
+        igual(h, com.povosdomundo.vila.Moradores.chamar(p, v, o, Race.ORC), false, "99 nao basta");
+        Reputacao.gravar(p, Race.ORC, 100, false);
+        igual(h, com.povosdomundo.vila.Moradores.chamar(p, v, o, Race.MORTO), false, "morto-vivo nao vem");
+        igual(h, com.povosdomundo.vila.Moradores.chamar(p, v, o, Race.ORC), true, "orc em casa de anao");
+        igual(h, p.getInventory().countItem(com.povosdomundo.moeda.Moedas.DOBRAO.get()), tinha - 30, "pagou o morador");
+        igual(h, com.povosdomundo.vila.Moradores.chamar(p, v, o, Race.ORC), false, "um por casa");
+        RaceVillager orc = com.povosdomundo.vila.Moradores.em(level, o);
+        igual(h, orc != null && o.caixa().isInside(orc.blockPosition()) && orc.race() == Race.ORC, true, "esta dentro de casa");
+        com.povosdomundo.vila.Moradores.cuidar(orc);
+        igual(h, orc.isRemoved(), false, "tem casa, fica");
+        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        Reputacao.gravar(p, Race.ORC, 69, false);
+        orc.interact(p, InteractionHand.MAIN_HAND);
+        igual(h, orc.getTradingPlayer() == null, true, "loja fechada para quem nao e aliado");
+        Reputacao.gravar(p, Race.ORC, 70, false);
+        orc.interact(p, InteractionHand.MAIN_HAND);
+        igual(h, orc.getTradingPlayer() == p, true, "loja aberta de novo");
+        orc.setTradingPlayer(null);
+        var salvo = new net.minecraft.nbt.CompoundTag();
+        orc.saveWithoutId(salvo);
+        igual(h, salvo.contains("Lar"), true, "lembra da casa");
+        igual(h, com.povosdomundo.vila.Vilas.ler(vilas.save(new net.minecraft.nbt.CompoundTag())).doJogador(p).obras().get(0).povoDoMorador(), Race.ORC, "a vila lembra dele");
+        orc.hurt(level.damageSources().genericKill(), 1000.0F);
+        igual(h, o.povoDoMorador() == null, true, "morreu, casa vazia");
+        Reputacao.gravar(p, Race.ELFO, 100, false);
+        p.getInventory().add(com.povosdomundo.moeda.Moedas.dobroes(30));
+        igual(h, com.povosdomundo.vila.Moradores.chamar(p, v, o, Race.ELFO), true, "outro no lugar");
+        RaceVillager elfo = com.povosdomundo.vila.Moradores.em(level, o);
+        com.povosdomundo.vila.Moradores.dispensar(level, o);
+        igual(h, elfo.isRemoved() && o.povoDoMorador() == null, true, "mandado embora");
+        for (int cx = -1; cx <= 1; cx++) for (int cz = -1; cz <= 1; cz++) level.setChunkForced((canto.getX() + 6 >> 4) + cx, (canto.getZ() + 6 >> 4) + cz, false);
         level.setBlockAndUpdate(marco, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
         igual(h, vilas.no(marco) == null && vilas.recusa(p, marco.offset(3, 0, 0)) == null && vilas.recusa(p, marco.offset(120, 0, 0)) != null, true, "tirou, e so volta para perto");
         vilas.esquecer(p.getUUID());
