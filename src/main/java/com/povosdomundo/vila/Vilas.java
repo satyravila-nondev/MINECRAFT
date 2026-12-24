@@ -311,7 +311,7 @@ public final class Vilas extends SavedData {
             v.dePe = c.getBoolean("DePe");
             for (Tag m : c.getList("Membros", Tag.TAG_COMPOUND)) v.membros.put(((CompoundTag) m).getUUID("Id"), ((CompoundTag) m).getString("Nome"));
             CompoundTag nomes = c.getCompound("Construtores");
-            for (Race r : Race.values()) if (nomes.contains(r.name())) v.construtores.put(r, nomes.getString(r.name()));
+            for (Race povo : Race.values()) if (nomes.contains(povo.name())) v.construtores.put(povo, nomes.getString(povo.name()));
             for (Tag o : c.getList("Obras", Tag.TAG_COMPOUND)) {
                 try {
                     v.obras.add(Obra.ler((CompoundTag) o));
