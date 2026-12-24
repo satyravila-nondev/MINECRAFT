@@ -181,7 +181,7 @@ public class VilaScreen extends PainelScreen {
             if (completa || i >= precisa.length || precisa[i] == 0) continue;
             int iy = y + 67 + n++ * 18;
             icone(g, new ItemStack(q.icone), x + 18, iy, 0.9F);
-            letra(g, q.nome(), x + 36, iy, 46, CLARO, 0.85F, true);
+            letra(g, q.nome(), x + 36, iy, 43, CLARO, 0.85F, true);
             letra(g, Component.literal(tem[i] + "/" + precisa[i]), x + 84, iy, 40, tem[i] >= precisa[i] ? 0xFF8CD070 : FRACO, 0.85F, true);
             g.fill(x + 36, iy + 10, x + 124, iy + 13, 0xFF20140C);
             g.fill(x + 36, iy + 10, x + 36 + 88 * tem[i] / precisa[i], iy + 13, tem[i] >= precisa[i] ? 0xFF6AA84C : 0xFFC89A54);
