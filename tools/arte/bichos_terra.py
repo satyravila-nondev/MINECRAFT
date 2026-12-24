@@ -104,7 +104,7 @@ def calango():
     olho = (["....", ".B..", "...."], {'B': ('breu', 0)})
     parts = [_junta('body', (0, 21.6, 0)), _junta('frente', (0, 0, -1.6), 'body'), _junta('tras', (0, 0, 1.6), 'body'), _junta('head', (0, -.3, -3), 'frente'), _junta('papo', (0, .8, -1), 'head'),
              _junta('cauda', (0, 0, 3), 'tras'), _junta('cauda_2', (0, 0, 4.6), 'cauda'), _junta('cauda_3', (0, 0, 4.6), 'cauda_2')]
-    cubes = [C('body', 'meio', (-2, -1.4, -2), (4, 3, 4), 'pelo'), C('frente', 'ombro', (-2, -1.2, -3), (4, 3, 3), 'pelo'), C('tras', 'quadril', (-1.5, -1.2, 0), (3, 3, 4), 'pelo'), C('body', 'ventre', (-1.5, 1, -4), (3, 1, 8), 'claro'),
+    cubes = [C('body', 'meio', (-2, -1.4, -2), (4, 3, 4), 'pelo'), C('frente', 'ombro', (-2, -1.2, -3), (4, 3, 3), 'pelo'), C('tras', 'quadril', (-1.5, -1.2, 0), (3, 3, 4), 'pelo'), C('body', 'ventre', (-1, 1.1, -4), (2, 1, 8), 'claro'),
              C('body', 'listra', (-.5, -1.7, -2), (1, 1, 4), 'listra'), C('frente', 'listra_f', (-.5, -1.5, -3), (1, 1, 3), 'listra'), C('tras', 'listra_t', (-.5, -1.5, 0), (1, 1, 4), 'listra'),
              C('head', 'cabeca', (-1.5, -1.4, -3), (3, 2, 4), 'cabeca', face={'west': olho, 'east': olho}), C('head', 'focinho', (-1, -1, -4.4), (2, 2, 2), 'cabeca'), C('papo', 'papo', (-1, -.6, -1.6), (2, 1, 3), 'claro'),
              C('cauda', 'rabo_1', (-1, -1, 0), (2, 2, 5), 'rabo'), C('cauda_2', 'rabo_2', (-.5, -.5, 0), (1, 1, 5), 'rabo'), C('cauda_3', 'rabo_3', (-.5, -.5, 0), (1, 1, 6), 'rabo')]
@@ -138,14 +138,16 @@ def ourico():
     cubes = [C('body', 'corpo', (-2.5, -2, -4), (5, 4, 8), 'claro'), C('body', 'lombo', (-3.5, -4, -3), (7, 5, 7), 'espinho'), C('body', 'lombo_alto', (-2.5, -4.8, -2.4), (5, 1, 6), 'espinho'),
              C('head', 'cabeca', (-2, -1.8, -2.4), (4, 3, 3), 'claro', face={'west': olho, 'east': olho}), C('focinho', 'focinho', (-1, -.8, -2), (2, 2, 2), 'cara', face={'south': (["NN", ".."], {'N': ('breu', 0)})}),
              C('orelha_e', 'orelha', (-.6, -1.2, -.5), (1, 2, 1), 'cara'), C('orelha_d', 'orelha', (-.4, -1.2, -.5), (1, 2, 1), 'cara'),
-             C('bola', 'bola', (-3.5, -3.5, -3.5), (7, 7, 7), 'espinho')]
-    for i, x in enumerate((-3, -1, 1, 3)):      # fileiras desencontradas de espinhos
+             C('bola', 'bola', (-3, -3, -3), (6, 6, 6), 'espinho'), C('bola', 'bola_x', (-4, -2, -2), (8, 4, 4), 'espinho'), C('bola', 'bola_y', (-2, -4, -2), (4, 8, 4), 'espinho'), C('bola', 'bola_z', (-2, -2, -4), (4, 4, 8), 'espinho')]
+    for i, x in enumerate((-3.2, -1, 1, 3.2)):      # fileiras desencontradas de espinhos
         for k in range(4):
             z = -2.6 + 2 * k + (i % 2) * .8
             cubes.append(C('body', f'esp_{i}{k}', (x - .5, -6 if abs(x) < 2 else -5, z - .5), (1, 2, 1), 'ponta', pose=(0, 0, 0, -.35, 0, 0)))
-    for k, (x, y, z) in enumerate([(a, b, c) for a in (-2, 1, ) for b in (-2, 1) for c in (-2, 1)]):
-        s = 1 if k % 2 else -1
-        cubes += [C('bola', f'px{k}', (3 if s > 0 else -5, y, z), (2, 1, 1), 'ponta'), C('bola', f'py{k}', (x, 3 if s > 0 else -5, z), (1, 2, 1), 'ponta'), C('bola', f'pz{k}', (x, y, 3 if s > 0 else -5), (1, 1, 2), 'ponta')]
+    for k, (a, b) in enumerate(((-2.6, -2.4), (1.6, -2.6), (-.5, -.5), (-2.4, 1.6), (1.4, 1.5))):      # cinco por lado, mais fundos perto da borda porque a bola e redonda
+        meio = k == 2
+        for s, n in ((-1, 'a'), (1, 'b')):
+            d = (3.6 if meio else 2.6) if s > 0 else (-5.6 if meio else -4.6)
+            cubes += [C('bola', f'px{n}{k}', (d, a, b), (2, 1, 1), 'ponta'), C('bola', f'py{n}{k}', (b, d, a), (1, 2, 1), 'ponta'), C('bola', f'pz{n}{k}', (a, b, d), (1, 1, 2), 'ponta')]
     for p in ('fe', 'fd', 'te', 'td'):
         cubes += [C('perna_' + p, 'perna', (-.5, -1, -.5), (1, 2, 1), 'cara'), C('pe_' + p, 'pata', (-.5, 0, -1.4), (1, 1, 2), 'cara')]
     pal = [dict(claro='ursoclaro', cara='lobobarro', espinho='lobobarro', ponta='bone'), dict(claro='candle', cara='ursoclaro', espinho='ferrugem', ponta='candle')]

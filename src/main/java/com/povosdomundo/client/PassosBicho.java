@@ -366,8 +366,8 @@ final class PassosBicho {
         corpo.y -= flexao * 1.3F + anda * 0.5F - parado * 0.25F;      // parado, deita a barriga; de vez em quando faz flexao para marcar o lugar
         corpo.xRot -= flexao * 0.16F;
         p("frente").yRot += anda * 0.30F * s;
-        p("tras").yRot += anda * 0.30F * s;
-        corpo.yRot -= anda * 0.10F * s;
+        p("tras").yRot -= anda * 0.30F * s;
+        corpo.yRot += anda * 0.12F * Mth.cos(c * VOLTA);
         head.yRot += olhar * 0.6F - anda * 0.26F * s + parado * arisco(t) * 0.55F;
         head.xRot += cabeca * 0.6F - parado * 0.16F - flexao * 0.22F;
         p("papo").y += (0.5F + 0.5F * Mth.sin(t * 0.30F)) * 0.45F * parado + flexao * 0.7F;
