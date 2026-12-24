@@ -3233,6 +3233,7 @@ public class PovosGameTests {
         igual(h, p.getInventory().countItem(carta(TipoCarta.TROLL, NivelCarta.MEDIA)), 1, "carta fundida");
         ItemStack arma = espada(RaridadeArma.EPICA);
         Encaixes.encaixar(arma, carta(TipoCarta.JAVALI, NivelCarta.COMUM));
+        var espada = arma.getItem();
         m.getSlot(BancadaCartasMenu.SLOT_ARMA).set(arma);
         m.quickMoveStack(p, BancadaCartasMenu.SLOT_RETIRADA);
         igual(h, p.getInventory().countItem(carta(TipoCarta.JAVALI, NivelCarta.COMUM)), 1, "carta retirada");
@@ -3241,10 +3242,10 @@ public class PovosGameTests {
         igual(h, m.stillValid(p), false, "longe dele a tela fecha");
         m.removed(p);
         // o jogador de mentira conta como desconectado: a devolucao dele cai no chao
-        int cartas = p.getInventory().countItem(carta(TipoCarta.TROLL, NivelCarta.RARA)), armas = p.getInventory().countItem(arma.getItem());
+        int cartas = p.getInventory().countItem(carta(TipoCarta.TROLL, NivelCarta.RARA)), armas = p.getInventory().countItem(espada);
         for (ItemEntity e : level.getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(6.0D))) {
             if (e.getItem().is(carta(TipoCarta.TROLL, NivelCarta.RARA))) cartas += e.getItem().getCount();
-            if (e.getItem().is(arma.getItem())) armas++;
+            if (e.getItem().is(espada)) armas++;
             e.discard();
         }
         igual(h, cartas, 2, "cartas devolvidas");
@@ -3295,6 +3296,8 @@ public class PovosGameTests {
             var donos = level.getEntitiesOfClass(com.povosdomundo.colecionador.Colecionador.class, casa);
             igual(h, donos.size(), 1, "um Colecionador");
             igual(h, level.noCollision(donos.get(0)), true, "ele cabe atras do balcao");
+            BlockPos balcao = donos.get(0).blockPosition().relative(net.minecraft.core.Direction.fromYRot(donos.get(0).getYRot()));
+            igual(h, level.getBlockState(balcao).is(net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE), true, "virado para o balcao");
             var molduras = level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, casa);
             igual(h, molduras.size(), 21, "molduras");
             for (var m : molduras) {
@@ -3323,6 +3326,7 @@ public class PovosGameTests {
         var bancada = com.povosdomundo.cartas.Cartas.BANCADA.get().defaultBlockState();
         level.setBlockAndUpdate(b, bancada);
         var p = aventureiro(level);
+        p.containerMenu = p.inventoryMenu;      // o jogador de mentira e o mesmo em todos os testes
         bancada.use(level, p, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(b), net.minecraft.core.Direction.UP, b, false));
         igual(h, p.containerMenu == p.inventoryMenu, true, "nao abre tela");
         igual(h, bancada.getMenuProvider(level, b) == null, true, "sem tela");
