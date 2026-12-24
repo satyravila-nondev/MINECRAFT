@@ -52,6 +52,7 @@ public class MarcoBlock extends Block {
 
     public static void iniciar(IEventBus modBus) {
         ITENS.register("marco_vila", () -> new Colocavel(MARCO.get(), new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1)));
+        Esquadro.registrar();
         BLOCOS.register(modBus);
         ITENS.register(modBus);
         RedeVila.iniciar();

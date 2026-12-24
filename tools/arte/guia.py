@@ -357,10 +357,16 @@ PAGINAS = {
               '§lEm dupla§r\nchegue perto do Marco com quem joga com você e aperte Dividir. Os dois contratam, entregam materiais e fazem o construtor trabalhar.\n\n'
               '§lMudar de lugar§r\nsó o dono tira o Marco. Se já há construções, ele volta para perto delas. Agachado, você começa outra vila do zero.'),
     'construtor': ('O construtor',
-                   'Quem é Aliado de um povo contrata o construtor dele. Toque no Marco, escolha o povo e a construção.\n\n'
-                   '§lNo chão§r\na sombra mostra onde vai ficar: verde serve, vermelha não. Usar confirma, atacar gira, agachar e atacar desiste.\n\n'
+                   'Quem é Aliado de um povo contrata o construtor dele, que ergue só as construções daquele povo. Toque no Marco, escolha o povo e a construção.\n\n'
                    '§lMão de obra§r\npequena 24 Dobrões, média 48, grande 96. Uma obra por vez.\n\n'
-                   '§lA obra§r\nele limpa o mato, firma a base e ergue bloco por bloco, com alguém da vila a até 64 blocos. Nunca mexe no que alguém construiu: com isso no caminho, a obra não começa. Os baús chegam vazios.'),
+                   '§lEsquadro§r\né o nível dele, um por povo. No Marco você paga para melhorar.\nFerro: obras pequenas, 4 blocos por segundo.\nOuro, 30 Dobrões: também as médias, 8 por segundo.\nDiamante, mais 60: todas, 12 por segundo.\n\n'
+                   '§lA obra§r\nele ergue bloco por bloco, com alguém da vila a até 64 blocos. Os baús chegam vazios.'),
+    'terreno_obra': ('Lugar e entrada',
+                     'Em "Ver no chão", a sombra da construção anda para onde você olha. Verde serve.\n\n'
+                     '§lEntrada§r\na seta amarela mostra por onde se entra. Atacar gira para os outros lados.\n\n'
+                     '§lTerreno plano§r\nse estiver vermelha com marcas, aperte usar: o lugar fica marcado e você nivela com os blocos que quiser. Azul é para tapar, vermelho é para tirar. Mato e árvore ficam por conta dele.\n\n'
+                     '§lContratar§r\nplano o chão, agache e use. O chão que você fez com pedra, tábua ou outro bloco trabalhado fica como está. Terra e pedra natural dão lugar ao piso da casa.\n\n'
+                     '§lMudar de ideia§r\nagachar e atacar desiste. Se já marcou, toque no Marco.'),
     'materiais_obra': ('Materiais da obra',
                        'Depois de escolher o lugar, abra o Marco e aperte Entregar. Vale o que está com você e o que estiver em baús encostados no Marco.\n\n'
                        '§lMadeira§r\nqualquer tábua vale 1, qualquer tronco vale 4.\n'

@@ -26,7 +26,7 @@ public class PovosDoMundo {
             .displayItems((params, output) -> {
                 ModItems.ITEMS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.moeda.Moedas.ITENS.getEntries().forEach(item -> output.accept(item.get()));
-                com.povosdomundo.vila.MarcoBlock.ITENS.getEntries().forEach(item -> output.accept(item.get()));
+                output.accept(com.povosdomundo.vila.MarcoBlock.MARCO.get());
                 com.povosdomundo.forja.Forja.ITENS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.invocador.Altar.ITENS.getEntries().forEach(item -> output.accept(item.get()));
                 com.povosdomundo.ferramentas.Ferramentas.ITENS.getEntries().forEach(item -> output.accept(item.get()));

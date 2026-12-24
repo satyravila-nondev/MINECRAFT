@@ -11,7 +11,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -28,11 +30,16 @@ import net.minecraftforge.fml.common.Mod;
 import javax.annotation.Nullable;
 import java.util.List;
 
-/** Escolher o lugar: a construcao aparece transparente onde o jogador olha, verde se cabe e vermelha se nao. */
+/**
+ * Escolher o lugar: a construcao aparece transparente onde o jogador olha, verde se cabe e vermelha se nao, com uma seta na entrada.
+ * Se so falta nivelar, usar prende o lugar: as maos ficam livres, o que tapar e o que tirar fica marcado, e plano o chao a obra se confirma agachado.
+ */
 @Mod.EventBusSubscriber(modid = PovosDoMundo.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class SombraCliente {
 
     private static final double ALCANCE = 48.0D;
+    /** Marcas demais nao ajudam ninguem e pesam. */
+    private static final int MARCAS = 1200;
 
     @Nullable
     private static Construcao oque;
@@ -44,15 +51,23 @@ public final class SombraCliente {
     @Nullable
     private static BlockPos canto;
     @Nullable
-    private static String motivo;
+    private static Terreno.Exame exame;
+    private static List<BlockPos> tapar = List.of(), tirar = List.of();
     private static int espera;
+    /** O lugar esta escolhido e o jogador esta nivelando. */
+    private static boolean preso;
+    /** O botao de usar ainda esta apertado desde a ultima escolha: segura-lo nao pode por um bloco. */
+    private static boolean segurando;
 
     static void comecar(Construcao c, BlockPos marcoDaVila, int raioDaVila, List<BoundingBox> prontas) {
         oque = c;
         marco = marcoDaVila;
         raio = raioDaVila;
         obras = prontas;
-        giro = 0;
+        var jogador = Minecraft.getInstance().player;
+        giro = jogador == null ? 0 : Planta.giroPara(c, jogador.getDirection().getOpposite());      // comeca com a entrada virada para quem escolhe
+        preso = false;
+        exame = null;
         espera = 0;
         canto = null;
         mundo = Minecraft.getInstance().level;
@@ -62,6 +77,8 @@ public final class SombraCliente {
         if (oque == null) return;
         oque = null;
         canto = null;
+        exame = null;
+        preso = false;
         mundo = null;
         var gui = Minecraft.getInstance().gui;
         gui.setOverlayMessage(Component.empty(), false);
@@ -69,20 +86,49 @@ public final class SombraCliente {
 
     @SubscribeEvent
     public static void aoTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || oque == null) return;
         Minecraft mc = Minecraft.getInstance();
+        if (event.phase != TickEvent.Phase.END) return;
+        if (!mc.options.keyUse.isDown()) segurando = false;
+        if (oque == null) return;
         if (mc.player == null || mc.level == null || mc.level != mundo || !mc.player.isAlive()) {
             parar();
             return;
         }
         BlockPos antes = canto;
-        canto = mirar(mc);
+        if (!preso) canto = mirar(mc);
         // conferir o terreno custa: so quando a sombra anda, ou de meio em meio segundo
-        if (canto != null && (!canto.equals(antes) || --espera <= 0)) {
+        if (canto != null && (!canto.equals(antes) || --espera <= 0) && carregado(mc)) {
             espera = 10;
-            motivo = Terreno.problema(mc.level, Planta.de(oque, giro), canto, marco, raio, obras);
+            boolean servia = exame != null && exame.serve();
+            exame = Terreno.examinar(mc.level, Planta.de(oque, giro), canto, marco, raio, obras);
+            tapar = aVista(mc.level, exame.tapar());
+            tirar = aVista(mc.level, exame.tirar());
+            if (preso && exame.serve() && !servia) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.8F));
         }
-        mc.gui.setOverlayMessage(canto != null && motivo != null ? Vilas.texto(motivo).withStyle(ChatFormatting.RED) : Vilas.texto("sombra"), false);
+        mc.gui.setOverlayMessage(recado(), false);
+    }
+
+    private static Component recado() {
+        if (canto == null || exame == null) return Vilas.texto("sombra", "-");
+        if (preso) return exame.serve() ? Vilas.texto("plano").withStyle(ChatFormatting.GREEN) : exame.texto().withStyle(ChatFormatting.YELLOW);
+        if (exame.serve()) return Vilas.texto("sombra", Vilas.texto("lado." + Planta.de(oque, giro).frente.getName()));
+        MutableComponent t = exame.texto().withStyle(ChatFormatting.RED);
+        return exame.desnivel() ? t.append(" ").append(Vilas.texto("marcar")) : t;
+    }
+
+    /** Longe demais, o mundo do jogador fica vazio e o chao pareceria um buraco so. */
+    private static boolean carregado(Minecraft mc) {
+        BoundingBox c = Planta.de(oque, giro).caixa(canto);
+        for (int x = c.minX() >> 4; x <= c.maxX() >> 4; x++) for (int z = c.minZ() >> 4; z <= c.maxZ() >> 4; z++) if (!mc.level.getChunkSource().hasChunk(x, z)) return false;
+        return true;
+    }
+
+    /** So o que tem um lado a mostra: o miolo de um morro nao precisa de marca. */
+    private static List<BlockPos> aVista(Level mundo, List<BlockPos> todos) {
+        return todos.stream().filter(p -> {
+            for (Direction d : Direction.values()) if (!mundo.getBlockState(p.relative(d)).isSolidRender(mundo, p.relative(d))) return true;
+            return false;
+        }).limit(MARCAS).toList();
     }
 
     /** O bloco do chao para onde o jogador olha vira o meio da construcao. */
@@ -98,10 +144,14 @@ public final class SombraCliente {
 
     @SubscribeEvent
     public static void aoClicar(InputEvent.InteractionKeyMappingTriggered event) {
-        if (oque == null || event.isPickBlock()) return;
+        Minecraft mc = Minecraft.getInstance();
+        boolean usar = event.isUseItem();
+        if (oque == null ? !(usar && segurando) : event.isPickBlock()) return;
+        boolean confirma = usar && preso && exame != null && exame.serve() && mc.player != null && mc.player.isSecondaryUseActive();
+        if (preso && !confirma && !(usar && segurando)) return;      // nivelando: as maos sao do jogador
         event.setCanceled(true);
         event.setSwingHand(false);
-        Minecraft mc = Minecraft.getInstance();
+        if (usar && segurando) return;
         if (event.isAttack()) {
             som(mc, 1.4F);
             if (mc.player != null && mc.player.isSecondaryUseActive()) {
@@ -110,15 +160,24 @@ public final class SombraCliente {
             }
             giro = giro + 1 & 3;
             canto = null;
-        } else if (event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND && canto != null) {
-            if (motivo != null) {
-                som(mc, 0.6F);
-                return;
-            }
+        } else if (event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND) usar();
+    }
+
+    /** Confirma, se o lugar serve; se so falta nivelar, prende a sombra ali. Aberto para as fotos dos testes. */
+    public static void usar() {
+        Minecraft mc = Minecraft.getInstance();
+        if (oque == null || canto == null || exame == null) return;
+        segurando = mc.options.keyUse.isDown();
+        if (exame.serve()) {
             som(mc, 1.0F);
             RedeVila.mandar(new RedeVila.Lugar(marco, oque, canto, giro));
             parar();
-        }
+        } else if (exame.desnivel()) {
+            som(mc, 1.0F);
+            preso = true;
+            espera = 0;
+            if (mc.player != null) mc.player.displayClientMessage(Vilas.texto("nivelar").withStyle(ChatFormatting.GOLD), false);
+        } else som(mc, 0.6F);
     }
 
     private static void som(Minecraft mc, float tom) {
@@ -127,13 +186,17 @@ public final class SombraCliente {
 
     @SubscribeEvent
     public static void aoDesenhar(RenderLevelStageEvent event) {
-        if (oque == null || canto == null || event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
+        if (oque == null || canto == null || exame == null || event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
         Minecraft mc = Minecraft.getInstance();
         Vec3 olho = event.getCamera().getPosition();
         PoseStack pose = event.getPoseStack();
+        var buffers = mc.renderBuffers().bufferSource();
+        Planta planta = Planta.de(oque, giro);
         pose.pushPose();
         pose.translate(-olho.x, -olho.y, -olho.z);
-        PlantaNaTela.sombra(pose, mc.renderBuffers().bufferSource(), Planta.de(oque, giro), canto, motivo == null ? 0xA0FFB0 : 0xFF6A5A, 0.55F);
+        MarcasNoChao.desenhar(pose, buffers, planta, canto, tapar, tirar);
+        // nivelando, o predio taparia o trabalho: so volta quando o chao fica plano
+        if (!preso || exame.serve()) PlantaNaTela.sombra(pose, buffers, planta, canto, exame.serve() ? 0xA0FFB0 : 0xFF6A5A, 0.55F);
         pose.popPose();
     }
 

@@ -1,6 +1,13 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.50.0:
+- Construtor: o terreno agora tem de estar plano. Se não estiver, a sombra fica vermelha, com o que tapar em azul e o que tirar em vermelho. Usar prende o lugar, e o jogador nivela com os blocos que quiser. Plano o chão, agachar e usar contrata.
+- Bloco trabalhado (pedra talhada, tábua) posto no chão fica como está; terra e pedra natural dão lugar ao piso. Porão embaixo de chão firme também fica.
+- Entrada: a sombra já começa com ela virada para o jogador, uma seta mostra onde fica e atacar gira para os quatro lados.
+- Esquadro, o nível do construtor de cada povo: ferro (obras pequenas, 4 blocos por segundo), ouro (30 Dobrões, até as médias, 8) e diamante (mais 60, todas, 12). Melhora no Marco, vale para a vila toda, e obras já contratadas continuam.
+- Na config, `vila.esquadro_de_ouro` e `vila.esquadro_de_diamante`. Página nova no livro: "Lugar e entrada".
+
 Novidades da v0.49.0:
 - Guerreiros pagos, companheiro da trompa, construtor e moradores da vila têm nome próprio, do jeito do povo deles. Aparece ao olhar de perto, como o de uma etiqueta, e não se repete entre os seus.
 - O nome não muda: o guerreiro guarda o dele até o fim do contrato, e cada povo manda sempre o mesmo construtor para a sua vila. Uma etiqueta do jogo troca o nome, e a troca fica.

@@ -188,6 +188,7 @@ final class CenaVisual {
         p.getInventory().add(com.povosdomundo.moeda.Moedas.dobroes(64));
         BlockPos m = chaoDaVila(p, 0, 0).above();
         p.serverLevel().setBlockAndUpdate(m, com.povosdomundo.vila.MarcoBlock.MARCO.get().defaultBlockState());
+        com.povosdomundo.vila.Vilas.de(p.server).esquecer(p.getUUID());
         com.povosdomundo.vila.Vilas.de(p.server).fundar(p, m);
         p.teleportTo(p.serverLevel(), VX + 0.5D, m.getY(), VZ - 3.0D, 0.0F, 8.0F);
     }
@@ -222,6 +223,39 @@ final class CenaVisual {
         p.getAbilities().flying = true;
         p.onUpdateAbilities();
         p.teleportTo(p.serverLevel(), VX - 7.0D, chaoDaVila(p, 0, 6).getY() + 5.0D, VZ + 5.0D, -20.0F, 22.0F);
+    }
+
+    /** Um pedaco torto na frente do Marco: um monte de um lado e um buraco do outro. */
+    private static void torto(ServerPlayer p, boolean plano) {
+        BlockPos c = chaoDaVila(p, 0, 1);
+        ServerLevel mundo = p.serverLevel();
+        var ar = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        for (int x = -5; x <= 5; x++) for (int z = 9; z <= 19; z++) {
+            boolean monte = x >= 1 && z >= 13, buraco = x <= -1 && x >= -4 && z <= 13;
+            if (monte) for (int y = 1; y <= (x >= 3 ? 2 : 1); y++) mundo.setBlockAndUpdate(c.offset(x, y, z - 1), plano ? ar : net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState());
+            if (buraco) mundo.setBlockAndUpdate(c.offset(x, 0, z - 1), plano ? net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState() : ar);
+        }
+    }
+
+    static void terrenoTorto(ServerPlayer p) {
+        torto(p, false);
+        p.setNoGravity(true);
+        p.teleportTo(p.serverLevel(), VX + 0.5D, p.getY() + 7.0D, VZ + 1.0D, 0.0F, 32.0F);
+    }
+
+    static void terrenoPlano(ServerPlayer p) {
+        torto(p, true);
+    }
+
+    static void melhorarAnao(ServerPlayer p) {
+        var vilas = com.povosdomundo.vila.Vilas.de(p.server);
+        vilas.subir(p, vilas.doJogador(p), Race.ANAO);
+        abrirMarco(p);
+    }
+
+    static void obraComEsquadro(ServerPlayer p) {
+        contratarObra(p);
+        adiantarObra(p);
     }
 
     /** Quatro casas, tres com gente: uma vila pequena vista de cima do Marco. */
