@@ -4869,4 +4869,103 @@ public class PovosGameTests {
         for (TipoCarta t : TipoCarta.values()) igual(h, t.cenario().isEmpty(), false, "cenario de " + t);
         h.succeed();
     }
+
+    // ------------------------------------------------------------------ baus e blocos de valor (v0.53.0)
+    /** Nenhuma construcao do mundo da bloco de valor de graca, e todo bau dos povos usa uma tabela do mod que existe. A arena fica de fora: nela ninguem quebra nada. */
+    @GameTest(template = VAZIO, batch = "baus", timeoutTicks = 200)
+    public static void construcoesSemBlocoDeValor(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        var proibidos = java.util.regex.Pattern.compile(".*(gold_block|raw_gold|gold_ore|gilded|diamond|emerald|netherite|ancient_debris|lapis_block|:iron_block|crying_obsidian|enchanting_table|beacon).*");
+        int[] baus = {0};
+        level.getStructureManager().listTemplates().filter(id -> id.getNamespace().equals(PovosDoMundo.MOD_ID) && !id.getPath().equals("arena")).forEach(id -> {
+            var tag = level.getStructureManager().getOrCreate(id).save(new net.minecraft.nbt.CompoundTag());
+            for (var b : tag.getList("palette", 10)) {
+                String nome = ((net.minecraft.nbt.CompoundTag) b).getString("Name");
+                igual(h, proibidos.matcher(nome).matches(), false, nome + " em " + id);
+            }
+            for (var b : tag.getList("blocks", 10)) {
+                String tabela = ((net.minecraft.nbt.CompoundTag) b).getCompound("nbt").getString("LootTable");
+                if (tabela.isEmpty() || id.getPath().startsWith("covil/")) continue;
+                baus[0]++;
+                igual(h, tabela.startsWith(PovosDoMundo.MOD_ID + ":chests/"), true, tabela + " em " + id);
+                igual(h, level.getServer().getLootData().getLootTable(new net.minecraft.resources.ResourceLocation(tabela)) != net.minecraft.world.level.storage.loot.LootTable.EMPTY, true, "existe " + tabela);
+            }
+        });
+        igual(h, baus[0] > 80, true, "baus conferidos: " + baus[0]);
+        h.succeed();
+    }
+
+    /** Cada bau tem o material do povo dele, em quantidade pequena, e so coisa que existe. */
+    @GameTest(template = VAZIO, batch = "baus")
+    public static void bausComInsumosDoPovo(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        var dados = new net.minecraft.world.level.storage.loot.LootParams.Builder(level).withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, h.absolutePos(BlockPos.ZERO).getCenter())
+                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+        var tabelas = level.getServer().getLootData().getKeys(net.minecraft.world.level.storage.loot.LootDataType.TABLE).stream()
+                .filter(t -> t.getNamespace().equals(PovosDoMundo.MOD_ID) && t.getPath().startsWith("chests/") && !t.getPath().endsWith("/cova")).toList();
+        igual(h, tabelas.size(), 23, "tabelas");
+        for (var t : tabelas) {
+            String nome = t.getPath().substring(7);
+            var taverna = nome.startsWith("taverna_") ? com.povosdomundo.taverna.Taverna.de(nome.substring(8)) : null;
+            var povos = taverna != null ? taverna.povos : java.util.List.of(Race.valueOf(nome.substring(0, nome.indexOf('_')).toUpperCase(java.util.Locale.ROOT)));
+            var soma = new java.util.HashMap<net.minecraft.world.item.Item, Integer>();
+            for (int i = 0; i < 100; i++) for (ItemStack s : level.getServer().getLootData().getLootTable(t).getRandomItems(dados)) {
+                igual(h, s.isEmpty(), false, "item que existe em " + nome);
+                soma.merge(s.getItem(), s.getCount(), Integer::sum);
+            }
+            for (Race r : Race.values()) {
+                int n = soma.getOrDefault(ModItems.MATERIAIS.get(r).get(), 0);
+                igual(h, povos.contains(r) ? n > 40 && n < 500 : n == 0, true, "material de " + r + " em 100 baus de " + nome + ": " + n);
+            }
+            int dobroes = soma.getOrDefault(com.povosdomundo.moeda.Moedas.DOBRAO.get(), 0);
+            igual(h, dobroes > 5 && dobroes < 600, true, "dobroes em 100 baus de " + nome + ": " + dobroes);
+        }
+        h.succeed();
+    }
+
+    /** Mundo antigo: o bau que ninguem abriu passa a ter os insumos do povo; fora das construcoes do mod nada muda. */
+    @GameTest(template = VAZIO, batch = "baus", timeoutTicks = 200)
+    public static void bauAntigoFechadoSeAtualiza(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        var estrutura = Lugar.Tipo.EXILADO.estrutura(level);
+        var gerador = level.getChunkSource().getGenerator();
+        int cx = 21000, cz = 21000;
+        chunks(level, cx, cz, 5, true);
+        ChunkPos origem = new ChunkPos(new BlockPos(cx, 0, cz));
+        var inicio = estrutura.generate(level.registryAccess(), gerador, gerador.getBiomeSource(), level.getChunkSource().randomState(), level.getStructureManager(), level.getSeed(), origem, 0, level, b -> true);
+        igual(h, inicio.isValid(), true, "nave gerada");
+        BlockPos dentro = inicio.getBoundingBox().getCenter(), fora = new BlockPos(cx, level.getMaxBuildHeight() - 5, cz);
+        level.getChunk(origem.x, origem.z).setStartForStructure(estrutura, inicio);
+        level.getChunk(dentro).addReferenceForStructure(estrutura, origem.toLong());
+        level.getChunk(fora).addReferenceForStructure(estrutura, origem.toLong());
+        var antiga = new net.minecraft.resources.ResourceLocation("minecraft", "chests/end_city_treasure");
+        java.util.function.Function<BlockPos, String> tabela = p -> level.getBlockEntity(p).saveWithoutMetadata().getString("LootTable");
+        for (BlockPos p : new BlockPos[]{dentro, fora}) {
+            level.setBlock(p, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), 2);
+            ((net.minecraft.world.level.block.entity.ChestBlockEntity) level.getBlockEntity(p)).setLootTable(antiga, 0L);
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock(aventureiro(level), net.minecraft.world.InteractionHand.MAIN_HAND, p,
+                    new net.minecraft.world.phys.BlockHitResult(p.getCenter(), net.minecraft.core.Direction.UP, p, false)));
+        }
+        igual(h, tabela.apply(dentro), "povosdomundo:chests/exilado_tesouro", "bau da nave");
+        igual(h, tabela.apply(fora), antiga.toString(), "bau fora da nave");
+        // ja aberto: sem tabela, nada muda
+        var bau = (net.minecraft.world.level.block.entity.ChestBlockEntity) level.getBlockEntity(dentro);
+        bau.setLootTable(null, 0L);
+        bau.setItem(0, new ItemStack(Items.DIAMOND));
+        igual(h, com.povosdomundo.lugares.Baus.atualizar(level, dentro), false, "bau aberto fica como esta");
+        igual(h, bau.getItem(0).is(Items.DIAMOND), true, "nada se perde");
+        // toda tabela antiga dos povos tem uma nova, e o covil fica como era
+        String[][] casos = {{"cidade_elfos", "village/village_fletcher", "elfo_casa"}, {"casa_elfica", "village/village_fletcher", "elfo_casa"}, {"cidade_anao", "village/village_toolsmith", "anao_forja"},
+                {"cidade_anao", "pillager_outpost", "anao_casa"}, {"goblin_construcao", "jungle_temple", "goblin_xama"}, {"cidade_goblin", "pillager_outpost", "goblin_saque"}, {"kobold_construcao", "abandoned_mineshaft", "kobold_mina"},
+                {"cidade_lizardfolk", "village/village_fisher", "lizardfolk_pesca"}, {"cidade_orc", "pillager_outpost", "orc_tenda"}, {"cidade_morto", "stronghold_library", "morto_livros"}, {"cidade_exilado", "stronghold_corridor", "exilado_motor"},
+                {"taverna_sem_bandeira", "pillager_outpost", "taverna_sem_bandeira"}, {"covil_guardiao", "ancient_city", null}};
+        for (String[] c : casos) igual(h, com.povosdomundo.lugares.Baus.nova(c[0], new net.minecraft.resources.ResourceLocation("minecraft", "chests/" + c[1])), c[2] == null ? null : com.povosdomundo.lugares.Baus.tabela(c[2]), c[0] + " " + c[1]);
+        for (BlockPos p : new BlockPos[]{dentro, fora}) {
+            ((net.minecraft.world.level.block.entity.ChestBlockEntity) level.getBlockEntity(p)).setLootTable(null, 0L);
+            ((net.minecraft.world.level.block.entity.ChestBlockEntity) level.getBlockEntity(p)).clearContent();
+            level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+        }
+        chunks(level, cx, cz, 5, false);
+        h.succeed();
+    }
 }

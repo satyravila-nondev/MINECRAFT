@@ -15,7 +15,7 @@ from estruturas import Build, chest_loot
 
 LEAF = dict(persistent='true', distance='1', waterlogged='false')
 ELF = 'povosdomundo:elfo'
-LOOT = 'minecraft:chests/village/village_fletcher'
+LOOT = 'povosdomundo:chests/elfo_casa'
 FLORA = [('allium', 2), ('azure_bluet', 3), ('oxeye_daisy', 2), ('lily_of_the_valley', 2), ('cornflower', 2),
          ('grass', 14), ('fern', 6), ('azalea', 1), ('flowering_azalea', 1)]
 

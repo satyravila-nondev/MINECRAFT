@@ -22,9 +22,9 @@ C = LADO // 2
 N1, N2 = -12, -24
 BIOMAS = ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:swamp"]
 PRESOS = ('goblin', 'elfo')
-LOOT_TUMBA = 'minecraft:chests/simple_dungeon'
-LOOT_TESOURO = 'minecraft:chests/stronghold_corridor'
-LOOT_LIVROS = 'minecraft:chests/stronghold_library'
+LOOT_TUMBA = 'povosdomundo:chests/morto_tumba'
+LOOT_TESOURO = 'povosdomundo:chests/morto_tesouro'
+LOOT_LIVROS = 'povosdomundo:chests/morto_livros'
 PAREDE = {N1: [('stone_bricks', 5), ('cracked_stone_bricks', 3), ('mossy_stone_bricks', 3), ('cobblestone', 1)],
           N2: [('deepslate_bricks', 5), ('cracked_deepslate_bricks', 3), ('deepslate_tiles', 1), ('cobbled_deepslate', 1)]}
 PISO = {N1: [('stone_bricks', 3), ('cobblestone', 3), ('gravel', 2), ('mossy_cobblestone', 2), ('coarse_dirt', 1)],
@@ -399,7 +399,7 @@ def mobiliar(b, rnd, s, via):
                     for k in range(1, (5 if na_parede else 3)):
                         r = rnd.random()
                         por(i, k, j, 'bookshelf' if r < 0.8 else 'cobweb' if r < 0.88 and k > 2 else 'dark_oak_planks')
-        por(0, 1, mp - 2, 'enchanting_table'); por(-ml + 1, 1, -mp + 1, 'brewing_stand', has_bottle_0='false', has_bottle_1='false', has_bottle_2='false')
+        por(0, 1, mp - 2, 'lectern', facing='north', has_book='false', powered='false'); por(-ml + 1, 1, -mp + 1, 'brewing_stand', has_bottle_0='false', has_bottle_1='false', has_bottle_2='false')
         if livre(ml - 1, mp - 1):
             chest(b, x0 + ml - 1, y + 1, z0 + mp - 1, LOOT_LIVROS, 'west')
         luz(0, 0, 1); luz(-3, 0, 1); luz(3, 0, 1)
@@ -422,7 +422,7 @@ def mobiliar(b, rnd, s, via):
     elif s.nome == 'tesouro':
         for i, j in cantos:
             if livre(i, j):
-                por(i, 1, j, 'gold_block' if rnd.random() < 0.5 else 'raw_gold_block'); candle(b, x0 + i, y + 2, z0 + j, 'yellow')
+                por(i, 1, j, 'bone_block' if rnd.random() < 0.5 else 'chiseled_polished_blackstone'); candle(b, x0 + i, y + 2, z0 + j, 'yellow')
         n = 0
         for i, j, f in ((-1, mp, 'north'), (1, mp, 'north'), (-1, -mp, 'south'), (1, -mp, 'south'), (ml, 1, 'west'), (-ml, -1, 'east')):
             if n < 3 and livre(i, j):

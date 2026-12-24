@@ -12,6 +12,7 @@ import random
 import casas_racas as CR
 import cidades as CI
 import estruturas as ES
+from baus import loot
 from casas_elficas import door, slab, stairs
 from casas_racas import barrel, campfire, candle, chest, pillar, skull, wpick
 from cidades import M, bloco
@@ -138,7 +139,7 @@ def balcao(b, madeira, tampo):
     b.set(2, 2, 8, 'flower_pot'); candle(b, 4, 2, 8); b.set(6, 2, 8, 'cake', bites='2')
     for x in (3, 6):
         b.set(x, 4, 11, 'potted_red_mushroom' if x == 3 else 'potted_fern')
-    chest(b, 1, 1, 10, CR.LOOT_SAQUE, 'east')
+    chest(b, 1, 1, 10, loot('taverna_' + b.name), 'east')
     for x in (2, 4, 6):                        # bancos do balcao
         stairs(b, x, 1, 7, madeira, 'north')
 

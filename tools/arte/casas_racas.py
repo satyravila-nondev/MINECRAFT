@@ -10,16 +10,12 @@ ANOES (7)    : casa de pedra, forja grande, salao do rei, torre de guarda, cerve
 import math
 import random
 
+from baus import loot
 from estruturas import Build, chest_loot
 from casas_elficas import (LEAF, stairs, slab, door, lantern, leaves, blob, ground, vines, gable_roof_x,
                            window_pane, shutters, flora as elf_flora)
 
 M = 'povosdomundo:'
-LOOT_VILA = 'minecraft:chests/village/village_weaponsmith'
-LOOT_MINA = 'minecraft:chests/abandoned_mineshaft'
-LOOT_SAQUE = 'minecraft:chests/pillager_outpost'
-LOOT_TEMPLO = 'minecraft:chests/jungle_temple'
-LOOT_FORJA = 'minecraft:chests/village/village_toolsmith'
 
 
 # ================================================================== helpers
@@ -228,7 +224,7 @@ def elfo_mercado():
                 b.set(x, 4, z, c1 if (x - sx) % 2 == 0 else c2)
         for x in range(sx + 1, sx + 4):
             slab(b, x, 1, sz + 3, 'birch', 'top')
-        barrel(b, sx + 1, 1, sz + 1); chest(b, sx + 3, 1, sz + 1, 'minecraft:chests/village/village_fletcher', 'south')
+        barrel(b, sx + 1, 1, sz + 1); chest(b, sx + 3, 1, sz + 1, loot('elfo_casa'), 'south')
         b.set(sx + 2, 2, sz + 3, rnd.choice(['potted_azure_bluet', 'potted_allium', 'potted_fern']))
         lantern(b, sx + 2, 3, sz + 1)
     for x in (9,):
@@ -265,7 +261,7 @@ def elfo_arquearia():
         stairs(b, -1, 4, z, 'dark_oak', 'east'); stairs(b, 0, 4, z, 'dark_oak', 'east')
         stairs(b, 1, 5, z, 'dark_oak', 'east'); stairs(b, 2, 5, z, 'dark_oak', 'west')
         stairs(b, 3, 4, z, 'dark_oak', 'west'); stairs(b, 4, 4, z, 'dark_oak', 'west'); stairs(b, 5, 4, z, 'dark_oak', 'west')
-    b.set(1, 1, 5, 'fletching_table'); barrel(b, 1, 1, 6); chest(b, 1, 1, 8, 'minecraft:chests/village/village_fletcher', 'east')
+    b.set(1, 1, 5, 'fletching_table'); barrel(b, 1, 1, 6); chest(b, 1, 1, 8, loot('elfo_casa'), 'east')
     b.set(1, 1, 9, 'hay_block', axis='y'); lantern(b, 2, 3, 7)
     for (x, z) in ((10, 2), (14, 12), (16, 2)):
         for y in range(1, 5):
@@ -368,7 +364,7 @@ def goblin_cabana():
                 if b.get(x, y, z) is None and abs(x - 4) < 8 - y:
                     b.set(x, y, z, wpick(rnd, G_WOOD))
     b.set(1, 1, 5, 'hay_block', axis='y'); b.set(1, 1, 6, 'hay_block', axis='y')
-    b.set(7, 1, 6, 'crafting_table'); barrel(b, 7, 1, 1); chest(b, 1, 1, 1, LOOT_SAQUE, 'east')
+    b.set(7, 1, 6, 'crafting_table'); barrel(b, 7, 1, 1); chest(b, 1, 1, 1, loot('goblin_saque'), 'east')
     lantern(b, 4, 3, 4)
     campfire(b, 4, 1, -3); b.set(2, 1, -3, 'spruce_log', axis='z'); b.set(6, 1, -3, 'spruce_log', axis='z')
     skull(b, 0, 4, -1, 8)
@@ -394,7 +390,7 @@ def goblin_palafita():
                 b.set(x, 9, z, 'moss_carpet')
     for x in range(-1, 9):
         b.set(x, 5, -2, 'spruce_fence') if x not in (3,) else None
-    b.set(1, 5, 5, 'hay_block', axis='y'); chest(b, 6, 5, 5, LOOT_SAQUE, 'west'); lantern(b, 3, 7, 3)
+    b.set(1, 5, 5, 'hay_block', axis='y'); chest(b, 6, 5, 5, loot('goblin_saque'), 'west'); lantern(b, 3, 7, 3)
     skull(b, 7, 9, 0, 6)
     finish_goblin(b, rnd, area)
     b.entity(4, 5, 3, M + 'goblin'); b.entity(2, 1, -3, M + 'goblin_arqueiro')
@@ -439,7 +435,7 @@ def goblin_acampamento():
     for (x, z, ax) in ((6, 6, 'z'), (10, 6, 'z'), (8, 4, 'x'), (8, 8, 'x')):
         b.set(x, 1, z, 'spruce_log', axis=ax)
     barrel(b, 1, 1, 7); barrel(b, 1, 1, 8); barrel(b, 2, 1, 8, 'north')
-    chest(b, 15, 1, 8, LOOT_SAQUE, 'west'); b.set(15, 1, 9, 'hay_block', axis='y'); b.set(14, 1, 9, 'hay_block', axis='x')
+    chest(b, 15, 1, 8, loot('goblin_saque'), 'west'); b.set(15, 1, 9, 'hay_block', axis='y'); b.set(14, 1, 9, 'hay_block', axis='x')
     for (x, z) in ((0, 12), (16, 12)):
         pillar(b, x, 1, 3, z, 'spruce_fence'); skull(b, x, 4, z, 4)
     for t in (3, 13):
@@ -456,7 +452,7 @@ def goblin_xama():
         pillar(b, x, 1, 4, z, 'bone_block'); skull(b, x, 5, z, 8)
     b.set(6, 1, 8, 'cauldron'); b.set(5, 1, 9, 'brewing_stand', has_bottle_0='false', has_bottle_1='false', has_bottle_2='false')
     candle(b, 4, 1, 7, 'purple'); candle(b, 8, 1, 7, 'purple'); candle(b, 6, 1, 6, 'red', 2)
-    chest(b, 8, 1, 9, LOOT_TEMPLO, 'west'); b.set(4, 1, 9, 'bone_block', axis='y'); skull(b, 4, 2, 9, 8)
+    chest(b, 8, 1, 9, loot('goblin_xama'), 'west'); b.set(4, 1, 9, 'bone_block', axis='y'); skull(b, 4, 2, 9, 8)
     lantern(b, 6, 4, 6)
     for (x, z) in ((3, 13), (9, 13), (6, 15)):
         b.set(x, 1, z, 'bone_block', axis='y')
@@ -477,7 +473,7 @@ def goblin_deposito():
     b.set(7, 1, 0, 'spruce_fence_gate', facing='north', open='false', in_wall='false', powered='false')
     floor(b, rnd, 1, 13, 1, 11, 0, [('coarse_dirt', 2), ('gravel', 1), ('packed_mud', 1)])
     for (x, z) in ((2, 2), (3, 2), (2, 3), (12, 10), (11, 10)):
-        chest(b, x, 1, z, LOOT_SAQUE, 'south')
+        chest(b, x, 1, z, loot('goblin_saque'), 'south')
     for (x, z, h) in ((12, 2, 2), (11, 2, 1), (12, 3, 1), (2, 10, 2), (3, 10, 1)):
         for y in range(1, h + 1):
             barrel(b, x, y, z)
@@ -515,7 +511,7 @@ def goblin_toca():
     for x in range(C - 1, C + 3):
         b.set(x, 3, -2, 'spruce_log', axis='x')
     b.set(C - 2, 1, C + 1, 'hay_block', axis='y'); b.set(C - 2, 1, C + 2, 'hay_block', axis='y')
-    chest(b, C + 2, 1, C + 2, LOOT_SAQUE, 'west'); barrel(b, C + 2, 1, C - 2)
+    chest(b, C + 2, 1, C + 2, loot('goblin_saque'), 'west'); barrel(b, C + 2, 1, C - 2)
     lantern(b, C, 3, C); lantern(b, C - 1, 3, -2, hanging=False)
     for y in range(4, 9):
         b.set(C + 2, y, C + 1, 'cobblestone')
@@ -572,7 +568,7 @@ def kobold_mina():
         b.set(8, 1, z, 'rail', shape='north_south', waterlogged='false')
     for x in range(5, 12):
         b.set(x, 0, -1, 'gravel')
-    barrel(b, 5, 1, -1); barrel(b, 11, 1, -1); b.set(11, 2, -1, 'raw_iron_block'); chest(b, 5, 2, -1, LOOT_MINA, 'south')
+    barrel(b, 5, 1, -1); barrel(b, 11, 1, -1); b.set(11, 2, -1, 'raw_iron_block'); chest(b, 5, 2, -1, loot('kobold_mina'), 'south')
     finish_kobold(b, rnd, (-2, -4, 18, 20))
     b.entity(8, 1, 2, M + 'kobold'); b.entity(9, 1, -2, M + 'kobold_lanceiro')
     return b
@@ -602,7 +598,7 @@ def kobold_casa():
         b.set(7, y, 5, 'cobblestone')
     campfire(b, 7, 11, 5)
     b.set(1, 2, 6, 'furnace', facing='east', lit='false'); b.set(7, 2, 6, 'crafting_table')
-    bed(b, 1, 2, 3, 'orange', 'south'); chest(b, 7, 2, 1, LOOT_MINA, 'west'); lantern(b, 4, 4, 4)
+    bed(b, 1, 2, 3, 'orange', 'south'); chest(b, 7, 2, 1, loot('kobold_mina'), 'west'); lantern(b, 4, 4, 4)
     mound(b, rnd, 4, 12, 7, 6, [('stone', 3), ('andesite', 2), ('gravel', 1)])
     finish_kobold(b, rnd, (-3, -4, 12, 18))
     b.entity(4, 2, 3, M + 'kobold')
@@ -628,7 +624,7 @@ def kobold_forja():
         b.set(5, y, 9, 'cobblestone')
     campfire(b, 5, 9, 9)
     lantern(b, 3, 4, 4); lantern(b, 7, 4, 4)
-    chest(b, 9, 1, 6, LOOT_FORJA, 'west')
+    chest(b, 9, 1, 6, loot('kobold_forja'), 'west')
     finish_kobold(b, rnd, (-3, -3, 13, 12))
     b.entity(5, 1, 4, M + 'kobold_xama'); b.entity(7, 1, 2, M + 'kobold')
     return b
@@ -649,7 +645,7 @@ def kobold_deposito():
         b.set(x, 1, z, blk)
     for (x, z) in ((7, 5), (6, 5), (8, 3)):
         barrel(b, x, 1, z); barrel(b, x, 2, z)
-    chest(b, 1, 1, 1, LOOT_MINA, 'east'); chest(b, 8, 1, 1, LOOT_MINA, 'west')
+    chest(b, 1, 1, 1, loot('kobold_mina'), 'east'); chest(b, 8, 1, 1, loot('kobold_mina'), 'west')
     for z in range(-4, 1):
         b.set(4, 0, z, 'gravel'); b.set(4, 1, z, 'rail', shape='north_south', waterlogged='false')
     lantern(b, 4, 3, 3)
@@ -694,7 +690,7 @@ def kobold_torre():
     lantern(b, C, 18, C, hanging=False); b.set(C, 19, C, 'copper_block')
     for y in (4, 10):
         lantern(b, C - 1, y, C - 1)
-    chest(b, C - 2, 1, C + 1, LOOT_MINA, 'east'); bed(b, C - 2, 8, C, 'orange', 'south')
+    chest(b, C - 2, 1, C + 1, loot('kobold_mina'), 'east'); bed(b, C - 2, 8, C, 'orange', 'south')
     finish_kobold(b, rnd, (-4, -4, 12, 12))
     b.entity(C, 15, C - 2, M + 'kobold_batedor'); b.entity(C - 1, 1, C, M + 'kobold')
     return b
@@ -728,7 +724,7 @@ def kobold_poco():
     for x in range(1, 6):
         b.set(x, 1, 1, 'spruce_fence') if x != 3 else None
         b.set(x, 1, 5, 'spruce_fence')
-    barrel(b, 6, 1, 3); chest(b, 0, 1, 3, LOOT_MINA, 'east')
+    barrel(b, 6, 1, 3); chest(b, 0, 1, 3, loot('kobold_mina'), 'east')
     b.set(3, -1, 3, 'raw_iron_block')
     finish_kobold(b, rnd, (-4, -4, 10, 10))
     b.entity(6, 1, 1, M + 'kobold_sapador')
@@ -785,7 +781,7 @@ def lizard_palafita():
     hay_roof(b, 2, 8, 2, 8, 8)
     for y in range(0, 5):
         b.set(5, y, -1, 'ladder', facing='north', waterlogged='false')
-    b.set(3, 5, 7, 'hay_block', axis='y'); barrel(b, 7, 5, 7); chest(b, 7, 5, 3, LOOT_TEMPLO, 'west'); lantern(b, 5, 7, 5)
+    b.set(3, 5, 7, 'hay_block', axis='y'); barrel(b, 7, 5, 7); chest(b, 7, 5, 3, loot('lizardfolk_totem'), 'west'); lantern(b, 5, 7, 5)
     for (x, z) in ((0, 0), (10, 10)):
         lantern(b, x, 6, z, hanging=False)
     finish_lizard(b, rnd, (-5, -5, 15, 15))
@@ -824,11 +820,11 @@ def lizard_altar():
                 b.set(x, 2, z, 'mud_bricks')
     for (x, z) in ((2, 2), (8, 2), (2, 8), (8, 8)):
         pillar(b, x, 2, 5, z, 'bone_block'); skull(b, x, 6, z, 0)
-    pillar(b, 5, 3, 7, 5, 'mud_bricks'); b.set(5, 8, 5, 'emerald_block'); b.set(5, 9, 5, 'skeleton_skull', rotation='8')
+    pillar(b, 5, 3, 7, 5, 'mud_bricks'); b.set(5, 8, 5, 'lime_glazed_terracotta', facing='north'); b.set(5, 9, 5, 'skeleton_skull', rotation='8')
     for (x, z) in ((4, 5), (6, 5), (5, 4), (5, 6)):
         candle(b, x, 3, z, 'red', 3)
     campfire(b, 5, 1, 0); campfire(b, 5, 1, 10)
-    chest(b, 3, 2, 5, LOOT_TEMPLO, 'east')
+    chest(b, 3, 2, 5, loot('lizardfolk_totem'), 'east')
     pool(b, rnd, 12, 3, 15, 7)
     finish_lizard(b, rnd, (-4, -4, 18, 14))
     b.entity(5, 3, 3, M + 'lizardfolk_xama'); b.entity(1, 1, 5, M + 'lizardfolk_escudeiro')
@@ -852,7 +848,7 @@ def lizard_cais():
     hay_roof(b, 6, 10, 0, 4, 4)
     for (x, z) in ((9, 12), (7, 12)):
         barrel(b, x, 2, z)
-    chest(b, 9, 1, 1, 'minecraft:chests/village/village_fisher', 'west'); barrel(b, 7, 1, 1)
+    chest(b, 9, 1, 1, loot('lizardfolk_pesca'), 'west'); barrel(b, 7, 1, 1)
     finish_lizard(b, rnd, (-3, -4, 19, 17))
     b.entity(8, 2, 9, M + 'lizardfolk'); b.entity(8, 1, 2, M + 'lizardfolk_cacador')
     return b
@@ -950,7 +946,7 @@ def anao_casa():
         b.set(9, y, 6, 'cobblestone')
     campfire(b, 9, 11, 6)
     b.set(9, 1, 6, 'furnace', facing='west', lit='true'); b.set(9, 1, 7, 'smoker', facing='west', lit='false')
-    bed(b, 1, 1, 5, 'red', 'south'); chest(b, 1, 1, 1, LOOT_VILA, 'east'); b.set(8, 1, 1, 'crafting_table')
+    bed(b, 1, 1, 5, 'red', 'south'); chest(b, 1, 1, 1, loot('anao_casa'), 'east'); b.set(8, 1, 1, 'crafting_table')
     slab(b, 5, 1, 4, 'spruce', 'top'); candle(b, 5, 2, 4); stairs(b, 4, 1, 4, 'spruce', 'east'); stairs(b, 6, 1, 4, 'spruce', 'west')
     b.fill(3, 1, 2, 7, 1, 2, 'red_carpet'); lantern(b, 5, 4, 4)
     finish_anao(b, rnd, (-4, -4, 14, 12))
@@ -980,7 +976,7 @@ def anao_forja():
             b.set(7, y, 9, 'deepslate_bricks') if x == 7 else None
     campfire(b, 7, 12, 9)
     b.set(4, 1, 4, 'anvil', facing='east'); b.set(10, 1, 4, 'anvil', facing='west'); b.set(7, 1, 3, 'smithing_table')
-    b.set(4, 1, 6, 'grindstone', face='floor', facing='north'); chest(b, 13, 1, 1, LOOT_FORJA, 'west')
+    b.set(4, 1, 6, 'grindstone', face='floor', facing='north'); chest(b, 13, 1, 1, loot('anao_forja'), 'west')
     barrel(b, 1, 1, 1); barrel(b, 1, 2, 1); barrel(b, 1, 1, 2)
     for x in (4, 10):
         lantern(b, x, 6, 5)
@@ -1013,15 +1009,15 @@ def anao_salao():
     deepslate_roof(b, X0, X1, Z0, Z1, 8)
     for z in range(1, 13):
         b.set(8, 1, z, 'red_carpet')
-    b.set(8, 1, 12, 'gold_block'); stairs(b, 8, 2, 12, 'deepslate_tile', 'south')
-    b.set(7, 1, 12, 'gold_block'); b.set(9, 1, 12, 'gold_block'); b.set(7, 2, 13, 'gold_block'); b.set(9, 2, 13, 'gold_block')
+    b.set(8, 1, 12, 'waxed_cut_copper'); stairs(b, 8, 2, 12, 'deepslate_tile', 'south')
+    b.set(7, 1, 12, 'waxed_cut_copper'); b.set(9, 1, 12, 'waxed_cut_copper'); b.set(7, 2, 13, 'waxed_cut_copper'); b.set(9, 2, 13, 'waxed_cut_copper')
     for z in (3, 6, 9):
         for x in (6, 10):
             lantern(b, x, 7, z)
     for x in (2, 14):
         for z in (2, 12):
             barrel(b, x, 1, z)
-    chest(b, 10, 1, 13, LOOT_VILA, 'north'); chest(b, 6, 1, 13, LOOT_VILA, 'north')
+    chest(b, 10, 1, 13, loot('anao_casa'), 'north'); chest(b, 6, 1, 13, loot('anao_casa'), 'north')
     finish_anao(b, rnd, (-3, -4, 19, 17))
     b.entity(8, 2, 11, M + 'anao_guarda'); b.entity(6, 1, 6, M + 'anao_guarda'); b.entity(10, 1, 6, M + 'anao')
     return b
@@ -1049,7 +1045,7 @@ def anao_torre():
     b.set(5, 15, 5, 'spruce_trapdoor', facing='north', half='bottom', open='true', powered='false', waterlogged='false')
     for (x, z) in ((0, 0), (6, 6)):
         lantern(b, x, 16, z, hanging=False)
-    bed(b, 1, 6, 1, 'red', 'south'); chest(b, 1, 11, 1, LOOT_VILA, 'south'); barrel(b, 1, 1, 4)
+    bed(b, 1, 6, 1, 'red', 'south'); chest(b, 1, 11, 1, loot('anao_casa'), 'south'); barrel(b, 1, 1, 4)
     finish_anao(b, rnd, (-4, -4, 10, 10))
     b.entity(3, 16, 3, M + 'anao_besteiro'); b.entity(3, 1, 3, M + 'anao_guarda')
     return b
@@ -1074,7 +1070,7 @@ def anao_cervejaria():
     for x in range(2, 11, 2):
         stairs(b, x, 1, 2, 'spruce', 'south')
     b.set(4, 2, 3, 'brewing_stand', has_bottle_0='false', has_bottle_1='false', has_bottle_2='false')
-    candle(b, 8, 2, 3); lantern(b, 3, 4, 4); lantern(b, 9, 4, 4); chest(b, 11, 1, 1, LOOT_VILA, 'west')
+    candle(b, 8, 2, 3); lantern(b, 3, 4, 4); lantern(b, 9, 4, 4); chest(b, 11, 1, 1, loot('anao_casa'), 'west')
     finish_anao(b, rnd, (-3, -4, 15, 11))
     b.entity(6, 1, 4, M + 'anao'); b.entity(3, 1, 2, M + 'anao')
     return b
@@ -1125,7 +1121,7 @@ def anao_pedreiro():
         for z in range(-1, 9):
             b.set(x, 5, z, 'deepslate_tile_slab', type='bottom', waterlogged='false')
     b.set(3, 1, 5, 'stonecutter', facing='north'); b.set(5, 1, 5, 'grindstone', face='floor', facing='north')
-    b.set(7, 1, 6, 'crafting_table'); chest(b, 9, 1, 6, LOOT_FORJA, 'west')
+    b.set(7, 1, 6, 'crafting_table'); chest(b, 9, 1, 6, loot('anao_forja'), 'west')
     for (x, z, blk) in ((2, 2, 'stone_bricks'), (3, 2, 'polished_andesite'), (2, 3, 'deepslate_bricks'), (8, 2, 'calcite'),
                         (8, 3, 'smooth_stone'), (9, 2, 'stone'), (2, 2, 'stone_bricks')):
         b.set(x, 1, z, blk)

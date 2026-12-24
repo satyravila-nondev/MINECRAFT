@@ -13,6 +13,7 @@ import heapq
 import math
 import random
 
+import baus as BA
 import casas_elficas as CE
 import casas_racas as CR
 import estruturas as ES
@@ -53,7 +54,7 @@ STYLE = {
         praca=[('polished_diorite', 3), ('smooth_sandstone', 2), ('calcite', 1)], anel='polished_deepslate', found='stone',
         wall=[('stone_bricks', 6), ('cracked_stone_bricks', 1), ('mossy_stone_bricks', 1), ('polished_andesite', 1)], top='stone_brick_wall',
         wall_h=6, esp=2, irregular=0, post='stone_brick_wall', lamp='lantern', wood='spruce', pedra='stone_bricks',
-        monumento='gold_block', topo='anvil', plantas=[('grass', 6), ('fern', 2), ('cornflower', 1), ('dandelion', 1)], dens=0.16,
+        monumento='waxed_cut_copper', topo='anvil', plantas=[('grass', 6), ('fern', 2), ('cornflower', 1), ('dandelion', 1)], dens=0.16,
         arvore='spruce', riacho=False, la='red'),
     'elfos': dict(
         raio=45, ground=['grass_block', 'grass_block', 'moss_block', 'grass_block'],
@@ -303,7 +304,7 @@ def prisao(race, st, rnd):
         b.set(x0 + 2, 1, D - 2, 'hay_block', axis='x')
         b.set(x0 + 2, 3, D - 2, 'cobweb')
         b.set(x0 + 1, 3, 2, 'lantern', hanging='true')
-    b.set(11, 1, 1, 'barrel', facing='up'); b.set(11, 1, 2, 'chest', nbt=ES.chest_loot(CR.LOOT_SAQUE), facing='west', type='single', waterlogged='false')
+    b.set(11, 1, 1, 'barrel', facing='up'); b.set(11, 1, 2, 'chest', nbt=ES.chest_loot(BA.loot(BA.GUARITA[race])), facing='west', type='single', waterlogged='false')
     b.set(1, 1, 1, st['wood'] + '_stairs', facing='west', half='bottom', shape='straight', waterlogged='false')
     # telhado de uma agua, com beiral
     for x in range(-1, W + 1):

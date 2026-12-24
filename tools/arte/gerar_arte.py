@@ -50,6 +50,7 @@ import cozinha as CZ
 import bichos as BI
 import moeda as MD
 import vila as VL
+import baus as BA
 import cidades as CI                                      # noqa: E402
 import acampamento_orc as AO                              # noqa: E402
 import catacumbas_mortos as CM                            # noqa: E402
@@ -253,6 +254,7 @@ def gerar():
             names.append(f'{race}/{b.name}')
             out['racas'][race].append(b)
         ES.worldgen_race(data, race, names, CR.BIOMAS[race], 734512 + k * 1117)
+    BA.gerar()
     out['cidades'] = CI.gerar(data)
     out['acampamento'] = AO.gerar(data)
     out['catacumbas'] = CM.gerar(data)

@@ -323,7 +323,7 @@ PAGINAS = {
     'ratazana': (None, 'Vive embaixo da terra, em bandos de até quatro. Morde pouco, mas pula em você e chama as outras. Foge de gato e de jaguatirica: leve um para a mina.\n\n'
                  'De vez em quando deixa a carta que faz o minério render em dobro.'),
     'materiais': ('Materiais',
-                  'Os guerreiros de cada povo deixam o material dele, e os moradores vendem.\n\n'
+                  'Os guerreiros de cada povo deixam o material dele, os moradores vendem e os baús das cidades guardam um pouco.\n\n'
                   'Goblins: Sucata Torta\nKobolds: Escama de Mina\nLizardfolk: Couro Escamado\nAnões: Lingote Rúnico\n'
                   'Elfos: Seda Élfica\nOrcs: Presa de Guerra\nMortos-vivos: Osso Maldito\nExilados: Lasca de Prisma\n\n'
                   'Com o material e itens comuns do mundo você faz as armaduras, as bússolas e as armas dos guerreiros. Todas as receitas aparecem no livro de receitas da bancada de trabalho.\n\n'
