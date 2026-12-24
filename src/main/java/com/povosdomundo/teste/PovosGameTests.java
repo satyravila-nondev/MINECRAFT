@@ -3440,20 +3440,80 @@ public class PovosGameTests {
             igual(h, molduras.size(), 21, "molduras");
             for (var m : molduras) {
                 igual(h, m.getItem().isEmpty(), false, "moldura com peca em " + m.getPos());
-                igual(h, level.getBlockState(m.getPos()).is(net.minecraft.world.level.block.Blocks.GLASS), true, "dentro do vidro em " + m.getPos());
+                igual(h, level.getBlockState(m.getPos()).is(com.povosdomundo.colecionador.Colecoes.VITRINE.get()), true, "dentro da vitrine em " + m.getPos());
                 igual(h, level.getBlockState(m.getPos().relative(m.getDirection())).isAir(), true, "virada para a sala em " + m.getPos());
                 m.hurt(level.damageSources().playerAttack(aventureiro(level)), 10.0F);
                 igual(h, m.isAlive() && !m.getItem().isEmpty(), true, "ninguem leva a peca");
             }
             var manequins = level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class, casa);
-            igual(h, manequins.size(), 2, "manequins");
-            for (var m : manequins) igual(h, m.getItemBySlot(EquipmentSlot.HEAD).isEmpty() || m.getItemBySlot(EquipmentSlot.FEET).isEmpty(), false, "manequim vestido");
+            colecaoTrancada(h, molduras, manequins);
+            // uma casa da 0.52: vidro comum, um deles ja quebrado, e o manequim num pedestal
+            var vidro = net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState();
+            for (var m : molduras) level.setBlock(m.getPos(), m == molduras.get(0) ? net.minecraft.world.level.block.Blocks.AIR.defaultBlockState() : vidro, 2);
+            for (var m : manequins) {
+                BlockPos pe = m.blockPosition();
+                for (int k = 1; k < 3; k++) level.setBlock(pe.above(k), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                level.setBlock(pe, net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState(), 2);
+                m.setNoGravity(false);
+                m.setPos(m.getX(), pe.getY() + 0.5D, m.getZ());
+            }
+            donos.get(0).tick();      // o primeiro instante dele grava onde e a casa
+            donos.get(0).guardar();
+            colecaoTrancada(h, molduras, manequins);
             donos.forEach(net.minecraft.world.entity.Entity::discard);
             molduras.forEach(net.minecraft.world.entity.Entity::discard);
             manequins.forEach(net.minecraft.world.entity.Entity::discard);
             chunks(level, cx, cz, 3, false);
         }
         h.succeed();
+    }
+
+    /** Cada peca dentro da vitrine, e nenhum golpe, explosao ou clique tira algo dela. */
+    private static void colecaoTrancada(GameTestHelper h, java.util.List<net.minecraft.world.entity.decoration.ItemFrame> molduras, java.util.List<net.minecraft.world.entity.decoration.ArmorStand> manequins) {
+        ServerLevel level = h.getLevel();
+        var p = aventureiro(level);
+        p.getInventory().clearContent();
+        var vitrine = com.povosdomundo.colecionador.Colecoes.VITRINE.get();
+        var golpes = java.util.List.of(level.damageSources().playerAttack(p), level.damageSources().explosion(null, null), level.damageSources().inFire());
+        for (var m : molduras) {
+            igual(h, level.getBlockState(m.getPos()).is(vitrine), true, "moldura na vitrine em " + m.getPos());
+            for (var g : golpes) m.hurt(g, 100.0F);
+            m.interact(p, net.minecraft.world.InteractionHand.MAIN_HAND);
+            igual(h, m.isAlive() && !m.getItem().isEmpty(), true, "peca da moldura em " + m.getPos());
+        }
+        igual(h, manequins.size(), 2, "manequins");
+        for (var m : manequins) {
+            BlockPos pe = m.blockPosition();
+            igual(h, m.getY(), (double) pe.getY(), "manequim no chao da vitrine");
+            for (int k = 0; k < 3; k++) igual(h, level.getBlockState(pe.above(k)).is(vitrine), true, "manequim na vitrine em " + pe.above(k));
+            for (var g : golpes) m.hurt(g, 100.0F);
+            for (double y = 0.1D; y < 2.0D; y += 0.3D) m.interactAt(p, new net.minecraft.world.phys.Vec3(0.0D, y, 0.0D), net.minecraft.world.InteractionHand.MAIN_HAND);
+            igual(h, m.isAlive(), true, "manequim inteiro");
+            for (EquipmentSlot e : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) igual(h, m.getItemBySlot(e).isEmpty(), false, "manequim com " + e);
+        }
+        igual(h, p.getInventory().isEmpty(), true, "nada foi para a mochila");
+    }
+
+    /** Nem picareta, nem TNT, nem pistao tiram a vitrine do lugar. */
+    @GameTest(template = VAZIO, batch = "vitrine", timeoutTicks = 60)
+    public static void vitrineNaoQuebra(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos b = h.absolutePos(new BlockPos(1, 3, 1));
+        var vitrine = com.povosdomundo.colecionador.Colecoes.VITRINE.get();
+        level.setBlockAndUpdate(b, vitrine.defaultBlockState());
+        var p = aventureiro(level);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.NETHERITE_PICKAXE));
+        igual(h, vitrine.defaultBlockState().getDestroyProgress(p, level, b), 0.0F, "a picareta nao avanca");
+        level.explode(null, b.getX() + 0.5D, b.getY() + 1.5D, b.getZ() + 0.5D, 8.0F, net.minecraft.world.level.Level.ExplosionInteraction.TNT);
+        igual(h, level.getBlockState(b).is(vitrine), true, "resiste a explosao");
+        level.setBlockAndUpdate(b.west(), net.minecraft.world.level.block.Blocks.PISTON.defaultBlockState().setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.FACING, net.minecraft.core.Direction.EAST));
+        level.setBlockAndUpdate(b.west().below(), net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState());
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        h.runAfterDelay(10, () -> {
+            igual(h, level.getBlockState(b).is(vitrine), true, "o pistao nao empurra");
+            for (BlockPos q : new BlockPos[]{b.west().below(), b.west(), b}) level.setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            h.succeed();
+        });
     }
 
     /** A bancada que ja estava no mundo continua la, mas so ensina o caminho. */

@@ -1,6 +1,10 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.54.0:
+- Casa do Colecionador: cartas, armas e armaduras expostas agora ficam dentro da Vitrine, um vidro com cantos de ouro que ninguém quebra. Picareta, explosão e pistão não a tiram do lugar.
+- Vale também para as casas que já nasceram: a troca é feita sozinha quando alguém chega perto. Peça que já saiu de lá não volta.
+
 Novidades da v0.52.0:
 - O Colecionador: Valdrik mora numa casa perdida pelo mundo, com cartas, armas e armaduras expostas em vidro. Fundir 3 cartas iguais e retirar cartas de armas e peças agora se faz falando com ele. A tela, as contas e as cartas são as mesmas.
 - A casa aparece em quase todo terreno, só em partes do mundo ainda não exploradas. A mais próxima costuma ficar entre 200 e 600 blocos.

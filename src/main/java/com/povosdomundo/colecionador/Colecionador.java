@@ -19,9 +19,14 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraftforge.fluids.FluidType;
 
 import javax.annotation.Nullable;
@@ -31,6 +36,10 @@ public class Colecionador extends Mob {
 
     private static final String NBT_CASA = "Casa", NBT_FRENTE = "Frente";
     private static final double FOLGA = 1.5D, ALCANCE = 8.0D;
+
+    /** Do balcao ate a porta, para qualquer lado que a casa esteja virada. */
+    private static final double RAIO_DA_CASA = 12.0D;
+    private static final int CONFERE = 100, ALTURA_DO_MANEQUIM = 3;
 
     @Nullable
     private BlockPos casa;
@@ -65,11 +74,35 @@ public class Colecionador extends Mob {
             this.setDeltaMovement(0.0D, 0.0D, 0.0D);
             this.teleportTo(x, casa.getY(), z);
         }
+        if (this.tickCount % CONFERE == 20) guardar();
         // sem ninguem por perto, espera virado para o balcao
         if (!this.getLookControl().isLookingAtTarget()) {
             float r = frente * Mth.DEG_TO_RAD;
             this.getLookControl().setLookAt(this.getX() - Mth.sin(r) * 4.0D, this.getEyeY(), this.getZ() + Mth.cos(r) * 4.0D);
         }
+    }
+
+    /** Fecha em vitrine toda peca exposta. As casas da 0.52, com vidro comum, ficam protegidas assim que alguem chega perto. */
+    public void guardar() {
+        if (casa == null) return;
+        var area = new AABB(casa).inflate(RAIO_DA_CASA, 4.0D, RAIO_DA_CASA);
+        // so as pecas da casa sao fixas e invulneraveis: a moldura de um jogador nunca entra aqui
+        for (ItemFrame m : this.level().getEntitiesOfClass(ItemFrame.class, area, m -> m.isInvulnerable() && m.saveWithoutId(new CompoundTag()).getBoolean("Fixed"))) fechar(m.getPos());
+        for (ArmorStand m : this.level().getEntitiesOfClass(ArmorStand.class, area, m -> m.isInvulnerable() && m.saveWithoutId(new CompoundTag()).getInt("DisabledSlots") != 0)) {
+            BlockPos pe = m.blockPosition();
+            if (!m.isNoGravity()) {
+                m.setNoGravity(true);
+                m.setDeltaMovement(0.0D, 0.0D, 0.0D);
+                m.moveTo(pe.getX() + 0.5D, pe.getY(), pe.getZ() + 0.5D, m.getYRot(), 0.0F);
+            }
+            for (int i = 0; i < ALTURA_DO_MANEQUIM; i++) fechar(pe.above(i));
+        }
+    }
+
+    /** Troca o vidro comum, o pedestal antigo ou o buraco que ficou. O que um jogador construiu ali nao e tocado. */
+    private void fechar(BlockPos p) {
+        BlockState s = this.level().getBlockState(p);
+        if (s.isAir() || s.is(Blocks.GLASS) || s.is(Blocks.POLISHED_DEEPSLATE_SLAB)) this.level().setBlockAndUpdate(p, Colecoes.VITRINE.get().defaultBlockState());
     }
 
     @Override

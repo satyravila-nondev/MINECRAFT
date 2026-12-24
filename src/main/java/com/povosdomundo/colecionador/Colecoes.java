@@ -9,8 +9,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -29,10 +31,15 @@ public final class Colecoes {
 
     public static final DeferredRegister<Item> ITENS = DeferredRegister.create(ForgeRegistries.ITEMS, PovosDoMundo.MOD_ID);
 
+    private static final DeferredRegister<Block> BLOCOS = DeferredRegister.create(ForgeRegistries.BLOCKS, PovosDoMundo.MOD_ID);
+
+    public static final RegistryObject<Block> VITRINE = BLOCOS.register("vitrine", VitrineBlock::new);
     public static final RegistryObject<Item> BUSSOLA = ITENS.register("bussola_colecionador", BussolaColecionadorItem::new);
     public static final RegistryObject<Item> OVO = ITENS.register("ovo_colecionador", () -> new ForgeSpawnEggItem(ModEntities.COLECIONADOR, 0x5A1030, 0xE8E4DA, new Item.Properties()));
 
     public static void iniciar(IEventBus modBus) {
+        ITENS.register("vitrine", () -> new BlockItem(VITRINE.get(), new Item.Properties()));
+        BLOCOS.register(modBus);
         ITENS.register(modBus);
     }
 

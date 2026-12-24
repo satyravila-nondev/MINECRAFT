@@ -9,6 +9,8 @@ import random
 
 from nbtlib import tag
 
+from PIL import Image
+
 import estruturas as ES
 import materiais as MT
 import mobs as MB
@@ -70,15 +72,18 @@ def _item(nome):
 
 
 def quadro(b, x, y, z, frente, nome):
-    """Moldura presa na parede, dentro de um bloco de vidro. 'Fixed': ninguem tira, gira ou derruba."""
-    b.set(x, y, z, 'glass')
+    """Moldura presa na parede, dentro de um bloco de vitrine, que ninguem quebra. 'Fixed': ninguem tira, gira ou derruba."""
+    b.set(x, y, z, MOD + 'vitrine')
     b.moldes.append((x, y, z, tag.Compound({'id': tag.String('minecraft:glow_item_frame'), 'Facing': tag.Byte(frente), 'Fixed': tag.Byte(1), 'Invulnerable': tag.Byte(1),
                                             'ItemDropChance': tag.Float(0.0), 'Item': _item(nome)})))
 
 
 def manequim(b, x, y, z, giro, povo):
+    """Armadura em pe dentro de tres vitrines. Sem peso, para nao cair se cavarem o chao."""
+    for i in range(3):
+        b.set(x, y + i, z, MOD + 'vitrine')
     pecas = [_item(f'{p}_{povo}') for p in ('botas', 'calcas', 'peitoral', 'capacete')]
-    b.moldes.append((x, y, z, tag.Compound({'id': tag.String('minecraft:armor_stand'), 'Invulnerable': tag.Byte(1), 'DisabledSlots': tag.Int(4144959), 'NoBasePlate': tag.Byte(1), 'ShowArms': tag.Byte(1),
+    b.moldes.append((x, y, z, tag.Compound({'id': tag.String('minecraft:armor_stand'), 'Invulnerable': tag.Byte(1), 'NoGravity': tag.Byte(1), 'DisabledSlots': tag.Int(4144959), 'NoBasePlate': tag.Byte(1), 'ShowArms': tag.Byte(1),
                                             'Rotation': tag.List[tag.Float]([giro, 0.0]), 'ArmorItems': tag.List[tag.Compound](pecas)})))
 
 
@@ -185,7 +190,6 @@ def casa():
     b.moldes.append((CX, 1, 11, tag.Compound({'id': tag.String(MOD + 'colecionador'), 'PersistenceRequired': tag.Byte(1), 'Rotation': tag.List[tag.Float]([180.0, 0.0])})))
     # manequins com armadura dos povos nos dois lados do balcao
     for x, giro, povo in ((3, 45.0, 'orc'), (13, -45.0, 'exilado')):
-        b.set(x, 1, 11, 'polished_deepslate_slab', type='bottom', waterlogged='false')
         manequim(b, x, 1, 11, giro + 180, povo)
     # vigas e luz pendurada
     for x in (5, 11):
@@ -219,7 +223,7 @@ def gravar_casa(b, destino):
         quadro_ = 'item_frame' in nbt['id']
         meia = {LESTE: (-.46875, 0), OESTE: (.46875, 0), SUL: (0, -.46875), NORTE: (0, .46875)}[int(nbt['Facing'])] if quadro_ else (0, 0)
         px, py, pz = x - mx, y - my, z - mz
-        f['entities'].append(tag.Compound({'pos': tag.List[tag.Double]([px + .5 + meia[0], py + (0 if 'colecionador' in nbt['id'] else .5), pz + .5 + meia[1]]), 'blockPos': tag.List[tag.Int]([px, py, pz]), 'nbt': nbt}))
+        f['entities'].append(tag.Compound({'pos': tag.List[tag.Double]([px + .5 + meia[0], py + (.5 if quadro_ else 0), pz + .5 + meia[1]]), 'blockPos': tag.List[tag.Int]([px, py, pz]), 'nbt': nbt}))
     f.save(destino, gzipped=True)
     return tamanho
 
@@ -238,6 +242,28 @@ def mundo():
     grade['placement']['exclusion_zone'] = {'other_set': MOD + 'tavernas', 'chunk_count': 5}
     gravar(p, grade)
     return b
+
+
+# ------------------------------------------------------------------ vitrine
+def vitrine():
+    """Vidro limpo com cantoneiras de ouro: o contorno avisa que nao e vidro comum."""
+    ouro, claro = (0xB8, 0x86, 0x2E, 255), (0xF0, 0xCB, 0x68, 255)
+    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    for i in range(16):
+        for p in ((i, 0), (0, i)):
+            im.putpixel(p, claro if i < 4 else ouro)
+        for p in ((i, 15), (15, i)):
+            im.putpixel(p, (0x7E, 0x58, 0x1C, 255) if i > 11 else ouro)
+    for p in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        im.putpixel(p, claro)
+    for p in ((3, 5), (4, 4), (5, 3), (10, 12), (11, 11), (12, 10)):
+        im.putpixel(p, (235, 245, 255, 255))
+    salvar(im, 'block', 'vitrine.png')
+    gravar(os.path.join(ASSETS, 'blockstates/vitrine.json'), {'variants': {'': {'model': MOD + 'block/vitrine'}}})
+    gravar(os.path.join(ASSETS, 'models/block/vitrine.json'), {'parent': 'minecraft:block/cube_all', 'render_type': 'minecraft:cutout', 'textures': {'all': MOD + 'block/vitrine'}})
+    gravar(os.path.join(ASSETS, 'models/item/vitrine.json'), {'parent': MOD + 'block/vitrine'})
+    for quem in ('dragon', 'wither'):
+        gravar(os.path.join(DATA, f'../minecraft/tags/blocks/{quem}_immune.json'), {'replace': False, 'values': [MOD + 'vitrine']})
 
 
 # ------------------------------------------------------------------ bussola
@@ -268,6 +294,7 @@ TEXTOS = {
         'item.povosdomundo.bussola_colecionador': 'Bússola do Colecionador', 'tooltip.povosdomundo.bussola_colecionador': 'Botão direito: acha a casa do Colecionador mais próxima.',
         V + 'bussola.nada': 'A agulha gira à toa. Nenhuma casa do Colecionador por perto.', V + 'bussola.achou': 'Casa do Colecionador a %s blocos, para %s.', V + 'bussola.aponta': 'Aponta para a casa do Colecionador',
         V + 'bancada': 'A bancada virou enfeite: quem mexe com cartas agora é o Colecionador. A casa dele fica a %s blocos, para %s.', V + 'bancada.nada': 'A bancada virou enfeite: quem mexe com cartas agora é o Colecionador.',
+        'block.povosdomundo.vitrine': 'Vitrine do Colecionador', 'tooltip.povosdomundo.vitrine': 'Nada a quebra. Só sai no modo criativo.',
         'lugar.povosdomundo.colecionador': 'Casa do Colecionador', 'lugar.povosdomundo.colecionador.sub': 'Cartas e raridades',
     },
     'en_us': {
@@ -276,6 +303,7 @@ TEXTOS = {
         'item.povosdomundo.bussola_colecionador': "Collector's Compass", 'tooltip.povosdomundo.bussola_colecionador': "Right-click: finds the nearest Collector's house.",
         V + 'bussola.nada': "The needle spins aimlessly. No Collector's house nearby.", V + 'bussola.achou': "Collector's house %s blocks away, to %s.", V + 'bussola.aponta': "Points to the Collector's house",
         V + 'bancada': 'The bench is only decoration now: the Collector handles cards. His house is %s blocks away, to %s.', V + 'bancada.nada': 'The bench is only decoration now: the Collector handles cards.',
+        'block.povosdomundo.vitrine': "Collector's Showcase", 'tooltip.povosdomundo.vitrine': 'Nothing breaks it. Only creative mode removes it.',
         'lugar.povosdomundo.colecionador': "The Collector's House", 'lugar.povosdomundo.colecionador.sub': 'Cards and rarities',
     },
 }
@@ -283,6 +311,7 @@ TEXTOS = {
 
 def gerar():
     bussola()
+    vitrine()
     for lang, t in TEXTOS.items():
         p = os.path.join(ASSETS, 'lang', lang + '.json')
         d = json.load(open(p, encoding='utf-8'))
