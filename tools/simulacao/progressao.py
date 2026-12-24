@@ -23,6 +23,9 @@ SUPOSTO = dict(
     missao_minutos=(4, 12),
     missoes_por_cidade=3,
     diamantes_hora=(10, 20), ferro_hora=(50, 90), ouro_hora=(20, 35), detritos_hora=(7, 13),
+    detritos_hora_eco=(25, 45),           # o eco ouve 1,26 detrito por batida na altura 15 (medido); aqui conta menos da metade do ritmo possivel
+    vezes_eco=2.0,                        # quanto o eco acelera ferro, ouro e diamante; so estimado, o mundo de teste e plano
+    vida_por_jogador=.6,
     acerto=.60,                           # parte dos golpes possiveis que o jogador consegue dar
     golpe_inimigo=(1.4, .35),             # segundos entre golpes do chefe e parte que acerta
     cura_segundo=.5,
@@ -49,8 +52,22 @@ for l in LINHAS:
 NASCE = {l[1]: (int(l[2]), int(l[3])) for l in LINHAS if l[0] == 'NASCE'}
 
 
+# o que muda de uma conta para outra: preco do portal em detritos, picareta do eco, chance de minerio em dobro e numero de jogadores
+ANTES, V44 = dict(portal=36, eco=False, veio=0, dupla=False), dict(portal=4, eco=False, veio=0, dupla=False)
+CENARIOS = {'portal antigo': ANTES, 'portal novo': V44, 'com eco': dict(V44, eco=True), 'eco e cartas': dict(V44, eco=True, veio=.4),
+            'dupla sem eco': dict(V44, dupla=True), 'dupla com eco e cartas': dict(V44, eco=True, veio=.4, dupla=True)}
+
+
 def entre(r, nome):
     return r.uniform(*SUPOSTO[nome])
+
+
+def ritmo(r, nome, c, tem_eco):
+    """Minerio por hora. A picareta vem dos kobolds: antes deles, cava as cegas."""
+    if not (c['eco'] and tem_eco):
+        return entre(r, nome)
+    por = entre(r, 'detritos_hora_eco') if nome == 'detritos_hora' else entre(r, nome) * SUPOSTO['vezes_eco']
+    return por * (1 + c['veio'])
 
 
 def duelo(r, chefe, kit, frascos):
@@ -74,7 +91,32 @@ def duelo(r, chefe, kit, frascos):
     return True, t
 
 
-def jornada(r, perfil):
+def duelo_dupla(r, chefe, kit, frascos):
+    """Os dois batem, o chefe divide os golpes, e tem 60% a mais de vida. Perdem se os dois caem."""
+    dou, levo = LUTA[chefe, kit]
+    vida, f = [20.0, 20.0], [frascos, frascos]
+    cheia = VIDA[chefe] * (1 + SUPOSTO['vida_por_jogador'])
+    dele, t = cheia, 0.0
+    passo, chance = SUPOSTO['golpe_inimigo']
+    por_segundo = dou * KIT[kit][1] * SUPOSTO['acerto']
+    while dele > 0:
+        vivos = [i for i in (0, 1) if vida[i] > 0]
+        if not vivos:
+            return False, t
+        t += passo
+        dele -= por_segundo * len(vivos) * passo * r.uniform(.7, 1.3)
+        if r.random() < chance:
+            vida[r.choice(vivos)] -= levo * (1.2 if dele < cheia / 2 else 1)
+        for i in vivos:
+            if vida[i] > 0:
+                vida[i] = min(20, vida[i] + SUPOSTO['cura_segundo'] * passo)
+                if vida[i] < 8 and f[i]:
+                    f[i] -= 1
+                    vida[i] = min(20, vida[i] + 12)
+    return True, t
+
+
+def jornada(r, perfil, c=V44):
     semente = r.choice(list(NASCE))
     x, z = NASCE[semente]
     h, marcos, moedas, caixa = entre(r, 'inicio_horas'), {}, 0.0, []
@@ -89,7 +131,7 @@ def jornada(r, perfil):
     def lutar(chefe, frascos):
         nonlocal mortes
         for _ in range(40):
-            ok, seg = duelo(r, chefe, kit, frascos)
+            ok, seg = (duelo_dupla if c['dupla'] else duelo)(r, chefe, kit, frascos)
             soma('lutas', seg / 3600)
             if ok:
                 return
@@ -115,28 +157,28 @@ def jornada(r, perfil):
                 soma('missoes', 3 * entre(r, 'missao_minutos') / 60)
                 moedas += 19; ganho += 19
             moedas -= preco; gasto += preco
-            soma('minerar', DIAMANTES.get(p, 0) / entre(r, 'diamantes_hora') + FERRO.get(p, 0) / entre(r, 'ferro_hora') + OURO.get(p, 0) / entre(r, 'ouro_hora'))
+            soma('minerar', sum(q.get(p, 0) / ritmo(r, n, c, POVOS.index(p) > 1) for q, n in ((DIAMANTES, 'diamantes_hora'), (FERRO, 'ferro_hora'), (OURO, 'ouro_hora'))))
             kit = p + '_1'
         moedas -= min(moedas, 8); gasto += 8
         lutar('campeao_' + p, 1)
         moedas += DEIXA['campeao_' + p]; ganho += DEIXA['campeao_' + p]
         marcos['Campeão ' + p] = h
         caixa.append((p, ganho, gasto))
-    soma('netherita', 36 / entre(r, 'detritos_hora') + 36 / entre(r, 'ouro_hora'))        # o bloco do portal
+    soma('netherita', c['portal'] * (1 / ritmo(r, 'detritos_hora', c, True) + 1 / ritmo(r, 'ouro_hora', c, True)))        # o portal
     marcos['Portal aberto'] = h
-    soma('minerar', 15 / entre(r, 'ferro_hora') + 25 / entre(r, 'ouro_hora') + (25 if perfil == 'completo' else 5) / entre(r, 'diamantes_hora'))
+    soma('minerar', 15 / ritmo(r, 'ferro_hora', c, True) + 25 / ritmo(r, 'ouro_hora', c, True) + (25 if perfil == 'completo' else 5) / ritmo(r, 'diamantes_hora', c, True))
     kit = 'exilado_3'
     for i, b in enumerate(BOSSES):
         if i == 2:
             n = 5 if perfil == 'completo' else 2
-            soma('netherita', 4 * n / entre(r, 'detritos_hora'))
-            soma('minerar', 5 * n / entre(r, 'diamantes_hora'))
+            soma('netherita', 4 * n / ritmo(r, 'detritos_hora', c, True))
+            soma('minerar', 5 * n / ritmo(r, 'diamantes_hora', c, True))
             kit = 'exilado_5'
         soma('cidades', entre(r, 'preparo_boss_minutos') / 60)
         lutar(b, 3)
         ganho += DEIXA[b]
         marcos['Boss ' + b] = h
-    soma('netherita', 4 / entre(r, 'detritos_hora'))
+    soma('netherita', 4 / ritmo(r, 'detritos_hora', c, True))
     soma('cidades', entre(r, 'preparo_boss_minutos') / 60)
     lutar('invocador', 4)
     ganho += DEIXA['invocador']
@@ -144,9 +186,9 @@ def jornada(r, perfil):
     return marcos, onde, caixa, mortes
 
 
-def chance(chefe, kit, frascos, vezes=1500):
+def chance(chefe, kit, frascos, vezes=1500, luta=duelo):
     r = random.Random(3)
-    v = [duelo(r, chefe, kit, frascos) for _ in range(vezes)]
+    v = [luta(r, chefe, kit, frascos) for _ in range(vezes)]
     ganhos = [t for ok, t in v if ok]
     return 100 * len(ganhos) / vezes, st.median(ganhos) if ganhos else 0
 
@@ -168,6 +210,15 @@ def main():
         for m, (a, b, c) in marcos.items():
             print(f'{m:22} {a:6} {b:6} {c:6} h   {b / 5:5.1f} a {b / 3:5.1f} semanas')
         print(onde); print(caixa)
+    saida['cenarios'] = {}
+    for nome, c in CENARIOS.items():
+        for perfil in ('completo', 'direto'):
+            r = random.Random(11)
+            js = [jornada(r, perfil, c) for _ in range(vezes)]
+            m = {k: round(st.median(j[0][k] for j in js), 1) for k in ('Campeão exilado', 'Portal aberto', 'Invoker')}
+            m.update({k: round(st.mean(j[1][k] for j in js), 1) for k in ('minerar', 'netherita', 'mortes')}, vezes_morto=round(st.mean(j[3] for j in js), 1))
+            saida['cenarios'][nome + ', ' + perfil] = m
+            print(f'{nome:24} {perfil:9}', m)
     ordem = ['ferro'] + [p + '_1' for p in POVOS]
     print('== chance de vencer cada chefe: com o equipamento da etapa anterior, o do povo dele e ferro')
     for i, p in enumerate(POVOS):
@@ -176,6 +227,13 @@ def main():
         saida['lutas'].append(t); print(t)
     for b in BOSSES + ['invocador', 'guardiao_caverna']:
         t = [b] + [(k, *(round(v) for v in chance(b, k, 3))) for k in ('exilado_1', 'exilado_3', 'exilado_5', 'netherita')]
+        saida['lutas'].append(t); print(t)
+    print('== em dupla')
+    for i, p in enumerate(POVOS):
+        t = ['dupla campeao_' + p] + [(k, *(round(v) for v in chance('campeao_' + p, k, 1, luta=duelo_dupla))) for k in (ordem[i], ordem[i + 1])]
+        saida['lutas'].append(t); print(t)
+    for b in BOSSES + ['invocador', 'guardiao_caverna']:
+        t = ['dupla ' + b] + [(k, *(round(v) for v in chance(b, k, 3, luta=duelo_dupla))) for k in ('exilado_1', 'exilado_3', 'exilado_5')]
         saida['lutas'].append(t); print(t)
     json.dump(saida, open(os.path.join(AQUI, 'resultado.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 

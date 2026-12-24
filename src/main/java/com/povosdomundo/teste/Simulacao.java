@@ -87,6 +87,7 @@ public class Simulacao {
             return;
         }
         ServerLevel level = h.getLevel();
+        com.povosdomundo.Config.HEALTH_PER_EXTRA_PLAYER.set(0.0D);      // cada conjunto medido e um jogador novo: a vida do chefe subiria a cada um
         lojas(level);
         missoes(level);
         distancias(level);

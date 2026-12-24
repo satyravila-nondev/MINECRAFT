@@ -33,6 +33,12 @@
    7,
    13
   ],
+  "detritos_hora_eco": [
+   25,
+   45
+  ],
+  "vezes_eco": 2.0,
+  "vida_por_jogador": 0.6,
   "acerto": 0.6,
   "golpe_inimigo": [
    1.4,
@@ -53,79 +59,79 @@
   "completo": {
    "marcos": {
     "Campeão goblin": [
-     3.0,
-     3.7,
-     4.4
+     12.5,
+     13.3,
+     14.1
     ],
     "Campeão kobold": [
-     5.2,
-     6.3,
-     8.1
+     23.9,
+     24.9,
+     25.9
     ],
     "Campeão lizardfolk": [
-     7.9,
-     11.2,
-     17.1
+     34.8,
+     35.9,
+     37.0
     ],
     "Campeão anao": [
-     11.6,
-     15.6,
-     21.7
+     39.1,
+     43.0,
+     48.3
     ],
     "Campeão elfo": [
-     14.0,
-     18.1,
-     24.3
+     41.7,
+     45.7,
+     51.1
     ],
     "Campeão orc": [
-     17.5,
-     21.6,
-     27.8
+     50.5,
+     57.0,
+     63.7
     ],
     "Campeão morto": [
-     20.3,
-     24.6,
-     30.6
+     57.4,
+     64.9,
+     72.2
     ],
     "Campeão exilado": [
-     24.7,
-     29.1,
-     35.2
+     70.3,
+     78.3,
+     85.8
     ],
     "Portal aberto": [
-     29.6,
-     34.1,
-     40.4
+     70.9,
+     78.9,
+     86.4
     ],
     "Boss pudge": [
-     33.0,
-     37.4,
-     43.8
+     74.8,
+     82.8,
+     90.3
     ],
     "Boss axe": [
-     33.4,
-     37.9,
-     44.2
+     90.9,
+     99.0,
+     106.6
     ],
     "Boss mirana": [
-     37.7,
-     42.1,
-     48.5
+     97.4,
+     106.0,
+     114.5
     ],
     "Boss lone_druid": [
-     38.1,
-     42.6,
-     48.9
+     98.2,
+     106.8,
+     115.3
     ],
     "Boss lich": [
-     38.5,
-     43.0,
-     49.4
+     111.3,
+     119.9,
+     128.5
     ],
     "Invoker": [
-     39.4,
-     43.9,
-     50.2
+     124.8,
+     133.4,
+     142.0
     ]
    },
    "onde": {
@@ -134,45 +140,45 @@
     "cidades": 5.3,
     "missoes": 5.2,
     "minerar": 14.8,
-    "lutas": 0.6,
-    "mortes": 7.4,
-    "netherita": 7.5
+    "lutas": 17.7,
+    "mortes": 83.7,
+    "netherita": 3.0
    },
    "caixa": {
     "goblin": [
-     50,
+     51,
      44
     ],
     "kobold": [
-     101,
+     102,
      88
     ],
     "lizardfolk": [
-     133,
+     135,
      132
     ],
     "anao": [
-     183,
+     187,
      176
     ],
     "elfo": [
-     215,
+     218,
      220
     ],
     "orc": [
-     265,
+     269,
      264
     ],
     "morto": [
-     296,
+     301,
      308
     ],
     "exilado": [
-     347,
+     352,
      352
     ]
    },
-   "mortes": 31.6
+   "mortes": 358.7
   },
   "direto": {
    "marcos": {
@@ -188,115 +194,115 @@
     ],
     "Campeão lizardfolk": [
      5.3,
-     7.0,
-     10.9
+     6.9,
+     10.8
     ],
     "Campeão anao": [
-     8.3,
-     11.1,
-     15.8
-    ],
-    "Campeão elfo": [
      9.3,
-     12.0,
-     16.8
-    ],
-    "Campeão orc": [
-     12.4,
-     15.2,
+     14.6,
      19.9
     ],
-    "Campeão morto": [
-     13.2,
+    "Campeão elfo": [
+     10.8,
      16.2,
-     21.0
+     21.7
+    ],
+    "Campeão orc": [
+     19.8,
+     26.7,
+     33.5
+    ],
+    "Campeão morto": [
+     29.4,
+     36.8,
+     43.7
     ],
     "Campeão exilado": [
-     17.3,
-     20.3,
-     25.2
+     42.1,
+     49.9,
+     56.9
     ],
     "Portal aberto": [
-     22.1,
-     25.4,
-     30.3
+     42.6,
+     50.4,
+     57.5
     ],
     "Boss pudge": [
-     24.0,
-     27.4,
-     32.3
+     45.2,
+     52.9,
+     60.1
     ],
     "Boss axe": [
-     24.5,
-     27.8,
-     32.8
+     61.3,
+     69.2,
+     76.3
     ],
     "Boss mirana": [
-     26.4,
-     29.7,
-     34.7
+     65.7,
+     74.0,
+     81.9
     ],
     "Boss lone_druid": [
-     26.8,
-     30.2,
-     35.2
+     66.6,
+     74.9,
+     82.8
     ],
     "Boss lich": [
-     27.3,
-     30.6,
-     35.6
+     79.8,
+     88.1,
+     95.9
     ],
     "Invoker": [
-     28.1,
-     31.5,
-     36.5
+     93.2,
+     101.5,
+     109.4
     ]
    },
    "onde": {
-    "inicio": 2.2,
+    "inicio": 2.3,
     "estrada": 1.4,
     "cidades": 5.3,
     "missoes": 2.8,
-    "lutas": 0.6,
-    "mortes": 5.3,
+    "lutas": 16.8,
+    "mortes": 63.0,
     "minerar": 8.0,
-    "netherita": 6.3
+    "netherita": 1.8
    },
    "caixa": {
     "goblin": [
-     31,
+     32,
      8
     ],
     "kobold": [
-     63,
+     64,
      16
     ],
     "lizardfolk": [
-     95,
+     97,
      24
     ],
     "anao": [
-     126,
+     130,
      68
     ],
     "elfo": [
-     158,
+     161,
      76
     ],
     "orc": [
-     189,
+     193,
      120
     ],
     "morto": [
-     201,
+     206,
      128
     ],
     "exilado": [
-     233,
+     238,
      172
     ]
    },
-   "mortes": 22.8
+   "mortes": 270.0
   }
  },
  "lutas": [
@@ -309,8 +315,8 @@
    ],
    [
     "goblin_1",
-    67,
-    24
+    0,
+    0
    ],
    [
     "ferro",
@@ -327,13 +333,13 @@
    "campeao_kobold",
    [
     "goblin_1",
-    38,
-    32
+    0,
+    0
    ],
    [
     "kobold_1",
-    19,
-    43
+    0,
+    0
    ],
    [
     "ferro",
@@ -351,12 +357,12 @@
    [
     "kobold_1",
     0,
-    62
+    0
    ],
    [
     "lizardfolk_1",
-    5,
-    53
+    0,
+    0
    ],
    [
     "ferro",
@@ -378,40 +384,40 @@
    ],
    [
     "anao_1",
-    12,
-    69
+    4,
+    53
    ],
    [
     "ferro",
     0,
-    71
+    0
    ],
    [
     "diamante",
-    53,
-    60
+    8,
+    59
    ]
   ],
   [
    "campeao_elfo",
    [
     "anao_1",
-    63,
-    71
+    24,
+    55
    ],
    [
     "elfo_1",
-    80,
-    71
+    48,
+    50
    ],
    [
     "ferro",
-    3,
-    70
+    0,
+    69
    ],
    [
     "diamante",
-    99,
+    53,
     59
    ]
   ],
@@ -419,36 +425,36 @@
    "campeao_orc",
    [
     "elfo_1",
-    48,
-    73
+    5,
+    52
    ],
    [
     "orc_1",
-    74,
-    76
+    1,
+    75
    ],
    [
     "ferro",
     0,
-    73
+    0
    ],
    [
     "diamante",
-    89,
-    62
+    5,
+    60
    ]
   ],
   [
    "campeao_morto",
    [
     "orc_1",
-    36,
-    95
+    0,
+    94
    ],
    [
     "morto_1",
-    81,
-    64
+    4,
+    63
    ],
    [
     "ferro",
@@ -457,21 +463,21 @@
    ],
    [
     "diamante",
-    55,
-    77
+    0,
+    78
    ]
   ],
   [
    "campeao_exilado",
    [
     "morto_1",
-    29,
+    0,
     84
    ],
    [
     "exilado_1",
-    34,
-    85
+    0,
+    0
    ],
    [
     "ferro",
@@ -480,123 +486,123 @@
    ],
    [
     "diamante",
-    9,
-    104
+    0,
+    0
    ]
   ],
   [
    "pudge",
    [
     "exilado_1",
-    100,
-    85
+    0,
+    0
    ],
    [
     "exilado_3",
-    100,
-    69
+    46,
+    606
    ],
    [
     "exilado_5",
-    100,
-    52
+    65,
+    500
    ],
    [
     "netherita",
-    99,
-    87
+    0,
+    0
    ]
   ],
   [
    "axe",
    [
     "exilado_1",
-    54,
-    129
+    0,
+    0
    ],
    [
     "exilado_3",
-    100,
-    102
+    0,
+    0
    ],
    [
     "exilado_5",
-    100,
-    76
+    0,
+    974
    ],
    [
     "netherita",
-    52,
-    130
+    0,
+    0
    ]
   ],
   [
    "mirana",
    [
     "exilado_1",
-    94,
-    111
+    0,
+    0
    ],
    [
     "exilado_3",
-    100,
-    88
+    5,
+    1035
    ],
    [
     "exilado_5",
-    100,
-    67
+    14,
+    855
    ],
    [
     "netherita",
-    94,
-    112
+    0,
+    0
    ]
   ],
   [
    "lone_druid",
    [
     "exilado_1",
-    100,
-    161
+    0,
+    0
    ],
    [
     "exilado_3",
-    100,
-    126
+    91,
+    1869
    ],
    [
     "exilado_5",
-    100,
-    94
+    96,
+    1543
    ],
    [
     "netherita",
-    100,
-    164
+    0,
+    0
    ]
   ],
   [
    "lich",
    [
     "exilado_1",
-    1,
-    169
+    0,
+    0
    ],
    [
     "exilado_3",
-    94,
-    136
+    0,
+    0
    ],
    [
     "exilado_5",
-    99,
-    101
+    0,
+    0
    ],
    [
     "netherita",
-    1,
-    172
+    0,
+    0
    ]
   ],
   [
@@ -608,13 +614,13 @@
    ],
    [
     "exilado_3",
-    55,
-    171
+    0,
+    0
    ],
    [
     "exilado_5",
-    87,
-    129
+    0,
+    0
    ],
    [
     "netherita",
@@ -626,24 +632,364 @@
    "guardiao_caverna",
    [
     "exilado_1",
-    100,
-    52
+    97,
+    246
    ],
    [
     "exilado_3",
     100,
-    41
+    211
    ],
    [
     "exilado_5",
     100,
-    31
+    174
    ],
    [
     "netherita",
+    91,
+    290
+   ]
+  ],
+  [
+   "dupla campeao_goblin",
+   [
+    "ferro",
     100,
+    20
+   ],
+   [
+    "goblin_1",
+    0,
+    0
+   ]
+  ],
+  [
+   "dupla campeao_kobold",
+   [
+    "goblin_1",
+    0,
+    0
+   ],
+   [
+    "kobold_1",
+    0,
+    0
+   ]
+  ],
+  [
+   "dupla campeao_lizardfolk",
+   [
+    "kobold_1",
+    0,
+    0
+   ],
+   [
+    "lizardfolk_1",
+    0,
+    0
+   ]
+  ],
+  [
+   "dupla campeao_anao",
+   [
+    "lizardfolk_1",
+    15,
+    48
+   ],
+   [
+    "anao_1",
+    87,
+    42
+   ]
+  ],
+  [
+   "dupla campeao_elfo",
+   [
+    "anao_1",
+    100,
+    45
+   ],
+   [
+    "elfo_1",
+    100,
+    41
+   ]
+  ],
+  [
+   "dupla campeao_orc",
+   [
+    "elfo_1",
+    93,
+    42
+   ],
+   [
+    "orc_1",
+    84,
+    62
+   ]
+  ],
+  [
+   "dupla campeao_morto",
+   [
+    "orc_1",
+    54,
+    77
+   ],
+   [
+    "morto_1",
+    93,
     52
    ]
+  ],
+  [
+   "dupla campeao_exilado",
+   [
+    "morto_1",
+    48,
+    69
+   ],
+   [
+    "exilado_1",
+    56,
+    69
+   ]
+  ],
+  [
+   "dupla pudge",
+   [
+    "exilado_1",
+    99,
+    561
+   ],
+   [
+    "exilado_3",
+    100,
+    486
+   ],
+   [
+    "exilado_5",
+    100,
+    400
+   ]
+  ],
+  [
+   "dupla axe",
+   [
+    "exilado_1",
+    19,
+    1096
+   ],
+   [
+    "exilado_3",
+    100,
+    945
+   ],
+   [
+    "exilado_5",
+    100,
+    780
+   ]
+  ],
+  [
+   "dupla mirana",
+   [
+    "exilado_1",
+    94,
+    958
+   ],
+   [
+    "exilado_3",
+    100,
+    829
+   ],
+   [
+    "exilado_5",
+    100,
+    686
+   ]
+  ],
+  [
+   "dupla lone_druid",
+   [
+    "exilado_1",
+    100,
+    1726
+   ],
+   [
+    "exilado_3",
+    100,
+    1495
+   ],
+   [
+    "exilado_5",
+    100,
+    1235
+   ]
+  ],
+  [
+   "dupla lich",
+   [
+    "exilado_1",
+    0,
+    0
+   ],
+   [
+    "exilado_3",
+    92,
+    1844
+   ],
+   [
+    "exilado_5",
+    97,
+    1529
+   ]
+  ],
+  [
+   "dupla invocador",
+   [
+    "exilado_1",
+    0,
+    0
+   ],
+   [
+    "exilado_3",
+    32,
+    2394
+   ],
+   [
+    "exilado_5",
+    47,
+    1989
+   ]
+  ],
+  [
+   "dupla guardiao_caverna",
+   [
+    "exilado_1",
+    100,
+    197
+   ],
+   [
+    "exilado_3",
+    100,
+    169
+   ],
+   [
+    "exilado_5",
+    100,
+    139
+   ]
   ]
- ]
+ ],
+ "cenarios": {
+  "portal antigo, completo": {
+   "Campeão exilado": 78.3,
+   "Portal aberto": 83.4,
+   "Invoker": 137.8,
+   "minerar": 14.8,
+   "netherita": 7.5,
+   "mortes": 83.7,
+   "vezes_morto": 358.7
+  },
+  "portal antigo, direto": {
+   "Campeão exilado": 49.9,
+   "Portal aberto": 54.9,
+   "Invoker": 106.0,
+   "minerar": 8.0,
+   "netherita": 6.3,
+   "mortes": 63.0,
+   "vezes_morto": 270.0
+  },
+  "portal novo, completo": {
+   "Campeão exilado": 78.3,
+   "Portal aberto": 78.9,
+   "Invoker": 133.4,
+   "minerar": 14.8,
+   "netherita": 3.0,
+   "mortes": 83.7,
+   "vezes_morto": 358.7
+  },
+  "portal novo, direto": {
+   "Campeão exilado": 49.9,
+   "Portal aberto": 50.4,
+   "Invoker": 101.5,
+   "minerar": 8.0,
+   "netherita": 1.8,
+   "mortes": 63.0,
+   "vezes_morto": 270.0
+  },
+  "com eco, completo": {
+   "Campeão exilado": 73.6,
+   "Portal aberto": 73.7,
+   "Invoker": 124.1,
+   "minerar": 7.6,
+   "netherita": 0.9,
+   "mortes": 83.7,
+   "vezes_morto": 358.7
+  },
+  "com eco, direto": {
+   "Campeão exilado": 46.9,
+   "Portal aberto": 47.1,
+   "Invoker": 96.2,
+   "minerar": 4.0,
+   "netherita": 0.5,
+   "mortes": 63.0,
+   "vezes_morto": 270.0
+  },
+  "eco e cartas, completo": {
+   "Campeão exilado": 72.2,
+   "Portal aberto": 72.3,
+   "Invoker": 121.8,
+   "minerar": 5.6,
+   "netherita": 0.6,
+   "mortes": 83.7,
+   "vezes_morto": 358.7
+  },
+  "eco e cartas, direto": {
+   "Campeão exilado": 46.1,
+   "Portal aberto": 46.2,
+   "Invoker": 94.9,
+   "minerar": 2.9,
+   "netherita": 0.4,
+   "mortes": 63.0,
+   "vezes_morto": 270.0
+  },
+  "dupla sem eco, completo": {
+   "Campeão exilado": 53.8,
+   "Portal aberto": 54.3,
+   "Invoker": 66.2,
+   "minerar": 14.8,
+   "netherita": 3.0,
+   "mortes": 28.4,
+   "vezes_morto": 121.9
+  },
+  "dupla sem eco, direto": {
+   "Campeão exilado": 15.7,
+   "Portal aberto": 16.3,
+   "Invoker": 24.5,
+   "minerar": 8.0,
+   "netherita": 1.8,
+   "mortes": 0.6,
+   "vezes_morto": 2.7
+  },
+  "dupla com eco e cartas, completo": {
+   "Campeão exilado": 47.6,
+   "Portal aberto": 47.7,
+   "Invoker": 54.6,
+   "minerar": 5.6,
+   "netherita": 0.6,
+   "mortes": 28.4,
+   "vezes_morto": 121.9
+  },
+  "dupla com eco e cartas, direto": {
+   "Campeão exilado": 12.0,
+   "Portal aberto": 12.1,
+   "Invoker": 17.9,
+   "minerar": 2.9,
+   "netherita": 0.4,
+   "mortes": 0.6,
+   "vezes_morto": 2.7
+  }
+ }
 }
