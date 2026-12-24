@@ -3997,6 +3997,7 @@ public class PovosGameTests {
         ServerLevel level = h.getLevel();
         limpar(h);
         BlockPos b = pista(h);
+        chunks(level, b.getX(), b.getZ(), 1, true);      // o companheiro fica a 4 blocos e pode cair no chunk vizinho, que parado nao conta o tempo
         var p = aventureiro(level);
         var lobo = ModEntities.LOBO_GIGANTE.get().create(level);
         lobo.moveTo(b.getX() + 0.5D, b.getY(), b.getZ() + 0.5D, 0.0F, 0.0F);
@@ -4037,6 +4038,7 @@ public class PovosGameTests {
             igual(h, com.povosdomundo.alfa.Alfas.tamanho(amigo), 1.0F, "o efeito passou (vivo " + amigo.isAlive() + ", tiques " + amigo.tickCount
                     + ", chunk ativo " + level.isPositionEntityTicking(amigo.blockPosition()) + ", em " + amigo.blockPosition() + ")");
             for (var e : java.util.List.of(lobo, amigo, troll)) e.discard();
+            chunks(level, b.getX(), b.getZ(), 1, false);
             h.succeed();
         });
     }
