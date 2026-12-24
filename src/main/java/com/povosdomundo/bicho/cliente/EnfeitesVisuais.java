@@ -37,7 +37,7 @@ public final class EnfeitesVisuais {
     public static void aoTick(TickEvent.ClientTickEvent event) {
         Minecraft mc = Minecraft.getInstance();
         if (event.phase != TickEvent.Phase.END || mc.level == null || mc.player == null || mc.isPaused()) return;
-        if (mc.level != ultimo) {      // trocar de mundo apaga as particulas sem avisar
+        if (mc.level != ultimo || "0".equals(mc.particleEngine.countParticles())) {      // trocar de mundo (ou recarregar as texturas) apaga as particulas sem avisar
             ultimo = mc.level;
             for (var l : List.of(borboletas, vagaLumes, libelulas, bando)) l.clear();
         }
@@ -93,10 +93,10 @@ public final class EnfeitesVisuais {
     }
 
     /** Um V de aves cruzando o ceu, longe e alto. */
-    static void passarBando(Minecraft mc) {
+    public static void passarBando(Minecraft mc) {
         RandomSource r = mc.level.random;
         double a = r.nextDouble() * Math.PI * 2.0D, vx = Math.cos(a) * 0.30D, vz = Math.sin(a) * 0.30D, lado = (r.nextBoolean() ? 1 : -1) * (18.0D + r.nextDouble() * 25.0D);
-        double x = mc.player.getX() - vx * 210.0D - Math.sin(a) * lado, z = mc.player.getZ() - vz * 210.0D + Math.cos(a) * lado, y = Math.max(mc.player.getY() + 26.0D, 95.0D) + r.nextDouble() * 12.0D;
+        double x = mc.player.getX() - vx * 210.0D - Math.sin(a) * lado, z = mc.player.getZ() - vz * 210.0D + Math.cos(a) * lado, y = mc.player.getY() + 28.0D + r.nextDouble() * 12.0D;
         int quantas = 5 + r.nextInt(5);
         for (int i = 0; i < quantas; i++) {
             double atras = (i + 1) / 2 * 2.2D, abre = (i % 2 == 0 ? 1 : -1) * (i + 1) / 2 * 1.9D;
@@ -104,12 +104,12 @@ public final class EnfeitesVisuais {
         }
     }
 
-    /** Para o filme e a medicao de desempenho: enche ate o teto em volta do jogador, em qualquer bioma e hora. */
-    public static void encher(Minecraft mc) {
+    /** Para o filme e a medicao de desempenho: enche ate o teto em volta do jogador, em qualquer bioma: os de dia, os de noite ou todos. */
+    public static void encher(Minecraft mc, boolean dia, boolean noite) {
         RandomSource r = mc.level.random;
-        for (int i = 0; i < BORBOLETAS; i++) soltar(mc, Bichos.BORBOLETA.get(), borboletas, mc.player.getX() + r.nextInt(9) - 4, mc.player.getY() + 0.4D, mc.player.getZ() + 3 + r.nextInt(6), i % 5, 0.0D);
-        for (int i = 0; i < LIBELULAS; i++) soltar(mc, Bichos.LIBELULA.get(), libelulas, mc.player.getX() + r.nextInt(9) - 4, mc.player.getY() + 0.7D, mc.player.getZ() + 3 + r.nextInt(6), i % 3, 0.0D);
-        for (int i = 0; i < VAGA_LUMES; i++) soltar(mc, Bichos.VAGA_LUME.get(), vagaLumes, mc.player.getX() + r.nextInt(13) - 6, mc.player.getY() + r.nextDouble() * 1.5D, mc.player.getZ() + 3 + r.nextInt(8), 0.0D, 0.0D);
+        for (int i = 0; dia && i < BORBOLETAS; i++) soltar(mc, Bichos.BORBOLETA.get(), borboletas, mc.player.getX() + r.nextInt(9) - 4, mc.player.getY() + 0.4D, mc.player.getZ() + 3 + r.nextInt(6), i % 5, 0.0D);
+        for (int i = 0; dia && i < LIBELULAS; i++) soltar(mc, Bichos.LIBELULA.get(), libelulas, mc.player.getX() + r.nextInt(9) - 4, mc.player.getY() + 0.7D, mc.player.getZ() + 3 + r.nextInt(6), i % 3, 0.0D);
+        for (int i = 0; noite && i < VAGA_LUMES; i++) soltar(mc, Bichos.VAGA_LUME.get(), vagaLumes, mc.player.getX() + r.nextInt(13) - 6, mc.player.getY() + r.nextDouble() * 1.5D, mc.player.getZ() + 3 + r.nextInt(8), 0.0D, 0.0D);
     }
 
     private EnfeitesVisuais() {}

@@ -191,7 +191,7 @@ def coruja():
     """Cabecuda, com disco claro no rosto e olho que brilha a noite. Dormindo, a palpebra desce."""
     olhos = (["......", ".FF.FF.", ".FB.BF.", "......."], {'F': ('flame', 2), 'B': ('breu', 0)})
     extra = [C('head', 'disco', (-3.5, -4, -5), (7, 6, 1), 'claro', face={'south': olhos}), C('head', 'orelha_e', (-3.6, -7, -3.4), (2, 2, 2), 'juba'), C('head', 'orelha_d', (1.6, -7, -3.4), (2, 2, 2), 'juba'),
-             C('bico', 'bico_baixo', (-.5, -1.6, -1.6), (1, 2, 1), 'bico'), C('palpebra', 'pano', (-3, -3.2, -5.3), (6, 2, 1), 'pelo'), C('cauda', 'leque', (-2, 0, 0), (4, 1, 4), 'juba')]
+             C('bico', 'bico_baixo', (-.5, -1.6, -1.6), (1, 2, 1), 'bico'), C('palpebra', 'pano', (-3.5, -3.2, -5.4), (7, 4, 1), 'pelo'), C('cauda', 'leque', (-2, 0, 0), (4, 1, 4), 'juba')]
     pal = [dict(pelo='ursopelo', claro='ursoclaro', mane='ursopelo', juba='courobreu', fur='ursoclaro', bico='breu'), dict(pelo='beardgrey', claro='bone', mane='beardgrey', juba='lobocinza', fur='bone', bico='breu')]
     b = _ave('coruja', (6, 6, 9), (8, 7, 7), (6, 8), (5, 7), 3, {}, pal, .7, (.5, .8))
     partes = list(b.parts.values()) + [_junta('palpebra', (0, 0, 0), 'head')]

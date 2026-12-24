@@ -36,11 +36,15 @@ final class CenaEnfeites {
             servidor.accept(CenaEnfeites::montar);
         }
         if (t == 80) servidor.accept(p -> soltar(p, 2));
-        if (t == 90) EnfeitesVisuais.encher(mc);
+        if (t == 60) for (int i = 0; i < 3; i++) EnfeitesVisuais.passarBando(mc);
+        if (t == 90) EnfeitesVisuais.encher(mc, true, false);
         if (t >= 100 && t < 220 && t % 2 == 0) CapturasCliente.foto(String.format("mundo_dia_%02d", (t - 100) / 2));
         if (t == 150) servidor.accept(p -> p.serverLevel().getEntitiesOfClass(Enfeite.class, area()).forEach(Enfeite::decolar));
         if (t == 225) servidor.accept(p -> p.serverLevel().setDayTime(17500L));
-        if (t == 250) EnfeitesVisuais.encher(mc);
+        if (t == 250) {
+            mc.particleEngine.setLevel(mc.level);
+            EnfeitesVisuais.encher(mc, false, true);
+        }
         if (t >= 300 && t < 360 && t % 2 == 0) CapturasCliente.foto(String.format("mundo_noite_%02d", (t - 300) / 2));
         if (t == MEDE - 40) servidor.accept(p -> p.serverLevel().setDayTime(6000L));
         int n = t - MEDE;
@@ -54,7 +58,8 @@ final class CenaEnfeites {
                 if (com) soltar(p, 3);
             });
             mc.particleEngine.setLevel(mc.level);
-            if (com) EnfeitesVisuais.encher(mc);
+            com.povosdomundo.bicho.BichosConfig.VISUAIS.set(com ? 100 : 0);      // sem: nem os que nascem sozinhos
+            if (com) EnfeitesVisuais.encher(mc, true, true);
         }
         if (resto == FOLGA) quadros = soma = 0L;
         if (resto == FASE - 1) {
@@ -91,13 +96,13 @@ final class CenaEnfeites {
             m.setBlock(chao, (lago ? Blocks.WATER : Blocks.GRASS_BLOCK).defaultBlockState(), 2);
             if (lago) m.setBlock(chao.below(), Blocks.CLAY.defaultBlockState(), 2);
             else if (Math.floorMod(dx * 31 + dz * 17 + dx * dz, 9) == 0) m.setBlock(chao.above(), flores.get(Math.floorMod(dx + dz * 3, 5)).defaultBlockState(), 2);
-            else if (Math.floorMod(dx * 13 + dz * 7, 4) == 0) m.setBlock(chao.above(), Blocks.GRASS.defaultBlockState(), 2);
+            else if (Math.floorMod(dx * 13 + dz * 7, 4) == 0 && dz > 7) m.setBlock(chao.above(), Blocks.GRASS.defaultBlockState(), 2);
         }
         BlockPos tronco = new BlockPos(X + 6, y, Z + 11);
         for (BlockPos f : BlockPos.betweenClosed(tronco.offset(-2, 3, -2), tronco.offset(2, 5, 2))) if (f.distManhattan(tronco.above(4)) < 5) m.setBlock(f, Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true), 2);
         for (int i = 0; i < 4; i++) m.setBlock(tronco.above(i), Blocks.OAK_LOG.defaultBlockState(), 2);
         for (int i = 0; i < 3; i++) m.setBlock(new BlockPos(X - 1, y + i, Z + 14), Blocks.OAK_FENCE.defaultBlockState(), 2);
-        p.teleportTo(m, X + 0.5D, y + 0.8D, Z - 1.5D, 0.0F, 6.0F);
+        p.teleportTo(m, X + 0.5D, y + 0.8D, Z + 0.2D, 0.0F, 6.0F);
     }
 
     private static void soltar(ServerPlayer p, int cada) {

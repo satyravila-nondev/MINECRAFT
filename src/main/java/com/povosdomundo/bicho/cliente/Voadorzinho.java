@@ -50,7 +50,7 @@ public final class Voadorzinho extends TextureSheetParticle {
             case BANDO -> 420;
         };
         this.tamanho = switch (tipo) {
-            case BORBOLETA -> 0.17F + random.nextFloat() * 0.05F;
+            case BORBOLETA -> 0.14F + random.nextFloat() * 0.04F;
             case VAGA_LUME -> 0.11F;
             case LIBELULA -> 0.24F;
             case BANDO -> 0.75F;
