@@ -47,6 +47,10 @@ public final class CapturasCliente {
         if (!LIGADO || event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) passarAviso(mc);
+        if ("arte".equals(System.getProperty("povos.capturas.tela"))) {      // fotos para o fundo da tela inicial
+            CenaArte.tick(mc);
+            return;
+        }
         if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) return;
         t++;
         if (MISSOES) {
