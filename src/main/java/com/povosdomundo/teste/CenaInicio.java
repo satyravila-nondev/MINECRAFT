@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.OptionsScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.controls.KeyBindsScreen;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 
 /** Fotos da tela inicial, uma por cena, e das telas que vem logo depois dela. gradlew runClient -Pcapturas=inicio */
@@ -22,7 +23,9 @@ final class CenaInicio {
         if (t == fim + 90) CapturasCliente.foto("inicio_opcoes");
         if (t == fim + 91) mc.setScreen(new KeyBindsScreen(new TitleScreen(), mc.options));
         if (t == fim + 120) CapturasCliente.foto("inicio_teclas");
-        if (t == fim + 140) mc.stop();
+        if (t == fim + 121) mc.setScreen(new JoinMultiplayerScreen(new TitleScreen()));
+        if (t == fim + 150) CapturasCliente.foto("inicio_servidores");
+        if (t == fim + 160) mc.stop();
     }
 
     private CenaInicio() {}

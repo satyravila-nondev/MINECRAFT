@@ -1,10 +1,13 @@
 package com.povosdomundo.inicio;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.math.Axis;
 import com.mojang.logging.LogUtils;
 import com.povosdomundo.Config;
 import com.povosdomundo.PovosDoMundo;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.LogoRenderer;
@@ -13,6 +16,7 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.renderer.CubeMap;
 import net.minecraft.client.renderer.PanoramaRenderer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ScreenEvent;
@@ -63,11 +67,32 @@ public final class TelaInicial {
             RenderSystem.enableBlend();
             g.setColor(1.0F, 1.0F, 1.0F, alfa);
             g.pose().pushPose();
-            g.pose().translate(largura / 2.0F, y - 4.0F, 0.0F);
+            g.pose().translate(largura / 2.0F, y - 10.0F, 0.0F);
             g.pose().scale(escala, escala, 1.0F);
             g.blit(LETREIRO, -LARGO / 2, 0, LARGO, ALTO, 0.0F, 0.0F, LARGO, ALTO, LARGO, ALTO);
             g.pose().popPose();
             g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        }
+    }
+
+    /** A frase amarela, um pouco abaixo de onde o jogo poe: o letreiro do mod e mais largo que o do Minecraft. */
+    private static final class Frase extends SplashRenderer {
+        private final String texto;
+
+        private Frase(String texto) {
+            super(texto);
+            this.texto = texto;
+        }
+
+        @Override
+        public void render(GuiGraphics g, int largura, Font fonte, int alfa) {
+            float pulsa = 1.25F - Mth.abs(Mth.sin((Util.getMillis() % 1000L) / 1000.0F * Mth.TWO_PI) * 0.08F);
+            g.pose().pushPose();
+            g.pose().translate(largura / 2.0F + 92.0F, 86.0F, 0.0F);
+            g.pose().mulPose(Axis.ZP.rotationDegrees(-7.0F));
+            g.pose().scale(pulsa, pulsa, 1.0F);
+            g.drawCenteredString(fonte, texto, 0, -4, 0xFFE45C | alfa);
+            g.pose().popPose();
         }
     }
 
@@ -80,7 +105,7 @@ public final class TelaInicial {
         if (!(e.getNewScreen() instanceof TitleScreen tela) || !ligada()) return;
         trocar(tela, PanoramaRenderer.class, new Fundo());
         trocar(tela, LogoRenderer.class, new Letreiro());
-        trocar(tela, SplashRenderer.class, new SplashRenderer(FRASES[RandomSource.create().nextInt(FRASES.length)]));
+        trocar(tela, SplashRenderer.class, new Frase(FRASES[RandomSource.create().nextInt(FRASES.length)]));
     }
 
     /** Pelo tipo do campo, que e unico na tela: o nome muda entre o jogo e o ambiente de programacao. */
