@@ -278,7 +278,7 @@ final class CenaArte {
     private static void chefes(ServerPlayer p) {
         ServerLevel m = p.serverLevel();
         for (Entity e : m.getEntitiesOfClass(Entity.class, new AABB(Arena.CENTRO).inflate(90.0D), e -> !(e instanceof Player))) e.discard();
-        double[] x = {-4.4D, 4.4D, -7.8D, 7.8D, -6.0D}, z = {0.4D, 0.4D, 0.6D, 0.6D, -3.4D};      // o meio fica para os botoes
+        double[] x = {-4.4D, 4.4D, -7.8D, 7.8D, 0.0D}, z = {0.4D, 0.4D, 0.6D, 0.6D, -2.0D};      // no meio, atras dos botoes, so a coroa do Lich
         for (int i = 0; i < 5; i++) {
             BossDaArena b = Chamado.chamar(m, i + 1);
             campo(b, "despertando", 0);
