@@ -79,7 +79,7 @@ final class CenaArte {
     private static void foto(String nome) { PASSOS.add(new Passo(1, false, null, nome)); }
 
     static {
-        for (Lugar l : LUGARES) {
+        if (false) for (Lugar l : LUGARES) {
             viajar(p -> achar(p, l));
             viajar(p -> medir(p, l));
             ir(10, p -> {
