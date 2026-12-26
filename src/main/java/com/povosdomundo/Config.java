@@ -55,6 +55,9 @@ public final class Config {
     public static final ForgeConfigSpec.BooleanValue GUIDE_ON_FIRST_JOIN;
     public static final ForgeConfigSpec.BooleanValue FTB_QUESTS_CHAPTER;
 
+    // Tela inicial
+    public static final ForgeConfigSpec.BooleanValue TITLE_SCREEN;
+
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
 
@@ -147,6 +150,11 @@ public final class Config {
                 .define("entregar_livro_ao_entrar", true);
         FTB_QUESTS_CHAPTER = b.comment("Se o FTB Quests estiver instalado, adicionar o capitulo de missoes do mod (uma unica vez)")
                 .define("adicionar_missoes_ftb_quests", true);
+        b.pop();
+
+        b.push("inicio");
+        TITLE_SCREEN = b.comment("Tela inicial com o fundo e o letreiro do mod. false = a do Minecraft")
+                .define("tela_do_mod", true);
         b.pop();
 
         SPEC = b.build();
