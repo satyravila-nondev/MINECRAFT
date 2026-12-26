@@ -1031,7 +1031,7 @@ def missoes():
           'Prepare um Ensopado do Acampamento e uma Torta Anã com a carne da sua caça.'], [item_tarefa(MOD + 'ensopado_acampamento'), item_tarefa(MOD + 'torta_ana')],
           [item(MOD + 'vintem', 8), item('minecraft:golden_carrot', 8), xp(400)], [caca], MOD + 'ensopado_acampamento')
     quests[-1]['optional'] = True
-    capitulo = {'id': capitulo_id, 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Povos do Mundo', 'icon': MOD + 'emblema_elfo',
+    capitulo = {'id': capitulo_id, 'group': '', 'order_index': 50, 'filename': 'povosdomundo', 'title': 'Crônicas de Octária', 'icon': MOD + 'emblema_elfo',
                 'subtitle': ['O Pacto Quebrado'], 'default_quest_shape': '', 'default_hide_dependency_lines': False, 'quests': quests, 'quest_links': []}
     p = os.path.join(RES, 'ftbquests/povosdomundo.snbt')
     os.makedirs(os.path.dirname(p), exist_ok=True)

@@ -25,7 +25,9 @@ final class CenaInicio {
         if (t == fim + 120) CapturasCliente.foto("inicio_teclas");
         if (t == fim + 121) mc.setScreen(new JoinMultiplayerScreen(new TitleScreen()));
         if (t == fim + 150) CapturasCliente.foto("inicio_servidores");
-        if (t == fim + 160) mc.stop();
+        if (t == fim + 151) mc.setScreen(new net.minecraftforge.client.gui.ModListScreen(new TitleScreen()));
+        if (t == fim + 180) CapturasCliente.foto("inicio_mods");
+        if (t == fim + 190) mc.stop();
     }
 
     private CenaInicio() {}

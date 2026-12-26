@@ -1,4 +1,4 @@
-POVOS DO MUNDO - ARTE v0.2
+CRÔNICAS DE OCTÁRIA - ARTE v0.2
 
 COMO ATUALIZAR O PROJETO
 1. Copie a pasta "src" deste zip por cima da pasta "src" do projeto

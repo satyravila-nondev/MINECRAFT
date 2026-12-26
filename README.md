@@ -1,6 +1,10 @@
-# Povos do Mundo – v0.33.0 (Forge 1.20.1)
+# Crônicas de Octária – v0.64.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.64.0:
+- O mod agora se chama Crônicas de Octária (antes, Povos do Mundo): letreiro da tela inicial, lista de mods, abas do modo criativo, rodapé das cartas e capítulo do FTB Quests, inclusive para quem já tinha o capítulo.
+- O identificador interno continua `povosdomundo`, e com ele o nome do .jar, a config e os comandos `/povos`: mundos salvos seguem funcionando.
+
 Novidades da v0.63.0:
 - Tela inicial do mod: no lugar do fundo e do nome do Minecraft, nove cenas do próprio jogo (os oito povos e os cinco chefões na arena) que se aproximam devagar e trocam entre si, com fagulhas ou neve por cima, o letreiro "Povos do Mundo" e frases do mod. Os botões continuam os do jogo, então outros mods seguem funcionando.
 - Opções, controles e as listas de mundos e servidores usam o mesmo fundo, mais escuro, no lugar da terra. Quem desliga o movimento do panorama nas opções do jogo desliga aqui também.

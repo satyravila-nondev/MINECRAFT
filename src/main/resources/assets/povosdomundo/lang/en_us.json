@@ -1,5 +1,5 @@
 {
-  "itemGroup.povosdomundo": "Peoples of the World",
+  "itemGroup.povosdomundo": "Chronicles of Octária",
   "item.povosdomundo.emblema_goblin": "Goblin Emblem",
   "tooltip.povosdomundo.emblema_goblin": "Proof of victory over the Goblins. Unlocks Kobold recipes.",
   "item.povosdomundo.emblema_kobold": "Kobold Emblem",
@@ -167,7 +167,7 @@
   "entity.povosdomundo.campeao_elfo": "Elf Canopy Warden",
   "item.povosdomundo.ovo_campeao_elfo": "Elf Canopy Warden Spawn Egg",
   "tooltip.povosdomundo.ovo_campeao_elfo": "Elf Canopy Warden",
-  "itemGroup.povosdomundo.cartas": "Peoples of the World: Cards",
+  "itemGroup.povosdomundo.cartas": "Chronicles of Octária: Cards",
   "carta.povosdomundo.nome": "%s Card (%s)",
   "carta.povosdomundo.nivel.comum": "Common",
   "carta.povosdomundo.nivel.media": "Uncommon",

@@ -29,7 +29,8 @@ import java.util.regex.Pattern;
  * O FTB Quests so le missoes da pasta config, entao o capitulo e copiado para la. Depois disso o arquivo e do jogador:
  * nada nele e trocado ou recriado. Versoes novas do mod so acrescentam as missoes que ainda nao foram entregues,
  * e o progresso continua, porque os numeros das missoes antigas nao mudam.
- * Unica excecao: a missao da Bancada de Cartas, que perdeu a receita, passa a pedir a bussola do Colecionador.
+ * Excecoes: o titulo do capitulo, que segue o nome novo do mod, e a missao da Bancada de Cartas, que perdeu a receita
+ * e passa a pedir a bussola do Colecionador.
  */
 @Mod.EventBusSubscriber(modid = PovosDoMundo.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class MissoesFtb {
@@ -48,7 +49,7 @@ public final class MissoesFtb {
     public static void aoIniciarServidor(ServerAboutToStartEvent event) {
         if (!ModList.get().isLoaded("ftbquests") || !Config.FTB_QUESTS_CHAPTER.get()) return;
         try {
-            if (instalar(FMLPaths.CONFIGDIR.get())) LOG.info("Missoes do Povos do Mundo adicionadas ao FTB Quests");
+            if (instalar(FMLPaths.CONFIGDIR.get())) LOG.info("Missoes do Cronicas de Octaria adicionadas ao FTB Quests");
         } catch (IOException e) {
             LOG.error("Nao foi possivel adicionar o capitulo ao FTB Quests", e);
         }
@@ -74,7 +75,7 @@ public final class MissoesFtb {
             Files.writeString(destino, original);
         } else {
             Set<String> entregues = entregues(marca, missoes.keySet());
-            String antes = Files.readString(destino), atual = semBancada(antes);
+            String antes = Files.readString(destino), atual = atualizado(antes);
             StringBuilder novas = new StringBuilder();
             missoes.forEach((id, bloco) -> {
                 if (!entregues.contains(id) && !atual.contains(id)) novas.append(bloco);
@@ -93,8 +94,9 @@ public final class MissoesFtb {
     }
 
     /** So troca o que ainda esta como o mod escreveu. */
-    private static String semBancada(String capitulo) {
-        return capitulo.replace("\"povosdomundo:bancada_cartas\"", "\"povosdomundo:bussola_colecionador\"")
+    private static String atualizado(String capitulo) {
+        return capitulo.replace("title: \"Povos do Mundo\"", "title: \"Crônicas de Octária\"")
+                .replace("\"povosdomundo:bancada_cartas\"", "\"povosdomundo:bussola_colecionador\"")
                 .replace("\"Bancada de Cartas\"", "\"O Colecionador\"")
                 .replace("Na bancada, 3 cartas iguais viram 1 mais forte.", "Na casa do Colecionador, 3 cartas iguais viram 1 mais forte. A bússola dele mostra o caminho.");
     }

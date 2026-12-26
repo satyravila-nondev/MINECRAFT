@@ -71,7 +71,7 @@ ICONE = {
 }
 TEXTOS = {
     'pt_br': {
-        'itemGroup.povosdomundo.cartas': 'Povos do Mundo: Cartas',
+        'itemGroup.povosdomundo.cartas': 'Crônicas de Octária: Cartas',
         'carta.povosdomundo.nome': 'Carta de %s (%s)',
         'carta.povosdomundo.nivel.comum': 'Comum', 'carta.povosdomundo.nivel.media': 'Média',
         'carta.povosdomundo.nivel.rara': 'Rara', 'carta.povosdomundo.nivel.lendaria': 'Lendária',
@@ -143,7 +143,7 @@ TEXTOS = {
         'carta.povosdomundo.raridade.epica.peca': 'Peça épica', 'carta.povosdomundo.raridade.lendaria.peca': 'Peça lendária',
     },
     'en_us': {
-        'itemGroup.povosdomundo.cartas': 'Peoples of the World: Cards',
+        'itemGroup.povosdomundo.cartas': 'Chronicles of Octária: Cards',
         'carta.povosdomundo.nome': '%s Card (%s)',
         'carta.povosdomundo.nivel.comum': 'Common', 'carta.povosdomundo.nivel.media': 'Uncommon',
         'carta.povosdomundo.nivel.rara': 'Rare', 'carta.povosdomundo.nivel.lendaria': 'Legendary',

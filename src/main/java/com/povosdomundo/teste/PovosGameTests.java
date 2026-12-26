@@ -1403,6 +1403,12 @@ public class PovosGameTests {
         igual(h, com.povosdomundo.integracao.MissoesFtb.instalar(pasta), true, "recebe as missoes novas");
         String junto = java.nio.file.Files.readString(arquivo);
         igual(h, junto.contains("Editada") && junto.contains("cidade_orc") && junto.contains("cidade_morto") && junto.contains("cidade_exilado") && junto.contains("povosdomundo:arena") && !junto.contains("cidade_goblin"), true, "so as novas, sem mexer no resto");
+        // o capitulo antigo ganha o nome novo do mod, uma vez; titulo que o jogador trocou fica
+        java.nio.file.Files.writeString(arquivo, "{\n\ttitle: \"Povos do Mundo\"\n\tquests: [ ]\n}\n");
+        igual(h, com.povosdomundo.integracao.MissoesFtb.instalar(pasta), true, "troca o titulo antigo");
+        igual(h, java.nio.file.Files.readString(arquivo).contains("title: \"Crônicas de Octária\""), true, "titulo novo");
+        java.nio.file.Files.writeString(arquivo, "{\n\ttitle: \"Meu titulo\"\n\tquests: [ ]\n}\n");
+        igual(h, com.povosdomundo.integracao.MissoesFtb.instalar(pasta), false, "titulo do jogador fica");
         java.nio.file.Files.writeString(arquivo, "{\n\tquests: [ ]\n}\n");
         igual(h, com.povosdomundo.integracao.MissoesFtb.instalar(pasta), false, "nao recria missao que o jogador apagou");
         java.nio.file.Files.delete(arquivo);
@@ -1447,7 +1453,7 @@ public class PovosGameTests {
                 if ((boolean) q.getClass().getMethod("hasDependencies").invoke(q)) comDependencia++;
             }
             igual(h, comDependencia, 66, "missoes ligadas a uma anterior");
-            com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Povos do Mundo: {} missoes", lista.size());
+            com.mojang.logging.LogUtils.getLogger().info("FTB Quests leu o capitulo Cronicas de Octaria: {} missoes", lista.size());
         }
         h.succeed();
     }

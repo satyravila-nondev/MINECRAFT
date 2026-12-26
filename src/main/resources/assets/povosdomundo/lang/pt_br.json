@@ -1,5 +1,5 @@
 {
-  "itemGroup.povosdomundo": "Povos do Mundo",
+  "itemGroup.povosdomundo": "Crônicas de Octária",
   "item.povosdomundo.emblema_goblin": "Emblema Goblin",
   "tooltip.povosdomundo.emblema_goblin": "Prova de vitória sobre os Goblins. Libera as receitas Kobold.",
   "item.povosdomundo.emblema_kobold": "Emblema Kobold",
@@ -167,7 +167,7 @@
   "entity.povosdomundo.campeao_elfo": "Chefe Elfo Guardião-da-Copa",
   "item.povosdomundo.ovo_campeao_elfo": "Ovo Gerador de Chefe Elfo Guardião-da-Copa",
   "tooltip.povosdomundo.ovo_campeao_elfo": "Chefe da cidade élfica. Derrote-o para obter o Emblema.",
-  "itemGroup.povosdomundo.cartas": "Povos do Mundo: Cartas",
+  "itemGroup.povosdomundo.cartas": "Crônicas de Octária: Cartas",
   "carta.povosdomundo.nome": "Carta de %s (%s)",
   "carta.povosdomundo.nivel.comum": "Comum",
   "carta.povosdomundo.nivel.media": "Média",

@@ -1,5 +1,5 @@
 """
-Base do gerador de arte do Povos do Mundo.
+Base do gerador de arte do Crônicas de Octária.
 
 - Paletas (rampas de cor) por material
 - Pintura de faces com iluminacao embutida (modelos 3D)
@@ -232,7 +232,7 @@ class Model3D:
         k = 16.0 / self.atlas_size
         tex = f'povosdomundo:item/{self.name}'
         model = {
-            "credit": "Povos do Mundo - gerado por tools/arte",
+            "credit": "Crônicas de Octária - gerado por tools/arte",
             "texture_size": [self.atlas_size, self.atlas_size],
             "textures": {"0": tex, "particle": tex},
             "elements": [],
