@@ -40,7 +40,8 @@ minecraft {
             if (project.hasProperty('capturas')) {
                 property 'povos.capturas', 'true'
                 property 'povos.capturas.tela', project.property('capturas').toString()
-                args '--quickPlaySingleplayer', 'teste', '--width', '1280', '--height', '720'
+                if (project.property('capturas').toString() in ['arte', 'inicio']) args '--width', '1920', '--height', '1080'      // comeca na tela inicial
+                else args '--quickPlaySingleplayer', 'teste', '--width', '1280', '--height', '720'
             }
         }
         server {
