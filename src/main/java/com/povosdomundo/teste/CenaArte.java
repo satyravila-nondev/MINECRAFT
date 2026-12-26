@@ -35,7 +35,10 @@ import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -52,14 +55,14 @@ final class CenaArte {
     private record Lugar(String cidade, String povo, long longe, long perto) {}
 
     private static final List<Lugar> LUGARES = List.of(
-            new Lugar("cidade_orc", "ORC", 12500L, 12900L),
-            new Lugar("cidade_elfos", "ELFO", 1200L, 300L),
-            new Lugar("cidade_exilado", "EXILADO", 23300L, 13300L),
-            new Lugar("cidade_goblin", "GOBLIN", 12700L, 1500L),
-            new Lugar("cidade_anao", "ANAO", 400L, 12600L),
-            new Lugar("cidade_kobold", "KOBOLD", 12600L, 2000L),
-            new Lugar("cidade_lizardfolk", "LIZARDFOLK", 1000L, 12600L),
-            new Lugar("cidade_morto", "MORTO", 13000L, 13400L));
+            new Lugar("cidade_orc", "ORC", 12500L, 12250L),
+            new Lugar("cidade_elfos", "ELFO", 1200L, 1500L),
+            new Lugar("cidade_exilado", "EXILADO", 23300L, 13100L),
+            new Lugar("cidade_goblin", "GOBLIN", 12700L, 12100L),
+            new Lugar("cidade_anao", "ANAO", 400L, 1000L),
+            new Lugar("cidade_kobold", "KOBOLD", 12600L, 1800L),
+            new Lugar("cidade_lizardfolk", "LIZARDFOLK", 1000L, 12000L),
+            new Lugar("cidade_morto", "MORTO", 13000L, 13050L));
 
     private record Passo(int espera, boolean terreno, Consumer<ServerPlayer> servidor, String foto) {}
 
@@ -79,15 +82,13 @@ final class CenaArte {
         for (Lugar l : LUGARES) {
             viajar(p -> achar(p, l));
             viajar(p -> medir(p, l));
-            for (int i = 0; i < 6; i++) {
-                double g = i * 60.0D + 15.0D;
-                ir(30, p -> deLonge(p, g, 1.12D, 0.5D));
-                foto(l.cidade() + "_longe_" + i);
-            }
-            ir(1, p -> p.serverLevel().setDayTime(l.perto()));
-            for (int i = 0; i < 6; i++) {
-                double g = i * 60.0D + 15.0D;
-                ir(34, p -> elenco(p, l, g));
+            ir(10, p -> {
+                p.serverLevel().setDayTime(l.perto());
+                escolher(p.serverLevel());
+            });
+            for (int i = 0; i < 8; i++) {
+                int n = i;
+                ir(34, p -> elenco(p, l, n));
                 foto(l.cidade() + "_elenco_" + i);
             }
             ir(1, p -> limparElenco());
@@ -97,7 +98,7 @@ final class CenaArte {
             Arena.entrar(p);
         });
         ir(40, CenaArte::chefes);
-        double[][] cam = {{0, 1.2, 12}, {0, 2.4, 14}, {5, 1.0, 10}, {-5, 1.0, 10}};
+        double[][] cam = {{0, 1.0, 10}, {0, 1.4, 11.5}, {1.5, 0.8, 10.5}, {0, 3.0, 13}};
         for (int c = 0; c < cam.length; c++) {
             double[] q = cam[c];
             ir(24, p -> olhar(p, Arena.CENTRO.getX() + 0.5D + q[0], Arena.CENTRO.getY() + 1 + q[1], Arena.CENTRO.getZ() - 4 + q[2], Arena.CENTRO.getX() + 0.5D, Arena.CENTRO.getY() + 3.4D, Arena.CENTRO.getZ() - 5));
@@ -115,9 +116,9 @@ final class CenaArte {
         ir(100, CenaVisual::covil);
         ir(50, p -> CenaVisual.guardiao(p, false));
         foto("covil_0");
-        ir(40, p -> p.teleportTo(p.serverLevel(), p.getX() + 3.0D, p.getY() + 0.8D, p.getZ() - 1.0D, 14.0F, 0.0F));
+        ir(60, p -> p.teleportTo(p.serverLevel(), p.getX() + 3.0D, p.getY() + 0.8D, p.getZ() - 1.0D, 2.0F, -4.0F));
         foto("covil_1");
-        ir(40, p -> p.teleportTo(p.serverLevel(), p.getX() - 6.0D, p.getY() - 0.4D, p.getZ() + 1.0D, -14.0F, -4.0F));
+        ir(40, p -> p.teleportTo(p.serverLevel(), p.getX() - 6.0D, p.getY() - 0.4D, p.getZ() + 1.0D, -2.0F, -6.0F));
         foto("covil_2");
     }
 
@@ -127,7 +128,7 @@ final class CenaArte {
             criado = true;
             mc.options.hideGui = true;
             mc.options.fov().set(58);
-            mc.options.gamma().set(0.6D);
+            mc.options.gamma().set(1.0D);
             mc.options.renderDistance().set(12);
             GameRules r = new GameRules();
             r.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
@@ -210,28 +211,58 @@ final class CenaArte {
         elenco.clear();
     }
 
+    private static final double[][] MARCAS = {{5.4D, 3.3D}, {5.4D, -3.5D}, {7.4D, -6.0D}, {8.2D, 6.2D}, {9.6D, -4.2D}};      // frente, lado
+    private static final List<double[]> PONTOS = new ArrayList<>();
+
+    /** Os 8 melhores pontos em volta e dentro da cidade: chao plano e seco, elenco a vista e a cidade aparecendo no fundo. */
+    private static void escolher(ServerLevel m) {
+        List<double[]> todos = new ArrayList<>();
+        for (int graus = 0; graus < 360; graus += 10) for (double t = 0.35D; t <= 1.45D; t += 0.08D) {
+            double g = Math.toRadians(graus), x = cx + Math.cos(g) * raio * t, z = cz + Math.sin(g) * raio * t, h = altura(m, x, z), nota = 0.0D;
+            if (molhado(m, x, z)) continue;
+            Vec3 olho = new Vec3(x, h + 1.6D, z);
+            if (!livre(m, olho, olho.add(0.0D, 6.0D, 0.0D))) continue;
+            for (double[] q : MARCAS) {
+                double ex = x - Math.cos(g) * q[0] - Math.sin(g) * q[1], ez = z - Math.sin(g) * q[0] + Math.cos(g) * q[1], eh = altura(m, ex, ez);
+                nota += Math.abs(eh - h) * 2.0D + (molhado(m, ex, ez) ? 5.0D : 0.0D);
+                if (Math.abs(eh - h) > 2.0D) nota += 8.0D;
+                if (!livre(m, olho, new Vec3(ex, eh + 0.5D, ez)) || !livre(m, olho, new Vec3(ex, eh + 1.7D, ez))) nota += 8.0D;
+            }
+            for (int s = -10; s <= 10; s += 5) {      // o fundo: nem parede no nariz nem campo vazio
+                Vec3 longe = new Vec3(x - Math.cos(g) * 26.0D - Math.sin(g) * s, h + 5.0D, z - Math.sin(g) * 26.0D + Math.cos(g) * s);
+                var bate = m.clip(new ClipContext(olho, longe, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, null));
+                double d = bate.getLocation().distanceTo(olho);
+                nota += d < 11.0D ? 5.0D : bate.getType() == HitResult.Type.MISS ? 1.2D : 0.0D;
+            }
+            todos.add(new double[]{nota, g, x, z, h});
+        }
+        todos.sort(java.util.Comparator.comparingDouble(q -> q[0]));
+        PONTOS.clear();
+        for (double[] q : todos) if (PONTOS.size() < 8 && PONTOS.stream().noneMatch(o -> Math.hypot(o[2] - q[2], o[3] - q[3]) < 9.0D)) PONTOS.add(q);
+        LogUtils.getLogger().info("ARTE notas {}", PONTOS.stream().map(q -> String.format("%.1f", q[0])).toList());
+    }
+
+    private static boolean livre(ServerLevel m, Vec3 de, Vec3 ate) {
+        return m.clip(new ClipContext(de, ate, ClipContext.Block.VISUAL, ClipContext.Fluid.ANY, null)).getType() == HitResult.Type.MISS;
+    }
+
+    private static boolean molhado(ServerLevel m, double x, double z) {
+        return !m.getFluidState(BlockPos.containing(x, altura(m, x, z) - 1.0D, z)).isEmpty();
+    }
+
     /** O Campeao e os guerreiros na frente da camera, com a cidade atras; o meio fica livre para os botoes. */
-    private static void elenco(ServerPlayer p, Lugar l, double graus) {
+    private static void elenco(ServerPlayer p, Lugar l, int n) {
         limparElenco();
         ServerLevel m = p.serverLevel();
-        double g = Math.toRadians(graus), longe = raio * 0.92D, melhor = 1.0E9D;
-        for (double t = 0.62D; t <= 1.3D; t += 0.04D) {      // o ponto mais plano nesta direcao
-            double x = cx + Math.cos(g) * raio * t, z = cz + Math.sin(g) * raio * t, h = altura(m, x, z), dif = Math.abs(t - 0.95D) * 6.0D;
-            for (int k = 1; k <= 12; k++) for (int s = -4; s <= 4; s += 2) dif += Math.min(6.0D, Math.abs(altura(m, x - Math.cos(g) * k - Math.sin(g) * s, z - Math.sin(g) * k + Math.cos(g) * s) - h));
-            if (dif < melhor) {
-                melhor = dif;
-                longe = raio * t;
-            }
-        }
-        double x = cx + Math.cos(g) * longe, z = cz + Math.sin(g) * longe, h = altura(m, x, z);
+        double[] ponto = PONTOS.get(n);
+        double g = ponto[1], x = ponto[2], z = ponto[3], h = ponto[4];
         List<EntityType<? extends Mob>> quem = new ArrayList<>();
         quem.add(ModEntities.CHAMPIONS.get(ChampionType.valueOf("CAMPEAO_" + l.povo())).get());
         for (WarriorType w : WarriorType.values()) if (w.name().startsWith(l.povo() + "_")) quem.add(ModEntities.WARRIORS.get(w).get());
-        double[][] lugar = {{5.4D, 3.0D}, {5.2D, -3.2D}, {7.2D, -5.6D}, {8.2D, 5.8D}, {9.0D, -3.4D}};      // frente, lado
-        for (int i = 0; i < quem.size() && i < lugar.length; i++) {
-            double ex = x - Math.cos(g) * lugar[i][0] - Math.sin(g) * lugar[i][1], ez = z - Math.sin(g) * lugar[i][0] + Math.cos(g) * lugar[i][1];
+        for (int i = 0; i < quem.size() && i < MARCAS.length; i++) {
+            double ex = x - Math.cos(g) * MARCAS[i][0] - Math.sin(g) * MARCAS[i][1], ez = z - Math.sin(g) * MARCAS[i][0] + Math.cos(g) * MARCAS[i][1];
             Mob b = quem.get(i).create(m);
-            float giro = (float) Math.toDegrees(Math.atan2(-(x - ex), z - ez)) + (lugar[i][1] > 0 ? 14.0F : -14.0F);
+            float giro = (float) Math.toDegrees(Math.atan2(-(x - ex), z - ez)) + (MARCAS[i][1] > 0 ? 14.0F : -14.0F);
             b.moveTo(ex, altura(m, ex, ez), ez, giro, 0.0F);
             b.finalizeSpawn(m, m.getCurrentDifficultyAt(b.blockPosition()), MobSpawnType.COMMAND, null, null);
             b.setNoAi(true);
@@ -247,7 +278,7 @@ final class CenaArte {
     private static void chefes(ServerPlayer p) {
         ServerLevel m = p.serverLevel();
         for (Entity e : m.getEntitiesOfClass(Entity.class, new AABB(Arena.CENTRO).inflate(90.0D), e -> !(e instanceof Player))) e.discard();
-        double[] x = {-3.6D, 3.6D, -6.6D, 6.6D, 0.0D}, z = {0.4D, 0.4D, 0.0D, 0.0D, -3.0D};
+        double[] x = {-4.4D, 4.4D, -7.8D, 7.8D, 0.0D}, z = {0.4D, 0.4D, 0.6D, 0.6D, -2.0D};      // no meio, atras dos botoes, so a coroa do Lich
         for (int i = 0; i < 5; i++) {
             BossDaArena b = Chamado.chamar(m, i + 1);
             campo(b, "despertando", 0);

@@ -32,8 +32,15 @@ public final class FundoInicio {
     private record Cena(String nome, float direcao, int cor, boolean sobe) {}
 
     private static final Cena[] CENAS = {
+            new Cena("orcs", 1.0F, 0xFFB060, true),
+            new Cena("exilados", -1.0F, 0xECE8FF, false),
             new Cena("arena", 1.0F, 0xB98CFF, true),
-            new Cena("orcs", -1.0F, 0xFFB060, true)
+            new Cena("elfos", -1.0F, 0xFFF2A8, true),
+            new Cena("mortos", 1.0F, 0x7DF2D8, true),
+            new Cena("goblins", -1.0F, 0xFFA64D, true),
+            new Cena("kobolds", 1.0F, 0xD9A8FF, true),
+            new Cena("lizardfolks", -1.0F, 0xCDEB8A, false),
+            new Cena("anoes", 1.0F, 0xFFB060, true)
     };
     /** Tempos em milissegundos. */
     private static final long DURA = 11000L, TROCA = 1800L;

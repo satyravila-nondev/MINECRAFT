@@ -1,6 +1,12 @@
 # Povos do Mundo – v0.33.0 (Forge 1.20.1)
 
 Primeira versão dos itens: 5 armas, escudo, 4 peças de armadura, 5 Emblemas e bônus de set.
+Novidades da v0.63.0:
+- Tela inicial do mod: no lugar do fundo e do nome do Minecraft, nove cenas do próprio jogo (os oito povos e os cinco chefões na arena) que se aproximam devagar e trocam entre si, com fagulhas ou neve por cima, o letreiro "Povos do Mundo" e frases do mod. Os botões continuam os do jogo, então outros mods seguem funcionando.
+- Opções, controles e as listas de mundos e servidores usam o mesmo fundo, mais escuro, no lugar da terra. Quem desliga o movimento do panorama nas opções do jogo desliga aqui também.
+- Na config, `inicio.tela_do_mod = false` volta à tela do Minecraft.
+- No código: `inicio/`. As fotos saem do jogo com `gradlew runClient -Pcapturas=arte` e são tratadas por `tools/arte/fundo_inicio.py`; o letreiro é `tools/arte/letreiro_inicio.py`. Para fotografar a tela pronta, `-Pcapturas=inicio`.
+
 Novidades da v0.62.0:
 - Nether e End. Deserto do Nether e deltas de basalto: besouro de brasa, manso, que come carvão. Vale das almas: verme de ossos, que ataca. Ilhas de fora do End: mariposa do End, com olhos que brilham nas asas. O cogumelo vivo ganhou as cores carmesim e distorcida, nas florestas do Nether.
 - O verme conta quantos há por perto antes de nascer, porque os biomas do vale limitam os monstros do jogo e ele não entra nessa conta. Os modelos ficam em `tools/arte/bichos_fora.py`; o filme no Nether e no End sai com `[fotos: nether]`.

@@ -15,7 +15,7 @@ final class CenaInicio {
     static void tick(Minecraft mc) {
         if (mc.getOverlay() != null || t == 0 && !(mc.screen instanceof TitleScreen)) return;
         t++;
-        int fim = 9 * 220;      // cada cena fica uns 11 segundos
+        int fim = 9 * 220 + 40;      // cada cena fica uns 11 segundos
         if (t < fim && (t % 220 == 120 || t == 215)) CapturasCliente.foto("inicio_" + String.format("%04d", t));
         if (t == fim) mc.setScreen(new SelectWorldScreen(new TitleScreen()));
         if (t == fim + 60) CapturasCliente.foto("inicio_mundos");
